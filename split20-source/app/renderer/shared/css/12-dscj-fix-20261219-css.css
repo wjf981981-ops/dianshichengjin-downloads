@@ -1,0 +1,51 @@
+/* 点食成金样式 12-dscj-fix-20261219-css.css（原 index.html 72024 行 style#dscj-fix-20261219-css，顺序即层叠顺序） */
+/* ===== 全系统检查修复层 2026-12-19：框文字/颜色（主界面瓷砖黑金、桌台状态色、登录品牌黑金不动） ===== */
+.kpi .v,.hero-stats .v,.info-grid .v,.kpi b,.ts-rev b,.ts-paid b{white-space:nowrap!important;overflow:hidden;text-overflow:clip;word-break:keep-all}
+.info-grid>div{min-width:0}
+.info-grid .l{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.info-grid .v{line-height:1.3}
+.cash-check .cc-row{flex-wrap:wrap}
+.cash-check .cc-row>span{flex:1 1 180px;min-width:0;overflow-wrap:anywhere}
+.cc-row>span,.cc-row>div{min-width:0;overflow-wrap:anywhere}
+#view .btn{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.3;word-break:break-word}
+#view .order-main-actions .btn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-rail .cat-sub,.fold-rail .cat-sub{min-height:44px;height:auto!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3;padding-top:8px!important;padding-bottom:8px!important}
+#bellBtn,#termTopBtn{min-width:54px!important;padding:6px 15px!important;overflow:visible!important;font-size:26px!important;line-height:1!important}
+#bellDot,#termTopDot{top:-7px!important;right:-7px!important;z-index:3}
+#top{overflow:visible}
+.b-gray{background:#e7dfcd!important;color:#453a24!important;border:1px solid #c9b98f!important}
+.btn.prebill{background:linear-gradient(135deg,#d81b7f,#a4135f 70%)!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+#top #upgradeLabel{color:#7a5200!important}
+#upgradeLabel{color:#7a5200!important}
+/* 左栏导航米底深字金边 */
+.cat-rail,.fold-rail,.res-menu-tabs,.mini2-menu,.nop-rail{background:linear-gradient(180deg,#fffdf7,#f5efe6)!important;border:1.5px solid #b98a45!important;color:#2a1f08!important;box-shadow:0 8px 22px rgba(90,70,30,.16)!important}
+.cat-rail .cat-btn,.fold-rail button,.res-menu-tabs>button,.mini2-menu .cat-btn{background:#fffdf7!important;color:#2a1f08!important;border:1.5px solid rgba(185,138,69,.65)!important;-webkit-text-fill-color:#2a1f08!important}
+.cat-rail .cat-btn:hover,.fold-rail button:hover,.res-menu-tabs>button:hover{background:#f3e8cc!important}
+.cat-rail .cat-btn.on,.fold-rail button.on,.res-menu-tabs>button.on,.mini2-menu .cat-btn.on{background:linear-gradient(135deg,#c9a45c,#a97c3f)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#8a6528!important}
+.cat-rail .cat-sub,.fold-rail .cat-sub,.mini2-menu .cat-sub{background:#f7f0dd!important;color:#3a2c10!important;border:1px solid rgba(185,138,69,.55)!important;-webkit-text-fill-color:#3a2c10!important}
+.cat-rail .cat-sub.on,.fold-rail .cat-sub.on,.mini2-menu .cat-sub.on{background:#e8d5a8!important;color:#241a08!important;-webkit-text-fill-color:#241a08!important;border-color:#a97c3f!important;font-weight:800!important}
+.open-tabs button{background:#fffdf7!important;color:#3a2c10!important;border:1px solid rgba(185,138,69,.6)!important}
+.open-tabs button.on{background:linear-gradient(135deg,#c9a45c,#a97c3f)!important;color:#fff!important}
+/* 工具卡/集团入口卡米底深字金边 */
+.tool-card{background:linear-gradient(140deg,#fffdf7,#f5efe6)!important;color:#2a1f08!important;border:1.5px solid #b98a45!important}
+.tool-card b{color:#2a1f08!important}
+.tool-card span{color:#5a4a28!important}
+.tool-card .mic{background:#f3e8cc!important;color:#7a5a24!important;box-shadow:inset 0 0 0 1px rgba(185,138,69,.6)!important}
+.grp-entry{background:linear-gradient(140deg,#fffdf7,#f5efe6)!important;color:#2a1f08!important;border:1.5px solid #b98a45!important}
+.grp-entry b{color:#2a1f08!important}
+.grp-entry .sub{color:#5a4a28!important}
+.grp-entry .mic{background:#f3e8cc!important;color:#7a5a24!important}
+/* 表头米底深字 */
+#view table th,.rep-table th{background:linear-gradient(180deg,#f3e8cc,#e8d5a8)!important;color:#2a1f08!important;-webkit-text-fill-color:#2a1f08!important}
+#view table th .rep-th{color:#2a1f08!important;-webkit-text-fill-color:#2a1f08!important}
+#repSec-stock .rep-table th .rep-th{color:#e3c98f!important;-webkit-text-fill-color:#e3c98f!important}
+/* 左栏/主区滚动顶部留白，分类不被裁半截 */
+.cat-rail,.fold-rail,.mod-main,.order-main,.card.cart{scroll-padding-top:10px}
+.cat-rail button,.fold-rail button{scroll-margin-top:10px}
+.fold-rail>*,.res-menu-tabs>*{flex:none!important}
+/* 菜单浮层内部按钮米底深字（删除按钮保留红） */
+#menuPinPop{background:#fffdf7!important;border:1.5px solid #b98a45!important;color:#2a1f08!important}
+#menuPinPop button{background:#f7f0dd!important;color:#2a1f08!important;border:1px solid rgba(185,138,69,.65)!important}
+#menuPinPop button.menu-hide-btn,#menuPinPop .menu-restore-item{background:#fffdf7!important;color:#3a2c10!important}
+#menuPinPop button.menu-del-btn{background:#c62828!important;color:#fff!important}
+#menuPinPop .mp-row{color:#2a1f08!important}
