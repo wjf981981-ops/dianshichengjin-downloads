@@ -1,0 +1,7 @@
+$ cp -r split-deep split-deep2 /tmp/vpack-clean/
+cwd: . (relative to workspace/proactivity)
+exit_code: 0
+--- stdout ---
+
+--- stderr ---
+

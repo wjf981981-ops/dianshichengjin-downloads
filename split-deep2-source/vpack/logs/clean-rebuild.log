@@ -1,0 +1,40 @@
+$ node split-deep2/build-deep2.cjs
+cwd: ../../../../tmp/vpack-clean (relative to workspace/proactivity)
+exit_code: 0
+--- stdout ---
+modules 47 -> loader entries 127 deferAfter 106
+split files 26 parts 106
+concatExact false: none
+css split 3 total app files 247
+modules/shared/01-core-state.js 2227 -> 3 parts max 788
+modules/staff/02-login-cloud-kds.js 1887 -> 4 parts max 795
+modules/shared/03-topbar-search.js 2967 -> 4 parts max 802
+modules/tables/04-biz-tables.js 1761 -> 3 parts max 802
+modules/shared/05-i18n.js 2885 -> 8 parts max 803
+modules/cashier/06-order-checkout.js 2550 -> 4 parts max 801
+modules/print/07-params-receipt.js 1214 -> 2 parts max 800
+modules/cashier/08-fastfood-scan.js 2106 -> 3 parts max 794
+modules/finance/09-bills-license-brand.js 2089 -> 3 parts max 794
+modules/tables/10-home-reserve-delivery.js 3004 -> 4 parts max 801
+modules/finance/11-reports-data.js 3951 -> 6 parts max 857
+modules/marketing/12-marketing.js 1556 -> 2 parts max 801
+modules/members/13-members.js 2802 -> 4 parts max 783
+modules/inventory/14-stock.js 4084 -> 6 parts max 809
+modules/print/15-print-pay-tools.js 3550 -> 5 parts max 794
+modules/devices/16-devices-monitor.js 1813 -> 3 parts max 800
+modules/settings/17-store-miniapp-system.js 2930 -> 4 parts max 795
+modules/staff/18-group-staff.js 1276 -> 2 parts max 755
+modules/shared/19-actions-a.js 3105 -> 5 parts max 799
+modules/assistant/20-assistant-input.js 2261 -> 3 parts max 786
+modules/cashier/21-actions-b.js 4652 -> 7 parts max 788
+modules/cashier/22-actions-c.js 2776 -> 5 parts max 769
+modules/cashier/23-actions-d.js 2888 -> 5 parts max 690
+modules/collaboration/24-comm-supply.js 2823 -> 4 parts max 797
+modules/staff/25-supply-security.js 2446 -> 4 parts max 799
+modules/shared/26-format-nop.js 1649 -> 3 parts max 782
+
+--- stderr ---
+
+
+regen vs split-deep2/app: match 247, diff 0
+note: acorn from code-scan-20261221/node_modules fallback in build-deep2.cjs (absolute HOME path in generator, disclosed)

@@ -1,0 +1,4 @@
+$ for f in split-deep2/app/**/*.js: node --check $f
+files: 160
+exit_code: 0
+failures: none

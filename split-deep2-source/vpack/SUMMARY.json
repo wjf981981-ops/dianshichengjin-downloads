@@ -1,0 +1,63 @@
+{
+ "V02": {
+  "files": 258,
+  "hashesCsvEntries": 255,
+  "match": 255,
+  "mismatch": []
+ },
+ "V03": {
+  "modules": 47,
+  "concatExact": 46,
+  "origHashes": {
+   "index.html": {
+    "bytes": 5671310,
+    "sha256": "c29354804afd6b48982a96a3a73f713903c6c1edcd50b80fefbc1baabb6b93fd"
+   },
+   "main.js": {
+    "bytes": 267851,
+    "sha256": "281c87c7cace0be20294366d3b3931b5798215280f30f9430cd53f20ad0ede08"
+   },
+   "db.js": {
+    "bytes": 253246,
+    "sha256": "4c7ce7576faa7af942f1290bf2fe5cdd44c46b1ab69c6d98e561316c32f953be"
+   },
+   "preload.js": {
+    "bytes": 13848,
+    "sha256": "1d3539b4afa39cb4c833f6816caa1c9e5fa36485c7a4460658a1b749fcfddfed"
+   }
+  }
+ },
+ "V05": {
+  "fnOrigTotal": 2996,
+  "fnDeepTotal": 2996,
+  "missing": [],
+  "dupExtra": [],
+  "mapRows": 2972
+ },
+ "V06": {
+  "orig": 86,
+  "deep": 86,
+  "onlyOrig": [],
+  "onlyDeep": [],
+  "kindDiff": [],
+  "origPre": 95,
+  "deepPre": 95
+ },
+ "runs": {
+  "probe-db": 0,
+  "probe-equiv": 0,
+  "probe-main": 0,
+  "probe-renderer": 0,
+  "syntax-all": 0,
+  "clean-rebuild": 0
+ },
+ "syntax": {
+  "files": 160,
+  "fail": []
+ },
+ "cleanRebuild": {
+  "regenMatch": 247,
+  "regenDiff": [],
+  "regenDiffCount": 0
+ }
+}
