@@ -1,0 +1,1151 @@
+{
+ "generated": "split-deep2",
+ "maxPartLines": 900,
+ "modules": [
+  {
+   "file": "modules/shared/01-core-state.js",
+   "lines": 2227,
+   "parts": 3,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/shared/01-core-state/part-01.js",
+     "lines": 788,
+     "fromLine": 2,
+     "toLine": 787,
+     "fns": 62
+    },
+    {
+     "file": "modules/shared/01-core-state/part-02.js",
+     "lines": 785,
+     "fromLine": 788,
+     "toLine": 1571,
+     "fns": 56
+    },
+    {
+     "file": "modules/shared/01-core-state/part-03.js",
+     "lines": 656,
+     "fromLine": 1573,
+     "toLine": 2225,
+     "fns": 37
+    }
+   ]
+  },
+  {
+   "file": "modules/staff/02-login-cloud-kds.js",
+   "lines": 1887,
+   "parts": 4,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/staff/02-login-cloud-kds/part-01.js",
+     "lines": 597,
+     "fromLine": 2,
+     "toLine": 596,
+     "fns": 56
+    },
+    {
+     "file": "modules/kitchen/kds-sync.js",
+     "lines": 357,
+     "fromLine": 597,
+     "toLine": 952,
+     "fns": 11
+    },
+    {
+     "file": "modules/staff/02-login-cloud-kds/part-03.js",
+     "lines": 795,
+     "fromLine": 953,
+     "toLine": 1746,
+     "fns": 42
+    },
+    {
+     "file": "modules/staff/02-login-cloud-kds/part-04.js",
+     "lines": 141,
+     "fromLine": 1747,
+     "toLine": 1886,
+     "fns": 9
+    }
+   ]
+  },
+  {
+   "file": "modules/shared/03-topbar-search.js",
+   "lines": 2967,
+   "parts": 4,
+   "hazards": [
+    {
+     "line": 350,
+     "name": "verCmp",
+     "declLine": 355
+    }
+   ],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/shared/03-topbar-search/part-01.js",
+     "lines": 802,
+     "fromLine": 2,
+     "toLine": 801,
+     "fns": 51
+    },
+    {
+     "file": "modules/shared/03-topbar-search/part-02.js",
+     "lines": 792,
+     "fromLine": 802,
+     "toLine": 1592,
+     "fns": 54
+    },
+    {
+     "file": "modules/shared/03-topbar-search/part-03.js",
+     "lines": 756,
+     "fromLine": 1593,
+     "toLine": 2347,
+     "fns": 28
+    },
+    {
+     "file": "modules/shared/03-topbar-search/part-04.js",
+     "lines": 620,
+     "fromLine": 2350,
+     "toLine": 2964,
+     "fns": 15
+    }
+   ]
+  },
+  {
+   "file": "modules/tables/04-biz-tables.js",
+   "lines": 1761,
+   "parts": 3,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/tables/04-biz-tables/part-01.js",
+     "lines": 802,
+     "fromLine": 2,
+     "toLine": 801,
+     "fns": 53
+    },
+    {
+     "file": "modules/tables/04-biz-tables/part-02.js",
+     "lines": 780,
+     "fromLine": 802,
+     "toLine": 1580,
+     "fns": 57
+    },
+    {
+     "file": "modules/tables/04-biz-tables/part-03.js",
+     "lines": 181,
+     "fromLine": 1581,
+     "toLine": 1759,
+     "fns": 12
+    }
+   ]
+  },
+  {
+   "file": "modules/shared/05-i18n.js",
+   "lines": 2885,
+   "parts": 8,
+   "hazards": [],
+   "concatExact": "array-split-probe",
+   "partFiles": [
+    {
+     "file": "modules/shared/05-i18n/part-01.js",
+     "lines": 149,
+     "fromLine": 2,
+     "toLine": 148,
+     "fns": 1
+    },
+    {
+     "file": "modules/shared/05-i18n/part-02.js",
+     "lines": 803,
+     "fromLine": 150,
+     "toLine": 708,
+     "fns": 0
+    },
+    {
+     "file": "modules/shared/05-i18n/part-03.js",
+     "lines": 803,
+     "fromLine": 708,
+     "toLine": 908,
+     "fns": 0
+    },
+    {
+     "file": "modules/shared/05-i18n/part-04.js",
+     "lines": 803,
+     "fromLine": 908,
+     "toLine": 1108,
+     "fns": 0
+    },
+    {
+     "file": "modules/shared/05-i18n/part-05.js",
+     "lines": 803,
+     "fromLine": 1108,
+     "toLine": 1308,
+     "fns": 0
+    },
+    {
+     "file": "modules/shared/05-i18n/part-06.js",
+     "lines": 516,
+     "fromLine": 1308,
+     "toLine": 1729,
+     "fns": 0
+    },
+    {
+     "file": "modules/shared/05-i18n/part-07.js",
+     "lines": 797,
+     "fromLine": 1731,
+     "toLine": 2526,
+     "fns": 9
+    },
+    {
+     "file": "modules/shared/05-i18n/part-08.js",
+     "lines": 359,
+     "fromLine": 2527,
+     "toLine": 2884,
+     "fns": 14
+    }
+   ]
+  },
+  {
+   "file": "modules/cashier/06-order-checkout.js",
+   "lines": 2550,
+   "parts": 4,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/cashier/06-order-checkout/part-01.js",
+     "lines": 801,
+     "fromLine": 2,
+     "toLine": 800,
+     "fns": 61
+    },
+    {
+     "file": "modules/cashier/06-order-checkout/part-02.js",
+     "lines": 789,
+     "fromLine": 801,
+     "toLine": 1588,
+     "fns": 32
+    },
+    {
+     "file": "modules/cashier/06-order-checkout/part-03.js",
+     "lines": 361,
+     "fromLine": 1589,
+     "toLine": 1948,
+     "fns": 12
+    },
+    {
+     "file": "modules/cashier/06-order-checkout/part-04.js",
+     "lines": 602,
+     "fromLine": 1949,
+     "toLine": 2548,
+     "fns": 11
+    }
+   ]
+  },
+  {
+   "file": "modules/print/07-params-receipt.js",
+   "lines": 1214,
+   "parts": 2,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/print/07-params-receipt/part-01.js",
+     "lines": 800,
+     "fromLine": 2,
+     "toLine": 799,
+     "fns": 74
+    },
+    {
+     "file": "modules/print/07-params-receipt/part-02.js",
+     "lines": 415,
+     "fromLine": 800,
+     "toLine": 1213,
+     "fns": 14
+    }
+   ]
+  },
+  {
+   "file": "modules/cashier/08-fastfood-scan.js",
+   "lines": 2106,
+   "parts": 3,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/cashier/08-fastfood-scan/part-01.js",
+     "lines": 792,
+     "fromLine": 2,
+     "toLine": 791,
+     "fns": 55
+    },
+    {
+     "file": "modules/cashier/08-fastfood-scan/part-02.js",
+     "lines": 794,
+     "fromLine": 792,
+     "toLine": 1584,
+     "fns": 30
+    },
+    {
+     "file": "modules/cashier/08-fastfood-scan/part-03.js",
+     "lines": 522,
+     "fromLine": 1585,
+     "toLine": 2105,
+     "fns": 30
+    }
+   ]
+  },
+  {
+   "file": "modules/finance/09-bills-license-brand.js",
+   "lines": 2089,
+   "parts": 3,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/finance/09-bills-license-brand/part-01.js",
+     "lines": 794,
+     "fromLine": 2,
+     "toLine": 793,
+     "fns": 46
+    },
+    {
+     "file": "modules/finance/09-bills-license-brand/part-02.js",
+     "lines": 794,
+     "fromLine": 795,
+     "toLine": 1586,
+     "fns": 50
+    },
+    {
+     "file": "modules/finance/09-bills-license-brand/part-03.js",
+     "lines": 503,
+     "fromLine": 1587,
+     "toLine": 2087,
+     "fns": 36
+    }
+   ]
+  },
+  {
+   "file": "modules/tables/10-home-reserve-delivery.js",
+   "lines": 3004,
+   "parts": 4,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/tables/10-home-reserve-delivery/part-01.js",
+     "lines": 742,
+     "fromLine": 2,
+     "toLine": 741,
+     "fns": 25
+    },
+    {
+     "file": "modules/tables/10-home-reserve-delivery/part-02.js",
+     "lines": 801,
+     "fromLine": 742,
+     "toLine": 1541,
+     "fns": 33
+    },
+    {
+     "file": "modules/tables/10-home-reserve-delivery/part-03.js",
+     "lines": 737,
+     "fromLine": 1542,
+     "toLine": 2277,
+     "fns": 52
+    },
+    {
+     "file": "modules/tables/10-home-reserve-delivery/part-04.js",
+     "lines": 727,
+     "fromLine": 2278,
+     "toLine": 3003,
+     "fns": 4
+    }
+   ]
+  },
+  {
+   "file": "modules/finance/11-reports-data.js",
+   "lines": 3951,
+   "parts": 6,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/finance/11-reports-data/part-01.js",
+     "lines": 592,
+     "fromLine": 2,
+     "toLine": 591,
+     "fns": 30
+    },
+    {
+     "file": "modules/finance/11-reports-data/part-02.js",
+     "lines": 857,
+     "fromLine": 592,
+     "toLine": 1447,
+     "fns": 2
+    },
+    {
+     "file": "modules/finance/11-reports-data/part-03.js",
+     "lines": 734,
+     "fromLine": 1448,
+     "toLine": 2180,
+     "fns": 2
+    },
+    {
+     "file": "modules/finance/11-reports-data/part-04.js",
+     "lines": 788,
+     "fromLine": 2181,
+     "toLine": 2967,
+     "fns": 6
+    },
+    {
+     "file": "modules/finance/11-reports-data/part-05.js",
+     "lines": 172,
+     "fromLine": 2968,
+     "toLine": 3138,
+     "fns": 3
+    },
+    {
+     "file": "modules/finance/11-reports-data/part-06.js",
+     "lines": 813,
+     "fromLine": 3139,
+     "toLine": 3950,
+     "fns": 1
+    }
+   ]
+  },
+  {
+   "file": "modules/marketing/12-marketing.js",
+   "lines": 1556,
+   "parts": 2,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/marketing/12-marketing/part-01.js",
+     "lines": 801,
+     "fromLine": 2,
+     "toLine": 800,
+     "fns": 53
+    },
+    {
+     "file": "modules/marketing/12-marketing/part-02.js",
+     "lines": 756,
+     "fromLine": 801,
+     "toLine": 1555,
+     "fns": 9
+    }
+   ]
+  },
+  {
+   "file": "modules/members/13-members.js",
+   "lines": 2802,
+   "parts": 4,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/members/13-members/part-01.js",
+     "lines": 699,
+     "fromLine": 2,
+     "toLine": 698,
+     "fns": 17
+    },
+    {
+     "file": "modules/members/13-members/part-02.js",
+     "lines": 783,
+     "fromLine": 699,
+     "toLine": 1480,
+     "fns": 25
+    },
+    {
+     "file": "modules/members/13-members/part-03.js",
+     "lines": 702,
+     "fromLine": 1481,
+     "toLine": 2181,
+     "fns": 29
+    },
+    {
+     "file": "modules/members/13-members/part-04.js",
+     "lines": 621,
+     "fromLine": 2182,
+     "toLine": 2801,
+     "fns": 12
+    }
+   ]
+  },
+  {
+   "file": "modules/inventory/14-stock.js",
+   "lines": 4084,
+   "parts": 6,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/inventory/14-stock/part-01.js",
+     "lines": 784,
+     "fromLine": 2,
+     "toLine": 783,
+     "fns": 63
+    },
+    {
+     "file": "modules/inventory/14-stock/part-02.js",
+     "lines": 788,
+     "fromLine": 784,
+     "toLine": 1570,
+     "fns": 47
+    },
+    {
+     "file": "modules/inventory/14-stock/part-03.js",
+     "lines": 728,
+     "fromLine": 1571,
+     "toLine": 2297,
+     "fns": 40
+    },
+    {
+     "file": "modules/inventory/14-stock/part-04.js",
+     "lines": 749,
+     "fromLine": 2298,
+     "toLine": 3045,
+     "fns": 10
+    },
+    {
+     "file": "modules/inventory/14-stock/part-05.js",
+     "lines": 231,
+     "fromLine": 3046,
+     "toLine": 3275,
+     "fns": 3
+    },
+    {
+     "file": "modules/inventory/14-stock/part-06.js",
+     "lines": 809,
+     "fromLine": 3276,
+     "toLine": 4083,
+     "fns": 1
+    }
+   ]
+  },
+  {
+   "file": "modules/print/15-print-pay-tools.js",
+   "lines": 3550,
+   "parts": 5,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/print/15-print-pay-tools/part-01.js",
+     "lines": 780,
+     "fromLine": 2,
+     "toLine": 779,
+     "fns": 40
+    },
+    {
+     "file": "modules/print/15-print-pay-tools/part-02.js",
+     "lines": 736,
+     "fromLine": 780,
+     "toLine": 1514,
+     "fns": 39
+    },
+    {
+     "file": "modules/print/15-print-pay-tools/part-03.js",
+     "lines": 794,
+     "fromLine": 1515,
+     "toLine": 2307,
+     "fns": 31
+    },
+    {
+     "file": "modules/print/15-print-pay-tools/part-04.js",
+     "lines": 754,
+     "fromLine": 2309,
+     "toLine": 3060,
+     "fns": 47
+    },
+    {
+     "file": "modules/print/15-print-pay-tools/part-05.js",
+     "lines": 490,
+     "fromLine": 3061,
+     "toLine": 3549,
+     "fns": 14
+    }
+   ]
+  },
+  {
+   "file": "modules/devices/16-devices-monitor.js",
+   "lines": 1813,
+   "parts": 3,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/devices/16-devices-monitor/part-01.js",
+     "lines": 797,
+     "fromLine": 2,
+     "toLine": 796,
+     "fns": 38
+    },
+    {
+     "file": "modules/devices/16-devices-monitor/part-02.js",
+     "lines": 800,
+     "fromLine": 797,
+     "toLine": 1595,
+     "fns": 8
+    },
+    {
+     "file": "modules/devices/16-devices-monitor/part-03.js",
+     "lines": 218,
+     "fromLine": 1596,
+     "toLine": 1812,
+     "fns": 14
+    }
+   ]
+  },
+  {
+   "file": "modules/settings/17-store-miniapp-system.js",
+   "lines": 2930,
+   "parts": 4,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/settings/17-store-miniapp-system/part-01.js",
+     "lines": 776,
+     "fromLine": 2,
+     "toLine": 775,
+     "fns": 32
+    },
+    {
+     "file": "modules/settings/17-store-miniapp-system/part-02.js",
+     "lines": 795,
+     "fromLine": 776,
+     "toLine": 1569,
+     "fns": 33
+    },
+    {
+     "file": "modules/settings/17-store-miniapp-system/part-03.js",
+     "lines": 727,
+     "fromLine": 1570,
+     "toLine": 2295,
+     "fns": 14
+    },
+    {
+     "file": "modules/settings/17-store-miniapp-system/part-04.js",
+     "lines": 635,
+     "fromLine": 2296,
+     "toLine": 2929,
+     "fns": 3
+    }
+   ]
+  },
+  {
+   "file": "modules/staff/18-group-staff.js",
+   "lines": 1276,
+   "parts": 2,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/staff/18-group-staff/part-01.js",
+     "lines": 755,
+     "fromLine": 2,
+     "toLine": 754,
+     "fns": 52
+    },
+    {
+     "file": "modules/staff/18-group-staff/part-02.js",
+     "lines": 522,
+     "fromLine": 755,
+     "toLine": 1275,
+     "fns": 8
+    }
+   ]
+  },
+  {
+   "file": "modules/shared/19-actions-a.js",
+   "lines": 3105,
+   "parts": 5,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/shared/19-actions-a/part-01.js",
+     "lines": 688,
+     "fromLine": 2,
+     "toLine": 687,
+     "fns": 3
+    },
+    {
+     "file": "modules/shared/19-actions-a/part-02.js",
+     "lines": 799,
+     "fromLine": 689,
+     "toLine": 1485,
+     "fns": 29
+    },
+    {
+     "file": "modules/shared/19-actions-a/part-03.js",
+     "lines": 703,
+     "fromLine": 1486,
+     "toLine": 2187,
+     "fns": 51
+    },
+    {
+     "file": "modules/shared/19-actions-a/part-04.js",
+     "lines": 444,
+     "fromLine": 2189,
+     "toLine": 2630,
+     "fns": 24
+    },
+    {
+     "file": "modules/shared/19-actions-a/part-05.js",
+     "lines": 475,
+     "fromLine": 2631,
+     "toLine": 3103,
+     "fns": 2
+    }
+   ]
+  },
+  {
+   "file": "modules/assistant/20-assistant-input.js",
+   "lines": 2261,
+   "parts": 3,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/assistant/20-assistant-input/part-01.js",
+     "lines": 786,
+     "fromLine": 2,
+     "toLine": 785,
+     "fns": 18
+    },
+    {
+     "file": "modules/assistant/20-assistant-input/part-02.js",
+     "lines": 782,
+     "fromLine": 786,
+     "toLine": 1566,
+     "fns": 47
+    },
+    {
+     "file": "modules/assistant/20-assistant-input/part-03.js",
+     "lines": 695,
+     "fromLine": 1567,
+     "toLine": 2260,
+     "fns": 36
+    }
+   ]
+  },
+  {
+   "file": "modules/cashier/21-actions-b.js",
+   "lines": 4652,
+   "parts": 7,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/cashier/21-actions-b/part-01.js",
+     "lines": 738,
+     "fromLine": 2,
+     "toLine": 737,
+     "fns": 7
+    },
+    {
+     "file": "modules/cashier/21-actions-b/part-02.js",
+     "lines": 494,
+     "fromLine": 739,
+     "toLine": 1230,
+     "fns": 3
+    },
+    {
+     "file": "modules/cashier/21-actions-b/part-03.js",
+     "lines": 680,
+     "fromLine": 1232,
+     "toLine": 1909,
+     "fns": 2
+    },
+    {
+     "file": "modules/cashier/21-actions-b/part-04.js",
+     "lines": 501,
+     "fromLine": 1911,
+     "toLine": 2409,
+     "fns": 2
+    },
+    {
+     "file": "modules/cashier/21-actions-b/part-05.js",
+     "lines": 686,
+     "fromLine": 2411,
+     "toLine": 3094,
+     "fns": 2
+    },
+    {
+     "file": "modules/cashier/21-actions-b/part-06.js",
+     "lines": 771,
+     "fromLine": 3096,
+     "toLine": 3864,
+     "fns": 4
+    },
+    {
+     "file": "modules/cashier/21-actions-b/part-07.js",
+     "lines": 788,
+     "fromLine": 3866,
+     "toLine": 4651,
+     "fns": 1
+    }
+   ]
+  },
+  {
+   "file": "modules/cashier/22-actions-c.js",
+   "lines": 2776,
+   "parts": 5,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/cashier/22-actions-c/part-01.js",
+     "lines": 769,
+     "fromLine": 2,
+     "toLine": 768,
+     "fns": 3
+    },
+    {
+     "file": "modules/cashier/22-actions-c/part-02.js",
+     "lines": 514,
+     "fromLine": 770,
+     "toLine": 1281,
+     "fns": 2
+    },
+    {
+     "file": "modules/cashier/22-actions-c/part-03.js",
+     "lines": 497,
+     "fromLine": 1283,
+     "toLine": 1777,
+     "fns": 2
+    },
+    {
+     "file": "modules/cashier/22-actions-c/part-04.js",
+     "lines": 689,
+     "fromLine": 1779,
+     "toLine": 2465,
+     "fns": 2
+    },
+    {
+     "file": "modules/cashier/22-actions-c/part-05.js",
+     "lines": 311,
+     "fromLine": 2467,
+     "toLine": 2775,
+     "fns": 1
+    }
+   ]
+  },
+  {
+   "file": "modules/cashier/23-actions-d.js",
+   "lines": 2888,
+   "parts": 5,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/cashier/23-actions-d/part-01.js",
+     "lines": 632,
+     "fromLine": 2,
+     "toLine": 631,
+     "fns": 2
+    },
+    {
+     "file": "modules/cashier/23-actions-d/part-02.js",
+     "lines": 690,
+     "fromLine": 633,
+     "toLine": 1320,
+     "fns": 2
+    },
+    {
+     "file": "modules/cashier/23-actions-d/part-03.js",
+     "lines": 671,
+     "fromLine": 1322,
+     "toLine": 1990,
+     "fns": 2
+    },
+    {
+     "file": "modules/cashier/23-actions-d/part-04.js",
+     "lines": 616,
+     "fromLine": 1992,
+     "toLine": 2605,
+     "fns": 2
+    },
+    {
+     "file": "modules/cashier/23-actions-d/part-05.js",
+     "lines": 283,
+     "fromLine": 2607,
+     "toLine": 2887,
+     "fns": 1
+    }
+   ]
+  },
+  {
+   "file": "modules/collaboration/24-comm-supply.js",
+   "lines": 2823,
+   "parts": 4,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/collaboration/24-comm-supply/part-01.js",
+     "lines": 774,
+     "fromLine": 2,
+     "toLine": 773,
+     "fns": 4
+    },
+    {
+     "file": "modules/collaboration/24-comm-supply/part-02.js",
+     "lines": 777,
+     "fromLine": 774,
+     "toLine": 1549,
+     "fns": 3
+    },
+    {
+     "file": "modules/collaboration/24-comm-supply/part-03.js",
+     "lines": 797,
+     "fromLine": 1550,
+     "toLine": 2345,
+     "fns": 57
+    },
+    {
+     "file": "modules/collaboration/24-comm-supply/part-04.js",
+     "lines": 478,
+     "fromLine": 2346,
+     "toLine": 2821,
+     "fns": 10
+    }
+   ]
+  },
+  {
+   "file": "modules/staff/25-supply-security.js",
+   "lines": 2446,
+   "parts": 4,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/supply/supply.js",
+     "lines": 762,
+     "fromLine": 2,
+     "toLine": 761,
+     "fns": 45
+    },
+    {
+     "file": "modules/staff/25-supply-security/part-02.js",
+     "lines": 548,
+     "fromLine": 762,
+     "toLine": 1308,
+     "fns": 0
+    },
+    {
+     "file": "modules/staff/25-supply-security/part-03.js",
+     "lines": 799,
+     "fromLine": 1309,
+     "toLine": 2106,
+     "fns": 25
+    },
+    {
+     "file": "modules/staff/25-supply-security/part-04.js",
+     "lines": 340,
+     "fromLine": 2109,
+     "toLine": 2444,
+     "fns": 0
+    }
+   ]
+  },
+  {
+   "file": "modules/shared/26-format-nop.js",
+   "lines": 1649,
+   "parts": 3,
+   "hazards": [],
+   "concatExact": true,
+   "partFiles": [
+    {
+     "file": "modules/shared/26-format-nop/part-01.js",
+     "lines": 782,
+     "fromLine": 2,
+     "toLine": 781,
+     "fns": 25
+    },
+    {
+     "file": "modules/shared/26-format-nop/part-02.js",
+     "lines": 719,
+     "fromLine": 783,
+     "toLine": 1499,
+     "fns": 15
+    },
+    {
+     "file": "modules/shared/26-format-nop/part-03.js",
+     "lines": 150,
+     "fromLine": 1501,
+     "toLine": 1647,
+     "fns": 1
+    }
+   ]
+  },
+  {
+   "file": "modules/members/patch-01-patch-71733.js",
+   "lines": 36,
+   "parts": 1,
+   "kept": "under-max"
+  },
+  {
+   "file": "modules/finance/patch-02-patch-71769.js",
+   "lines": 255,
+   "parts": 1,
+   "kept": "under-max"
+  },
+  {
+   "file": "modules/finance/patch-03-patch-72076.js",
+   "lines": 90,
+   "parts": 1,
+   "kept": "under-max"
+  },
+  {
+   "file": "modules/cashier/patch-04-patch-72205.js",
+   "lines": 938,
+   "parts": 1,
+   "kept": "single-iife-closure"
+  },
+  {
+   "file": "modules/cashier/patch-05-patch-73144.js",
+   "lines": 926,
+   "parts": 1,
+   "kept": "single-iife-closure"
+  },
+  {
+   "file": "modules/cashier/patch-06-patch-74071.js",
+   "lines": 1003,
+   "parts": 1,
+   "kept": "single-iife-closure"
+  },
+  {
+   "file": "modules/cashier/patch-07-patch-75075.js",
+   "lines": 980,
+   "parts": 1,
+   "kept": "single-iife-closure"
+  },
+  {
+   "file": "modules/cashier/patch-08-patch-76056.js",
+   "lines": 1012,
+   "parts": 1,
+   "kept": "single-iife-closure"
+  },
+  {
+   "file": "modules/cashier/patch-09-patch-77069.js",
+   "lines": 1116,
+   "parts": 1,
+   "kept": "single-iife-closure"
+  },
+  {
+   "file": "modules/shared/patch-10-dscj-scroll-isolation-js.js",
+   "lines": 21,
+   "parts": 1,
+   "kept": "under-max"
+  },
+  {
+   "file": "modules/shared/patch-11-dscj-top-settings-js.js",
+   "lines": 3,
+   "parts": 1,
+   "kept": "under-max"
+  },
+  {
+   "file": "modules/collaboration/patch-12-dscj-multi-machine.js",
+   "lines": 1148,
+   "parts": 1,
+   "kept": "single-iife-closure"
+  },
+  {
+   "file": "modules/shared/patch-13-dscj-gap-scroll-js.js",
+   "lines": 57,
+   "parts": 1,
+   "kept": "under-max"
+  },
+  {
+   "file": "modules/shared/patch-14-dscj-table-hscroll-js.js",
+   "lines": 67,
+   "parts": 1,
+   "kept": "under-max"
+  },
+  {
+   "file": "modules/shared/patch-15-dscj-small-screen-js.js",
+   "lines": 16,
+   "parts": 1,
+   "kept": "under-max"
+  },
+  {
+   "file": "modules/shared/patch-16-dscj-small-screen-sweep-js.js",
+   "lines": 16,
+   "parts": 1,
+   "kept": "under-max"
+  },
+  {
+   "file": "modules/cashier/patch-17-dscj-cart-sel-js.js",
+   "lines": 9,
+   "parts": 1,
+   "kept": "under-max"
+  },
+  {
+   "file": "modules/cashier/patch-18-dscj-cart-rail-drag-js.js",
+   "lines": 307,
+   "parts": 1,
+   "kept": "under-max"
+  },
+  {
+   "file": "modules/members/patch-19-patch-80222.js",
+   "lines": 4,
+   "parts": 1,
+   "kept": "under-max"
+  },
+  {
+   "file": "modules/cashier/patch-20-dscj-checkout-dish-dialog-js.js",
+   "lines": 255,
+   "parts": 1,
+   "kept": "under-max"
+  },
+  {
+   "file": "modules/payment/patch-21-dscj-checkout-mempay-js.js",
+   "lines": 221,
+   "parts": 1,
+   "kept": "under-max"
+  }
+ ],
+ "css": [
+  {
+   "file": "04-theme-keyboard.css",
+   "lines": 868,
+   "parts": [
+    "04-theme-keyboard-a.css",
+    "04-theme-keyboard-b.css"
+   ],
+   "concatExact": true
+  },
+  {
+   "file": "05-miniapp-glass.css",
+   "lines": 863,
+   "parts": [
+    "05-miniapp-glass-a.css",
+    "05-miniapp-glass-b.css"
+   ],
+   "concatExact": true
+  },
+  {
+   "file": "06-login-reports-fix.css",
+   "lines": 870,
+   "parts": [
+    "06-login-reports-fix-a.css",
+    "06-login-reports-fix-b.css"
+   ],
+   "concatExact": true
+  }
+ ],
+ "notes": [],
+ "loaderModules": 127,
+ "deferAfterIndex": 106,
+ "migrations": {
+  "file": "database/migrations/migrate-constraints.js",
+  "lines": 110
+ },
+ "totalFiles": 247
+}
