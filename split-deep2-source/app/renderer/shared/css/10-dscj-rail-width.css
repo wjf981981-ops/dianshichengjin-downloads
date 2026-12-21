@@ -1,0 +1,13 @@
+/* 点食成金样式 10-dscj-rail-width.css（原 index.html 4998 行 style#dscj-rail-width，顺序即层叠顺序） */
+/* 左栏按钮一边长（老公2026-12-20）：大分类/子项/选中态同宽左右对齐，层级只靠字号高度与文字内缩区分，按钮盒子不缩进不变窄 */
+@media(min-width:761px){
+ .cat-rail,.fold-rail,.res-menu-tabs,.nop-rail,.miniapp-rail,.mini2-menu{padding:10px!important;box-sizing:border-box;scrollbar-gutter:stable}
+ .cat-rail .cat-subs,.fold-rail .fold-cat-subs,.res-menu-tabs .cat-subs,.mini2-menu .cat-subs{padding-left:0!important;padding-right:0!important;width:100%!important;box-sizing:border-box}
+ .cat-rail>button,.fold-rail>button,.res-menu-tabs>button,.nop-rail>button,.miniapp-rail>button,.mini2-menu>button,
+ .cat-rail .cat-btn,.fold-rail .cat-btn,.res-menu-tabs .cat-btn,.nop-rail .cat-btn,.miniapp-rail .cat-btn,.mini2-menu .cat-btn,
+ .cat-rail .cat-sub,.fold-rail .cat-sub,.res-menu-tabs .cat-sub,.nop-rail .cat-sub,.miniapp-rail .cat-sub,.mini2-menu .cat-sub{
+  width:100%!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important;align-self:stretch!important}
+ .cat-rail .cat-sub,.fold-rail .cat-sub,.res-menu-tabs .cat-sub,.nop-rail .cat-sub,.miniapp-rail .cat-sub,.mini2-menu .cat-sub{padding-left:26px!important}
+ .cat-rail .rail-merged,.fold-rail .rail-merged{padding-left:14px!important}
+ .res-menu-tabs>button[data-act="res-jump"]{width:100%!important;margin-left:0!important;margin-right:0!important;padding-left:26px!important}
+}

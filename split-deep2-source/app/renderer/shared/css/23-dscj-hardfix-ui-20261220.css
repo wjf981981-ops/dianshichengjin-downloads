@@ -1,0 +1,54 @@
+/* 点食成金样式 23-dscj-hardfix-ui-20261220.css（原 index.html 79426 行 style#dscj-hardfix-ui-20261220，顺序即层叠顺序） */
+/* 左栏盒子贴合按钮高度，不再撑满全高留大片空白；长栏封顶保滚动隔离 */
+#view .fold-rail,#view .cat-rail,#view .nop-rail,#view .res-menu-tabs,#view .miniapp-rail{
+ height:fit-content!important;max-height:calc(100vh - 180px)!important}
+/* miniapp 预览：拖拽/缩放手柄只在选中组件时出现，不再压住组件按钮 */
+.gp-comp .gp-grip,.gp-comp .gp-resize{display:none!important}
+.gp-comp.sel .gp-grip,.gp-comp.sel .gp-resize,.gp-comp:hover .gp-grip,.gp-comp:hover .gp-resize{
+ display:grid!important}
+#view .cat-subs.fold-cat-subs:has(>button[data-nop-page="gapPanel-piece"]){
+ display:flex!important;flex-direction:column!important}
+#view .cat-subs.fold-cat-subs:has(>button[data-nop-page="gapPanel-piece"])>button{
+ display:flex!important}
+#view .miniapp-layout>.cat-rail.miniapp-rail{height:fit-content!important;
+ max-height:calc(100vh - 180px)!important;bottom:auto!important}
+.gp-comp .gp-grip{width:28px;height:28px;font-size:14px;top:4px;right:4px}
+.gp-comp .gp-resize{width:26px;height:26px;font-size:13px}
+/* 窄屏：左栏改单行横滚，不再占满首屏 */
+@media(max-width:760px){
+ #view .fold-rail,#view .cat-rail,#view .nop-rail,#view .res-menu-tabs,#view .miniapp-rail{
+  position:static!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;
+  overflow-x:auto!important;overflow-y:hidden!important;align-items:center!important;
+  padding:8px!important;margin:0 0 10px!important}
+ #view .fold-rail>button,#view .cat-rail>button,#view .nop-rail>button,
+ #view .res-menu-tabs>button,#view .miniapp-rail>button{
+  flex:0 0 auto!important;width:auto!important;white-space:nowrap!important;margin:0!important}
+ #view .fold-rail .cat-subs,#view .cat-rail .cat-subs,#view .miniapp-rail .cat-subs{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  gap:6px!important;margin:0!important;padding:0!important}
+ #view .fold-rail .cat-sub,#view .cat-rail .cat-sub,#view .miniapp-rail .cat-sub{
+  flex:0 0 auto!important;width:auto!important;white-space:nowrap!important;
+  padding-left:14px!important;margin:0!important}
+ #view .res-menu-tabs~*,#view.nop-has-rail>*{margin-left:0!important}
+ .mod-layout{flex-direction:column!important}
+ .mod-layout>.cat-rail{width:100%!important}
+ .hero.hero-row{flex-wrap:wrap!important;max-width:100%!important;overflow:hidden}
+ .hero-stats{flex-wrap:wrap!important;min-width:0!important}
+ .h-store{white-space:normal!important}
+ .cx-ava{flex:none!important;align-self:flex-start!important;aspect-ratio:1}
+}
+<style id="dscj-report-color-20261220">
+/* 报表整表统一米色黑金（老公2026-12-20）：单元格不透明米底，不透壁纸/卡片，上下不分色 */
+#view table,.modal .rep-table{background:#fffaf0!important}
+#view table td,.modal .rep-table td{
+ background:#fffaf0!important;color:#241a08!important;
+ border-color:rgba(169,124,63,.45)!important}
+#view table tr:nth-child(even) td,.modal .rep-table tr:nth-child(even) td{
+ background:#faf2df!important}
+#view table th,.modal .rep-table th{
+ background:linear-gradient(180deg,#f0d9a0,#d9b96f)!important;color:#241a08!important;
+ border-color:rgba(169,124,63,.55)!important}
+#view table .rep-th{color:#241a08!important}
+#view table tr.rep-total td,.modal .rep-table tr.rep-total td{
+ background:linear-gradient(135deg,#f0d9a0,#d9b96f)!important;color:#241a08!important}

@@ -1,0 +1,12 @@
+/* 点食成金样式 11-dscj-font-bold-20261221.css（原 index.html 5012 行 style#dscj-font-bold-20261221，顺序即层叠顺序） */
+/* 全系统文字加粗（老公2026-12-21）：只抬字重下限，不改字号/间距/布局 */
+body{font-weight:600}
+button,input,select,textarea{font-family:inherit;font-weight:750}
+input::placeholder,textarea::placeholder{font-weight:700;opacity:1}
+.muted,small,.dish .dish-meta,.cart-arrow{font-weight:700}
+.dish b{font-weight:900}
+.dish .dish-meta{font-weight:800}
+#top h1,#clock .ck-date,#clock .ck-sec{font-weight:850}
+#globalSearch{font-weight:800}
+table td{font-weight:650}
+table th{font-weight:850}

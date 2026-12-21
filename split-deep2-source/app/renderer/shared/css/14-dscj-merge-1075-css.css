@@ -1,0 +1,21 @@
+/* 点食成金样式 14-dscj-merge-1075-css.css（原 index.html 72183 行 style#dscj-merge-1075-css，顺序即层叠顺序） */
+/* 07 会员/搜菜各半同高 */
+#memBar-table{flex:1 1 0!important;min-width:0!important;padding:0!important;margin:0!important;background:none!important;border:none!important}
+#memBar-table .mem-tag{display:none!important}
+#memBar-table .row{flex-wrap:nowrap!important}
+#memBar-table .kb-wrap{flex:1 1 0!important;min-width:0!important}
+#memBar-table input{height:58px!important;min-height:58px!important;font-size:20px!important;font-weight:700;border:2.5px solid #c9a86a!important;border-radius:14px!important;padding:0 48px 0 18px!important;background:#fffdf4!important;color:#191b20!important;width:100%!important;box-sizing:border-box!important}
+#memBar-table .mem-sel{font-size:16px!important}
+#memBar-table.mem-selected{flex:1 1 0!important;min-width:0!important}
+#memBar-table.mem-selected>.row{flex-wrap:nowrap!important}
+#memBar-table.mem-selected .mem-sel{font-size:16px!important;line-height:1.4}
+#memBar-table.mem-selected .btn{flex:none!important;white-space:nowrap!important;min-height:40px!important}
+#memBar-table.mem-selected .mem-coupons{margin-top:4px!important}
+/* 16 弹动：显式选跳动时不被 dyn-off 吞 */
+body.dyn-off.fx-text-bounce .h-store,body.dyn-off.fx-text-bounce .card h3,body.dyn-off.fx-text-bounce .modal h2,body.dyn-off.fx-text-bounce .module-card b,body.dyn-off.fx-text-bounce .dc-title,body.dyn-off.fx-text-bounce #viewTitle{display:inline-block;animation:fxBounce 1.15s ease-in-out infinite!important}
+body.dyn-off.fx-emo-bounce .emo{animation:fxBounce .9s ease-in-out infinite!important}
+/* 17 左栏：大分类金色大字、小分类浅金缩进小字、选中一律黑底金字 */
+.cat-rail .cat-btn,.fold-rail .fold-cat-btn,.res-menu-tabs>button,.mini2-menu .cat-btn,.nop-rail .cat-btn,.miniapp-rail .cat-btn{font-size:17px!important}
+.cat-rail .cat-sub,.fold-rail .cat-sub,.res-menu-tabs .cat-sub,.mini2-menu .cat-sub,.nop-rail .cat-sub{font-size:14.5px!important;padding-left:30px!important}
+.cat-rail .cat-btn.on,.fold-rail .fold-cat-btn.on,.fold-rail button.on,.res-menu-tabs>button.on,.mini2-menu .cat-btn.on,.nop-rail .cat-btn.on,.miniapp-rail .cat-btn.on,
+.cat-rail .cat-sub.on,.fold-rail .cat-sub.on,.res-menu-tabs .cat-sub.on,.mini2-menu .cat-sub.on,.nop-rail .cat-sub.on{background:linear-gradient(135deg,#8a6528,#6e4f1e)!important;color:#ffe9b0!important;-webkit-text-fill-color:#ffe9b0!important;border-color:#c9a45c!important}

@@ -1,0 +1,8 @@
+/* 点食成金样式 07-dscj-alltables-scroll.css（原 index.html 4963 行 style#dscj-alltables-scroll，顺序即层叠顺序） */
+table{display:block;overflow-x:auto;overflow-y:hidden;max-width:100%;padding-bottom:8px;scrollbar-width:auto}
+table::-webkit-scrollbar{height:14px}
+table::-webkit-scrollbar-thumb{background:#b98a45;border-radius:8px}
+table::-webkit-scrollbar-track{background:#eee2c8;border-radius:8px}
+table th,table td{white-space:nowrap}
+.mem-scroll{overflow-x:auto}
+.mem-scroll table.mem-table{display:table;width:2050px;min-width:2050px;max-width:none;overflow:visible}
