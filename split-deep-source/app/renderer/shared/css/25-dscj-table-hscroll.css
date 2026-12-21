@@ -1,0 +1,11 @@
+/* 点食成金样式 25-dscj-table-hscroll.css（原 index.html 79630 行 style#dscj-table-hscroll，顺序即层叠顺序） */
+/* 宽表格底部横向滚动条（老公2026-12-21）：后面显示不了下面加滚动条，可见可拖 */
+table,.rep-wrap,.rep-big,.mem-scroll,.cx-scroll{scrollbar-width:auto!important;scrollbar-color:#b98a45 #eee2c8!important}
+table::-webkit-scrollbar,.rep-wrap::-webkit-scrollbar,.rep-big::-webkit-scrollbar,.mem-scroll::-webkit-scrollbar,.cx-scroll::-webkit-scrollbar{height:16px!important;width:16px!important;display:block!important}
+table::-webkit-scrollbar-thumb,.rep-wrap::-webkit-scrollbar-thumb,.rep-big::-webkit-scrollbar-thumb,.mem-scroll::-webkit-scrollbar-thumb,.cx-scroll::-webkit-scrollbar-thumb{background:#b98a45!important;border-radius:8px!important}
+table::-webkit-scrollbar-track,.rep-wrap::-webkit-scrollbar-track,.rep-big::-webkit-scrollbar-track,.mem-scroll::-webkit-scrollbar-track,.cx-scroll::-webkit-scrollbar-track{background:#eee2c8!important;border-radius:8px!important}
+.tbl-hscroll-bar{position:sticky;bottom:6px;z-index:7;height:20px;margin-top:2px;background:#eee2c8;border:1px solid #d8c49a;border-radius:10px;box-sizing:border-box;touch-action:none}
+.tbl-hscroll-thumb{position:absolute;top:3px;left:0;height:12px;min-width:64px;background:#b98a45;border-radius:6px;cursor:grab;touch-action:none}
+.tbl-hscroll-thumb:active{cursor:grabbing;background:#9a7434}
+.tbl-hscroll-src{scrollbar-width:none!important}
+.tbl-hscroll-src::-webkit-scrollbar{height:0!important;width:0!important;display:none!important}

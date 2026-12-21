@@ -1,0 +1,69 @@
+PASS query small-state finds member
+PASS redeem negative amount rejected
+PASS redeem negative points rejected
+PASS redeem negative string amount rejected
+PASS redeem Infinity amount rejected
+PASS redeem empty rejected
+PASS balance/points unchanged after negatives
+PASS no ledger after negatives
+PASS redeem normal ok
+PASS redeem duplicate idempotent
+PASS duplicate did not double-deduct
+PASS ledger one cross entry
+PASS redeem wrong storeKey rejected (no fallback)
+PASS redeem atomic failure reported
+PASS redeem atomic rollback balance/points/ledger
+PASS redeem retry after rollback ok once
+PASS big members state is marker (precondition)
+PASS big query by phone finds target
+PASS big query by cardNo finds target
+PASS big query by name finds target
+PASS big redeem negative rejected
+PASS big redeem ok
+PASS big query after redeem shows deducted + coupon used
+PASS big ledger row written
+PASS big member columns updated
+PASS big marker not overwritten by redeem
+PASS big redeem duplicate idempotent
+PASS transfer unit mismatch kg vs 斤 rejected
+PASS unit mismatch no qty change
+PASS transfer negative qty rejected
+PASS transfer Infinity qty rejected
+PASS transfer body unit mismatch rejected
+PASS transfer same unit (dst by name) ok
+PASS transfer duplicate idempotent
+PASS transfer atomic failure reported
+PASS transfer atomic rollback both stores
+PASS kds batch returns ok with skipped counted
+PASS kds illegal order status not stored
+PASS kds good order+items stored
+PASS kds illegal item status + negative qty not stored, good item kept
+PASS kds illegal re-push keeps existing order active
+PASS kds illegal re-push keeps existing item present
+PASS kds checked_out removes from active
+PASS kds served item stored
+PASS kds single bad status rejected
+PASS backup normal ok + sidecar exists
+PASS backup daily checksum write failure reported (not ok)
+PASS backup recovers after sidecar dir removed
+PASS restore with unreadable sidecar refused
+PASS main data intact after refused restore
+PASS mixed big-members/small-ledger redeem ok
+PASS mixed1 ledger in state
+PASS mixed small-members/big-ledger query ok
+PASS mixed2 redeem ok
+PASS mixed2 ledger row in big_ledger
+PASS mixed2 ledger marker not overwritten
+PASS backup stamped checksum write failure reported
+PASS failed stamped backup leaves no fake .db
+PASS backup ok again after fault cleared
+PASS restore safety checksum failure aborts restore
+PASS main untouched after aborted restore
+PASS restore ok after fault cleared
+PASS restored data is backup data
+PASS waiterPayCreate negative amount rejected
+PASS waiterPayCreate zero amount rejected
+PASS waiterPayCreate normal ok
+PASS waiter return negative qty does not full-return
+
+TOTAL pass=67 fail=0

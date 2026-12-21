@@ -1,0 +1,8 @@
+/* 点食成金样式 37-dscj-checkout-join-bar-20261221.css（原 index.html 80492 行 style#dscj-checkout-join-bar-20261221，顺序即层叠顺序） */
+/* 办会员条放结账左边下面固定不动（老公2026-12-21）：左栏拉满整高,办会员条钉左栏底部,整体滚动时不动 */
+.modal.co-modal .co-layout{grid-template-rows:minmax(min-content,1fr)}
+.modal.co-modal .co-layout>.co-col:first-child{align-self:stretch;display:flex;flex-direction:column}
+.modal.co-modal .co-layout>.co-col:first-child>.row:has(#co-aa){margin-bottom:88px}
+.modal.co-modal .co-join-bar{position:sticky;bottom:0;margin-top:auto;padding:12px 0 2px;
+ background:linear-gradient(to top,var(--surface,#fff8ea) 78%,transparent);z-index:3}
+.modal.co-modal .co-join-bar .btn{min-height:60px;font-size:21px;font-weight:900}
