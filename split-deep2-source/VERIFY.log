@@ -1,0 +1,13 @@
+split-deep2 push verification (pre-push, local staging)
+source: workspace/proactivity/split-deep2 (true split-deep2, not split-deep)
+loader MODULES: 127 entries, missing files: 0
+defer trigger: i===106 present: True
+part-*.js files: 104
+first-106 non-part entries: ['modules/kitchen/kds-sync.js', 'modules/supply/supply.js']
+=> 106 deep-split entries = 104 part-*.js + supply.js + kds-sync.js
+remaining loader entries (patch layer etc): 21
+app files: 247
+JS/CJS syntax checked: 165, failures: 0
+files hashed in HASHES.csv: 255 (HASHES.csv itself excluded), bytes: 6561506
+manifest.json loaderModules: 127
+shots/*.png excluded: push-files is UTF-8 only, binary not supported
