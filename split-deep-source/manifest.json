@@ -1,0 +1,1261 @@
+{
+  "generatedFrom": {
+    "main": "/home/hatch/workspace/.dscj-build/app/main.js",
+    "db": "/home/hatch/workspace/.dscj-build/app/db.js"
+  },
+  "mainModules": [
+    {
+      "file": "main/security/ipc-session.js",
+      "from": "main.js",
+      "lines": [
+        26,
+        260
+      ],
+      "desc": "IPC 会话/角色校验",
+      "ownFunctions": [
+        "ipcClearAdminSession",
+        "ipcIsAdmin",
+        "ipcErr",
+        "ipcSessionFile",
+        "ipcSessionTokenSave",
+        "ipcSessionTokenOk",
+        "ipcLegacyHash",
+        "ipcVerifyStoredPw",
+        "ipcSessionLogin",
+        "ipcSenderOk",
+        "ipcCanDrawer",
+        "ipcAllowed"
+      ],
+      "ownVars": [
+        "ipcSession",
+        "IPC_SESSION_TTL_MS",
+        "_ipcLoginFails",
+        "IPC_ADMIN_ROLES",
+        "IPC_ADMIN_ONLY",
+        "IPC_DRAWER_ROLES"
+      ],
+      "crossFunctions": [
+        "getDb"
+      ],
+      "immutable": [
+        "BrowserWindow",
+        "app",
+        "fs",
+        "ipcMain",
+        "path"
+      ],
+      "varRefEdits": 51
+    },
+    {
+      "file": "main/window/data-dir.js",
+      "from": "main.js",
+      "lines": [
+        261,
+        484
+      ],
+      "desc": "磁盘/数据目录/崩溃日志/自启/记住登录",
+      "ownFunctions": [
+        "diskMapWin32",
+        "diskFreeBytes",
+        "diskTotalBytes",
+        "migrationSpaceOk",
+        "pickDataDrive",
+        "dataPathPointerFile",
+        "resolveDataDir",
+        "crashLogFile",
+        "writeCrashLog",
+        "fatalCrashExit",
+        "autoStartFile",
+        "autoStartCfg",
+        "applyAutoStart",
+        "rememberFile",
+        "safeStorageOk"
+      ],
+      "ownVars": [
+        "_diskMapCache",
+        "DSCJ_CONFIG_ERROR",
+        "DSCJ_DATA_DIR",
+        "DSCJ_LAST_EXIT_ABNORMAL",
+        "_fatalExiting"
+      ],
+      "crossFunctions": [],
+      "immutable": [
+        "app",
+        "execFileSync",
+        "fs",
+        "ipcMain",
+        "path"
+      ],
+      "varRefEdits": 18
+    },
+    {
+      "file": "main/ipc/db-open.js",
+      "from": "main.js",
+      "lines": [
+        485,
+        794
+      ],
+      "desc": "打开数据库/图片协议/退出/数据迁移",
+      "ownFunctions": [
+        "dbBlockedReason",
+        "preMigrationBackup",
+        "markAppVersionSeen",
+        "getDb",
+        "hashFileSync",
+        "planMigration",
+        "copyDirSync",
+        "normDir",
+        "dirContains"
+      ],
+      "ownVars": [
+        "dscjDb",
+        "dscjDbTried",
+        "dscjDbError",
+        "DSCJ_DB_BLOCKED",
+        "allowQuit"
+      ],
+      "crossFunctions": [
+        "diskFreeBytes",
+        "migrationSpaceOk",
+        "writeCrashLog"
+      ],
+      "immutable": [
+        "app",
+        "electronNet",
+        "fs",
+        "path",
+        "protocol"
+      ],
+      "varRefEdits": 37
+    },
+    {
+      "file": "main/update/update.js",
+      "from": "main.js",
+      "lines": [
+        795,
+        1217
+      ],
+      "desc": "自动升级",
+      "ownFunctions": [
+        "autoCfgFile",
+        "chainFile",
+        "readChain",
+        "writeChain",
+        "clearChain",
+        "markChainBeforeRestart",
+        "autoEnabled",
+        "setAutoEnabled",
+        "getUpdateManager",
+        "currentVersion",
+        "cmpVer",
+        "withTimeout",
+        "callPageUpgrade",
+        "notifyUpgradeStatus",
+        "checkForUpdate",
+        "checkForUpdateOnce",
+        "rendererBusy",
+        "saveDataBeforeUpgrade",
+        "downloadPending",
+        "restartApplyUpdate",
+        "tryIdleApply",
+        "autoUpdateCycle",
+        "continueChainUpgrade",
+        "applyUpdate",
+        "applyUpdateOnce",
+        "injectUpdateButton"
+      ],
+      "ownVars": [
+        "UPDATE_URLS",
+        "UPDATE_URL",
+        "activeUpdateUrl",
+        "velopack",
+        "updateManager",
+        "pendingUpdate",
+        "lastCheck",
+        "downloadedUpdate",
+        "downloadingUpdate",
+        "autoTimer",
+        "lastDownloadError",
+        "downloadPromise",
+        "autoCycleRunning",
+        "checkPromise",
+        "applyPromise",
+        "applyingUpdate",
+        "IDLE_MS",
+        "gotSingleLock",
+        "lastNotifiedLatest",
+        "chainRunning"
+      ],
+      "crossFunctions": [
+        "getDb",
+        "reapplyFullScreen"
+      ],
+      "immutable": [
+        "BrowserWindow",
+        "app",
+        "fs",
+        "path",
+        "shell"
+      ],
+      "varRefEdits": 79
+    },
+    {
+      "file": "main/window/window.js",
+      "from": "main.js",
+      "lines": [
+        1218,
+        1675
+      ],
+      "desc": "自检/窗口/全屏/CSP/防火墙/窗口IPC",
+      "ownFunctions": [
+        "runSelfCheck",
+        "injectSelfCheck",
+        "setWantFullScreen",
+        "reapplyFullScreen",
+        "injectDbBlockBanner",
+        "installCspHeaders",
+        "ensureFirewallRules",
+        "createWindow",
+        "doQuit",
+        "requestQuitConfirm"
+      ],
+      "ownVars": [
+        "os",
+        "_cspInstalled",
+        "DSCJ_FIREWALL"
+      ],
+      "crossFunctions": [
+        "applyUpdate",
+        "autoEnabled",
+        "autoUpdateCycle",
+        "callPageUpgrade",
+        "checkForUpdate",
+        "continueChainUpgrade",
+        "copyDirSync",
+        "currentVersion",
+        "dataPathPointerFile",
+        "dirContains",
+        "diskFreeBytes",
+        "fatalCrashExit",
+        "getDb",
+        "injectUpdateButton",
+        "planMigration",
+        "setAutoEnabled",
+        "writeCrashLog"
+      ],
+      "immutable": [
+        "BrowserWindow",
+        "Menu",
+        "app",
+        "dialog",
+        "electronSession",
+        "execFile",
+        "fs",
+        "ipcMain",
+        "path",
+        "shell"
+      ],
+      "varRefEdits": 38
+    },
+    {
+      "file": "main/ipc/db-ipc.js",
+      "from": "main.js",
+      "lines": [
+        1676,
+        2133
+      ],
+      "desc": "DB 保存守卫/脱敏/DB IPC",
+      "ownFunctions": [
+        "dbKeyOk",
+        "isSecretKey",
+        "scrubSecrets",
+        "redactStatePayload",
+        "redactBigRows",
+        "restoreSentinels",
+        "dbSaveGuard"
+      ],
+      "ownVars": [
+        "DB_KEY_ALLOW",
+        "DB_KEY_ERR",
+        "DB_SAVE_SENSITIVE",
+        "DB_SAVE_EXTRA_ALLOW",
+        "DSCJ_SECRET_SENTINEL",
+        "DSCJ_SECRET_KEYS"
+      ],
+      "crossFunctions": [
+        "getDb",
+        "ipcErr",
+        "ipcIsAdmin"
+      ],
+      "immutable": [
+        "app",
+        "fs",
+        "ipcMain",
+        "shell"
+      ],
+      "varRefEdits": 74
+    },
+    {
+      "file": "main/ipc/pay-tools.js",
+      "from": "main.js",
+      "lines": [
+        2134,
+        2524
+      ],
+      "desc": "支付签名/工具助手/系统信息/软件安装/截图",
+      "ownFunctions": [
+        "paySecretFromDb",
+        "paySignMain",
+        "payParamsOk",
+        "_fpClean",
+        "machineFingerprint",
+        "sha256FileSync",
+        "verifyAuthenticode",
+        "verifyInstaller",
+        "shotDir",
+        "shotSafeName"
+      ],
+      "ownVars": [
+        "createToolsAgent",
+        "toolsAgent",
+        "_machineFpCache",
+        "_shareSourceId"
+      ],
+      "crossFunctions": [
+        "diskFreeBytes",
+        "diskTotalBytes",
+        "getDb"
+      ],
+      "immutable": [
+        "BrowserWindow",
+        "app",
+        "dialog",
+        "execFile",
+        "fs",
+        "ipcMain",
+        "path",
+        "shell"
+      ],
+      "varRefEdits": 21
+    },
+    {
+      "file": "main/devices/control-drivers.js",
+      "from": "main.js",
+      "lines": [
+        2525,
+        2716
+      ],
+      "desc": "远程控制/驱动安装",
+      "ownFunctions": [],
+      "ownVars": [
+        "CTL_PS",
+        "_ctlProc",
+        "DRIVER_MIRRORS"
+      ],
+      "crossFunctions": [
+        "verifyInstaller"
+      ],
+      "immutable": [
+        "_os",
+        "app",
+        "execFile",
+        "ipcMain"
+      ],
+      "varRefEdits": 15
+    },
+    {
+      "file": "main/print/print-raw.js",
+      "from": "main.js",
+      "lines": [
+        2717,
+        2951
+      ],
+      "desc": "原始打印/驱动打印/钱箱",
+      "ownFunctions": [
+        "printPayloadBuf",
+        "tcpPrint",
+        "windowsPrinters",
+        "rawSpoolPrint",
+        "validPrintTarget",
+        "stripDrawerKick",
+        "doPrintRaw",
+        "doPrintDriver"
+      ],
+      "ownVars": [
+        "net",
+        "http"
+      ],
+      "crossFunctions": [
+        "ipcCanDrawer"
+      ],
+      "immutable": [
+        "BrowserWindow",
+        "app",
+        "execFile",
+        "fs",
+        "ipcMain",
+        "path"
+      ],
+      "varRefEdits": 4
+    },
+    {
+      "file": "main/network/print-agent.js",
+      "from": "main.js",
+      "lines": [
+        2952,
+        3117
+      ],
+      "desc": "局域网打印代理",
+      "ownFunctions": [
+        "lanHostOk",
+        "lanOriginOk",
+        "lanGuardOk",
+        "lanCorsOrigin",
+        "printAgentToken",
+        "printAgentTokenOk",
+        "printAgentSubnetOk",
+        "printAgentRateLimited",
+        "printAgentAuthFail",
+        "printAgentAuthOk",
+        "startPrintAgent"
+      ],
+      "ownVars": [
+        "printAgentServer",
+        "printAgentTokenCache",
+        "PRINT_TOKEN_TTL_MS",
+        "printAgentTokenExpiresAt",
+        "_printAuthFails"
+      ],
+      "crossFunctions": [
+        "currentVersion",
+        "doPrintRaw",
+        "windowsPrinters"
+      ],
+      "immutable": [
+        "_os",
+        "app",
+        "fs",
+        "ipcMain",
+        "path"
+      ],
+      "varRefEdits": 22
+    },
+    {
+      "file": "main/devices/device-ipc.js",
+      "from": "main.js",
+      "lines": [
+        3118,
+        3219
+      ],
+      "desc": "电子秤/扫码枪/支付与大模型代理 IPC",
+      "ownFunctions": [
+        "deviceSend"
+      ],
+      "ownVars": [
+        "dscjDevices",
+        "deviceConns"
+      ],
+      "crossFunctions": [
+        "ipcErr"
+      ],
+      "immutable": [
+        "BrowserWindow",
+        "ipcMain"
+      ],
+      "varRefEdits": 22
+    },
+    {
+      "file": "main/network/kds-lan.js",
+      "from": "main.js",
+      "lines": [
+        3220,
+        3732
+      ],
+      "desc": "KDS 发现/登录鉴权/内存镜像/服务员校验",
+      "ownFunctions": [
+        "kdsHashPin",
+        "kdsHashPinAsync",
+        "kdsVerifyPinAsync",
+        "kdsNonceDb",
+        "kdsTokenHash",
+        "kdsTokenExpired",
+        "kdsPbkdf2Async",
+        "kdsGetEmployee",
+        "kdsIssueChallenge",
+        "kdsEncryptToken",
+        "kdsLoginVerify",
+        "kdsLoginTokenFields",
+        "kdsPinFingerprint",
+        "kdsLoginRateLimited",
+        "kdsLoginFail",
+        "kdsLog",
+        "kdsDb",
+        "kdsEnsureIdentity",
+        "kdsMemSetOrders",
+        "kdsFindMemOrder",
+        "kdsQueueMemEvent",
+        "kdsDeviceStatus",
+        "kdsDeviceByToken",
+        "kdsBroadcastAddrs",
+        "kdsSendBroadcast",
+        "kdsStartUdp",
+        "kdsHttpSend",
+        "kdsReadBody",
+        "kdsAuthDevice",
+        "payCfg",
+        "payChannelCall",
+        "payAmountFen",
+        "waiterSnap",
+        "waiterPermsFor",
+        "waiterScopeOk",
+        "waiterSanitizeItems",
+        "kdsStationOf",
+        "kdsStationScope",
+        "kdsFilterOrdersByStation"
+      ],
+      "ownVars": [
+        "dgram",
+        "kdsCrypto",
+        "KDS_UDP_PORT",
+        "KDS_HTTP_PORT",
+        "kdsPosId",
+        "kdsStoreName",
+        "kdsHttpServer",
+        "kdsUdpSocket",
+        "kdsUdpTimer",
+        "kdsHttpRetryTimer",
+        "kdsUdpRetryTimer",
+        "kdsLanStopping",
+        "kdsLanStarted",
+        "kdsLastLogAt",
+        "kdsMem",
+        "kdsLoginFails",
+        "KDS_LOGIN_ITER",
+        "kdsChallenges",
+        "kdsSignNonces",
+        "kdsPinCache",
+        "kdsPinCacheKey",
+        "KDS_MEM_RANK",
+        "WAITER_RETURN_REASONS"
+      ],
+      "crossFunctions": [
+        "getDb",
+        "lanCorsOrigin",
+        "mmRole"
+      ],
+      "immutable": [
+        "_os",
+        "app",
+        "fs",
+        "path"
+      ],
+      "varRefEdits": 106
+    },
+    {
+      "file": "main/network/kds-http.js",
+      "from": "main.js",
+      "lines": [
+        3733,
+        4285
+      ],
+      "desc": "KDS/服务员 HTTP 处理",
+      "ownFunctions": [
+        "kdsHttpHandler",
+        "kdsStartHttp",
+        "kdsStartLan"
+      ],
+      "ownVars": [],
+      "crossFunctions": [
+        "kdsAuthDevice",
+        "kdsDb",
+        "kdsDeviceStatus",
+        "kdsEnsureIdentity",
+        "kdsFilterOrdersByStation",
+        "kdsFindMemOrder",
+        "kdsHttpSend",
+        "kdsIssueChallenge",
+        "kdsLog",
+        "kdsLoginTokenFields",
+        "kdsLoginVerify",
+        "kdsQueueMemEvent",
+        "kdsReadBody",
+        "kdsStartUdp",
+        "kdsStationOf",
+        "kdsStationScope",
+        "kdsTokenHash",
+        "lanGuardOk",
+        "mmHttpHandler",
+        "payAmountFen",
+        "payCfg",
+        "payChannelCall",
+        "waiterPermsFor",
+        "waiterSanitizeItems",
+        "waiterScopeOk",
+        "waiterSnap"
+      ],
+      "immutable": [
+        "app"
+      ],
+      "varRefEdits": 67
+    },
+    {
+      "file": "main/network/multi-machine.js",
+      "from": "main.js",
+      "lines": [
+        4286,
+        4548
+      ],
+      "desc": "多机配置/发现/同步 HTTP",
+      "ownFunctions": [
+        "mmCfgFile",
+        "mmCfg",
+        "mmCfgSave",
+        "mmRole",
+        "mmLocalIps",
+        "mmReadBody",
+        "mmStartDiscovery",
+        "mmHttpHandler",
+        "mmBroadcast"
+      ],
+      "ownVars": [
+        "mmDiscovered",
+        "mmUdpListen",
+        "mmSseClients"
+      ],
+      "crossFunctions": [
+        "dbKeyOk",
+        "ipcIsAdmin",
+        "kdsDb",
+        "kdsEnsureIdentity",
+        "kdsHttpSend",
+        "lanCorsOrigin"
+      ],
+      "immutable": [
+        "BrowserWindow",
+        "_os",
+        "app",
+        "fs",
+        "ipcMain",
+        "path"
+      ],
+      "varRefEdits": 26
+    },
+    {
+      "file": "main/network/kds-ipc.js",
+      "from": "main.js",
+      "lines": [
+        4549,
+        4767
+      ],
+      "desc": "KDS 局域网 IPC",
+      "ownFunctions": [],
+      "ownVars": [],
+      "crossFunctions": [
+        "kdsDb",
+        "kdsEnsureIdentity",
+        "kdsGetEmployee",
+        "kdsHashPinAsync",
+        "kdsLog",
+        "kdsMemSetOrders",
+        "kdsPbkdf2Async",
+        "kdsPinFingerprint",
+        "kdsStartLan"
+      ],
+      "immutable": [
+        "app",
+        "ipcMain"
+      ],
+      "varRefEdits": 29
+    }
+  ],
+  "dbModules": [
+    {
+      "file": "database/backup/backup-files.js",
+      "from": "db.js",
+      "lines": [
+        85,
+        308
+      ],
+      "desc": "备份校验/加密/身份文件/损坏恢复/迁移前备份",
+      "ownFunctions": [
+        "backupChecksumOk",
+        "writeBackupChecksum",
+        "identityBackupDir",
+        "readKeyFile",
+        "restoreBackupKeyFromIdentity",
+        "backupKey",
+        "isEncryptedBackup",
+        "encryptBackupFile",
+        "decryptBackupToTemp",
+        "listBackupFiles",
+        "validateDbFile",
+        "restoreLatestBackupToMain",
+        "preMigrationBackupIfNeeded"
+      ],
+      "ownVars": [
+        "ENC_MAGIC",
+        "IDENTITY_FILES",
+        "IDENTITY_EXCLUDED",
+        "_pendingRestoreImages",
+        "_preMigrationBackup"
+      ],
+      "crossFunctions": [],
+      "immutable": [
+        "BACKUP_RE",
+        "Database",
+        "SCHEMA_VERSION",
+        "backupDir",
+        "crypto",
+        "dataDir",
+        "dbPath",
+        "fs",
+        "path",
+        "sha256"
+      ],
+      "varRefEdits": 8
+    },
+    {
+      "file": "database/schema/schema-open.js",
+      "from": "db.js",
+      "lines": [
+        309,
+        653
+      ],
+      "desc": "表结构/约束迁移/开库/预编译语句/事务",
+      "ownFunctions": [
+        "ensureSentinel",
+        "createTriggers",
+        "validNumericText",
+        "migrateConstraints",
+        "open",
+        "prepareStmts",
+        "writeTx"
+      ],
+      "ownVars": [
+        "NUMCHK",
+        "TABLE_DDL",
+        "INDEX_DDL",
+        "qMeta",
+        "qFields",
+        "qHashes",
+        "upField",
+        "delField",
+        "upMeta",
+        "qKv",
+        "upKv",
+        "upImg",
+        "_txDepth"
+      ],
+      "crossFunctions": [
+        "listBackupFiles",
+        "preMigrationBackupIfNeeded",
+        "restoreLatestBackupToMain",
+        "validateDbFile"
+      ],
+      "immutable": [
+        "Database",
+        "SCHEMA_VERSION",
+        "backupDir",
+        "dataDir",
+        "dbPath",
+        "fs",
+        "imgDir",
+        "path",
+        "sha256"
+      ],
+      "varRefEdits": 113
+    },
+    {
+      "file": "database/repositories/images-big.js",
+      "from": "db.js",
+      "lines": [
+        654,
+        1239
+      ],
+      "desc": "图片外置/字段校验/大表索引查询",
+      "ownFunctions": [
+        "scrubLogText",
+        "scrubLogsInState",
+        "extractImages",
+        "cleanupOrphanImages",
+        "bigFieldActive",
+        "parseDateStr",
+        "rowDateRaw",
+        "rowTs",
+        "numField",
+        "dedupeById",
+        "validateFieldTypes",
+        "validateBigArrays",
+        "deletedMembers",
+        "applyDeletedMembers",
+        "bigCount",
+        "archiveCutoff",
+        "bigMemberId",
+        "indexBig",
+        "bigStats",
+        "bigSearch",
+        "bigPage",
+        "bigDeleteMember",
+        "archiveOld",
+        "bucketOf",
+        "scrubKdsPin",
+        "scrubSecrets",
+        "mmPreserveSecrets",
+        "dedupeBillsArr"
+      ],
+      "ownVars": [
+        "_imgRejected",
+        "IMG_KEY_RE",
+        "BIG_FIELDS",
+        "BIG_LIMIT",
+        "BIG_CACHE",
+        "FIELD_ARRAY",
+        "FIELD_OBJECT",
+        "FIELD_OBJ_ELEMS",
+        "MM_SECRET_KEYS"
+      ],
+      "crossFunctions": [
+        "ensureSentinel",
+        "writeTx"
+      ],
+      "immutable": [
+        "IMG_MAX_BYTES",
+        "IMG_MIN",
+        "IMG_RE",
+        "fs",
+        "imgDir",
+        "imgMagicOk",
+        "path",
+        "sha256"
+      ],
+      "varRefEdits": 65
+    },
+    {
+      "file": "database/transactions/state-save.js",
+      "from": "db.js",
+      "lines": [
+        1240,
+        1845
+      ],
+      "desc": "分片备份/载入/保存/增量保存",
+      "ownFunctions": [
+        "shardBackup",
+        "shardRestore",
+        "load",
+        "save",
+        "getField",
+        "saveFields",
+        "saveRows"
+      ],
+      "ownVars": [],
+      "crossFunctions": [
+        "applyDeletedMembers",
+        "archiveCutoff",
+        "bigCount",
+        "bigMemberId",
+        "bucketOf",
+        "decryptBackupToTemp",
+        "dedupeBillsArr",
+        "deletedMembers",
+        "encryptBackupFile",
+        "ensureSentinel",
+        "extractImages",
+        "indexBig",
+        "isEncryptedBackup",
+        "rowTs",
+        "scrubLogsInState",
+        "validateBigArrays",
+        "validateFieldTypes",
+        "writeBackupChecksum",
+        "writeTx"
+      ],
+      "immutable": [
+        "SCHEMA_VERSION",
+        "backupDir",
+        "fs",
+        "path",
+        "sha256",
+        "zlib"
+      ],
+      "varRefEdits": 90
+    },
+    {
+      "file": "database/backup/backup-restore.js",
+      "from": "db.js",
+      "lines": [
+        1846,
+        2207
+      ],
+      "desc": "备份/恢复/图片同步/库信息",
+      "ownFunctions": [
+        "backupImageDir",
+        "imageHashOk",
+        "imageStructOk",
+        "syncBackupImages",
+        "restoreBackupImages",
+        "syncIdentityBackup",
+        "restoreIdentityFiles",
+        "pruneBackups",
+        "backupNow",
+        "restoreBackup",
+        "imageData",
+        "info",
+        "imageFile"
+      ],
+      "ownVars": [
+        "_backupPromise"
+      ],
+      "crossFunctions": [
+        "backupChecksumOk",
+        "decryptBackupToTemp",
+        "encryptBackupFile",
+        "identityBackupDir",
+        "listBackupFiles",
+        "open",
+        "prepareStmts",
+        "validateDbFile",
+        "writeBackupChecksum"
+      ],
+      "immutable": [
+        "BACKUP_RE",
+        "SCHEMA_VERSION",
+        "backupDir",
+        "dataDir",
+        "dbPath",
+        "fs",
+        "imgDir",
+        "imgMagicOk",
+        "path",
+        "sha256",
+        "todayStr"
+      ],
+      "varRefEdits": 42
+    },
+    {
+      "file": "database/repositories/kds.js",
+      "from": "db.js",
+      "lines": [
+        2208,
+        2869
+      ],
+      "desc": "KDS 订单/事件/设备/员工",
+      "ownFunctions": [
+        "kdsParse",
+        "kdsOrderId",
+        "kdsItemId",
+        "kdsItemsOf",
+        "kdsMarkItemUrged",
+        "kdsIsUrged",
+        "kdsSetMeta",
+        "kdsGetMeta",
+        "kdsSetState",
+        "kdsGetOrders",
+        "kdsGetHistory",
+        "kdsAddEvent",
+        "kdsItemStatus",
+        "kdsGetItem",
+        "kdsUrge",
+        "kdsEventRow",
+        "kdsPeekEvents",
+        "kdsClaimEvents",
+        "kdsAckEvents",
+        "kdsReleaseEvents",
+        "kdsPollEvents",
+        "nonceHash",
+        "nonceTtl",
+        "nonceConsume",
+        "nonceStore",
+        "nonceTake",
+        "kdsTokenHash",
+        "kdsDeviceRow",
+        "kdsGetDevice",
+        "kdsApproveDevice",
+        "kdsUpsertEmployees",
+        "kdsGetEmployee",
+        "kdsRejectDevice",
+        "kdsRevokeDeviceToken",
+        "kdsListDevices",
+        "kdsDeviceByToken",
+        "kdsInfo"
+      ],
+      "ownVars": [
+        "KDS_RANK",
+        "KDS_ITEM_STATUSES",
+        "KDS_ORDER_STATUSES"
+      ],
+      "crossFunctions": [
+        "pruneEventTables",
+        "waiterSetSnapshot",
+        "writeTx"
+      ],
+      "immutable": [
+        "crypto",
+        "dbPath",
+        "sha256"
+      ],
+      "varRefEdits": 70
+    },
+    {
+      "file": "database/repositories/waiter.js",
+      "from": "db.js",
+      "lines": [
+        2870,
+        3123
+      ],
+      "desc": "服务员快照/订单/支付单",
+      "ownFunctions": [
+        "waiterSetSnapshot",
+        "waiterGetSnapshot",
+        "waiterAddOrder",
+        "waiterKitchenMark",
+        "waiterKitchenReturn",
+        "waiterOpAdd",
+        "pruneEventTables",
+        "waiterOpStatus",
+        "waiterPayCreate",
+        "waiterPayGet",
+        "waiterPayMarkPaid"
+      ],
+      "ownVars": [
+        "_lastPruneAt",
+        "_evSincePrune",
+        "KDS_UNREAD_CAP",
+        "KDS_UNREAD_MAX_AGE_DAYS"
+      ],
+      "crossFunctions": [
+        "kdsMarkItemUrged",
+        "kdsParse",
+        "writeTx"
+      ],
+      "immutable": [],
+      "varRefEdits": 48
+    },
+    {
+      "file": "database/repositories/multi-machine.js",
+      "from": "db.js",
+      "lines": [
+        3130,
+        3957
+      ],
+      "desc": "多机同步/跨店会员/跨店库存调拨",
+      "ownFunctions": [
+        "mmFieldVal",
+        "mmSetField",
+        "mmBumpRev",
+        "mmDeviceExpired",
+        "mmCfgRead",
+        "mmCfgWrite",
+        "mmNewPairCode",
+        "mmPairingEnabled",
+        "mmSetPairing",
+        "mmEnsureConfig",
+        "mmSubnet",
+        "mmPair",
+        "mmAuth",
+        "mmDeviceValid",
+        "mmRevoke",
+        "mmRotateToken",
+        "mmBigSnapshot",
+        "mmBigHash",
+        "mmHashes",
+        "mmGetFields",
+        "mmBatchGet",
+        "mmBatchPut",
+        "mmMemberGuard",
+        "mmApply",
+        "mmCrossParseNonNeg",
+        "mmCrossBigMode",
+        "mmCrossMembersExact",
+        "mmCrossMemberQuery",
+        "mmCrossUpsertBigMember",
+        "mmCrossMemberRedeem",
+        "mmCrossUnit",
+        "mmCrossInventorySummary",
+        "mmInvReconcileBatches",
+        "mmInvSyncBatches",
+        "mmCrossInventoryTransfer"
+      ],
+      "ownVars": [
+        "MM_ALLOW",
+        "MM_HOST_ONLY",
+        "MM_BOSS_ONLY",
+        "MM_STORE_KEYS",
+        "MM_EXCLUDE",
+        "_pairCodePlain",
+        "_pairCodeExpiresAt",
+        "MM_TOKEN_TTL_MS",
+        "MM_PAIR_MAX_FAIL",
+        "MM_PAIR_LOCK_MS",
+        "MM_PAIR_DECAY_MS",
+        "mmR3"
+      ],
+      "crossFunctions": [
+        "applyDeletedMembers",
+        "bigFieldActive",
+        "dedupeBillsArr",
+        "deletedMembers",
+        "ensureSentinel",
+        "extractImages",
+        "indexBig",
+        "mmPreserveSecrets",
+        "scrubSecrets",
+        "validateBigArrays",
+        "validateFieldTypes",
+        "writeTx"
+      ],
+      "immutable": [
+        "crypto",
+        "sha256"
+      ],
+      "varRefEdits": 96
+    }
+  ],
+  "mainSharedFunctions": 160,
+  "mainSharedVars": [
+    "ipcSession",
+    "IPC_SESSION_TTL_MS",
+    "_ipcLoginFails",
+    "IPC_ADMIN_ROLES",
+    "IPC_ADMIN_ONLY",
+    "IPC_DRAWER_ROLES",
+    "_diskMapCache",
+    "DSCJ_CONFIG_ERROR",
+    "DSCJ_DATA_DIR",
+    "DSCJ_LAST_EXIT_ABNORMAL",
+    "_fatalExiting",
+    "dscjDb",
+    "dscjDbTried",
+    "dscjDbError",
+    "DSCJ_DB_BLOCKED",
+    "allowQuit",
+    "UPDATE_URLS",
+    "UPDATE_URL",
+    "activeUpdateUrl",
+    "velopack",
+    "updateManager",
+    "pendingUpdate",
+    "lastCheck",
+    "downloadedUpdate",
+    "downloadingUpdate",
+    "autoTimer",
+    "lastDownloadError",
+    "downloadPromise",
+    "autoCycleRunning",
+    "checkPromise",
+    "applyPromise",
+    "applyingUpdate",
+    "IDLE_MS",
+    "gotSingleLock",
+    "lastNotifiedLatest",
+    "chainRunning",
+    "os",
+    "_cspInstalled",
+    "DSCJ_FIREWALL",
+    "DB_KEY_ALLOW",
+    "DB_KEY_ERR",
+    "DB_SAVE_SENSITIVE",
+    "DB_SAVE_EXTRA_ALLOW",
+    "DSCJ_SECRET_SENTINEL",
+    "DSCJ_SECRET_KEYS",
+    "createToolsAgent",
+    "toolsAgent",
+    "_machineFpCache",
+    "_shareSourceId",
+    "CTL_PS",
+    "_ctlProc",
+    "DRIVER_MIRRORS",
+    "net",
+    "http",
+    "printAgentServer",
+    "printAgentTokenCache",
+    "PRINT_TOKEN_TTL_MS",
+    "printAgentTokenExpiresAt",
+    "_printAuthFails",
+    "dscjDevices",
+    "deviceConns",
+    "dgram",
+    "kdsCrypto",
+    "KDS_UDP_PORT",
+    "KDS_HTTP_PORT",
+    "kdsPosId",
+    "kdsStoreName",
+    "kdsHttpServer",
+    "kdsUdpSocket",
+    "kdsUdpTimer",
+    "kdsHttpRetryTimer",
+    "kdsUdpRetryTimer",
+    "kdsLanStopping",
+    "kdsLanStarted",
+    "kdsLastLogAt",
+    "kdsMem",
+    "kdsLoginFails",
+    "KDS_LOGIN_ITER",
+    "kdsChallenges",
+    "kdsSignNonces",
+    "kdsPinCache",
+    "kdsPinCacheKey",
+    "KDS_MEM_RANK",
+    "WAITER_RETURN_REASONS",
+    "mmDiscovered",
+    "mmUdpListen",
+    "mmSseClients"
+  ],
+  "dbSharedFunctions": 153,
+  "dbSharedVars": [
+    "db",
+    "lastBackup",
+    "recoveredFromCorrupt",
+    "recoveredFromBackup",
+    "corruptBlock",
+    "_bigRowCache",
+    "ENC_MAGIC",
+    "IDENTITY_FILES",
+    "IDENTITY_EXCLUDED",
+    "_pendingRestoreImages",
+    "_preMigrationBackup",
+    "NUMCHK",
+    "TABLE_DDL",
+    "INDEX_DDL",
+    "qMeta",
+    "qFields",
+    "qHashes",
+    "upField",
+    "delField",
+    "upMeta",
+    "qKv",
+    "upKv",
+    "upImg",
+    "_txDepth",
+    "_imgRejected",
+    "IMG_KEY_RE",
+    "BIG_FIELDS",
+    "BIG_LIMIT",
+    "BIG_CACHE",
+    "FIELD_ARRAY",
+    "FIELD_OBJECT",
+    "FIELD_OBJ_ELEMS",
+    "MM_SECRET_KEYS",
+    "_backupPromise",
+    "KDS_RANK",
+    "KDS_ITEM_STATUSES",
+    "KDS_ORDER_STATUSES",
+    "_lastPruneAt",
+    "_evSincePrune",
+    "KDS_UNREAD_CAP",
+    "KDS_UNREAD_MAX_AGE_DAYS",
+    "kds",
+    "MM_ALLOW",
+    "MM_HOST_ONLY",
+    "MM_BOSS_ONLY",
+    "MM_STORE_KEYS",
+    "MM_EXCLUDE",
+    "_pairCodePlain",
+    "_pairCodeExpiresAt",
+    "MM_TOKEN_TTL_MS",
+    "MM_PAIR_MAX_FAIL",
+    "MM_PAIR_LOCK_MS",
+    "MM_PAIR_DECAY_MS",
+    "mmR3",
+    "_raw"
+  ]
+}
