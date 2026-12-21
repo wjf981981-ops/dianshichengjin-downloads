@@ -1754,7 +1754,7 @@ function flushSaveDone(){var ok=false;try{ok=flushSave()}catch(e){}
  var hadIdb=!!window._pendingIdbSave;
  var p=window._pendingIdbSave||Promise.resolve(true);
  return p.then(function(){
-   return window.dscjIdb&&window.dscjIdb.flush?window.dscjIdb.flush():true})
+   return window.dscjIdb&&window.dscjIdb.flush?window.dscjIdb.flush(testMode?"pcpos_test_v1":"pcpos_v1"):true}) /* flush契约: 只等主key, 快照慢/失败不挡主数据确认 */
   .then(function(fl){return fl!==false&&!window._saveFailed&&!(hadIdb&&window._idbSaveFailed)})
   .catch(function(){return false})}
 if(_dbMigrated){setTimeout(function(){_forceSaveOnce=true;var _wasFallback=_dbFallback;
