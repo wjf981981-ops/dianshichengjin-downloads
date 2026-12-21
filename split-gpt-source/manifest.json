@@ -1,0 +1,262 @@
+{
+  "base": "split-deep2",
+  "loaderEntries": 146,
+  "deferIndex": 125,
+  "productsExtracted": [
+    {
+      "file": "modules/shared/03-topbar-search/part-03.js",
+      "out": "modules/products/from-shared-03-topbar-search-part-03.js",
+      "functions": [
+        "applyMenuPools"
+      ]
+    },
+    {
+      "file": "modules/tables/10-home-reserve-delivery/part-03.js",
+      "out": "modules/products/from-tables-10-home-reserve-delivery-part-03.js",
+      "functions": [
+        "bqDishTiming"
+      ]
+    },
+    {
+      "file": "modules/print/07-params-receipt/part-01.js",
+      "out": "modules/products/from-print-07-params-receipt-part-01.js",
+      "functions": [
+        "dishActivityOn",
+        "dishHasSpec",
+        "dishMarketState",
+        "dishPriceNow",
+        "mkDishBindGroup"
+      ]
+    },
+    {
+      "file": "modules/cashier/06-order-checkout/part-01.js",
+      "out": "modules/products/from-cashier-06-order-checkout-part-01.js",
+      "functions": [
+        "dishAlphaKbHtml",
+        "dishGrid",
+        "dishHwBest",
+        "dishHwCommit",
+        "dishHwDist",
+        "dishHwDraw",
+        "dishHwNorm",
+        "dishHwPts",
+        "dishImgHtml",
+        "dishImgMissingHtml",
+        "dishPyMatch",
+        "dishSearchUnitHtml",
+        "missingDishImages",
+        "missingDishImagesHtml"
+      ]
+    },
+    {
+      "file": "modules/staff/02-login-cloud-kds/part-03.js",
+      "out": "modules/products/from-staff-02-login-cloud-kds-part-03.js",
+      "functions": [
+        "dishById"
+      ]
+    },
+    {
+      "file": "modules/settings/17-store-miniapp-system/part-04.js",
+      "out": "modules/products/from-settings-17-store-miniapp-system-part-04.js",
+      "functions": [
+        "dishEditModal"
+      ]
+    },
+    {
+      "file": "modules/tables/04-biz-tables/part-03.js",
+      "out": "modules/products/from-tables-04-biz-tables-part-03.js",
+      "functions": [
+        "dishHoverCfg",
+        "dishHoverGradient"
+      ]
+    },
+    {
+      "file": "modules/shared/01-core-state/part-01.js",
+      "out": "modules/products/from-shared-01-core-state-part-01.js",
+      "functions": [
+        "dishPriceBad"
+      ]
+    },
+    {
+      "file": "modules/shared/26-format-nop/part-01.js",
+      "out": "modules/products/from-shared-26-format-nop-part-01.js",
+      "functions": [
+        "dishSimpleDeductOn",
+        "drinkBindDishes"
+      ]
+    },
+    {
+      "file": "modules/staff/18-group-staff/part-01.js",
+      "out": "modules/products/from-staff-18-group-staff-part-01.js",
+      "functions": [
+        "doGiftDish",
+        "doReturnDish"
+      ]
+    },
+    {
+      "file": "modules/cashier/21-actions-b/part-01.js",
+      "out": "modules/products/from-cashier-21-actions-b-part-01.js",
+      "functions": [
+        "handleDishAct"
+      ]
+    },
+    {
+      "file": "modules/cashier/23-actions-d/part-01.js",
+      "out": "modules/products/from-cashier-23-actions-d-part-01.js",
+      "functions": [
+        "handleOrderDishAct"
+      ]
+    },
+    {
+      "file": "modules/shared/19-actions-a/part-03.js",
+      "out": "modules/products/from-shared-19-actions-a-part-03.js",
+      "functions": [
+        "isSeedDish"
+      ]
+    },
+    {
+      "file": "modules/shared/03-topbar-search/part-02.js",
+      "out": "modules/products/from-shared-03-topbar-search-part-02.js",
+      "functions": [
+        "menuPoolEls",
+        "menuPoolItems",
+        "menuPoolKey"
+      ]
+    },
+    {
+      "file": "modules/members/13-members/part-01.js",
+      "out": "modules/products/from-members-13-members-part-01.js",
+      "functions": [
+        "mpDishPrice",
+        "mpgDishFilter"
+      ]
+    },
+    {
+      "file": "modules/inventory/14-stock/part-02.js",
+      "out": "modules/products/from-inventory-14-stock-part-02.js",
+      "functions": [
+        "refreshDishCosts"
+      ]
+    },
+    {
+      "file": "modules/finance/11-reports-data/part-01.js",
+      "out": "modules/products/from-finance-11-reports-data-part-01.js",
+      "functions": [
+        "repDishAgg"
+      ]
+    },
+    {
+      "file": "modules/cashier/06-order-checkout/part-02.js",
+      "out": "modules/products/from-cashier-06-order-checkout-part-02.js",
+      "functions": [
+        "tempDishModal"
+      ]
+    },
+    {
+      "file": "modules/shared/05-i18n/part-08.js",
+      "out": "modules/products/from-shared-05-i18n-part-08.js",
+      "functions": [
+        "transferDishModal"
+      ]
+    }
+  ],
+  "productsRemaining": [
+    {
+      "name": "bfAddDish",
+      "file": "modules/cashier/patch-08-patch-76056.js",
+      "reason": "补丁闭包内, 强抽改作用域"
+    },
+    {
+      "name": "bfAddDishes",
+      "file": "modules/cashier/patch-08-patch-76056.js",
+      "reason": "补丁闭包内, 强抽改作用域"
+    },
+    {
+      "name": "bkDishBatchBadge",
+      "file": "modules/cashier/patch-09-patch-77069.js",
+      "reason": "补丁闭包内, 强抽改作用域"
+    },
+    {
+      "name": "bkIsDrinkDish",
+      "file": "modules/cashier/patch-09-patch-77069.js",
+      "reason": "补丁闭包内, 强抽改作用域"
+    },
+    {
+      "name": "fc2OptDish",
+      "file": "modules/cashier/patch-04-patch-72205.js",
+      "reason": "补丁闭包内, 强抽改作用域"
+    },
+    {
+      "name": "rtFindDish",
+      "file": "modules/cashier/patch-07-patch-75075.js",
+      "reason": "补丁闭包内, 强抽改作用域"
+    }
+  ],
+  "multiMachine": [
+    "mm-sync-core.js",
+    "mm-sync-apply.js",
+    "mm-cross-member.js",
+    "mm-cross-inventory.js"
+  ],
+  "domainCounts": {
+    "shared": 71,
+    "fulfillment": 76,
+    "security": 9,
+    "funds": 27
+  },
+  "totalJs": 183,
+  "patches": 21,
+  "giantsOver400": 19,
+  "maxFiles": [
+    {
+      "rel": "renderer/modules/collaboration/patch-12-dscj-multi-machine.js",
+      "domain": "fulfillment",
+      "lines": 1148
+    },
+    {
+      "rel": "renderer/modules/cashier/patch-09-patch-77069.js",
+      "domain": "fulfillment",
+      "lines": 1116
+    },
+    {
+      "rel": "renderer/modules/cashier/patch-08-patch-76056.js",
+      "domain": "fulfillment",
+      "lines": 1012
+    },
+    {
+      "rel": "renderer/modules/cashier/patch-06-patch-74071.js",
+      "domain": "fulfillment",
+      "lines": 1003
+    },
+    {
+      "rel": "renderer/modules/cashier/patch-07-patch-75075.js",
+      "domain": "fulfillment",
+      "lines": 980
+    },
+    {
+      "rel": "renderer/modules/cashier/patch-04-patch-72205.js",
+      "domain": "fulfillment",
+      "lines": 938
+    },
+    {
+      "rel": "renderer/modules/cashier/patch-05-patch-73144.js",
+      "domain": "fulfillment",
+      "lines": 926
+    },
+    {
+      "rel": "renderer/modules/finance/11-reports-data/part-02.js",
+      "domain": "funds",
+      "lines": 858
+    },
+    {
+      "rel": "renderer/modules/finance/11-reports-data/part-06.js",
+      "domain": "funds",
+      "lines": 814
+    },
+    {
+      "rel": "renderer/modules/inventory/14-stock/part-06.js",
+      "domain": "fulfillment",
+      "lines": 810
+    }
+  ]
+}
