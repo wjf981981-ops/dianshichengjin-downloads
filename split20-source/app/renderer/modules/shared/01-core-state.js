@@ -1700,12 +1700,14 @@ function flushSave(){if(window._dscjWiped)return false;
     try{toast("本地数据库保存失败，已临时存浏览器存储，重启会自动取较新数据迁回、不会回退；请检查数据目录")}catch(_e){}
     return true}}
   if(window.dscjIdb){
-   window._pendingIdbSave=window.dscjIdb.put(key,{rev:S._rev,writer:_writerId,updatedAt:S._updatedAt,state:S})
+   var _ip=window.dscjIdb.put(key,{rev:S._rev,writer:_writerId,updatedAt:S._updatedAt,state:S})
     .then(function(){window._saveFailed=false;window._idbSaveFailed=false;_forceSaveOnce=false;
-      window._pendingIdbSave=null;
+      if(window._pendingIdbSave===_ip)window._pendingIdbSave=null;
       var b=document.getElementById("save-fail-banner");if(b)b.remove()})
-    .catch(function(){window._saveFailed=true;window._pendingIdbSave=null;
+    .catch(function(){window._saveFailed=true;
+      if(window._pendingIdbSave===_ip)window._pendingIdbSave=null;
       if(_forceOnce)_forceSaveOnce=true});
+   window._pendingIdbSave=_ip;
    try{if(payload&&payload.length<=3500000)localStorage.setItem(key,payload);
     else localStorage.setItem(key,JSON.stringify({__dscjIdbStub:1,rev:S._rev,writer:_writerId}))}catch(_e){
      try{localStorage.setItem(key,JSON.stringify({__dscjIdbStub:1,rev:S._rev,writer:_writerId}))}catch(_e2){}}
@@ -1748,7 +1750,7 @@ function flushSaveDone(){var ok=false;try{ok=flushSave()}catch(e){}
  var p=window._pendingIdbSave||Promise.resolve(true);
  return p.then(function(){
    return window.dscjIdb&&window.dscjIdb.flush?window.dscjIdb.flush():true})
-  .then(function(){return !window._saveFailed&&!(hadIdb&&window._idbSaveFailed)})
+  .then(function(fl){return fl!==false&&!window._saveFailed&&!(hadIdb&&window._idbSaveFailed)})
   .catch(function(){return false})}
 if(_dbMigrated){setTimeout(function(){_forceSaveOnce=true;var _wasFallback=_dbFallback;
  if(flushSave()){try{toast(_wasFallback?"已用较新的浏览器存储数据并迁回数据库，没有回退旧数据":"旧数据已迁移到本地数据库，之后自动每日备份")}catch(_e){}}},600)}
