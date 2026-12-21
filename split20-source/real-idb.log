@@ -1,0 +1,13 @@
+--- phase 1 (真实 Chromium IndexedDB, file origin) ---
+PASS 1 真IDB主数据落盘读回 :: res:true mark=main1
+PASS 2 真克隆错mm失败记账 :: rej:DataCloneError:Failed to execute 'put' on 'IDBObjectStore': function(){} could not be cloned. lastError(mm)=DataCloneError
+PASS 3 main成功不清mm错误 :: mm=DataCloneError main=null default=null
+PASS 4 flush(main)不受mm失败污染/flush()如实false :: flush(main)=true flush()=false
+PASS 5 主数据克隆错JSON降级落盘 :: res:true payloadOk=true
+PASS 6 特殊key真落盘不污染原型 :: res:true/res:true protoPayload=p
+PASS 7 flush/lastError非法key拒绝 :: rej:Error:idb flush: key must be a non-empty string | rej:Error:idb flush: key must be a non-empty string | idb lastError: key must be a non-empty string
+PASS 8 并发三key全落盘flush()=true,mm错误已清 :: res:true,res:true,res:true flush=true
+--- phase 2 (同 profile 重开浏览器) ---
+PASS P1 重开浏览器主数据还在 :: rev=3
+PASS P2 重开快照还在 :: rev=9
+PASS P3 重开特殊key还在 :: rev=1
