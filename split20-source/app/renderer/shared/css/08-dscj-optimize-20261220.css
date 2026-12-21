@@ -1,0 +1,13 @@
+/* 点食成金样式 08-dscj-optimize-20261220.css（原 index.html 4972 行 style#dscj-optimize-20261220，顺序即层叠顺序） */
+/* 首页磁贴收高去空白 */
+.module-grid{grid-auto-rows:minmax(88px,auto)!important}
+.module-card:not(.tile-l){min-height:88px!important;padding:20px 22px 18px!important}
+.module-card b{margin:10px 0 4px!important}
+.module-card .mic{width:44px!important;height:44px!important;border-radius:14px!important}
+body.touch .module-card:not(.tile-l){min-height:118px!important}
+/* 小助手缩小避让，不压内容 */
+#aiFab{padding:6px 14px 6px 8px!important;gap:6px!important}
+#aiFab svg.cat-body{width:48px!important;height:48px!important;flex:0 0 48px!important}
+/* 营销卡紧凑 */
+.promo-card{padding:14px!important}
+.promo-grid{gap:12px!important}
