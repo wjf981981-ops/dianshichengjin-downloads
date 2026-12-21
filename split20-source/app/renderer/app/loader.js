@@ -16,43 +16,81 @@
  function idbGet(k){return openDb().then(function(db){return new Promise(function(res,rej){
    var rq=db.transaction("kv","readonly").objectStore("kv").get(k);
    rq.onsuccess=function(){res(rq.result||null)};rq.onerror=function(){rej(rq.error)}})})}
- var dbInst=null,busy=false,pending=null,waiters=[],lastOk=true;
- function settleCur(cur,ok,e){if(ok)cur.res(true);else cur.rej(e);
+ var dbInst=null,busy=false,pendingByKey={},pendingOrder=[],waiters=[],seq=0,curBusy=null;
+ var outcomeBySeq={},latestSeqByKey={};
+ function settleCur(cur,ok,e){
+   outcomeBySeq[cur.seq]={k:cur.k,ok:ok};
+   (cur.merged||[]).forEach(function(m){outcomeBySeq[m.seq]={k:cur.k,ok:ok}});
+   /* _idbSaveFailed 只代表主数据保存: 快照等其它key失败不置位, 成功也不清除 */
+   if(cur.k===KEY)window._idbSaveFailed=!ok;
+   if(ok)cur.res(true);else cur.rej(e);
    (cur.merged||[]).forEach(function(m){if(ok)m.res(true);else m.rej(e)})}
  function doPut(db,k,v){return new Promise(function(res,rej){
    var tx=db.transaction("kv","readwrite");tx.objectStore("kv").put(v,k);
    tx.oncomplete=function(){lastErr=null;res(true)};
    tx.onerror=function(){lastErr=tx.error;rej(tx.error)};
    tx.onabort=function(){lastErr=tx.error;rej(tx.error||new Error("idb abort"))}})}
- function pump(){if(busy||!pending)return;busy=true;
-   var cur=pending;pending=null;
+ /* flush批次边界: flush 只结算调用时已排入(seq<=target)的保存,
+    后排保存的成败不掩盖/不污染本批次, 也不让flush等后排慢保存;
+    被合并者随承接它的保存结算(承接者seq>target也等) */
+ function itemCovers(item,target){
+   if(item.seq<=target)return true;
+   return (item.merged||[]).some(function(m){return m.seq<=target})}
+ function batchReady(target){
+   if(curBusy&&itemCovers(curBusy,target))return false;
+   for(var k in pendingByKey)if(itemCovers(pendingByKey[k],target))return false;
+   return true}
+ function batchOk(target){var latest={};
+   for(var s in outcomeBySeq){var n=+s;if(n>target)continue;var o=outcomeBySeq[s];
+     if(!latest[o.k]||n>latest[o.k].seq)latest[o.k]={seq:n,ok:o.ok}}
+   for(var k in latest)if(!latest[k].ok)return false;
+   return true}
+ function pruneOutcomes(){if(waiters.length)return;
+   for(var s in outcomeBySeq){var o=outcomeBySeq[s];
+     if(latestSeqByKey[o.k]!==+s)delete outcomeBySeq[s]}}
+ function checkWaiters(){
+   if(waiters.length){var rest=[];
+     waiters.forEach(function(w){
+       if(batchReady(w.target))w.res(batchOk(w.target));else rest.push(w)});
+     waiters=rest}
+   pruneOutcomes()}
+ function pump(){if(busy)return;
+   var k=null;
+   while(pendingOrder.length){k=pendingOrder.shift();if(pendingByKey[k])break;k=null}
+   if(!k){checkWaiters();return}
+   busy=true;var cur=pendingByKey[k];delete pendingByKey[k];curBusy=cur;
    /* 写入时以当前状态为准,rev同步更新,避免旧rev配新数据 */
    if(cur.v&&cur.v.state){cur.v.rev=cur.v.state._rev||cur.v.rev;
      cur.v.writer=cur.v.state._writer||cur.v.writer}
    var pr=dbInst?doPut(dbInst,cur.k,cur.v)
      :openDb().then(function(db){dbInst=db;return doPut(db,cur.k,cur.v)});
-   pr.then(function(){busy=false;lastOk=true;settleCur(cur,true);pump();checkWaiters()},
+   pr.then(function(){busy=false;curBusy=null;settleCur(cur,true);pump();checkWaiters()},
      function(e){
        /* 仅不可克隆时退回JSON字符串存; 配额/中止等真失败不重试假装 */
        var _clone=e&&(e.name==="DataCloneError"||/clone/i.test(e.message||""));
        if(_clone&&cur.v&&cur.v.state&&!cur.retried){cur.retried=true;
          try{cur.v={rev:cur.v.state._rev||cur.v.rev,writer:cur.v.state._writer||cur.v.writer,
            updatedAt:Date.now(),payload:JSON.stringify(cur.v.state)};
-           busy=false;
-           if(!pending)pending=cur;
-           else pending.merged=(pending.merged||[]).concat([{res:cur.res,rej:cur.rej}],cur.merged||[]);
-           pump();return}catch(_e){}}
-       busy=false;lastErr=e;lastOk=false;window._idbSaveFailed=true;
+           busy=false;curBusy=null;
+           var nx=pendingByKey[cur.k];
+           if(nx)nx.merged=(nx.merged||[]).concat(
+             [{res:cur.res,rej:cur.rej,seq:cur.seq}],cur.merged||[]);
+           else{pendingByKey[cur.k]=cur;pendingOrder.unshift(cur.k)}
+           pump();checkWaiters();return}catch(_e){}}
+       busy=false;curBusy=null;lastErr=e;
        settleCur(cur,false,e);pump();checkWaiters()})}
- function checkWaiters(){if(!busy&&!pending){var w=waiters;waiters=[];var ok=lastOk;
-   w.forEach(function(r){r(ok)})}}
  function idbPut(k,v){return new Promise(function(res,rej){
-   var item={k:k,v:v,res:res,rej:rej,merged:[]};
-   /* 被更新保存合并: 不提前报成功, 随新保存真落盘/真失败一起结算 */
-   if(pending)item.merged=(pending.merged||[]).concat([{res:pending.res,rej:pending.rej}]);
-   pending=item;pump()})}
+   var item={k:k,v:v,res:res,rej:rej,merged:[],seq:++seq};
+   latestSeqByKey[k]=item.seq;
+   /* pending按key: 只合并同key的旧保存, 不同key(main/快照)各自排队落盘, 不互相丢弃 */
+   var old=pendingByKey[k];
+   if(old)item.merged=(old.merged||[]).concat([{res:old.res,rej:old.rej,seq:old.seq}]);
+   else pendingOrder.push(k);
+   pendingByKey[k]=item;pump()})}
  function idbFlush(){return new Promise(function(res){
-   if(!busy&&!pending)return res(lastOk);waiters.push(res)})}
+   var target=seq;
+   if(batchReady(target))return res(batchOk(target));
+   waiters.push({target:target,res:res})})}
  window.dscjIdb={put:idbPut,get:idbGet,flush:idbFlush,
    lastError:function(){return lastErr}};
  var MODULES=["modules/shared/01-core-state.js", "modules/staff/02-login-cloud-kds.js", "modules/shared/03-topbar-search.js", "modules/tables/04-biz-tables.js", "modules/shared/05-i18n.js", "modules/cashier/06-order-checkout.js", "modules/print/07-params-receipt.js", "modules/cashier/08-fastfood-scan.js", "modules/finance/09-bills-license-brand.js", "modules/tables/10-home-reserve-delivery.js", "modules/finance/11-reports-data.js", "modules/marketing/12-marketing.js", "modules/members/13-members.js", "modules/inventory/14-stock.js", "modules/print/15-print-pay-tools.js", "modules/devices/16-devices-monitor.js", "modules/settings/17-store-miniapp-system.js", "modules/staff/18-group-staff.js", "modules/shared/19-actions-a.js", "modules/assistant/20-assistant-input.js", "modules/cashier/21-actions-b.js", "modules/cashier/22-actions-c.js", "modules/cashier/23-actions-d.js", "modules/collaboration/24-comm-supply.js", "modules/staff/25-supply-security.js", "modules/shared/26-format-nop.js", "modules/members/patch-01-patch-71733.js", "modules/finance/patch-02-patch-71769.js", "modules/finance/patch-03-patch-72076.js", "modules/cashier/patch-04-patch-72205.js", "modules/cashier/patch-05-patch-73144.js", "modules/cashier/patch-06-patch-74071.js", "modules/cashier/patch-07-patch-75075.js", "modules/cashier/patch-08-patch-76056.js", "modules/cashier/patch-09-patch-77069.js", "modules/shared/patch-10-dscj-scroll-isolation-js.js", "modules/shared/patch-11-dscj-top-settings-js.js", "modules/collaboration/patch-12-dscj-multi-machine.js", "modules/shared/patch-13-dscj-gap-scroll-js.js", "modules/shared/patch-14-dscj-table-hscroll-js.js", "modules/shared/patch-15-dscj-small-screen-js.js", "modules/shared/patch-16-dscj-small-screen-sweep-js.js", "modules/cashier/patch-17-dscj-cart-sel-js.js", "modules/cashier/patch-18-dscj-cart-rail-drag-js.js", "modules/members/patch-19-patch-80222.js", "modules/cashier/patch-20-dscj-checkout-dish-dialog-js.js", "modules/payment/patch-21-dscj-checkout-mempay-js.js"];
