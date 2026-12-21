@@ -1643,6 +1643,7 @@ function _mergeOnConflict(latest,latestRev){
   try{render()}catch(e){}
   return true}catch(e){return false}}
 function flushSave(){if(window._dscjWiped)return false;
+ window._saveGen=(window._saveGen||0)+1; /* 保存代次: 旧异步结果不清新标记 */
  var key=testMode?"pcpos_test_v1":"pcpos_v1",rkey=key+"_rev";
  var _forceOnce=_forceSaveOnce;
  /* 105/99/104: 落库前剥 KDS PIN 明文 + 包裹旧密码哈希, 明文/弱哈希不进存储 */
@@ -1700,13 +1701,17 @@ function flushSave(){if(window._dscjWiped)return false;
     try{toast("本地数据库保存失败，已临时存浏览器存储，重启会自动取较新数据迁回、不会回退；请检查数据目录")}catch(_e){}
     return true}}
   if(window.dscjIdb){
+   var _gen=window._saveGen||0;
    var _ip=window.dscjIdb.put(key,{rev:S._rev,writer:_writerId,updatedAt:S._updatedAt,state:S})
-    .then(function(){window._saveFailed=false;window._idbSaveFailed=false;_forceSaveOnce=false;
-      if(window._pendingIdbSave===_ip)window._pendingIdbSave=null;
-      var b=document.getElementById("save-fail-banner");if(b)b.remove()})
-    .catch(function(){window._saveFailed=true;
-      if(window._pendingIdbSave===_ip)window._pendingIdbSave=null;
-      if(_forceOnce)_forceSaveOnce=true});
+    .then(function(){
+      /* 旧保存成功不得清掉新一轮保存的失败标记/横幅(代次守卫) */
+      if(_gen===(window._saveGen||0)){window._saveFailed=false;window._idbSaveFailed=false;_forceSaveOnce=false;
+        var b=document.getElementById("save-fail-banner");if(b)b.remove()}
+      if(window._pendingIdbSave===_ip)window._pendingIdbSave=null})
+    .catch(function(){
+      if(_gen===(window._saveGen||0)){window._saveFailed=true;
+        if(_forceOnce)_forceSaveOnce=true}
+      if(window._pendingIdbSave===_ip)window._pendingIdbSave=null});
    window._pendingIdbSave=_ip;
    try{if(payload&&payload.length<=3500000)localStorage.setItem(key,payload);
     else localStorage.setItem(key,JSON.stringify({__dscjIdbStub:1,rev:S._rev,writer:_writerId}))}catch(_e){
