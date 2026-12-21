@@ -1,0 +1,11 @@
+/* 点食成金样式 09-dscj-table-full-expand.css（原 index.html 4986 行 style#dscj-table-full-expand，顺序即层叠顺序） */
+/* 表格完整展开（老公2026-12-20）：内容不在表格里滚动，整表展开、滚动整个页面/主区；横向滚动保留 */
+.rep-wrap,.rep-big{max-height:none!important;min-height:0!important;overflow-x:auto!important;overflow-y:hidden!important}
+[id^="repSec-"]:not(#repSec-finance){height:auto!important;min-height:0!important;overflow:visible!important}
+.finance-full>#repSec-finance{min-height:0!important}
+.finance-full>#repSec-finance .rep-wrap{flex:none!important}
+#view [id^="repSec-"] .mod-layout{height:auto!important;min-height:0!important;overflow:visible!important;align-items:start!important}
+#view [id^="repSec-"] .mod-main{height:auto!important;max-height:none!important;overflow:visible!important}
+[id^="repSec-"] .rep-table,.finance-full>#repSec-finance .rep-table{height:auto!important}
+#view table tr.rep-total td,#repSec-stock .rep-table .rep-total td{position:static!important}
+.mem-scroll,.cx-scroll{max-height:none!important;overflow-x:auto!important;overflow-y:hidden!important}

@@ -1,0 +1,15 @@
+/* 点食成金样式 34-dscj-remove-x-20261221.css（原 index.html 80202 行 style#dscj-remove-x-20261221，顺序即层叠顺序） */
+/* 去圆X后结账整体上移贴顶（老公2026-12-21） */
+#mask:has(.co-modal){align-items:flex-start;padding-top:6px}
+.modal.co-modal{height:calc((100dvh - 12px)/var(--font-scale,1));max-height:calc((100dvh - 12px)/var(--font-scale,1));padding-top:12px}
+/* 结账整体滚动不分栏滚,取消/确认收款固定底部不动（老公2026-12-21） */
+.modal.co-modal{display:flex;flex-direction:column;overflow:hidden}
+.modal.co-modal .co-layout{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;align-items:start;padding-right:4px}
+.modal.co-modal .co-col{overflow:visible;height:auto}
+.modal.co-modal .co-foot{flex:none;display:flex;gap:10px;justify-content:flex-end;align-items:stretch;margin-top:12px;padding:0;position:static;background:transparent}
+.modal.co-modal .co-foot .btn{min-height:64px}
+.modal.co-modal .co-foot #co-confirm-btn{flex:0 1 520px;font-size:21px;font-weight:850}
+/* 抹零方式一行排:标签+下拉同行不换行（老公2026-12-21） */
+.modal.co-modal label.f:has(#co-round-mode){display:flex;align-items:center;gap:8px;flex:1 1 230px;margin:0}
+.modal.co-modal label.f:has(#co-round-mode)>span{margin:0;white-space:nowrap}
+.modal.co-modal #co-round-mode{flex:1;min-width:0}
