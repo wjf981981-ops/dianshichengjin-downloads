@@ -1,0 +1,38 @@
+# passHash probe rerun
+# started=2026-12-22 21:17:05 CST
+# command=node probe2.cjs (fixed copy of gemini-fix/probe2.cjs)
+# boundary=headless node, isolated temp DB synthetic 100k+100k, formal source read-only, NOT real-device
+5c6fa559791ac5b597759d02684411acd480605184d9010547e7d62802c6855b  /home/hatch/workspace/.dscj-build/app/main.js
+4b8bb17fec0d42822a652962cd4ddb3d6305f01b26f8041958b9f90ad54d30f4  /home/hatch/workspace/.dscj-build/app/db.js
+--- stdout+stderr ---
+PASS db open 
+PASS full save 100k+100k 
+ full ms 8099 rev 1
+ inc tables ms 57
+PASS inc save 1 
+ inc tables ms 29
+PASS inc save 2 
+ inc tables ms 26
+PASS inc save 3 
+ inc bills(100k) ms 800
+PASS inc bills 
+PASS load tables persisted [{"id":"t1","name":"A4"}]
+PASS load bills truncated cache {"truncated":true,"totals":{"members":100000,"bills":100000,"memberLedger":0},"archiveBills":0,"archiveLedger":0,"cached":{"members":2000,"bills":20000,"memberLedger":0}}
+PASS bigStats {"ok":true,"members":100000,"memberBalance":10000000,"memberPoints":1000000,"bills":100000,"ledger":0,"archiveBills":0,"archiveLedger":0,"archiveCutoff":0}
+PASS inc conflict CAS {"ok":false,"conflict":true,"rev":5,"error":"save_conflict: 数据已被其他窗口更新(rev 5)，已拒绝覆盖，请刷新后重试"}
+ backup ms 2745
+PASS backup ok 
+PASS backup encrypted header "DSCJENC1"
+PASS backup no plaintext secret 
+PASS key file exists 
+PASS restore encrypted 
+PASS restored tables A4 [{"id":"t1","name":"A4"}]
+PASS tampered backup rejected "backup_checksum_mismatch:点石成金备份-2026-12-22-131715-739.db"
+PASS first-load pay secret redacted 
+PASS first-load wx secret redacted 
+PASS first-load ai key redacted 
+PASS first-load passHash redacted 
+PASS staff passHash redacted 
+
+22 pass / 0 fail
+--- exit_code=0 ---
