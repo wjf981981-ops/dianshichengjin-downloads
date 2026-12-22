@@ -1,0 +1,59 @@
+name: equiv-renderer-e130c5e-independent-rerun
+on:
+  push:
+    branches:
+      - audit/equiv-renderer-e130c5e-rerun
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      TARGET_SHA: e130c5ee97379d9c06a11d13cf71874828835609
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e130c5ee97379d9c06a11d13cf71874828835609
+          persist-credentials: false
+      - name: assert fixed SHA
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$TARGET_SHA"
+          git rev-parse HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: build split editions from gate baseline
+        working-directory: split-gpt-source/gpt-fix-gate-evidence
+        run: |
+          set -euo pipefail
+          mkdir -p ../integration-prep-evidence/rerun-logs
+          node build.cjs 2>&1 | tee ../integration-prep-evidence/rerun-logs/build.log
+      - name: verify evidence hashes and run database equivalence probe
+        working-directory: split-gpt-source/integration-prep-evidence
+        run: |
+          set -euo pipefail
+          python3 verify-hashes.py . 2>&1 | tee rerun-logs/hash-verify.log
+          node probes/probe-equiv.cjs 2>&1 | tee rerun-logs/probe-equiv.log
+          grep -q "EQUIV PASS" rerun-logs/probe-equiv.log
+      - name: install playwright-core and chromium
+        working-directory: split-gpt-source/integration-prep-evidence
+        run: |
+          set -euo pipefail
+          npm install --no-save playwright-core@1.66.1
+          npx --yes playwright-core@1.66.1 install --with-deps chromium
+      - name: run renderer chromium probe
+        working-directory: split-gpt-source/integration-prep-evidence
+        env:
+          SHOTS_DIR: rerun-shots
+        run: |
+          set -euo pipefail
+          node probes/probe-renderer.cjs 2>&1 | tee rerun-logs/probe-renderer.log
+          grep -q "TOTAL pass=21 fail=0" rerun-logs/probe-renderer.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: equiv-renderer-e130c5e-rerun-evidence
+          path: |
+            split-gpt-source/integration-prep-evidence/rerun-logs
+            split-gpt-source/integration-prep-evidence/rerun-shots
+          if-no-files-found: warn
