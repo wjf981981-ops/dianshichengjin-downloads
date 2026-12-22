@@ -1,0 +1,24 @@
+--- backup-pre/split-pay-tools.js	2026-12-22 15:28:13.091888067 +0000
++++ /home/hatch/workspace/proactivity/gpt-fix-gate/app/main/ipc/pay-tools.js	2026-12-22 15:28:19.012709159 +0000
+@@ -244,6 +244,7 @@
+   return { ok: true, verified };
+ });
+ __fsL101589.ipcMain.handle('dscj-pay-config-status', async () => {
++  if (!(__fsL101589.ctx.ipcProofOk && __fsL101589.ctx.ipcProofOk())) return { ok: false, error: 'ipc_not_allowed' }; // V06-491: 配置状态不向未验真会话披露
+   const cfg = __fsL101589.paySecretFromDb();
+   return { ok: true, configured: !!cfg, enabled: !!(cfg && cfg.enabled),
+     signType: cfg ? cfg.signType : '', hasSecret: !!cfg };
+--- backup-pre/split-schema-open.js	2026-12-22 15:28:13.094717194 +0000
++++ /home/hatch/workspace/proactivity/gpt-fix-gate/app/database/schema/schema-open.js	2026-12-22 15:28:19.027814888 +0000
+@@ -16,6 +16,11 @@
+ L.chk=(L.__up.ctx.db.pragma('quick_check', { simple: true }));
+ try { L.__up.ctx.db.pragma('mmap_size = 0'); } catch (e) {}
+ if (L.chk !== 'ok') throw new Error('integrity:' + L.chk);
++{ // V06-555: 降级先报 schema_too_new, 不许被迁移前备份校验失败掩盖
++  let _sv0 = 0;
++  try { const r0 = L.__up.ctx.db.prepare("SELECT v FROM meta WHERE k='schema_version'").get(); _sv0 = r0 ? (+r0.v || 0) : 0; } catch (e) {}
++  if (_sv0 > L.__up.SCHEMA_VERSION) throw new Error('schema_too_new: 数据库版本 ' + _sv0 + ' 高于本程序支持的 ' + L.__up.SCHEMA_VERSION + '，请升级软件后再打开，不要用旧版营业');
++}
+ L.__up.preMigrationBackupIfNeeded();
+ for (L._t of Object.keys(L.__up.ctx.TABLE_DDL)) L.__up.ctx.db.exec(L.__up.ctx.TABLE_DDL[L._t]);
+ try {

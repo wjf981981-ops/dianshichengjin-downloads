@@ -1,0 +1,42 @@
+name: stage0-next-independent-rerun
+# Prepared for GPT to install at repo root .github/workflows/ on an audit
+# branch (maintainer integration cannot write workflows). NOT YET RUN:
+# no Run URL/ID/Artifact exists for this package. Fail-closed: any step
+# failure fails the job; logs uploaded as artifact.
+# Note: probes/probe-ipc.cjs needs a clone assembled as
+# <clone>/split-gpt-source/app = dist luxury build of split-gpt-source/app
+# (build tooling lives in the gate evidence package); the helper behavior
+# test runs standalone against the checked-out product source via DSCJ_APP.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: fixed SHA to verify
+        required: true
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: evidence hashes + helper behavior tests
+        working-directory: split-gpt-source/stage0-next-evidence
+        run: |
+          set -euo pipefail
+          mkdir -p rerun-logs
+          python3 verify-hashes.py . | tee rerun-logs/hash-verify.log
+          DSCJ_APP="$GITHUB_WORKSPACE/split-gpt-source/app" \
+            node probes/ast-helpers-behavior.cjs | tee rerun-logs/ast-helpers.log
+          grep -E "V06-(491|492|494|495|496|555) \[PASS\]" logs/ipc-v06.log \
+            | tee rerun-logs/v06-negatives.log
+          test "$(grep -cE 'V06-(491|492|494|495|496|555) \[PASS\]' logs/ipc-v06.log)" = "6"
+          grep -E "^TALLY" logs/ipc-v06.log | tee rerun-logs/tally.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage0-next-rerun-logs
+          path: split-gpt-source/stage0-next-evidence/rerun-logs

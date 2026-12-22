@@ -1,0 +1,39 @@
+PASS normPath backslash+case
+PASS normPath null/empty
+PASS hotPath ok
+PASS hotPath nested dir rejected
+PASS hotPath suffix rejected
+PASS hotPath other root rejected
+PASS sender app index.html
+PASS sender renderer/index.html
+PASS sender INDEX.HTML uppercase
+PASS sender other page rejected
+PASS sender suffix trick rejected
+PASS sender prefix-dir trick rejected
+PASS sender remote rejected
+PASS sender subframe rejected
+PASS sender missing frame rejected
+PASS sender unknown window rejected
+PASS sender hot-update ok
+PASS sender null event rejected
+PASS firstSetup short pw rejected
+PASS firstSetup first entry prompts
+PASS firstSetup mismatch clears
+PASS firstSetup match sets hash
+PASS sentinel no bridge fails closed
+PASS sentinel ok stores token+remember+finish
+PASS sentinel ok no-remember forgets
+PASS sentinel bad pw counts fail
+PASS sentinel bridge error fails
+PASS strip no kick unchanged
+PASS strip kick removed
+PASS strip double kick
+PASS strip truncated kick kept
+PASS strip non-kick ESC kept
+PASS rawSpool OK resolves true + temp cleaned
+PASS rawSpool invokes powershell -File
+PASS rawSpool escapes single quotes
+PASS rawSpool non-OK rejects
+PASS rawSpool timeout rejects
+PASS rawSpool write failure rejects
+TOTAL pass=38 fail=0

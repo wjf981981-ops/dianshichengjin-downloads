@@ -1,0 +1,9 @@
+EXCEPTION-OK renderer/shared/00-qrcode.js bytes=20052 sha256=92fe6d8683873454d6f3c02021e764603349555459fd0bc8df4b472c1b08e113 license=MIT
+files=331 parse_failures=0 functions=25224 by_kind={"FunctionDeclaration":12400,"ArrowFunctionExpression":940,"FunctionExpression":11884}
+AST over_limit(subtree cx)=6 over_limit_own=3
+old checker functions=23961 over_limit=7 verdicts={"false-positive":2,"third-party":5}
+csv=/home/hatch/workspace/proactivity/stage0-next/logs/functions.csv sha256=185d79ce6969bbb08030eedc549e0fd80ca0e8e9505d93e4cc108e519f8d39fa
+GATE PASS
+csv=/home/hatch/workspace/proactivity/stage0-next/logs/functions.csv sha256=185d79ce6969bbb08030eedc549e0fd80ca0e8e9505d93e4cc108e519f8d39fa
+summary=/home/hatch/workspace/proactivity/stage0-next/logs/ast-summary.json
+GATE PASS
