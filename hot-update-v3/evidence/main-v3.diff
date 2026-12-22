@@ -1,0 +1,95 @@
+--- /home/hatch/workspace/.dscj-build/app/main.js.bak-pre-hot-v3	2026-12-22 00:53:33.932581523 +0000
++++ /home/hatch/workspace/.dscj-build/app/main.js	2026-12-22 00:53:57.111806141 +0000
+@@ -826,6 +826,8 @@
+ /* 热更新(界面文件直跳, 不走增量链): 经典版 velopack 被禁=null 时热更新一并禁用, 不串升豪华界面 */
+ let hot = null, hotState = null, pendingHot = null, hotFailedVersion = '';
+ try { hot = require('./hot-update.js'); } catch (e) { hot = null; }
++let setupFb = null;
++try { setupFb = require('./setup-fallback.js'); } catch (e) { setupFb = null; }
+ function hotRoot(){ try { return path.join(app.getPath('userData'), 'hot-update'); } catch(e){ return null; } }
+ function baseVersion(){
+   try { const um = getUpdateManager(); if (um) return um.getCurrentVersion(); } catch (e) {}
+@@ -918,6 +920,7 @@
+       const vers = (data.Assets || []).map(a => a.Version).sort(cmpVer);
+       const latest = vers[vers.length - 1] || cur;
+       const deltas = new Set((data.Assets || []).filter(a => a.Type === 'Delta').map(a => a.Version));
++      const assetFile = {}; for (const a of (data.Assets || [])) assetFile[a.Version + ':' + a.Type] = a.FileName;
+       // 增量链: 当前版之后每一版都必须有Delta, 缺一版(如作废的1.0.73)链就断
+       let chainOk = true;
+       // 按补丁号逐个查: 清单里缺版(如作废1.0.73)不在vers里, 只查vers会漏检
+@@ -926,7 +929,16 @@
+       if (cp[0] === lp[0] && cp[1] === lp[1]) {
+         for (let n = cp[2] + 1; n <= lp[2]; n++) if (!deltas.has(cp[0] + '.' + cp[1] + '.' + n)) chainOk = false;
+       } else if (cmpVer(latest, cur) > 0) chainOk = false;
+-      if (!best || cmpVer(latest, best.latest) > 0) best = { url, latest, chainOk };
++      /* 镜像可下载校验: 清单在不算数, 目标资产真能下才选这个镜像; 资产缺失(如全量nupkg双镜像404)标记断链走热/全量兜底 */
++      let assetOk = true;
++      if (cmpVer(latest, cur) > 0 && setupFb) {
++        const need = assetFile[latest + ':' + (chainOk ? 'Delta' : 'Full')];
++        assetOk = need ? await setupFb.probeAsset(url + need) : false;
++        if (!assetOk) chainOk = false;
++      }
++      const cand = { url, latest, chainOk, assetOk };
++      if (!best || cmpVer(latest, best.latest) > 0
++        || (cmpVer(latest, best.latest) === 0 && cand.assetOk && !best.assetOk)) best = cand;
+     } catch (e) { lastErr = e; }
+   }
+   if (!best && hot && velopack) {
+@@ -1156,7 +1168,30 @@
+   await autoUpdateCycle(win);
+   return true;
+ }
+-function fullFallback(send, message) {
++async function fullFallback(send, message, win) {
++  /* 全量兜底真闭环: 先应用内分片下载Setup(逐片+整包sha256校验, 断点恢复), 校验过才打开安装包;
++     setup.json未部署/下载失败才落回下载页。经典版(velopack=null)不自动下豪华Setup, 只开下载页。 */
++  if (setupFb && velopack && win) {
++    try {
++      if (!(await saveDataBeforeUpgrade(win))) {
++        const m = '数据保存失败，已取消本次升级';
++        send({ state:'error', message:m });
++        return { ok:false, message:m };
++      }
++      const found = await setupFb.fetchSetupManifest(UPDATE_URLS.map(u => u + 'setup.json'));
++      if (found && cmpVer(found.manifest.version, currentVersion()) > 0) {
++        send({ state:'downloading', percent:0, latest:found.manifest.version, message:'正在下载新版安装包…' });
++        const dest = path.join(app.getPath('userData'), 'setup-download');
++        const r = await setupFb.downloadSetup(found.manifest, dest, null,
++          (perc) => send({ state:'downloading', percent:perc, message:'正在下载新版安装包…' }));
++        if (r.ok) {
++          send({ state:'restarting', percent:100, message:'安装包已下载并校验完成，正在打开安装…' });
++          const err = await shell.openPath(r.path);
++          if (!err) return { ok:true, setup:true, version:r.version, path:r.path };
++        }
++      }
++    } catch (e) { /* 落回下载页 */ }
++  }
+   const m = message || '在线升级没成功，已打开下载页，请下载新版安装包覆盖安装（数据保留）';
+   try { shell.openExternal(DOWNLOAD_PAGE); } catch (e) {}
+   send({ state:'error', message:m });
+@@ -1202,20 +1237,20 @@
+       if (r.error) { send({ state:'error', message:r.error }); return { ok:false, message:r.error }; }
+       if (!r.hasUpdate) { const m = '已是最新版 v' + r.current;
+         send({ state:'latest', current:r.current, message:m }); return { ok:false, latest:true, message:m }; }
+-      if (r.needsFull) return fullFallback(send, '当前版本太旧，在线增量升级升不了，已打开下载页，请下载新版安装包覆盖安装（数据保留）');
++      if (r.needsFull) return await fullFallback(send, '当前版本太旧，在线增量升级升不了，已打开下载页，请下载新版安装包覆盖安装（数据保留）', win);
+     }
+     const um = getUpdateManager();
+-    if (!um || !pendingUpdate) return fullFallback(send, !um
++    if (!um || !pendingUpdate) return await fullFallback(send, !um
+       ? '当前是便携/未安装版，不能在线升级，已打开下载页，请下载新版安装包覆盖安装（数据保留）'
+-      : '在线升级没拿到更新包，已打开下载页，请下载新版安装包覆盖安装（数据保留）');
++      : '在线升级没拿到更新包，已打开下载页，请下载新版安装包覆盖安装（数据保留）', win);
+     // 手动升级直接升: 商家点了才下载, 先保存数据再重启
+     if (!(await downloadPending(win))) {
+-      return fullFallback(send, '增量下载失败（' + (lastDownloadError || '网络异常') + '），已打开下载页，请下载新版安装包覆盖安装（数据保留）');
++      return await fullFallback(send, '增量下载失败（' + (lastDownloadError || '网络异常') + '），已打开下载页，请下载新版安装包覆盖安装（数据保留）', win);
+     }
+     if (!(await restartApplyUpdate(win))) {
+       if (applyingUpdate) return { ok:false, message:'升级已在进行' };
+       if (lastRestartError === 'save') return { ok:false, message:'数据保存失败，已取消本次升级' };
+-      return fullFallback(send, '增量安装失败（' + (lastRestartError || '未知') + '），已打开下载页，请下载新版安装包覆盖安装（数据保留）');
++      return await fullFallback(send, '增量安装失败（' + (lastRestartError || '未知') + '），已打开下载页，请下载新版安装包覆盖安装（数据保留）', win);
+     }
+     return { ok:true };
+   } catch(e) {

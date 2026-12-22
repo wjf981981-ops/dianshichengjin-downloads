@@ -1,0 +1,28 @@
+PASS probeAsset活资产true
+PASS probeAsset404false
+PASS probeAsset死镜像false
+PASS 死镜像切活查到setup清单
+PASS 清单双404返回null落下载页
+PASS 坏片切好镜像下载合并成功
+PASS 整包sha256与清单一致
+PASS 整包已校验直接恢复不重下
+PASS 坏片只重下坏片恢复成功
+PASS 全坏镜像失败不交付整包
+PASS 恢复后重试成功
+PASS 整包哈希不符删包不交付
+PASS 穿越文件名拒
+PASS 非exe拒
+PASS 分片和不符拒
+PASS http外网地址拒
+PASS 坏分片哈希拒
+PASS 重复分片拒
+PASS 超大整包拒
+PASS 并发下载只一个成功
+PASS main:检查探镜像资产可下载
+PASS main:资产缺失标记断链
+PASS main:全量兜底先分片校验下载
+PASS main:setup防降级
+PASS main:经典版不下豪华Setup
+PASS main:兜底失败落下载页
+
+26 pass / 0 fail

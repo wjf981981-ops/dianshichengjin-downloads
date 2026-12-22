@@ -1,0 +1,33 @@
+PASS 死镜像切活+1.0.91
+PASS 下载切换+落盘复验
+PASS 启动加载热版
+PASS 标记好重复启动
+PASS minBase拒
+PASS 已最新不重复
+PASS 超大清单响应拒
+PASS 篡改包拒无标记
+PASS 坏镜像后切好镜像成功
+PASS 白名单外拒
+PASS 穿越包名拒
+PASS 非gz包名拒
+PASS 降级拒
+PASS 超大拒
+PASS 坏哈希拒
+PASS 重复文件拒
+PASS download内复验降级清单拒
+PASS 并发下载只一个成功
+PASS 升92
+PASS 未确认好第2次启动回滚91
+PASS 当前版篡改回滚上一版91
+PASS 两版都坏回内置无标记
+PASS rollback上一版坏清标记
+PASS 符号链接文件拒
+PASS main:热失败记版不再重选
+PASS main:先保存再切换热版
+PASS main:增量下载失败全量兜底
+PASS main:增量安装失败全量兜底
+PASS main:needsFull全量兜底
+PASS main:手动规矩空闲不自动
+PASS main:不连升自动续跑
+
+31 pass / 0 fail

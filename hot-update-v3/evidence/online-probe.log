@@ -1,0 +1,15 @@
+200 firstChunk=624 len=16305 https://dianshichengjin-downloads.pages.dev/updates/pc/releases.win.json
+200 firstChunk=652 len=2350535 https://dianshichengjin-downloads.pages.dev/updates/pc/DianshichengjinPC-1.0.89-delta.nupkg
+404 firstChunk=71 len=- https://dianshichengjin-downloads.pages.dev/updates/pc/DianshichengjinPC-1.0.89-full.nupkg
+404 firstChunk=71 len=- https://dianshichengjin-downloads.pages.dev/updates/pc/hot/hot.json
+404 firstChunk=71 len=- https://dianshichengjin-downloads.pages.dev/updates/pc/hot/index-1.0.91.html.gz
+404 firstChunk=71 len=- https://dianshichengjin-downloads.pages.dev/updates/pc/setup.json
+200 firstChunk=7157 len=- https://gitee.com/wang-jianming981/diancan-updates/raw/master/updates/pc/releases.win.json
+200 firstChunk=7158 len=- https://gitee.com/wang-jianming981/diancan-updates/raw/master/updates/pc/DianshichengjinPC-1.0.89-delta.nupkg
+404 firstChunk=47 len=47 https://gitee.com/wang-jianming981/diancan-updates/raw/master/updates/pc/DianshichengjinPC-1.0.89-full.nupkg
+404 firstChunk=47 len=47 https://gitee.com/wang-jianming981/diancan-updates/raw/master/updates/pc/hot/hot.json
+404 firstChunk=47 len=47 https://gitee.com/wang-jianming981/diancan-updates/raw/master/updates/pc/hot/index-1.0.91.html.gz
+404 firstChunk=47 len=47 https://gitee.com/wang-jianming981/diancan-updates/raw/master/updates/pc/setup.json
+200 firstChunk=649 https://dianshichengjin-downloads.pages.dev/
+200 firstChunk=286 https://cdn.jsdelivr.net/gh/wjf981981-ops/dianshichengjin-downloads@main/pc/DianshichengjinPC-1.0.89-Setup.exe.part000
+200 firstChunk=287 https://cdn.jsdelivr.net/gh/wjf981981-ops/dianshichengjin-downloads@main/pc/DianshichengjinPC-1.0.89-Setup.exe.part017
