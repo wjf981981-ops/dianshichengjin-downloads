@@ -1,0 +1,43 @@
+PASS R01 PREPARED+清单+摘要+备份
+PASS R02 升级前崩溃回稳定版
+PASS R03 半成品第3启ROLLBACK
+PASS R04 恢复并删新版独有文件
+PASS R05 回滚完整集合复验COMMITTED
+PASS R06 迁移崩溃达阈值回滚
+PASS R07 回滚中崩溃续回滚幂等
+PASS R08 续回滚完成
+PASS R09 VERIFIED未提交lastGood旧
+PASS R10 健康后COMMITTED+新清单一致
+PASS G1a 无清单recordPending抛错
+PASS G1b 空清单抛错
+PASS G1c 清单文件缺失抛错
+PASS G1d 有清单无备份目录抛错
+PASS G1e 备份与清单不符抛错
+PASS G1f 阻止后无pending残留
+PASS G2a 额外文件算不一致
+PASS G2b allowExtra显式放宽仍查哈希
+PASS G2c 独有文件残留不报回滚成功
+PASS G2d 清掉残留后可完成
+PASS G2e 清单被改摘要不符判损坏
+PASS G3a PREPARED直达COMMITTED拒绝
+PASS G3b PREPARED直达VERIFIED拒绝
+PASS G3c PREPARED markGood拒绝
+PASS G3d 无清单markGood拒绝
+PASS G3e 拒绝后lastGood未脱节
+PASS G3f markGood错版本拒绝
+PASS G3g MIGRATING带清单可提交
+PASS G4-1 stable非法 fail-closed
+PASS G4-2 pending非法 fail-closed
+PASS G4-3 failed含非法 fail-closed
+PASS G4-4 lastGood与清单不一致 fail-closed
+PASS G4-5 未知字段 fail-closed
+PASS G4-6 阶段pending不一致 fail-closed
+PASS G4-7 旧格式failed非法 fail-closed
+PASS G4-8 合法旧格式仍兼容
+PASS G5a rbRecordPending传stableEntries
+PASS G5b rbMarkGood带entries
+PASS G5c 三路升级检查返回值
+PASS G5d 无裸调用残留
+PASS G5e 清单含核心文件
+
+V09-U04-FIX 41 PASS / 0 FAIL

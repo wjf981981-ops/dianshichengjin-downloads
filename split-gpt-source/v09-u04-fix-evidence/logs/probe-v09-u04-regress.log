@@ -1,0 +1,27 @@
+PASS U04-01 PREPARED+stable清单
+PASS U04-02 升级前崩溃回稳定版
+PASS U04-03 稳定文件未动
+PASS U04-04 半成品第1启watch
+PASS U04-05 半成品第2启watch
+PASS U04-06 第3启进ROLLBACK
+PASS U04-07 失败版拉黑
+PASS U04-08 恢复稳定文件
+PASS U04-09 回滚复验COMMITTED
+PASS U04-10 回滚后重启ok
+PASS U04-11 迁移崩溃计数
+PASS U04-12 崩溃达阈值回滚
+PASS U04-13 VERIFIED未提交
+PASS U04-14 健康后COMMITTED+新清单
+PASS U04-15 进回滚
+PASS U04-16 回滚中崩溃续回滚
+PASS U04-17 回滚幂等
+PASS U04-18 续回滚完成
+PASS U04-19 复验不符fail-closed
+PASS U04-20 备份损坏拒绝恢复
+PASS U04-21 目标未被半恢复
+PASS U04-22 状态损坏fail-closed
+PASS U04-23 损坏状态未被覆盖
+PASS U04-24 非法跳转拒绝
+PASS U04-25 旧状态兼容watch
+
+V09-U04 25 PASS / 0 FAIL
