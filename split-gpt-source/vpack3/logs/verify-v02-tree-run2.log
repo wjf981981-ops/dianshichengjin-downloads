@@ -1,0 +1,9 @@
+$ node vpack3/verify-v02-tree.cjs .
+exit_code=0
+--- stdout ---
+V02-TREE commit=e46578316a2ebb0284f266695431d40e961e3352
+tree_files=315 tree_bytes=8236647
+missing=0 duplicate=0 size_mismatch=0 blob_mismatch=0 hashes_all_mismatch=0 extra_outside_vpack3=0
+hashes_all_rows_covered_by_tree=314/314 tree_only=1 (vpack2/HASHES-ALL.csv itself)
+RESULT PASS
+--- stderr ---

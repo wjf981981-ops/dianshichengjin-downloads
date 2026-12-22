@@ -1,0 +1,9 @@
+$ node vpack3/gate-v03.cjs .
+exit_code=0
+--- stdout ---
+reference_files=271 actual_app_files=271 relations={"identical":225,"ctx-doc":1,"multi-machine-part":4,"multi-machine-entry":1,"loader":1,"products-origin":19,"products-index":1,"products-extracted":19}
+products_functions=42 origins_reconstructed_byte_exact=19/19
+loader_entries=146 deep2_entries=127 defer=125 loader_restored_byte_exact=true
+app_js_syntax_parsed=183
+RESULT PASS
+--- stderr ---

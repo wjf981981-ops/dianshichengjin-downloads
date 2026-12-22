@@ -1,0 +1,32 @@
+{
+ "fixed_commit": "e46578316a2ebb0284f266695431d40e961e3352",
+ "tree_files": 315,
+ "tree_dirs": 81,
+ "tree_bytes": 8236647,
+ "v02": [
+  "V02-TREE commit=e46578316a2ebb0284f266695431d40e961e3352",
+  "tree_files=315 tree_bytes=8236647",
+  "missing=0 duplicate=0 size_mismatch=0 blob_mismatch=0 hashes_all_mismatch=0 extra_outside_vpack3=0",
+  "hashes_all_rows_covered_by_tree=314/314 tree_only=1 (vpack2/HASHES-ALL.csv itself)",
+  "RESULT PASS"
+ ],
+ "v03": [
+  "reference_files=271 actual_app_files=271 relations={\"identical\":225,\"ctx-doc\":1,\"multi-machine-part\":4,\"multi-machine-entry\":1,\"loader\":1,\"products-origin\":19,\"products-index\":1,\"products-extracted\":19}",
+  "products_functions=42 origins_reconstructed_byte_exact=19/19",
+  "loader_entries=146 deep2_entries=127 defer=125 loader_restored_byte_exact=true",
+  "app_js_syntax_parsed=183",
+  "RESULT PASS"
+ ],
+ "v03_relations": {
+  "identical": 225,
+  "ctx-doc": 1,
+  "multi-machine-part": 4,
+  "multi-machine-entry": 1,
+  "loader": 1,
+  "products-origin": 19,
+  "products-index": 1,
+  "products-extracted": 19
+ },
+ "products_functions": 42,
+ "note": "NO-GO maintained; evidence for GPT independent review, not a pass claim."
+}
