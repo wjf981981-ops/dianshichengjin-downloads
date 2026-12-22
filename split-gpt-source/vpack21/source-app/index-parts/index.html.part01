@@ -7839,4 +7839,3 @@ function buildKdsDoc(){
   .map(function(t){return{id:"tbl-"+t.id,tableId:t.id,tableName:t.name,people:t.people||0,
    openedAt:t.openedAtISO||t.openedAt||"",source:"堂食",
    items:(t.order||[]).filter(function(i){return i.status==="sent"&&!isTablewareItem(i)}).map(function(i){
-    var d=byId[i.dishId]||{};return{k
