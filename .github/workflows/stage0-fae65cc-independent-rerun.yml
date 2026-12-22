@@ -1,0 +1,90 @@
+name: Stage0 fae65cc independent rerun
+on:
+  push:
+    branches:
+      - audit/stage0-fae65cc-independent-rerun
+permissions:
+  contents: read
+jobs:
+  stage0-independent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact reviewed SHA
+        uses: actions/checkout@v4
+        with:
+          ref: fae65cc16b2b121c2bf90bb44031fb21eb8d3864
+          fetch-depth: 1
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify exact SHA and evidence manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p stage0-independent-logs
+          test "$(git rev-parse HEAD)" = "fae65cc16b2b121c2bf90bb44031fb21eb8d3864"
+          git rev-parse HEAD | tee stage0-independent-logs/checked-out-sha.txt
+          python3 - <<'PY' | tee stage0-independent-logs/hash-check.txt
+          import csv, hashlib, pathlib, sys
+          root=pathlib.Path("split-gpt-source/kds-reject-v06-evidence")
+          rows=list(csv.reader((root/"HASHES.csv").open(encoding="utf-8-sig")))
+          ok=bad=0
+          for row in rows[1:]:
+              if len(row)!=3: continue
+              rel, expected, size=row
+              p=root/rel
+              if not p.is_file():
+                  print("MISSING", rel); bad+=1; continue
+              data=p.read_bytes()
+              actual=hashlib.sha256(data).hexdigest()
+              if actual!=expected or len(data)!=int(size):
+                  print("MISMATCH", rel, actual, len(data)); bad+=1
+              else: ok+=1
+          print(f"manifest_checked={ok} mismatches={bad}")
+          if bad: sys.exit(1)
+          PY
+      - name: Run KDS regression against committed product source
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          node split-gpt-source/kds-reject-v06-evidence/probes/kds-reject-db.cjs split-gpt-source/app/database/db.js 2>&1 | tee stage0-independent-logs/kds-product-source.log
+      - name: Run KDS regression against submitted snapshot
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          node split-gpt-source/kds-reject-v06-evidence/probes/kds-reject-db.cjs split-gpt-source/kds-reject-v06-evidence/source-snapshot/db.js 2>&1 | tee stage0-independent-logs/kds-snapshot.log
+      - name: Run IPC V06 against committed product tree
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          node split-gpt-source/kds-reject-v06-evidence/probes/ipc-v06.cjs --clone . --out stage0-independent-logs/ipc-results.json 2>&1 | tee stage0-independent-logs/ipc-v06.log
+      - name: Independent source and verdict gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' | tee stage0-independent-logs/final-gate.txt
+          import pathlib, re, sys
+          src=pathlib.Path("split-gpt-source/app/database/repositories/kds.js").read_text()
+          null_sites=len(re.findall(r"token\\s*=\\s*NULL|VALUES\\([^\\n]*NULL,'rejected'", src, re.I))
+          log=pathlib.Path("stage0-independent-logs/kds-product-source.log").read_text(errors="replace")
+          ipc=pathlib.Path("stage0-independent-logs/ipc-v06.log").read_text(errors="replace")
+          print("product_kds_null_write_matches=", null_sites)
+          print("product_kds_probe_tally=", re.findall(r"TALLY PASS=\\d+ FAIL=\\d+", log)[-1:] or ["missing"])
+          print("ipc_tally=", re.findall(r"TALLY \\{[^}]+\\}", ipc)[-1:] or ["missing"])
+          if null_sites or "FAIL=0" not in log or "FAIL\\\":0" not in ipc:
+              print("GATE FAIL: committed product source or independent probes do not establish a clean Stage0.")
+              sys.exit(1)
+          print("GATE PASS")
+          PY
+      - name: Upload independent logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage0-fae65cc-independent-rerun
+          path: stage0-independent-logs/
+          if-no-files-found: error
