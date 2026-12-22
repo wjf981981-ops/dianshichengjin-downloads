@@ -1,0 +1,24 @@
+$ node /tmp/vpack24-cleanclone/split-gpt-source/vpack23/gate-v23.cjs
+PASS items_total_834 n=834
+PASS verdict_total_834 n=834
+PASS items_unique_ids
+PASS verdict_same_id_order
+PASS probe_runs_38 n=38
+PASS probe_runs_bound_to_logs_38 bad=0
+INFO fatal_stderr_probes=FD-probe.cjs,FE-probe.cjs,R4-probe.cjs,R6-probe.cjs,R8-db.cjs
+INFO nonzero_exit_probes=FD-probe.cjs:2,FE-probe.cjs:1,FF-probe.cjs:1,R4-probe.cjs:1,R5-probe.cjs:2,R6-probe.cjs:1,R6-probe2.cjs:1,R7-probe.cjs:1,R8-db.cjs:-9
+PASS stdout_logs_present n=38
+PASS t747_expected_rejection_json
+PASS nonzero_pass_downgraded_exact_12 ids=T557,T558,T559,T562,T566,T567,T577,T581,T589,T590,T591,T619
+PASS pass_requires_exit0_no_fatal_stderr bad=0
+PASS timeout_probe_no_item_verdict exit=-9 hits=0
+PASS derived_matches_verdict_csv_834 mismatch=0
+PASS derived_matches_items_except_downgraded_12 mismatch=12 ids=T557,T558,T559,T562,T566,T567,T577,T581,T589,T590,T591,T619
+PASS verdict_counts_exact {"BLOCKED_no_executable_probe":611,"FAIL_item":14,"PASS_item":74,"BLOCKED_suite_no_item_verdict":122,"BLOCKED_probe_nonzero_exit":12,"EXPECTED_REJECTION":1}
+PASS historical_unchanged_749_75_5_5 {"通过":749,"阻塞":75,"未测试":5,"失败（局域网明文，商家已接受风险）":3,"失败（性能P95未达标，FG部分通过）":2}
+PASS decided_89_evidence_bound decided=89 bad=0
+PASS command_exit_matches_probe_runs bad=0 probes=38
+PASS source_bound_true
+PASS source_files_hash_recomputed files=10 bad=0
+RESULT PASS gate=19/19 pass_item=74 downgraded_nonzero=12 blocked_total=745
+exit=0

@@ -1,0 +1,15 @@
+$ node /home/hatch/workspace/proactivity/vpack24-stderr-cleanclone/staging/split-gpt-source/vpack24/neg-test.cjs --v21 /tmp/vpack24-cleanclone/split-gpt-source/vpack21
+PASS neg_baseline exit=0
+PASS neg_flip_verdict_pass_to_blocked rejected exit=1 diag=derived_matches_verdict_csv_834
+PASS neg_promote_downgraded_to_pass rejected exit=1 diag=derived_matches_verdict_csv_834
+PASS neg_delete_verdict_row rejected exit=1 diag=verdict_total_834
+PASS neg_tamper_clean_probe_exit_to_1 rejected exit=1 diag=derived_matches_verdict_csv_834
+PASS neg_forge_fd_exit0_and_clear_fatal_stderr rejected exit=1 diag=probe_stderr_sha256_bound_38
+PASS neg_tamper_t747_json_dbkept rejected exit=1 diag=t747_expected_rejection_json
+PASS neg_flip_items_verdict rejected exit=1 diag=derived_matches_items_except_downgraded_12
+PASS neg_forge_evidence_hash rejected exit=1 diag=decided_89_evidence_bound
+PASS neg_tamper_stderr_same_bytes rejected exit=1 diag=probe_stderr_sha256_bound_38
+PASS neg_forge_stderr_manifest_sha rejected exit=1 diag=probe_stderr_sha256_bound_38
+PASS neg_delete_stderr_manifest_row rejected exit=1 diag=stderr_manifest_38_exact
+RESULT PASS neg=12/12
+exit=0

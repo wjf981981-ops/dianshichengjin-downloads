@@ -1,0 +1,15 @@
+{
+ "pack": "vpack24",
+ "baseline_sha": "ce0d581f4523c3324d9d443347d6cb802e474832",
+ "evidence_baseline": "vpack21 e5c8f7ab0bce004e133635e571e3eac41675f814 raw probe logs",
+ "method": "gate-v24 = vpack23 exit binding + stderr sha256 binding: probe-stderr-manifest.csv 38 rows path/bytes/sha256/exit/fatal recomputed against actual stderr logs, vpack21 evidence-manifest.csv and probe-runs stderr_bytes; clean-clone rerun of baseline vpack23 tracked gate/neg/verify from fixed SHA with raw logs in logs/cleanclone-*.log",
+ "verdicts": {
+  "PASS_item": 74,
+  "FAIL_item": 14,
+  "EXPECTED_REJECTION": 1,
+  "BLOCKED_probe_nonzero_exit": 12,
+  "BLOCKED_no_executable_probe": 611,
+  "BLOCKED_suite_no_item_verdict": 122
+ },
+ "boundaries": "745 blocked remain, 834 not closed; probe exit values are maintainer record bound to stdout+stderr bytes/sha256, gate cannot independently prove recorded exit from logs alone; headless not real device/production; NO-GO maintained; no pack/deploy/overwrite"
+}
