@@ -114,7 +114,7 @@ jobs:
           python - <<'PY'
           import pathlib,re
           log=pathlib.Path('split-gpt-source/ast3-clear-evidence/logs/ast-gate.log').read_text()
-          m=re.search(r'^files=(\\d+) parse_failures=',log,re.M)
+          m=re.search(r'^files=(\d+) parse_failures=',log,re.M)
           if not m: raise SystemExit('FAIL: AST report file count missing')
           reported=int(m.group(1))
           actual=sum(1 for p in pathlib.Path('split-gpt-source/app').rglob('*.js') if p.is_file())
