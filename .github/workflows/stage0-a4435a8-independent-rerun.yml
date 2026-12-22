@@ -1,0 +1,83 @@
+name: Stage0 a4435a8 independent bounded rerun
+
+on:
+  push:
+    branches:
+      - audit/stage0-a4435a8-independent-rerun
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-fixed-commit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout audited commit only
+        uses: actions/checkout@v4
+        with:
+          ref: a4435a8be43046ed96963d7771484111c76b1837
+          fetch-depth: 1
+
+      - name: Set up Python and Node
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify evidence manifest
+        run: |
+          python split-gpt-source/ast3-fix-evidence/verify-hashes.py split-gpt-source/ast3-fix-evidence | tee /tmp/hash-verify.log
+
+      - name: Independently compare product source and evidence snapshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, pathlib, sys
+          root=pathlib.Path("split-gpt-source")
+          pairs=[
+            ("app/main/security/ipc-session.js","ast3-fix-evidence/source/main/security/ipc-session.js"),
+            ("app/main/print/print-raw.js","ast3-fix-evidence/source/main/print/print-raw.js"),
+            ("app/renderer/modules/staff/02-login-cloud-kds/part-01.parts/part-02.js","ast3-fix-evidence/source/renderer/modules/staff/02-login-cloud-kds/part-01.parts/part-02.js"),
+          ]
+          failed=0
+          for a,b in pairs:
+            x=(root/a).read_bytes(); y=(root/b).read_bytes()
+            hx=hashlib.sha256(x).hexdigest(); hy=hashlib.sha256(y).hexdigest()
+            ok=x==y
+            print(f"{'PASS' if ok else 'FAIL'} {a} == {b} product_sha256={hx} snapshot_sha256={hy}")
+            failed += not ok
+          sys.exit(1 if failed else 0)
+          PY
+
+      - name: Parse changed JavaScript product files
+        run: |
+          set -euo pipefail
+          node --check split-gpt-source/app/main/security/ipc-session.js
+          node --check split-gpt-source/app/main/print/print-raw.js
+          node --check split-gpt-source/app/renderer/modules/staff/02-login-cloud-kds/part-01.parts/part-02.js
+
+      - name: Preserve bounded rerun report
+        if: always()
+        run: |
+          mkdir -p rerun-out
+          {
+            echo "audited_sha=a4435a8be43046ed96963d7771484111c76b1837"
+            echo "runner=ubuntu-24.04"
+            python --version
+            node --version
+          } | tee rerun-out/environment.txt
+          cp /tmp/hash-verify.log rerun-out/hash-verify.log 2>/dev/null || true
+
+      - name: Upload bounded rerun artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage0-a4435a8-independent-bounded-rerun
+          path: rerun-out/
+          if-no-files-found: error
+          retention-days: 30
