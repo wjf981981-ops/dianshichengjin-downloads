@@ -6,6 +6,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: {ref: 8e831bf9387c0915377b1dc1798beefd52ab0761}
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: contract probe (mock Electron, offline)
+        run: |
+          P=split-gpt-source/v06-closure-evidence
+          node $P/probe-ipc.cjs --clone . --out probe-results-rerun.json | tee probe.log
+          python3 -c "import json;d=json.load(open('probe-results-rerun.json'));print(d['tally']);assert d['tally']=={'PASS':535,'FAIL':13,'BLOCKED':15}, d['tally']"
       - name: gate+neg+verify
         run: |
           P=split-gpt-source/v06-closure-evidence

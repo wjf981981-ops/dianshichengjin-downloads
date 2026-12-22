@@ -1,0 +1,266 @@
+{
+ "summary": {
+  "baseline": "8e831bf9387c0915377b1dc1798beefd52ab0761",
+  "drill": "isolated synthetic mechanism drill, product code NOT executed",
+  "total": 22,
+  "counts": {
+   "PASS": 16,
+   "FAIL": 3,
+   "BLOCKED": 3
+  },
+  "fail_ids": [
+   "U04",
+   "M03",
+   "S06"
+  ],
+  "blocked_ids": [
+   "U05",
+   "M08",
+   "S07"
+  ]
+ },
+ "results": [
+  {
+   "id": "U01",
+   "category": "upgrade",
+   "scenario": "download fails on both mirrors",
+   "expected": "old version stays, data untouched",
+   "actual": "applied=False, fingerprint equal=True",
+   "result": "PASS",
+   "before_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "after_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "note": "mirrors downloadPending retry/switch update.js:211; sim only"
+  },
+  {
+   "id": "U02",
+   "category": "upgrade",
+   "scenario": "save-before-upgrade fails",
+   "expected": "upgrade cancelled, no restart/apply",
+   "actual": "restarted=False, fingerprint equal=True",
+   "result": "PASS",
+   "before_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "after_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "note": "saveDataBeforeUpgrade gate update.js:186,279; sim only"
+  },
+  {
+   "id": "U03",
+   "category": "upgrade",
+   "scenario": "apply interrupted mid-swap, manual old-dir restore",
+   "expected": "manual restore returns old version, data untouched",
+   "actual": "version=1.0.89, fingerprint equal=True",
+   "result": "PASS",
+   "before_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "after_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "note": "MANUAL procedure only; product has no such restore code (see U04)"
+  },
+  {
+   "id": "U04",
+   "category": "upgrade",
+   "scenario": "new version crashes on startup -> automatic version rollback",
+   "expected": "auto-revert to previous version + data intact",
+   "actual": "no mechanism found: update.js has download/save/apply only, no health marker, no previous-version restore; T629 evidence likewise: program layer has no version rollback code",
+   "result": "FAIL",
+   "before_fingerprint": "",
+   "after_fingerprint": "",
+   "note": "static finding, baseline tree text search rollback/downgrade in app/main/update = 0 hits"
+  },
+  {
+   "id": "U05",
+   "category": "upgrade",
+   "scenario": "Velopack real apply / power-loss during apply (T629/T630/T734)",
+   "expected": "Windows real-machine drill",
+   "actual": "not run: Linux headless, no Velopack/Windows; product code execution barred this session",
+   "result": "BLOCKED",
+   "before_fingerprint": "",
+   "after_fingerprint": "",
+   "note": "needs Windows real device + explicit go-ahead to run cloned code"
+  },
+  {
+   "id": "M01",
+   "category": "migration",
+   "scenario": "pre-migration backup fails",
+   "expected": "open/migration aborted, main DB byte-identical",
+   "actual": "opened=False, bytes equal=True, fingerprint equal=True",
+   "result": "PASS",
+   "before_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "after_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "note": "db-open.js:20,95 + schema-open.js:101,193; sim only"
+  },
+  {
+   "id": "M02",
+   "category": "migration",
+   "scenario": "constraint migration dies mid-transaction, then retry",
+   "expected": "tx rollback: business data + constraint_v unchanged; retry sets constraint_v=1",
+   "actual": "after-fail fingerprint equal=True, constraint_v after fail=None, after retry=1, business equal after retry=True",
+   "result": "PASS",
+   "before_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "after_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "note": "migrate-constraints.js:104 tx.immediate; sim only"
+  },
+  {
+   "id": "M03",
+   "category": "migration",
+   "scenario": "open() partial state when constraint migration fails",
+   "expected": "whole open() rolls back, or schema_version only bumped after migration succeeds",
+   "actual": "schema_version=2 (bumped), constraint_v=None (unset), phone_rev column added; business fingerprint equal=False",
+   "result": "FAIL",
+   "before_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "after_fingerprint": "4facf84a5a2dacd147e03e8e0ec8d1fac00b1cc853817a69e16f8a21e3253bc7",
+   "note": "schema-open.js:102-133 DDL/ALTER/schema bump autocommit before migrateConstraints tx; old version then hits schema_too_new on a half-migrated DB; retry depends on constraint_v absence"
+  },
+  {
+   "id": "M04",
+   "category": "migration",
+   "scenario": "downgrade: DB schema newer than program (T016/T747)",
+   "expected": "refuse to open, healthy DB not isolated/overwritten",
+   "actual": "refused=True, bytes equal=True",
+   "result": "PASS",
+   "before_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "after_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "note": "schema-open.js:129,193; sim only"
+  },
+  {
+   "id": "M05",
+   "category": "migration",
+   "scenario": "data-dir copy migration dies mid-copy (T624/T625/T626)",
+   "expected": "copied files removed, no half copy at target, source untouched",
+   "actual": "result={'ok': False, 'reason': 'copy dies (simulated)', 'copied': 2, 'cleaned': 2}, target files left=[], source unchanged=True",
+   "result": "PASS",
+   "before_fingerprint": "",
+   "after_fingerprint": "",
+   "note": "db-open.js:253,302 copyDirSync rollback; sim only"
+  },
+  {
+   "id": "M06",
+   "category": "migration",
+   "scenario": "data-dir target already has different data",
+   "expected": "conflict: zero files touched at target",
+   "actual": "result={'ok': False, 'reason': 'conflict', 'copied': 0}, target bytes equal=True",
+   "result": "PASS",
+   "before_fingerprint": "",
+   "after_fingerprint": "",
+   "note": "db-open.js planMigration conflict gate; sim only"
+  },
+  {
+   "id": "M07",
+   "category": "migration",
+   "scenario": "rollback after successful migration via pre-migration backup",
+   "expected": "business data + meta return to pre-migration state",
+   "actual": "fingerprint equal=True, meta={'schema_version': '1'}, sums={'balance': 100.5, 'points': 1235.0, 'bill_total': 130.5, 'ledger_amount': 12.5}",
+   "result": "PASS",
+   "before_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "after_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "note": "preMigrationBackup db-open.js:20 / backup-files preMigrationBackupIfNeeded; sim only. NOTE: any business written after backup point is lost on this rollback"
+  },
+  {
+   "id": "M08",
+   "category": "migration",
+   "scenario": "DB upgrade interrupted by power loss / SIGKILL (T746)",
+   "expected": "real interrupt during real migration, restart recovers",
+   "actual": "not run: needs product execution + kill timing on real DB; barred this session",
+   "result": "BLOCKED",
+   "before_fingerprint": "",
+   "after_fingerprint": "",
+   "note": "historical evidence claims data-layer SIGKILL probe; not re-run, not re-graded"
+  },
+  {
+   "id": "S01",
+   "category": "startup",
+   "scenario": "corrupt main DB + valid backup (T745)",
+   "expected": "restore latest valid backup, isolate bad file",
+   "actual": "restored to backup fingerprint=True, integrity=ok, isolated_bad=True, bill_total=130.5 (post-backup bill b3 lost)",
+   "result": "PASS",
+   "before_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "after_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "note": "schema-open.js:203-219; sim only; data loss = since backup point"
+  },
+  {
+   "id": "S02",
+   "category": "startup",
+   "scenario": "corrupt main DB, no usable backup (T745)",
+   "expected": "empty DB but trading blocked",
+   "actual": "corrupt_block=True, write_refused=True, bills=0",
+   "result": "PASS",
+   "before_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "after_fingerprint": "afb7062f2965371c1d07072feedf25e8f13a062ce09536b0347755428721ce53",
+   "note": "schema-open.js:219 corruptBlock + state-save refusal; sim only"
+  },
+  {
+   "id": "S03",
+   "category": "startup",
+   "scenario": "main DB missing + valid backup",
+   "expected": "restore latest valid backup, isolate bad file",
+   "actual": "restored to backup fingerprint=True, integrity=ok, isolated_bad=False, bill_total=130.5 (post-backup bill b3 lost)",
+   "result": "PASS",
+   "before_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "after_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "note": "schema-open.js:163; sim only"
+  },
+  {
+   "id": "S04",
+   "category": "startup",
+   "scenario": "zero-byte main DB + valid backup",
+   "expected": "restore latest valid backup, isolate bad file",
+   "actual": "restored to backup fingerprint=True, integrity=ok, isolated_bad=False, bill_total=130.5 (post-backup bill b3 lost)",
+   "result": "PASS",
+   "before_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "after_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "note": "schema-open.js:179,216; sim only"
+  },
+  {
+   "id": "S05",
+   "category": "startup",
+   "scenario": "DB locked / permission error",
+   "expected": "refuse open, healthy DB NOT isolated or overwritten",
+   "actual": "refused=True, bytes equal=True, no .corrupt file=True",
+   "result": "PASS",
+   "before_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "after_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "note": "schema-open.js:197-200; sim only"
+  },
+  {
+   "id": "S06",
+   "category": "startup",
+   "scenario": "main/renderer crash loop after upgrade -> automatic version rollback",
+   "expected": "detect crash loop and revert version",
+   "actual": "only crash log + fatal exit + renderer reload-loop guard found (data-dir.js:153,163; window.js:222,242); no version revert",
+   "result": "FAIL",
+   "before_fingerprint": "",
+   "after_fingerprint": "",
+   "note": "static finding; same root gap as U04"
+  },
+  {
+   "id": "S07",
+   "category": "startup",
+   "scenario": "real Electron/Windows startup, duplicate launch, sleep/wake (T005/T721)",
+   "expected": "Windows real-machine drill",
+   "actual": "not run: Linux headless, no Electron/Windows; product execution barred this session",
+   "result": "BLOCKED",
+   "before_fingerprint": "",
+   "after_fingerprint": "",
+   "note": "needs Windows real device"
+  },
+  {
+   "id": "D01",
+   "category": "consistency",
+   "scenario": "negative control: one-cent tamper after rollback snapshot",
+   "expected": "fingerprint + sums detect mismatch",
+   "actual": "detected=True, bill_total 130.5->130.51",
+   "result": "PASS",
+   "before_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "after_fingerprint": "28121009c8602d26205be3e3e12267a849ffa30faff348bdb7587442d50b092b",
+   "note": "checker sensitivity control for all before/after comparisons above"
+  },
+  {
+   "id": "D02",
+   "category": "consistency",
+   "scenario": "restore from checksum-mismatched backup (T800)",
+   "expected": "refuse restore, main DB untouched",
+   "actual": "checksum_ok=False, restored=False, main bytes equal=True",
+   "result": "PASS",
+   "before_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "after_fingerprint": "269ea9d480c077a07adc70974ae07c29319c361030d15604eafd136d0371c9df",
+   "note": "backup-restore.js restoreBackup checksum gate + safety backup + rollback :243,255,284; sim only"
+  }
+ ]
+}

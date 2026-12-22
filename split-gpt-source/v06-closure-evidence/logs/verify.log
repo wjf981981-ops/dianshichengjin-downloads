@@ -1,12 +1,23 @@
-$ python3 verify-hashes.py\nexit=0\nOK README.md
+OK LOG-SHA256.csv
+OK README.md
+OK REPORT-V06.md
 OK SUMMARY.json
 OK gate-v06.py
+OK inventory.py
+OK ipc-inventory.csv
 OK ipc-map.csv
+OK ipc-results.csv
 OK neg-test.py
+OK probe-ipc.cjs
+OK probe-results-preload.json
+OK probe-results.json
 OK v06-rerun.yml
 OK verify-hashes.py
-OK LOG-SHA256.csv
+OK logs/clone-baseline.log
 OK logs/clone.log
 OK logs/gate.log
+OK logs/inventory.log
 OK logs/neg.log
-verify total=11 mismatch=0
+OK logs/probe.log
+MISMATCH logs/verify.log
+verify total=22 mismatch=1

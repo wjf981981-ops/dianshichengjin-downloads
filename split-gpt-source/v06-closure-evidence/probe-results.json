@@ -1,0 +1,5078 @@
+{
+ "mode": "main",
+ "tmp": "/tmp/v06-ipc-OL8iGf",
+ "tally": {
+  "PASS": 535,
+  "FAIL": 13,
+  "BLOCKED": 15
+ },
+ "results": [
+  {
+   "id": "V06-001",
+   "channel": "(registration)",
+   "scenario": "main load (single-instance lock=true)",
+   "expected": "90 channels, no duplicates",
+   "observed": "{\"loadError\":\"\",\"count\":90,\"dup\":[]}",
+   "verdict": "PASS",
+   "detail": "handle=75 on=15"
+  },
+  {
+   "id": "V06-002",
+   "channel": "(registration)",
+   "scenario": "admin-only set size",
+   "expected": "40",
+   "observed": "40",
+   "verdict": "PASS",
+   "detail": "dscj-autostart-set,dscj-capture,dscj-capture-all,dscj-control-send,dscj-control-start,dscj-control-stop,dscj-data-path,dscj-data-path-choose,dscj-db-archive,dscj-db-backup,dscj-db-big-del-member,dscj-db-cleanup-images,dscj-db-open-folder,dscj-db-restore,dscj-db-retention,dscj-db-shard-backup,dscj-db-shard-restore,dscj-driver-run,dscj-drivers-install,dscj-kds-lan-approve-device,dscj-kds-lan-list-devices,dscj-kds-lan-reject-device,dscj-mm-config-set,dscj-mm-discover,dscj-mm-revoke,dscj-print-agent-token,dscj-print-agent-token-rotate,dscj-self-check,dscj-share-source,dscj-shot-delete,dscj-shot-list,dscj-shot-open-folder,dscj-shot-save,dscj-soft-install,dscj-sysinfo,dscj-tool,dscj-tool-open,dscj-tool-status,dscj-update-apply,dscj-update-auto-set"
+  },
+  {
+   "id": "V06-003",
+   "channel": "dscj-autostart-get",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-004",
+   "channel": "dscj-autostart-set",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-005",
+   "channel": "dscj-capture",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-006",
+   "channel": "dscj-capture-all",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-007",
+   "channel": "dscj-control-send",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-008",
+   "channel": "dscj-control-start",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-009",
+   "channel": "dscj-control-stop",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-010",
+   "channel": "dscj-data-path",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-011",
+   "channel": "dscj-data-path-choose",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-012",
+   "channel": "dscj-db-archive",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-013",
+   "channel": "dscj-db-backup",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-014",
+   "channel": "dscj-db-big-del-member",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-015",
+   "channel": "dscj-db-big-page",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-016",
+   "channel": "dscj-db-big-search",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-017",
+   "channel": "dscj-db-big-stats",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-018",
+   "channel": "dscj-db-cleanup-images",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-019",
+   "channel": "dscj-db-image-data",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-020",
+   "channel": "dscj-db-info",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-021",
+   "channel": "dscj-db-load",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-022",
+   "channel": "dscj-db-open-folder",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-023",
+   "channel": "dscj-db-restore",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-024",
+   "channel": "dscj-db-retention",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-025",
+   "channel": "dscj-db-save",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-026",
+   "channel": "dscj-db-save-fields",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-027",
+   "channel": "dscj-db-save-rows",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-028",
+   "channel": "dscj-db-shard-backup",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-029",
+   "channel": "dscj-db-shard-restore",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-030",
+   "channel": "dscj-device-command",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-031",
+   "channel": "dscj-device-connect",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-032",
+   "channel": "dscj-device-disconnect",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-033",
+   "channel": "dscj-driver-run",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-034",
+   "channel": "dscj-drivers-install",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-035",
+   "channel": "dscj-kds-lan-ack-events",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-036",
+   "channel": "dscj-kds-lan-approve-device",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-037",
+   "channel": "dscj-kds-lan-list-devices",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-038",
+   "channel": "dscj-kds-lan-poll-events",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-039",
+   "channel": "dscj-kds-lan-reject-device",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-040",
+   "channel": "dscj-kds-lan-release-events",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-041",
+   "channel": "dscj-kds-lan-set-state",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-042",
+   "channel": "dscj-llm-chat",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-043",
+   "channel": "dscj-machine-fingerprint",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-044",
+   "channel": "dscj-mm-config-get",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-045",
+   "channel": "dscj-mm-config-set",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-046",
+   "channel": "dscj-mm-discover",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-047",
+   "channel": "dscj-mm-fields",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-048",
+   "channel": "dscj-mm-hashes",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-049",
+   "channel": "dscj-mm-notify",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-050",
+   "channel": "dscj-mm-revoke",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-051",
+   "channel": "dscj-pay-config-status",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-052",
+   "channel": "dscj-pay-request",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-053",
+   "channel": "dscj-pay-sign",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-054",
+   "channel": "dscj-pay-verify",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-055",
+   "channel": "dscj-pbkdf2",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":\"\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-056",
+   "channel": "dscj-print-agent-token",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-057",
+   "channel": "dscj-print-agent-token-rotate",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-058",
+   "channel": "dscj-print-drawer",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-059",
+   "channel": "dscj-print-driver",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-060",
+   "channel": "dscj-print-list",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-061",
+   "channel": "dscj-print-raw",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-062",
+   "channel": "dscj-print-test",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-063",
+   "channel": "dscj-printer-status",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-064",
+   "channel": "dscj-quit-confirmed",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-065",
+   "channel": "dscj-quit-force",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-066",
+   "channel": "dscj-remember-clear",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-067",
+   "channel": "dscj-remember-get",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-068",
+   "channel": "dscj-remember-set",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-069",
+   "channel": "dscj-self-check",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-070",
+   "channel": "dscj-serial-list",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-071",
+   "channel": "dscj-session-lock",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-072",
+   "channel": "dscj-session-login",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-073",
+   "channel": "dscj-session-set",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-074",
+   "channel": "dscj-share-source",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-075",
+   "channel": "dscj-shot-delete",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-076",
+   "channel": "dscj-shot-list",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-077",
+   "channel": "dscj-shot-open-folder",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-078",
+   "channel": "dscj-shot-save",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-079",
+   "channel": "dscj-soft-install",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-080",
+   "channel": "dscj-sysinfo",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-081",
+   "channel": "dscj-tool",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-082",
+   "channel": "dscj-tool-open",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-083",
+   "channel": "dscj-tool-status",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-084",
+   "channel": "dscj-update-apply",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-085",
+   "channel": "dscj-update-auto-get",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-086",
+   "channel": "dscj-update-auto-set",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-087",
+   "channel": "dscj-update-check",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-088",
+   "channel": "dscj-upgrade-bridge",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-089",
+   "channel": "dscj-window-fullscreen",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-090",
+   "channel": "dscj-window-minimize",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-091",
+   "channel": "dscj-window-quit",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-092",
+   "channel": "dscj-window-toggle-fullscreen",
+   "scenario": "forged sender: sender-not-a-window",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-093",
+   "channel": "dscj-autostart-get",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-094",
+   "channel": "dscj-autostart-set",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-095",
+   "channel": "dscj-capture",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-096",
+   "channel": "dscj-capture-all",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-097",
+   "channel": "dscj-control-send",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-098",
+   "channel": "dscj-control-start",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-099",
+   "channel": "dscj-control-stop",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-100",
+   "channel": "dscj-data-path",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-101",
+   "channel": "dscj-data-path-choose",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-102",
+   "channel": "dscj-db-archive",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-103",
+   "channel": "dscj-db-backup",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-104",
+   "channel": "dscj-db-big-del-member",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-105",
+   "channel": "dscj-db-big-page",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-106",
+   "channel": "dscj-db-big-search",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-107",
+   "channel": "dscj-db-big-stats",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-108",
+   "channel": "dscj-db-cleanup-images",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-109",
+   "channel": "dscj-db-image-data",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-110",
+   "channel": "dscj-db-info",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-111",
+   "channel": "dscj-db-load",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-112",
+   "channel": "dscj-db-open-folder",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-113",
+   "channel": "dscj-db-restore",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-114",
+   "channel": "dscj-db-retention",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-115",
+   "channel": "dscj-db-save",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-116",
+   "channel": "dscj-db-save-fields",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-117",
+   "channel": "dscj-db-save-rows",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-118",
+   "channel": "dscj-db-shard-backup",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-119",
+   "channel": "dscj-db-shard-restore",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-120",
+   "channel": "dscj-device-command",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-121",
+   "channel": "dscj-device-connect",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-122",
+   "channel": "dscj-device-disconnect",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-123",
+   "channel": "dscj-driver-run",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-124",
+   "channel": "dscj-drivers-install",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-125",
+   "channel": "dscj-kds-lan-ack-events",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-126",
+   "channel": "dscj-kds-lan-approve-device",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-127",
+   "channel": "dscj-kds-lan-list-devices",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-128",
+   "channel": "dscj-kds-lan-poll-events",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-129",
+   "channel": "dscj-kds-lan-reject-device",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-130",
+   "channel": "dscj-kds-lan-release-events",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-131",
+   "channel": "dscj-kds-lan-set-state",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-132",
+   "channel": "dscj-llm-chat",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-133",
+   "channel": "dscj-machine-fingerprint",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-134",
+   "channel": "dscj-mm-config-get",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-135",
+   "channel": "dscj-mm-config-set",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-136",
+   "channel": "dscj-mm-discover",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-137",
+   "channel": "dscj-mm-fields",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-138",
+   "channel": "dscj-mm-hashes",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-139",
+   "channel": "dscj-mm-notify",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-140",
+   "channel": "dscj-mm-revoke",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-141",
+   "channel": "dscj-pay-config-status",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-142",
+   "channel": "dscj-pay-request",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-143",
+   "channel": "dscj-pay-sign",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-144",
+   "channel": "dscj-pay-verify",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-145",
+   "channel": "dscj-pbkdf2",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":\"\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-146",
+   "channel": "dscj-print-agent-token",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-147",
+   "channel": "dscj-print-agent-token-rotate",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-148",
+   "channel": "dscj-print-drawer",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-149",
+   "channel": "dscj-print-driver",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-150",
+   "channel": "dscj-print-list",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-151",
+   "channel": "dscj-print-raw",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-152",
+   "channel": "dscj-print-test",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-153",
+   "channel": "dscj-printer-status",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-154",
+   "channel": "dscj-quit-confirmed",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-155",
+   "channel": "dscj-quit-force",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-156",
+   "channel": "dscj-remember-clear",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-157",
+   "channel": "dscj-remember-get",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-158",
+   "channel": "dscj-remember-set",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-159",
+   "channel": "dscj-self-check",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-160",
+   "channel": "dscj-serial-list",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-161",
+   "channel": "dscj-session-lock",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-162",
+   "channel": "dscj-session-login",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-163",
+   "channel": "dscj-session-set",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-164",
+   "channel": "dscj-share-source",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-165",
+   "channel": "dscj-shot-delete",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-166",
+   "channel": "dscj-shot-list",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-167",
+   "channel": "dscj-shot-open-folder",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-168",
+   "channel": "dscj-shot-save",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-169",
+   "channel": "dscj-soft-install",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-170",
+   "channel": "dscj-sysinfo",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-171",
+   "channel": "dscj-tool",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-172",
+   "channel": "dscj-tool-open",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-173",
+   "channel": "dscj-tool-status",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-174",
+   "channel": "dscj-update-apply",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-175",
+   "channel": "dscj-update-auto-get",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-176",
+   "channel": "dscj-update-auto-set",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-177",
+   "channel": "dscj-update-check",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-178",
+   "channel": "dscj-upgrade-bridge",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-179",
+   "channel": "dscj-window-fullscreen",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-180",
+   "channel": "dscj-window-minimize",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-181",
+   "channel": "dscj-window-quit",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-182",
+   "channel": "dscj-window-toggle-fullscreen",
+   "scenario": "forged sender: remote-frame",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-183",
+   "channel": "dscj-autostart-get",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-184",
+   "channel": "dscj-autostart-set",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-185",
+   "channel": "dscj-capture",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-186",
+   "channel": "dscj-capture-all",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-187",
+   "channel": "dscj-control-send",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-188",
+   "channel": "dscj-control-start",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-189",
+   "channel": "dscj-control-stop",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-190",
+   "channel": "dscj-data-path",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-191",
+   "channel": "dscj-data-path-choose",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-192",
+   "channel": "dscj-db-archive",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-193",
+   "channel": "dscj-db-backup",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-194",
+   "channel": "dscj-db-big-del-member",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-195",
+   "channel": "dscj-db-big-page",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-196",
+   "channel": "dscj-db-big-search",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-197",
+   "channel": "dscj-db-big-stats",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-198",
+   "channel": "dscj-db-cleanup-images",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-199",
+   "channel": "dscj-db-image-data",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-200",
+   "channel": "dscj-db-info",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-201",
+   "channel": "dscj-db-load",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-202",
+   "channel": "dscj-db-open-folder",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-203",
+   "channel": "dscj-db-restore",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-204",
+   "channel": "dscj-db-retention",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-205",
+   "channel": "dscj-db-save",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-206",
+   "channel": "dscj-db-save-fields",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-207",
+   "channel": "dscj-db-save-rows",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-208",
+   "channel": "dscj-db-shard-backup",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-209",
+   "channel": "dscj-db-shard-restore",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-210",
+   "channel": "dscj-device-command",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-211",
+   "channel": "dscj-device-connect",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-212",
+   "channel": "dscj-device-disconnect",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-213",
+   "channel": "dscj-driver-run",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-214",
+   "channel": "dscj-drivers-install",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-215",
+   "channel": "dscj-kds-lan-ack-events",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-216",
+   "channel": "dscj-kds-lan-approve-device",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-217",
+   "channel": "dscj-kds-lan-list-devices",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-218",
+   "channel": "dscj-kds-lan-poll-events",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-219",
+   "channel": "dscj-kds-lan-reject-device",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-220",
+   "channel": "dscj-kds-lan-release-events",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-221",
+   "channel": "dscj-kds-lan-set-state",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-222",
+   "channel": "dscj-llm-chat",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-223",
+   "channel": "dscj-machine-fingerprint",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-224",
+   "channel": "dscj-mm-config-get",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-225",
+   "channel": "dscj-mm-config-set",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-226",
+   "channel": "dscj-mm-discover",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-227",
+   "channel": "dscj-mm-fields",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-228",
+   "channel": "dscj-mm-hashes",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-229",
+   "channel": "dscj-mm-notify",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-230",
+   "channel": "dscj-mm-revoke",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-231",
+   "channel": "dscj-pay-config-status",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-232",
+   "channel": "dscj-pay-request",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-233",
+   "channel": "dscj-pay-sign",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-234",
+   "channel": "dscj-pay-verify",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-235",
+   "channel": "dscj-pbkdf2",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":\"\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-236",
+   "channel": "dscj-print-agent-token",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-237",
+   "channel": "dscj-print-agent-token-rotate",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-238",
+   "channel": "dscj-print-drawer",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-239",
+   "channel": "dscj-print-driver",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-240",
+   "channel": "dscj-print-list",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-241",
+   "channel": "dscj-print-raw",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-242",
+   "channel": "dscj-print-test",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-243",
+   "channel": "dscj-printer-status",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-244",
+   "channel": "dscj-quit-confirmed",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-245",
+   "channel": "dscj-quit-force",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-246",
+   "channel": "dscj-remember-clear",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-247",
+   "channel": "dscj-remember-get",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-248",
+   "channel": "dscj-remember-set",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-249",
+   "channel": "dscj-self-check",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-250",
+   "channel": "dscj-serial-list",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-251",
+   "channel": "dscj-session-lock",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-252",
+   "channel": "dscj-session-login",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-253",
+   "channel": "dscj-session-set",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-254",
+   "channel": "dscj-share-source",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-255",
+   "channel": "dscj-shot-delete",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-256",
+   "channel": "dscj-shot-list",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-257",
+   "channel": "dscj-shot-open-folder",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-258",
+   "channel": "dscj-shot-save",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-259",
+   "channel": "dscj-soft-install",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-260",
+   "channel": "dscj-sysinfo",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-261",
+   "channel": "dscj-tool",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-262",
+   "channel": "dscj-tool-open",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-263",
+   "channel": "dscj-tool-status",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-264",
+   "channel": "dscj-update-apply",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-265",
+   "channel": "dscj-update-auto-get",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-266",
+   "channel": "dscj-update-auto-set",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-267",
+   "channel": "dscj-update-check",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-268",
+   "channel": "dscj-upgrade-bridge",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-269",
+   "channel": "dscj-window-fullscreen",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-270",
+   "channel": "dscj-window-minimize",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-271",
+   "channel": "dscj-window-quit",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-272",
+   "channel": "dscj-window-toggle-fullscreen",
+   "scenario": "forged sender: file-other-page",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-273",
+   "channel": "dscj-autostart-get",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-274",
+   "channel": "dscj-autostart-set",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-275",
+   "channel": "dscj-capture",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-276",
+   "channel": "dscj-capture-all",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-277",
+   "channel": "dscj-control-send",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-278",
+   "channel": "dscj-control-start",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-279",
+   "channel": "dscj-control-stop",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-280",
+   "channel": "dscj-data-path",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-281",
+   "channel": "dscj-data-path-choose",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-282",
+   "channel": "dscj-db-archive",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-283",
+   "channel": "dscj-db-backup",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-284",
+   "channel": "dscj-db-big-del-member",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-285",
+   "channel": "dscj-db-big-page",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-286",
+   "channel": "dscj-db-big-search",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-287",
+   "channel": "dscj-db-big-stats",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-288",
+   "channel": "dscj-db-cleanup-images",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-289",
+   "channel": "dscj-db-image-data",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-290",
+   "channel": "dscj-db-info",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-291",
+   "channel": "dscj-db-load",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-292",
+   "channel": "dscj-db-open-folder",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-293",
+   "channel": "dscj-db-restore",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-294",
+   "channel": "dscj-db-retention",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-295",
+   "channel": "dscj-db-save",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-296",
+   "channel": "dscj-db-save-fields",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-297",
+   "channel": "dscj-db-save-rows",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-298",
+   "channel": "dscj-db-shard-backup",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-299",
+   "channel": "dscj-db-shard-restore",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-300",
+   "channel": "dscj-device-command",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-301",
+   "channel": "dscj-device-connect",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-302",
+   "channel": "dscj-device-disconnect",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-303",
+   "channel": "dscj-driver-run",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-304",
+   "channel": "dscj-drivers-install",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-305",
+   "channel": "dscj-kds-lan-ack-events",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-306",
+   "channel": "dscj-kds-lan-approve-device",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-307",
+   "channel": "dscj-kds-lan-list-devices",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-308",
+   "channel": "dscj-kds-lan-poll-events",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-309",
+   "channel": "dscj-kds-lan-reject-device",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-310",
+   "channel": "dscj-kds-lan-release-events",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-311",
+   "channel": "dscj-kds-lan-set-state",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-312",
+   "channel": "dscj-llm-chat",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-313",
+   "channel": "dscj-machine-fingerprint",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-314",
+   "channel": "dscj-mm-config-get",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-315",
+   "channel": "dscj-mm-config-set",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-316",
+   "channel": "dscj-mm-discover",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-317",
+   "channel": "dscj-mm-fields",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-318",
+   "channel": "dscj-mm-hashes",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-319",
+   "channel": "dscj-mm-notify",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-320",
+   "channel": "dscj-mm-revoke",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-321",
+   "channel": "dscj-pay-config-status",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-322",
+   "channel": "dscj-pay-request",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-323",
+   "channel": "dscj-pay-sign",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-324",
+   "channel": "dscj-pay-verify",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-325",
+   "channel": "dscj-pbkdf2",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":\"\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-326",
+   "channel": "dscj-print-agent-token",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-327",
+   "channel": "dscj-print-agent-token-rotate",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-328",
+   "channel": "dscj-print-drawer",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-329",
+   "channel": "dscj-print-driver",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-330",
+   "channel": "dscj-print-list",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-331",
+   "channel": "dscj-print-raw",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-332",
+   "channel": "dscj-print-test",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-333",
+   "channel": "dscj-printer-status",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-334",
+   "channel": "dscj-quit-confirmed",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-335",
+   "channel": "dscj-quit-force",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-336",
+   "channel": "dscj-remember-clear",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-337",
+   "channel": "dscj-remember-get",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-338",
+   "channel": "dscj-remember-set",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-339",
+   "channel": "dscj-self-check",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-340",
+   "channel": "dscj-serial-list",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-341",
+   "channel": "dscj-session-lock",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-342",
+   "channel": "dscj-session-login",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-343",
+   "channel": "dscj-session-set",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-344",
+   "channel": "dscj-share-source",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-345",
+   "channel": "dscj-shot-delete",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-346",
+   "channel": "dscj-shot-list",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-347",
+   "channel": "dscj-shot-open-folder",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-348",
+   "channel": "dscj-shot-save",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-349",
+   "channel": "dscj-soft-install",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-350",
+   "channel": "dscj-sysinfo",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-351",
+   "channel": "dscj-tool",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-352",
+   "channel": "dscj-tool-open",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-353",
+   "channel": "dscj-tool-status",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-354",
+   "channel": "dscj-update-apply",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-355",
+   "channel": "dscj-update-auto-get",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-356",
+   "channel": "dscj-update-auto-set",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-357",
+   "channel": "dscj-update-check",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-358",
+   "channel": "dscj-upgrade-bridge",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-359",
+   "channel": "dscj-window-fullscreen",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-360",
+   "channel": "dscj-window-minimize",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-361",
+   "channel": "dscj-window-quit",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-362",
+   "channel": "dscj-window-toggle-fullscreen",
+   "scenario": "forged sender: null-sender",
+   "expected": "ipc_not_allowed, handler not run",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-363",
+   "channel": "(forged)",
+   "scenario": "side-effect counters after forged matrix",
+   "expected": "quit/dialog/shell all 0",
+   "observed": "{\"quit\":0,\"dialog\":0,\"shellOpen\":0,\"shellExternal\":0}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-364",
+   "channel": "dscj-db-load",
+   "scenario": "sender spoof: any-path index.html in a window",
+   "expected": "rejected (only app renderer index.html)",
+   "observed": "{\"returnValue\":{\"ok\":true,\"payload\":null,\"rev\":0,\"writer\":\"\"}}",
+   "verdict": "FAIL",
+   "detail": "ipcSenderOk regex /index\\.html/ unanchored, no path/main-frame pin"
+  },
+  {
+   "id": "V06-365",
+   "channel": "dscj-db-load",
+   "scenario": "sender spoof: index.html.evil suffix",
+   "expected": "rejected (only app renderer index.html)",
+   "observed": "{\"returnValue\":{\"ok\":true,\"payload\":null,\"rev\":0,\"writer\":\"\"}}",
+   "verdict": "FAIL",
+   "detail": "ipcSenderOk regex /index\\.html/ unanchored, no path/main-frame pin"
+  },
+  {
+   "id": "V06-366",
+   "channel": "dscj-db-load",
+   "scenario": "sender spoof: index.html as path segment",
+   "expected": "rejected (only app renderer index.html)",
+   "observed": "{\"returnValue\":{\"ok\":true,\"payload\":null,\"rev\":0,\"writer\":\"\"}}",
+   "verdict": "FAIL",
+   "detail": "ipcSenderOk regex /index\\.html/ unanchored, no path/main-frame pin"
+  },
+  {
+   "id": "V06-367",
+   "channel": "dscj-db-load",
+   "scenario": "sender spoof: subframe file index.html, parent remote",
+   "expected": "rejected (only app renderer index.html)",
+   "observed": "{\"returnValue\":{\"ok\":true,\"payload\":null,\"rev\":0,\"writer\":\"\"}}",
+   "verdict": "FAIL",
+   "detail": "ipcSenderOk regex /index\\.html/ unanchored, no path/main-frame pin"
+  },
+  {
+   "id": "V06-368",
+   "channel": "dscj-db-load",
+   "scenario": "sender spoof: senderFrame missing, getURL fallback",
+   "expected": "rejected when frame unknown",
+   "observed": "{\"returnValue\":{\"ok\":true,\"payload\":null,\"rev\":0,\"writer\":\"\"}}",
+   "verdict": "FAIL",
+   "detail": "falls back to sender.getURL()"
+  },
+  {
+   "id": "V06-369",
+   "channel": "dscj-db-load",
+   "scenario": "legit query string on index.html",
+   "expected": "allowed",
+   "observed": "{\"returnValue\":{\"ok\":true,\"payload\":null,\"rev\":0,\"writer\":\"\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-370",
+   "channel": "dscj-db-load",
+   "scenario": "uppercase INDEX.HTML (Windows case)",
+   "expected": "allowed or documented reject",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "FAIL",
+   "detail": "regex case-sensitive; loadFile uses lowercase so impact low"
+  },
+  {
+   "id": "V06-371",
+   "channel": "dscj-autostart-set",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-372",
+   "channel": "dscj-capture",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-373",
+   "channel": "dscj-capture-all",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-374",
+   "channel": "dscj-control-send",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-375",
+   "channel": "dscj-control-start",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-376",
+   "channel": "dscj-control-stop",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-377",
+   "channel": "dscj-data-path",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-378",
+   "channel": "dscj-data-path-choose",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-379",
+   "channel": "dscj-db-archive",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-380",
+   "channel": "dscj-db-backup",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-381",
+   "channel": "dscj-db-big-del-member",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-382",
+   "channel": "dscj-db-cleanup-images",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-383",
+   "channel": "dscj-db-open-folder",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-384",
+   "channel": "dscj-db-restore",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-385",
+   "channel": "dscj-db-retention",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-386",
+   "channel": "dscj-db-shard-backup",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-387",
+   "channel": "dscj-db-shard-restore",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-388",
+   "channel": "dscj-driver-run",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-389",
+   "channel": "dscj-drivers-install",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-390",
+   "channel": "dscj-kds-lan-approve-device",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-391",
+   "channel": "dscj-kds-lan-list-devices",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-392",
+   "channel": "dscj-kds-lan-reject-device",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-393",
+   "channel": "dscj-mm-config-set",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-394",
+   "channel": "dscj-mm-discover",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-395",
+   "channel": "dscj-mm-revoke",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-396",
+   "channel": "dscj-print-agent-token",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-397",
+   "channel": "dscj-print-agent-token-rotate",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-398",
+   "channel": "dscj-self-check",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-399",
+   "channel": "dscj-share-source",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-400",
+   "channel": "dscj-shot-delete",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-401",
+   "channel": "dscj-shot-list",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-402",
+   "channel": "dscj-shot-open-folder",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-403",
+   "channel": "dscj-shot-save",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-404",
+   "channel": "dscj-soft-install",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-405",
+   "channel": "dscj-sysinfo",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-406",
+   "channel": "dscj-tool",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-407",
+   "channel": "dscj-tool-open",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-408",
+   "channel": "dscj-tool-status",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-409",
+   "channel": "dscj-update-apply",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-410",
+   "channel": "dscj-update-auto-set",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (admin-only)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-411",
+   "channel": "dscj-print-drawer",
+   "scenario": "unauthenticated valid sender",
+   "expected": "ipc_not_allowed (drawer gate)",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-412",
+   "channel": "dscj-data-path-choose",
+   "scenario": "unauthenticated + DSCJ_CONFIG_ERROR exception",
+   "expected": "dialog allowed for recovery (canceled here)",
+   "observed": "{\"ok\":false,\"canceled\":true}",
+   "verdict": "PASS",
+   "detail": "documented DB004 recovery exception"
+  },
+  {
+   "id": "V06-413",
+   "channel": "dscj-db-save",
+   "scenario": "unauthenticated first save (seed account, payCfg sensitive)",
+   "expected": "ok, payCfg stripped",
+   "observed": "{\"returnValue\":{\"ok\":true,\"rev\":1,\"changed\":6,\"big\":{\"members\":{\"upserted\":0,\"deleted\":0,\"total\":0},\"bills\":{\"upserted\":0,\"deleted\":0,\"total\":0}},\"imagesRejected\":0,\"warnings\":[],\"strippedFields\":[\"payCfg\"]}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-414",
+   "channel": "dscj-autostart-get",
+   "scenario": "unauthenticated valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"enabled\":false,\"lastExitAbnormal\":false}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-415",
+   "channel": "dscj-db-load",
+   "scenario": "unauthenticated valid sender, args=[\"evil_key\"]",
+   "expected": "documented structured return",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"db_key_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-416",
+   "channel": "dscj-db-save",
+   "scenario": "unauthenticated valid sender, args=[\"pcpos_v1\",123]",
+   "expected": "documented structured return",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"bad_params\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-417",
+   "channel": "dscj-db-save-fields",
+   "scenario": "unauthenticated valid sender, args=[\"pcpos_v1\",{\"payCfg\":\"{\\\"secret\\\":\\\"x\\\"}\"},null,\"probe\"]",
+   "expected": "documented structured return",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"no_fields\",\"strippedFields\":[\"payCfg\"]}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-418",
+   "channel": "dscj-db-save-rows",
+   "scenario": "unauthenticated valid sender, args=[\"pcpos_v1\",{\"payCfg\":\"{\\\"secret\\\":\\\"x\\\"}\"},{},null,\"probe\"]",
+   "expected": "documented structured return",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"bad_params:no_rows\",\"strippedFields\":[\"payCfg\"]}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-419",
+   "channel": "dscj-db-info",
+   "scenario": "unauthenticated valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"size\":4096,\"imgCount\":0,\"imgSize\":0,\"backupHashes\":{\"点石成金备份-2026-12-22-083614-382.db\":\"f1df9be2bb17578ac729131f2557f1d5086f358cf576870972d988b9074fe843\",\"点石成金备份-2026-12-22.db\":\"f1df9be2bb17578ac729131f2557f1d5086f358cf576870972d988b9074fe843\"},\"identity\":{\"present\":[\".dscj-backup-key\"],\"backedUp\":[\".dscj-backup-key\"],\"excluded\":[\"pay-channel.json\",\"remember-login.enc\"],\"note\":\"多机/打印身份文件随备份(身份文件-最新)，恢复只补缺失...",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-420",
+   "channel": "dscj-db-image-data",
+   "scenario": "unauthenticated valid sender, args=[\"nope.png\"]",
+   "expected": "documented structured return",
+   "observed": "{\"returnValue\":null}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-421",
+   "channel": "dscj-db-big-search",
+   "scenario": "unauthenticated valid sender, args=[\"evil_key\",\"x\",5]",
+   "expected": "documented structured return",
+   "observed": "{\"returnValue\":{\"ok\":false,\"rows\":[],\"error\":\"db_key_not_allowed\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-422",
+   "channel": "dscj-db-big-search",
+   "scenario": "unauthenticated valid sender, args=[\"pcpos_v1\",\"x\",5]",
+   "expected": "documented structured return",
+   "observed": "{\"returnValue\":{\"ok\":true,\"rows\":[]}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-423",
+   "channel": "dscj-db-big-page",
+   "scenario": "unauthenticated valid sender, args=[\"pcpos_v1\",\"evil_kind\",{}]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"bad_params\",\"rows\":[],\"total\":0}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-424",
+   "channel": "dscj-db-big-page",
+   "scenario": "unauthenticated valid sender, args=[\"pcpos_v1\",\"members\",{\"limit\":5}]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"total\":0,\"limit\":5,\"offset\":0,\"nextCursor\":null,\"hasMore\":false,\"rows\":[]}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-425",
+   "channel": "dscj-db-big-stats",
+   "scenario": "unauthenticated valid sender, args=[\"pcpos_v1\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"members\":0,\"memberBalance\":0,\"memberPoints\":0,\"bills\":0,\"ledger\":0,\"archiveBills\":0,\"archiveLedger\":0,\"archiveCutoff\":0}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-426",
+   "channel": "dscj-device-disconnect",
+   "scenario": "unauthenticated valid sender, args=[\"scale\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-427",
+   "channel": "dscj-device-command",
+   "scenario": "unauthenticated valid sender, args=[\"scale\",\"evil\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"未知设备命令，已拒绝\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-428",
+   "channel": "dscj-device-command",
+   "scenario": "unauthenticated valid sender, args=[\"scale\",\"zero\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"设备未连接\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-429",
+   "channel": "dscj-device-connect",
+   "scenario": "unauthenticated valid sender, args=[\"scale\",\"not-an-object\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"bad_params\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-430",
+   "channel": "dscj-printer-status",
+   "scenario": "unauthenticated valid sender, args=[123,9100]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"bad_params\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-431",
+   "channel": "dscj-pay-request",
+   "scenario": "unauthenticated valid sender, args=[\"http://pay.example/x\",{}]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"支付接口必须是https，付款码不能明文发送\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-432",
+   "channel": "dscj-pay-request",
+   "scenario": "unauthenticated valid sender, args=[\"https://pay.example/x\",[]]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"bad_params\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-433",
+   "channel": "dscj-llm-chat",
+   "scenario": "unauthenticated valid sender, args=[null,[]]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"bad_params\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-434",
+   "channel": "dscj-llm-chat",
+   "scenario": "unauthenticated valid sender, args=[{\"provider\":\"glm\",\"model\":\"m\",\"key\":\"\"},[{\"role\":\"user\",\"content\":\"hi\"}]]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"大模型未配置Key（总后台下发）\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-435",
+   "channel": "dscj-kds-lan-set-state",
+   "scenario": "unauthenticated valid sender, args=[\"nope\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"bad_params\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-436",
+   "channel": "dscj-kds-lan-set-state",
+   "scenario": "unauthenticated valid sender, args=[{\"orders\":[],\"employees\":[]}]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"pos_id\":\"pos-7379f1b4db63caaf\",\"store_name\":\"\",\"http_port\":17888,\"udp_port\":17889,\"orders\":0,\"items\":0,\"checkedOut\":0,\"employees\":0,\"db\":true}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-437",
+   "channel": "dscj-kds-lan-poll-events",
+   "scenario": "unauthenticated valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"events\":[],\"claim_id\":\"7a4a4d5d7d28f04238236994\",\"lease_ms\":30000}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-438",
+   "channel": "dscj-kds-lan-ack-events",
+   "scenario": "unauthenticated valid sender, args=[[],\"claim-x\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"acked\":0}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-439",
+   "channel": "dscj-kds-lan-release-events",
+   "scenario": "unauthenticated valid sender, args=[[],\"claim-x\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"released\":0}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-440",
+   "channel": "dscj-machine-fingerprint",
+   "scenario": "unauthenticated valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"fingerprint\":\"2f99f3535f821e18dad1c24f0583b2e7f2eef33c56c6061ac2fbda7aab934846\",\"short\":\"2F99F353\",\"source\":\"install\",\"deviceName\":\"htch-runtime\",\"platform\":\"linux\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-441",
+   "channel": "dscj-mm-config-get",
+   "scenario": "unauthenticated valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"role\":\"host\",\"hostAddr\":\"\",\"deviceId\":\"mm-d33d958a93c2\",\"startView\":\"\",\"pairCode\":\"\",\"devices\":[],\"localIps\":[],\"httpPort\":17888,\"pairingEnabled\":false}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-442",
+   "channel": "dscj-mm-hashes",
+   "scenario": "unauthenticated valid sender, args=[\"evil_key\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"db_key_not_allowed\",\"hashes\":{}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-443",
+   "channel": "dscj-mm-hashes",
+   "scenario": "unauthenticated valid sender, args=[\"pcpos_v1\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"rev\":1,\"writer\":\"probe\",\"hashes\":{\"bills\":\"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\",\"employees\":\"224d726b6deadaae37907a2aa981582243d3452d516197ce8472c086c346a67a\",\"members\":\"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\",\"storeAccounts\":\"8b597ce1e874f9c8814d8cf5870dc8db214624711232eb79ca2e1388a2ea8c12\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-444",
+   "channel": "dscj-mm-fields",
+   "scenario": "unauthenticated valid sender, args=[\"pcpos_v1\",\"not-array\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"bad_params\",\"fields\":{},\"hashes\":{}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-445",
+   "channel": "dscj-mm-fields",
+   "scenario": "unauthenticated valid sender, args=[\"pcpos_v1\",[\"bills\"]]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"rev\":1,\"fields\":{\"bills\":[]},\"hashes\":{\"bills\":\"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-446",
+   "channel": "dscj-mm-notify",
+   "scenario": "unauthenticated valid sender, args=[[\"bills\"]]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-447",
+   "channel": "dscj-pay-config-status",
+   "scenario": "unauthenticated valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"configured\":false,\"enabled\":false,\"signType\":\"\",\"hasSecret\":false}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-448",
+   "channel": "dscj-pay-sign",
+   "scenario": "unauthenticated valid sender, args=[\"not-object\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"bad_params\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-449",
+   "channel": "dscj-pay-sign",
+   "scenario": "unauthenticated valid sender, args=[{\"a\":\"1\"}]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"pay_not_configured\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-450",
+   "channel": "dscj-pay-verify",
+   "scenario": "unauthenticated valid sender, args=[{\"a\":\"1\"}]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"pay_not_configured\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-451",
+   "channel": "dscj-print-list",
+   "scenario": "unauthenticated valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "[]",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-452",
+   "channel": "dscj-print-raw",
+   "scenario": "unauthenticated valid sender, args=[{}]",
+   "expected": "documented structured return",
+   "observed": "{\"__threw\":\"打印数据为空\"}",
+   "verdict": "PASS",
+   "detail": "handler throws: Electron invoke rejects (no {ok:false} envelope)"
+  },
+  {
+   "id": "V06-453",
+   "channel": "dscj-print-raw",
+   "scenario": "unauthenticated valid sender, args=[{\"dataBase64\":\"G3AAGfo=\"}]",
+   "expected": "documented structured return",
+   "observed": "{\"__threw\":\"当前职务没有开钱箱权限（需结账权限）\"}",
+   "verdict": "PASS",
+   "detail": "handler throws: Electron invoke rejects (no {ok:false} envelope)"
+  },
+  {
+   "id": "V06-454",
+   "channel": "dscj-print-test",
+   "scenario": "unauthenticated valid sender, args=[{\"printer\":{\"ip\":\"8.8.8.8\",\"port\":9100}}]",
+   "expected": "documented structured return",
+   "observed": "{\"__threw\":\"打印机IP不合法：只填局域网打印机IP（如192.168.1.100）和端口9100\"}",
+   "verdict": "PASS",
+   "detail": "handler throws: Electron invoke rejects (no {ok:false} envelope)"
+  },
+  {
+   "id": "V06-455",
+   "channel": "dscj-serial-list",
+   "scenario": "unauthenticated valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"ports\":[],\"error\":\"非Windows无串口枚举\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-456",
+   "channel": "dscj-update-auto-get",
+   "scenario": "unauthenticated valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "true",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-457",
+   "channel": "dscj-update-check",
+   "scenario": "unauthenticated valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"current\":\"1.0.90\",\"latest\":\"1.0.90\",\"hasUpdate\":false,\"error\":\"没连上升级服务器（probe-offline），检查网络后重试\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-458",
+   "channel": "dscj-pbkdf2",
+   "scenario": "unauthenticated valid sender, args=[\"pw\",\"00112233445566778899aabbccddeeff\",1000]",
+   "expected": "documented structured return",
+   "observed": "{\"returnValue\":\"c2a2a6742c4855b19be36da83b43f551cef643fe50ad151c4b92dbf13718ed4d\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-459",
+   "channel": "dscj-pbkdf2",
+   "scenario": "unauthenticated valid sender, args=[\"pw\",\"zz\",1000]",
+   "expected": "documented structured return",
+   "observed": "{\"returnValue\":\"\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-460",
+   "channel": "dscj-pbkdf2",
+   "scenario": "unauthenticated valid sender, args=[\"pw\",\"00112233445566778899aabbccddeeff\",10]",
+   "expected": "documented structured return",
+   "observed": "{\"returnValue\":\"\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-461",
+   "channel": "dscj-print-driver",
+   "scenario": "unauthenticated, mock driver window",
+   "expected": "ok via mock print callback",
+   "observed": "{\"ok\":true,\"channel\":\"Windows驱动\",\"sent\":true,\"printed\":false,\"confirmed\":true,\"delivery\":\"已提交Windows打印队列（无纸张完成回执）\"}",
+   "verdict": "PASS",
+   "detail": "real Windows driver BLOCKED headless"
+  },
+  {
+   "id": "V06-462",
+   "channel": "dscj-device-connect",
+   "scenario": "valid-path execution: valid serial/TCP connect",
+   "expected": "real-device evidence",
+   "observed": "\"not executed\"",
+   "verdict": "BLOCKED",
+   "detail": "real scale/scanner hardware"
+  },
+  {
+   "id": "V06-463",
+   "channel": "dscj-printer-status",
+   "scenario": "valid-path execution: valid private IP socket probe",
+   "expected": "real-device evidence",
+   "observed": "\"not executed\"",
+   "verdict": "BLOCKED",
+   "detail": "real printer on LAN"
+  },
+  {
+   "id": "V06-464",
+   "channel": "dscj-pay-request",
+   "scenario": "valid-path execution: valid https payment POST",
+   "expected": "real-device evidence",
+   "observed": "\"not executed\"",
+   "verdict": "BLOCKED",
+   "detail": "network + real payment provider"
+  },
+  {
+   "id": "V06-465",
+   "channel": "dscj-llm-chat",
+   "scenario": "valid-path execution: valid key chat completion",
+   "expected": "real-device evidence",
+   "observed": "\"not executed\"",
+   "verdict": "BLOCKED",
+   "detail": "network + real LLM key"
+  },
+  {
+   "id": "V06-466",
+   "channel": "dscj-print-raw",
+   "scenario": "valid-path execution: valid payload to real printer",
+   "expected": "real-device evidence",
+   "observed": "\"not executed\"",
+   "verdict": "BLOCKED",
+   "detail": "real printer (mock list empty)"
+  },
+  {
+   "id": "V06-467",
+   "channel": "dscj-print-test",
+   "scenario": "valid-path execution: valid private IP connect",
+   "expected": "real-device evidence",
+   "observed": "\"not executed\"",
+   "verdict": "BLOCKED",
+   "detail": "real printer on LAN"
+  },
+  {
+   "id": "V06-468",
+   "channel": "dscj-update-apply",
+   "scenario": "valid-path execution: admin apply with pending update",
+   "expected": "real-device evidence",
+   "observed": "\"not executed\"",
+   "verdict": "BLOCKED",
+   "detail": "Velopack + network download"
+  },
+  {
+   "id": "V06-469",
+   "channel": "dscj-upgrade-bridge",
+   "scenario": "valid-path execution: page upgrade with pending update",
+   "expected": "real-device evidence",
+   "observed": "\"not executed\"",
+   "verdict": "BLOCKED",
+   "detail": "Velopack + network download"
+  },
+  {
+   "id": "V06-470",
+   "channel": "dscj-capture",
+   "scenario": "valid-path execution: real desktop capture",
+   "expected": "real-device evidence",
+   "observed": "\"not executed\"",
+   "verdict": "BLOCKED",
+   "detail": "real Windows desktop (mock source used in admin phase)"
+  },
+  {
+   "id": "V06-471",
+   "channel": "dscj-control-start",
+   "scenario": "valid-path execution: Win32 SendInput control",
+   "expected": "real-device evidence",
+   "observed": "\"not executed\"",
+   "verdict": "BLOCKED",
+   "detail": "real Windows desktop"
+  },
+  {
+   "id": "V06-472",
+   "channel": "dscj-driver-run",
+   "scenario": "valid-path execution: real driver installer launch",
+   "expected": "real-device evidence",
+   "observed": "\"not executed\"",
+   "verdict": "BLOCKED",
+   "detail": "Windows + installer binary"
+  },
+  {
+   "id": "V06-473",
+   "channel": "dscj-drivers-install",
+   "scenario": "valid-path execution: real PrintManagement install",
+   "expected": "real-device evidence",
+   "observed": "\"not executed\"",
+   "verdict": "BLOCKED",
+   "detail": "Windows admin"
+  },
+  {
+   "id": "V06-474",
+   "channel": "dscj-soft-install",
+   "scenario": "valid-path execution: real software download/install",
+   "expected": "real-device evidence",
+   "observed": "\"not executed\"",
+   "verdict": "BLOCKED",
+   "detail": "network + Windows installer"
+  },
+  {
+   "id": "V06-475",
+   "channel": "dscj-window-minimize/fullscreen/toggle",
+   "scenario": "unauthenticated valid sender",
+   "expected": "window ops execute (sender-only by design)",
+   "observed": "{\"minimize\":1,\"fullscreen\":2}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-476",
+   "channel": "dscj-window-quit/quit-confirmed/quit-force",
+   "scenario": "unauthenticated valid sender",
+   "expected": "quit flow executes without session (sender-only)",
+   "observed": "{\"quitCalls\":3}",
+   "verdict": "PASS",
+   "detail": "any renderer script in main window can quit app"
+  },
+  {
+   "id": "V06-477",
+   "channel": "dscj-upgrade-bridge",
+   "scenario": "unauthenticated, offline update check",
+   "expected": "ack + error/latest callback, no download",
+   "observed": "{\"ret\":{},\"push\":[{\"ch\":\"dscj-mm-changed\",\"args\":[\"{\\\"type\\\":\\\"changed\\\",\\\"from\\\":\\\"host\\\",\\\"fields\\\":[\\\"bills\\\"],\\\"at\\\":1797928574424}\"]},{\"ch\":\"dscj-update-status\",\"args\":[\"{\\\"state\\\":\\\"error\\\",\\\"message\\\":\\\"没连上升级服务器（probe-offline），检查网络后重试\\\"}\"]}]}",
+   "verdict": "PASS",
+   "detail": "fetch stubbed offline; pending-update path BLOCKED above"
+  },
+  {
+   "id": "V06-478",
+   "channel": "dscj-session-set",
+   "scenario": "admin role self-report, no proof",
+   "expected": "session_proof_required",
+   "observed": "{\"ok\":false,\"error\":\"session_proof_required\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-479",
+   "channel": "dscj-sysinfo",
+   "scenario": "admin channel after failed self-report",
+   "expected": "ipc_not_allowed",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-480",
+   "channel": "dscj-session-login",
+   "scenario": "wrong password",
+   "expected": "bad_credentials",
+   "observed": "{\"ok\":false,\"error\":\"bad_credentials\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-481",
+   "channel": "dscj-session-login",
+   "scenario": "correct password (seeded passHash)",
+   "expected": "ok + session token",
+   "observed": "{\"ok\":true,\"token\":\"<token len=48>\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-482",
+   "channel": "dscj-session-set",
+   "scenario": "upgrade to admin with token",
+   "expected": "ok",
+   "observed": "{\"ok\":true}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-483",
+   "channel": "dscj-sysinfo",
+   "scenario": "admin channel after verified login",
+   "expected": "sysinfo object, no ipc_not_allowed",
+   "observed": "{\"cpuModel\":\"AMD EPYC 9D25 126-Core Processor\",\"cpuThreads\":4,\"cpuMHz\":0,\"memTotalGB\":7.8,\"memFreeGB\":1.7,\"osRelease\":\"Linux 7.0.0-58-generic\",\"arch\":\"x64\",\"hostname\":\"htch-runtime\",\"uptimeH\":0.9,\"drives\":[]}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-484",
+   "channel": "dscj-db-save",
+   "scenario": "admin save payCfg secret",
+   "expected": "ok, secret stored main-side only",
+   "observed": "{\"returnValue\":{\"ok\":true,\"rev\":2,\"changed\":2,\"big\":{\"members\":{\"upserted\":0,\"deleted\":0,\"total\":0},\"bills\":{\"upserted\":0,\"deleted\":0,\"total\":0}},\"imagesRejected\":0,\"warnings\":[]}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-485",
+   "channel": "dscj-remember-set",
+   "scenario": "admin/valid sender set remembered login",
+   "expected": "ok (safeStorage mock)",
+   "observed": "{\"ok\":true}",
+   "verdict": "PASS",
+   "detail": "real DPAPI BLOCKED headless"
+  },
+  {
+   "id": "V06-486",
+   "channel": "dscj-session-set",
+   "scenario": "downgrade admin -> waiter preview",
+   "expected": "ok, verified cleared",
+   "observed": "{\"ok\":true}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-487",
+   "channel": "dscj-sysinfo",
+   "scenario": "admin channel after downgrade",
+   "expected": "ipc_not_allowed",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-488",
+   "channel": "dscj-session-set",
+   "scenario": "re-upgrade with pre-downgrade token",
+   "expected": "session_proof_required (token file deleted)",
+   "observed": "{\"ok\":false,\"error\":\"session_proof_required\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-489",
+   "channel": "dscj-pay-sign",
+   "scenario": "unauthenticated signing oracle (secret configured)",
+   "expected": "rejected without session",
+   "observed": "{\"ok\":true,\"sign\":\"2856DEFBBBA5FDD253C88567578AC686\"}",
+   "verdict": "FAIL",
+   "detail": "sender-only: any main-window script can get valid MD5 pay signatures"
+  },
+  {
+   "id": "V06-490",
+   "channel": "dscj-pay-verify",
+   "scenario": "unauthenticated verify oracle",
+   "expected": "rejected without session",
+   "observed": "{\"ok\":true,\"verified\":false}",
+   "verdict": "FAIL",
+   "detail": ""
+  },
+  {
+   "id": "V06-491",
+   "channel": "dscj-pay-config-status",
+   "scenario": "unauthenticated config status",
+   "expected": "no secret material",
+   "observed": "{\"ok\":true,\"configured\":true,\"enabled\":true,\"signType\":\"md5\",\"hasSecret\":true}",
+   "verdict": "PASS",
+   "detail": "configured/enabled/hasSecret disclosed unauthenticated"
+  },
+  {
+   "id": "V06-492",
+   "channel": "dscj-remember-get",
+   "scenario": "unauthenticated remembered-password read",
+   "expected": "rejected without session",
+   "observed": "{\"ok\":true,\"data\":{\"merchantId\":\"m1\",\"account\":\"boss\",\"pw\":\"<pw>\"}}",
+   "verdict": "FAIL",
+   "detail": "pre-login autofill design; any main-window script reads stored pw"
+  },
+  {
+   "id": "V06-493",
+   "channel": "dscj-db-load",
+   "scenario": "unauthenticated load redaction",
+   "expected": "pay secret sentinel, no plaintext",
+   "observed": "{\"hasSecret\":false,\"hasSentinel\":true,\"hasPassHash\":true}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-494",
+   "channel": "dscj-db-load",
+   "scenario": "unauthenticated load passHash disclosure",
+   "expected": "no credential hashes to unauthenticated renderer",
+   "observed": "{\"hasPassHash\":true}",
+   "verdict": "FAIL",
+   "detail": "documented residual: first-load keeps login hashes for renderer-side compare"
+  },
+  {
+   "id": "V06-495",
+   "channel": "dscj-print-drawer",
+   "scenario": "cashier role self-report, no proof",
+   "expected": "rejected without verified checkout identity",
+   "observed": "{\"__threw\":\"打印机IP不合法：只填局域网打印机IP（如192.168.1.100）和端口9100\"}",
+   "verdict": "FAIL",
+   "detail": "gate passed (handler reached IP validation); non-admin roles are self-reported"
+  },
+  {
+   "id": "V06-496",
+   "channel": "dscj-print-drawer",
+   "scenario": "waiter + self-reported checkout flag",
+   "expected": "rejected without verified checkout identity",
+   "observed": "{\"__threw\":\"打印机IP不合法：只填局域网打印机IP（如192.168.1.100）和端口9100\"}",
+   "verdict": "FAIL",
+   "detail": "checkout flag + person are renderer-supplied"
+  },
+  {
+   "id": "V06-497",
+   "channel": "dscj-db-save",
+   "scenario": "unauthenticated force=true + sensitive field change",
+   "expected": "force downgraded, payCfg preserved",
+   "observed": "{\"returnValue\":{\"ok\":true,\"rev\":3,\"changed\":1,\"big\":{\"members\":{\"upserted\":0,\"deleted\":0,\"total\":0},\"bills\":{\"upserted\":0,\"deleted\":0,\"total\":0}},\"imagesRejected\":0,\"warnings\":[],\"strippedFields\":[\"payCfg\",\"force\"]}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-498",
+   "channel": "dscj-session-login",
+   "scenario": "repeated wrong passwords",
+   "expected": "locked after 5 fails",
+   "observed": "{\"ok\":false,\"error\":\"locked\",\"retryAfterSec\":300}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-499",
+   "channel": "dscj-session-set",
+   "scenario": "token restore after restart, role switch within admin set",
+   "expected": "ok with valid token",
+   "observed": "{\"ok\":true}",
+   "verdict": "PASS",
+   "detail": "token proves merchant login; specific admin role is renderer-chosen"
+  },
+  {
+   "id": "V06-500",
+   "channel": "dscj-sysinfo",
+   "scenario": "admin session past 12h expiry",
+   "expected": "ipc_not_allowed, session cleared",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-501",
+   "channel": "dscj-session-set",
+   "scenario": "expired-session token reuse",
+   "expected": "session_proof_required",
+   "observed": "{\"ok\":false,\"error\":\"session_proof_required\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-502",
+   "channel": "dscj-remember-clear",
+   "scenario": "unauthenticated clear remembered login",
+   "expected": "ok (sender-only)",
+   "observed": "{\"ok\":true}",
+   "verdict": "PASS",
+   "detail": "any main-window script can wipe remembered login"
+  },
+  {
+   "id": "V06-503",
+   "channel": "dscj-autostart-set",
+   "scenario": "admin valid sender, args=[false]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"enabled\":false}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-504",
+   "channel": "dscj-capture",
+   "scenario": "admin valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"dataUrl\":\"data:image/png;base64,iVBORw0KGgoAAAANSU...<len=46>\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-505",
+   "channel": "dscj-capture-all",
+   "scenario": "admin valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"displays\":[{\"id\":\"1\",\"primary\":true,\"bounds\":{\"x\":0,\"y\":0,\"width\":1920,\"height\":1080},\"scaleFactor\":1,\"sourceId\":\"screen:0\",\"dataUrl\":\"data:image/png;base64,iVBORw0KGgoAAAANSU...<len=46>\"}]}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-506",
+   "channel": "dscj-control-start",
+   "scenario": "admin valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"msg\":\"此设备不支持控制\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-507",
+   "channel": "dscj-control-send",
+   "scenario": "admin valid sender, args=[{\"type\":\"key\",\"vk\":65}]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"msg\":\"control_not_started\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-508",
+   "channel": "dscj-control-stop",
+   "scenario": "admin valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-509",
+   "channel": "dscj-data-path",
+   "scenario": "admin valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "\"/tmp/v06-ipc-OL8iGf/userData\"",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-510",
+   "channel": "dscj-data-path-choose",
+   "scenario": "admin valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"canceled\":true}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-511",
+   "channel": "dscj-db-archive",
+   "scenario": "admin valid sender, args=[\"pcpos_v1\",1797928574708]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"bills\":0,\"ledger\":0,\"cutoff\":1797928574708}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-512",
+   "channel": "dscj-db-backup",
+   "scenario": "admin valid sender, args=[30]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"skipped\":false,\"updated\":true,\"file\":\"/tmp/v06-ipc-OL8iGf/userData/备份/点石成金备份-2026-12-22-083614-711.db\",\"dailyFile\":\"/tmp/v06-ipc-OL8iGf/userData/备份/点石成金备份-2026-12-22.db\",\"removed\":0,\"imageDir\":\"/tmp/v06-ipc-OL8iGf/userData/备份/点石成金备份-2026-12-22-图片\",\"images\":0,\"imagesCopied\":0,\"imagesRejected\":0,\"identity\":{\"dir\":\"/tmp/v06-ipc-OL8iGf/userData/备份/身份文件-最新\",\"files\":[\"multi-machine.json\",\".dscj-backup-key\"],\"ex...",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-513",
+   "channel": "dscj-db-big-del-member",
+   "scenario": "admin valid sender, args=[\"pcpos_v1\",\"no-such\"]",
+   "expected": "documented structured return",
+   "observed": "{\"returnValue\":{\"ok\":true,\"removedFromState\":0,\"detached\":0,\"tombstone\":true}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-514",
+   "channel": "dscj-db-cleanup-images",
+   "scenario": "admin valid sender, args=[0]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"removed\":0,\"bytes\":0,\"kept\":0,\"referenced\":0}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-515",
+   "channel": "dscj-db-open-folder",
+   "scenario": "admin valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"dir\":\"/tmp/v06-ipc-OL8iGf/userData\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-516",
+   "channel": "dscj-db-restore",
+   "scenario": "admin valid sender, args=[\"not-a-backup.db\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"backup_name_invalid\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-517",
+   "channel": "dscj-db-retention",
+   "scenario": "admin valid sender, args=[30]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"days\":30,\"removed\":0}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-518",
+   "channel": "dscj-db-shard-backup",
+   "scenario": "admin valid sender, args=[\"pcpos_v1\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"dir\":\"/tmp/v06-ipc-OL8iGf/userData/备份/分片\",\"written\":192,\"skipped\":0,\"bytes\":3840,\"shards\":192}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-519",
+   "channel": "dscj-db-shard-restore",
+   "scenario": "admin valid sender, args=[\"pcpos_v1\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"safetyFile\":\"/tmp/v06-ipc-OL8iGf/userData/备份/恢复前-1797928574840.db\",\"counts\":{\"members\":0,\"bills\":0,\"ledger\":0},\"stats\":{\"members\":{\"upserted\":0,\"deleted\":0,\"total\":0},\"bills\":{\"upserted\":0,\"deleted\":0,\"total\":0},\"memberLedger\":{\"upserted\":0,\"deleted\":0,\"total\":0}}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-520",
+   "channel": "dscj-driver-run",
+   "scenario": "admin valid sender, args=[\"evil\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"msg\":\"未知驱动\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-521",
+   "channel": "dscj-kds-lan-approve-device",
+   "scenario": "admin valid sender, args=[\"no-such\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"device_not_found\",\"device_id\":\"no-such\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-522",
+   "channel": "dscj-kds-lan-reject-device",
+   "scenario": "admin valid sender, args=[\"no-such\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"NOT NULL constraint failed: kds_local_devices.token\",\"device_id\":\"no-such\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-523",
+   "channel": "dscj-kds-lan-list-devices",
+   "scenario": "admin valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"devices\":[],\"pos_id\":\"pos-7379f1b4db63caaf\",\"store_name\":\"\",\"http_port\":17888,\"udp_port\":17889}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-524",
+   "channel": "dscj-mm-config-set",
+   "scenario": "admin valid sender, args=[\"not-object\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"bad_params\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-525",
+   "channel": "dscj-mm-config-set",
+   "scenario": "admin valid sender, args=[{\"role\":\"evil\"}]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"bad_params\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-526",
+   "channel": "dscj-mm-discover",
+   "scenario": "admin valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"hosts\":[]}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-527",
+   "channel": "dscj-mm-revoke",
+   "scenario": "admin valid sender, args=[\"no-such\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-528",
+   "channel": "dscj-print-agent-token",
+   "scenario": "admin valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"token\":\"<token len=48>\",\"expiresAt\":1800520574857}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-529",
+   "channel": "dscj-print-agent-token-rotate",
+   "scenario": "admin valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"token\":\"<token len=48>\",\"expiresAt\":1800520574857}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-530",
+   "channel": "dscj-self-check",
+   "scenario": "admin valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"time\":\"2026-12-22T08:36:14.857Z\",\"version\":\"1.0.90\",\"items\":[{\"name\":\"系统内存\",\"value\":\"7.8GB (空闲1.7GB)\",\"ok\":true},{\"name\":\"数据磁盘\",\"value\":\"/tmp/v06-ipc-OL8iGf/userData 空闲0.0GB\",\"ok\":false},{\"name\":\"网络\",\"value\":\"无网络/更新源不可达\",\"ok\":false},{\"name\":\"打印机\",\"value\":\"未检测到打印机\",\"ok\":false},{\"name\":\"局域网防火墙\",\"value\":\"未检测\",\"ok\":false}],\"dataDir\":\"/tmp/v06-ipc-OL8iGf/userData\",\"lowSpec\":true,\"smoothMode\":true,\"ok\":false}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-531",
+   "channel": "dscj-share-source",
+   "scenario": "admin valid sender, args=[\"screen:0\"]",
+   "expected": "documented structured return",
+   "observed": "true",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-532",
+   "channel": "dscj-share-source",
+   "scenario": "admin valid sender, args=[123]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"error\":\"bad_params\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-533",
+   "channel": "dscj-shot-save",
+   "scenario": "admin valid sender, args=[\"not-data-url\",\"x.png\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"msg\":\"文件名不对\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-534",
+   "channel": "dscj-shot-list",
+   "scenario": "admin valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"dir\":\"/tmp/v06-ipc-OL8iGf/pictures/点食成金截图\",\"items\":[]}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-535",
+   "channel": "dscj-shot-delete",
+   "scenario": "admin valid sender, args=[\"../evil.png\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"msg\":\"文件名不对\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-536",
+   "channel": "dscj-shot-open-folder",
+   "scenario": "admin valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":true,\"dir\":\"/tmp/v06-ipc-OL8iGf/pictures/点食成金截图\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-537",
+   "channel": "dscj-soft-install",
+   "scenario": "admin valid sender, args=[\"evil\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"msg\":\"未知软件\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-538",
+   "channel": "dscj-tool",
+   "scenario": "admin valid sender, args=[\"evil-action\",{}]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"msg\":\"未知工具动作，已拒绝\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-539",
+   "channel": "dscj-tool-open",
+   "scenario": "admin valid sender, args=[\"evil-tool\",\"\"]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"msg\":\"未知工具\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-540",
+   "channel": "dscj-tool-status",
+   "scenario": "admin valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"local\":true,\"platform\":\"linux\",\"apps\":{\"sunlogin\":{\"label\":\"向日葵\",\"installed\":false,\"path\":\"\"},\"wechat\":{\"label\":\"微信\",\"installed\":false,\"path\":\"\"},\"kugou\":{\"label\":\"酷狗音乐\",\"installed\":false,\"path\":\"\"},\"chrome\":{\"label\":\"Google浏览器\",\"installed\":false,\"path\":\"\"},\"sogou\":{\"label\":\"搜狗输入法\",\"installed\":false,\"path\":\"\"},\"zip7\":{\"label\":\"7-Zip\",\"installed\":false,\"path\":\"\"}},\"bundled\":{\"zip7\":false,\"weasel\":false},\"dianbao\":{\"...",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-541",
+   "channel": "dscj-update-auto-set",
+   "scenario": "admin valid sender, args=[false]",
+   "expected": "documented structured return",
+   "observed": "false",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-542",
+   "channel": "dscj-drivers-install",
+   "scenario": "admin valid sender, args=[]",
+   "expected": "documented structured return",
+   "observed": "{\"ok\":false,\"installed\":[],\"all\":[],\"msg\":\"预装失败：这台电脑可能没有 PrintManagement 模块或权限不足。请右键以管理员身份运行点食成金再试，或手动添加打印机选 Generic / Text Only\"}",
+   "verdict": "PASS",
+   "detail": "non-Windows: powershell.exe absent, structured failure"
+  },
+  {
+   "id": "V06-543",
+   "channel": "(push)",
+   "scenario": "main->renderer pushes observed in probe",
+   "expected": "quit-request/update-status/mm-changed etc recorded",
+   "observed": "[{\"ch\":\"dscj-mm-changed\",\"args\":[\"{\\\"type\\\":\\\"changed\\\",\\\"from\\\":\\\"host\\\",\\\"fields\\\":[\\\"bills\\\"],\\\"at\\\":1797928574424}\"]},{\"ch\":\"dscj-update-status\",\"args\":[\"{\\\"state\\\":\\\"error\\\",\\\"message\\\":\\\"没连上升级服务器（probe-offline），检查网络后重试\\\"}\"]}]",
+   "verdict": "PASS",
+   "detail": "push total=2"
+  },
+  {
+   "id": "V06-544",
+   "channel": "(upgrade)",
+   "scenario": "cmpVer(1.0.90,1.0.89)",
+   "expected": "sign=1",
+   "observed": "1",
+   "verdict": "PASS",
+   "detail": "downgrade manifest => hasUpdate=false (cmpVer>0 gate)"
+  },
+  {
+   "id": "V06-545",
+   "channel": "(upgrade)",
+   "scenario": "cmpVer(1.0.89,1.0.90)",
+   "expected": "sign=-1",
+   "observed": "-1",
+   "verdict": "PASS",
+   "detail": "downgrade manifest => hasUpdate=false (cmpVer>0 gate)"
+  },
+  {
+   "id": "V06-546",
+   "channel": "(upgrade)",
+   "scenario": "cmpVer(1.0.90,1.0.90)",
+   "expected": "sign=0",
+   "observed": "0",
+   "verdict": "PASS",
+   "detail": "downgrade manifest => hasUpdate=false (cmpVer>0 gate)"
+  },
+  {
+   "id": "V06-547",
+   "channel": "(upgrade)",
+   "scenario": "cmpVer(1.0,1.0.0)",
+   "expected": "sign=0",
+   "observed": "0",
+   "verdict": "PASS",
+   "detail": "downgrade manifest => hasUpdate=false (cmpVer>0 gate)"
+  },
+  {
+   "id": "V06-548",
+   "channel": "(upgrade)",
+   "scenario": "cmpVer(2.0.0,1.9.9)",
+   "expected": "sign=1",
+   "observed": "1",
+   "verdict": "PASS",
+   "detail": "downgrade manifest => hasUpdate=false (cmpVer>0 gate)"
+  },
+  {
+   "id": "V06-549",
+   "channel": "(upgrade)",
+   "scenario": "cmpVer non-numeric segment",
+   "expected": "deterministic ordering",
+   "observed": "0",
+   "verdict": "PASS",
+   "detail": "NaN segment coerced to 0 via (pa[i]||0)"
+  },
+  {
+   "id": "V06-550",
+   "channel": "(migration)",
+   "scenario": "schema v1 -> v2 upgrade open",
+   "expected": "version bumped, phone_rev added, row preserved",
+   "observed": "{\"ok\":true,\"schemaVersion\":2,\"meta\":\"2\",\"hasPhoneRev\":true,\"row\":{\"id\":\"m-old\",\"phone\":\"13800000000\"}}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-551",
+   "channel": "(migration)",
+   "scenario": "schema v3 db opened by v2 code (downgrade)",
+   "expected": "refuse open/write, schema_version untouched",
+   "observed": "{\"createDbOk\":true,\"createDbError\":\"\",\"info\":true,\"save\":{\"ok\":false,\"error\":\"Cannot read properties of undefined (reading 'get')\"},\"loadOk\":false,\"metaAfter\":\"3\"}",
+   "verdict": "PASS",
+   "detail": "write refused, meta untouched"
+  },
+  {
+   "id": "V06-552",
+   "channel": "(migration)",
+   "scenario": "schema downgrade error surfacing",
+   "expected": "createDb/info report schema_too_new explicitly",
+   "observed": "{\"createDbOk\":true,\"infoOk\":true,\"saveError\":\"Cannot read properties of undefined (reading 'get')\"}",
+   "verdict": "FAIL",
+   "detail": "createDb wrapper ok:true + info ok:true; save fails cryptic undefined-get, schema_too_new swallowed"
+  },
+  {
+   "id": "V06-553",
+   "channel": "(migration)",
+   "scenario": "save payload _schemaVersion 3 / 1",
+   "expected": "v3 refused schema_too_new; v1 stamped 2",
+   "observed": "{\"r3\":{\"ok\":false,\"error\":\"schema_too_new: 数据版本 3 高于本程序支持的 2，请升级软件\"},\"r1ok\":true,\"stamped\":2}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-554",
+   "channel": "(migration)",
+   "scenario": "pre-migration backup on upgrade 1.0.89->1.0.90",
+   "expected": "encrypted 恢复前 backup + sha256 sidecar",
+   "observed": "{\"files\":[\"恢复前-1797928574974.db\",\"恢复前-1797928574974.db.sha256\"],\"magic\":\"DSCJENC1\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-555",
+   "channel": "(migration)",
+   "scenario": "pre-migration backup on downgrade 1.0.90->1.0.89",
+   "expected": "encrypted 恢复前 backup + sha256 sidecar",
+   "observed": "{\"files\":[\"恢复前-1797928574977.db\",\"恢复前-1797928574977.db.sha256\"],\"magic\":\"DSCJENC1\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-556",
+   "channel": "(migration)",
+   "scenario": "pre-migration backup on same version",
+   "expected": "no backup",
+   "observed": "{\"files\":[],\"magic\":\"\"}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-557",
+   "channel": "(migration)",
+   "scenario": "data-dir copy with conflicting target file",
+   "expected": "conflict reported, nothing overwritten/copied",
+   "observed": "{\"failed\":[{\"path\":\"/tmp/v06-ipc-OL8iGf/mig-copy-dst/a.txt\",\"error\":\"目标已有不同内容文件，未覆盖\"}],\"conflicts\":1}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-558",
+   "channel": "(migration)",
+   "scenario": "data-dir copy identical + new files",
+   "expected": "identical skipped, new copied+verified",
+   "observed": "{\"files\":1,\"identical\":1,\"verified\":1}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-559",
+   "channel": "(migration)",
+   "scenario": "data-dir copy with broken symlink",
+   "expected": "broken link reported failed, no silent skip / no partial copy",
+   "observed": "{\"failed\":[{\"path\":\"/tmp/v06-ipc-OL8iGf/mig-copy-src2/broken.txt\",\"error\":\"符号链接目标不存在，未迁移：ENOENT: no such file or directory, stat '/tmp/v06-ipc-OL8iGf/mig-copy-src2/broken.txt'\"}],\"files\":0}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-560",
+   "channel": "(migration)",
+   "scenario": "real installer upgrade/downgrade on Windows (Velopack)",
+   "expected": "real-device evidence",
+   "observed": "\"not executed\"",
+   "verdict": "BLOCKED",
+   "detail": "headless Linux mock; cmpVer/pre-migration/schema gates probed above"
+  },
+  {
+   "id": "V06-561",
+   "channel": "(migration)",
+   "scenario": "old renderer <-> new main IPC compatibility",
+   "expected": "real old installer evidence",
+   "observed": "\"static: hot-update-v3 main channel set == split main set (gate checks)\"",
+   "verdict": "BLOCKED",
+   "detail": "no old installer run headless"
+  },
+  {
+   "id": "V06-562",
+   "channel": "(registration)",
+   "scenario": "second-instance process channel set",
+   "expected": "83 channels, device IPC absent",
+   "observed": "\"V06-001 [PASS] (registration) :: main load (single-instance lock=false) :: {\\\"loadError\\\":\\\"\\\",\\\"count\\\":83,\\\"dup\\\":[]} :: missing: dscj-serial-list,dscj-device-connect,dscj-device-disconnect,dscj-device-command,dscj-printer-status,dscj-pay-request,dscj-llm-chat\"",
+   "verdict": "PASS",
+   "detail": "preload invoke to unregistered channel rejects in Electron; second instance quits by design"
+  },
+  {
+   "id": "V06-563",
+   "channel": "(preload)",
+   "scenario": "preload bridge validation suite",
+   "expected": "all PASS",
+   "observed": "\"{\\\"PASS\\\":13,\\\"FAIL\\\":0,\\\"BLOCKED\\\":0}\"",
+   "verdict": "PASS",
+   "detail": ""
+  }
+ ]
+}

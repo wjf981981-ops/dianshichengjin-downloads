@@ -1,0 +1,2 @@
+MISMATCH logs/verify.log
+verify total=27 mismatch=1

@@ -1,0 +1,10 @@
+remove-item exit 1 expect count_matches found True PASS
+duplicate-id exit 1 expect unique_ids found True PASS
+go-flip exit 1 expect no_go found True PASS
+pass-flip exit 1 expect no_pass_status found True PASS
+834-break exit 1 expect strict834_sum found True PASS
+classic-unban exit 1 expect classic_banned found True PASS
+mapping-remove-row exit 1 expect mapping_834 found True PASS
+rollback-flip-fail exit 1 expect rollback_counts found True PASS
+mapping-status-break exit 1 expect mapping_historical found True PASS
+neg total=9 pass=9 fail=0

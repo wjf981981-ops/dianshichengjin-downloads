@@ -1,0 +1,106 @@
+{
+ "gate": "V09",
+ "verdict": "NO-GO",
+ "complete_source": "NO-GO",
+ "pack_allowed": false,
+ "classic_1_0_89": "BANNED",
+ "baseline_head": "8e831bf9387c0915377b1dc1798beefd52ab0761",
+ "gates": {
+  "V01": "PASS",
+  "V02": "PASS",
+  "V03": "PASS_LIMITED",
+  "V04": "PASS_LIMITED",
+  "V05": "PENDING_GPT",
+  "V06": "NOT_CLOSED",
+  "V07": "NOT_CLOSED",
+  "V08": "NOT_CLOSED",
+  "V09": "REGISTRY_THIS_PACKAGE",
+  "V10": "NOT_CLOSED"
+ },
+ "strict834": {
+  "PASS": 74,
+  "FAIL": 14,
+  "EXPECTED_REJECTION": 1,
+  "BLOCKED": 745,
+  "total": 834
+ },
+ "historical834": {
+  "PASS": 749,
+  "FAIL": 5,
+  "BLOCKED": 75,
+  "UNTESTED": 5,
+  "total": 834
+ },
+ "registry_count": 46,
+ "counts": {
+  "ACCEPTED_RISK": 1,
+  "BLOCKED": 19,
+  "FAIL": 14,
+  "PENDING_REVIEW": 5,
+  "UNTESTED": 7
+ },
+ "rollback": {
+  "total": 22,
+  "counts": {
+   "PASS": 16,
+   "FAIL": 3,
+   "BLOCKED": 3
+  },
+  "fail_ids": [
+   "U04",
+   "M03",
+   "S06"
+  ],
+  "blocked_ids": [
+   "U05",
+   "M08",
+   "S07"
+  ],
+  "method": "isolated synthetic mechanism drill (rollback_drill.py); product code NOT executed; static file:line citations in REPORT-V09.md"
+ },
+ "mapping834": {
+  "total": 834,
+  "unique_ids": 834,
+  "historical": {
+   "PASS": 749,
+   "FAIL": 5,
+   "BLOCKED": 75,
+   "UNTESTED": 5
+  },
+  "strict": {
+   "PASS": 74,
+   "FAIL": 14,
+   "EXPECTED_REJECTION": 1,
+   "BLOCKED": 745
+  },
+  "fail_blocked_untested_rows": 85,
+  "mismatch_ids": [
+   "T548",
+   "T583",
+   "T630",
+   "T680",
+   "T681",
+   "T735"
+  ],
+  "rollback_related_ids": [
+   "T005",
+   "T016",
+   "T558",
+   "T559",
+   "T562",
+   "T598",
+   "T600",
+   "T619",
+   "T624",
+   "T625",
+   "T626",
+   "T629",
+   "T630",
+   "T734",
+   "T745",
+   "T746",
+   "T747",
+   "T800"
+  ]
+ }
+}

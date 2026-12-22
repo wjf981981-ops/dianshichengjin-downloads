@@ -1,0 +1,47 @@
+id,category,area,status,severity,title,evidence,next_gate
+G-V05,PENDING_REVIEW,gate,PENDING_GPT,S1,"V05 evidence submitted, GPT not signed",8e831bf9387c0915377b1dc1798beefd52ab0761 split-gpt-source/v05-closure-evidence 17 files,GPT independent review
+G-V06,PENDING_REVIEW,gate,NOT_CLOSED,S1,V06 IPC gate not closed,V01-V04 pass/limited pass only; V06-V10 not closed,submit evidence + GPT sign
+G-V07,PENDING_REVIEW,gate,NOT_CLOSED,S1,V07 DB gate not closed,"node:sqlite headless only, not Windows better-sqlite3 real machine",submit evidence + GPT sign
+G-V08,PENDING_REVIEW,gate,NOT_CLOSED,S1,V08 build gate not closed,clean Windows reproduction incomplete,submit evidence + GPT sign
+G-V10,PENDING_REVIEW,gate,NOT_CLOSED,S1,V10 reproduce gate not closed,three-edition pack adaptation and real-device verification unfinished,submit evidence + GPT sign
+T834-FAIL14,FAIL,834,FAIL,S1,Strict item FAIL 14: R005 R009 R018 R019 R021 T010 T029 T041 T060 T077 T365 T398 T408 T415,vpack23/vpack24 exit-binding verdicts PASS74 FAIL14 EXPECTED1 BLOCKED745,fix + rerun bound probes
+T834-BLOCKED745,BLOCKED,834,BLOCKED,S1,Strict BLOCKED 745 = probe_nonzero12 + no_executable611 + suite_no_item122,"12 FD-probe exit2 items downgraded, not PASS",executable probes per item
+T834-HIST,BLOCKED,834,NOT_REGRADED,S2,Historical 749/5/75/5 not regraded to strict verdicts,historical suite-level total kept separate,GPT regrade decision
+SPLIT-REMAIN,BLOCKED,split,NOT_SPLIT,S1,"Deep split 94.2%, remaining about 4702 lines 5.8%",67252 renderer + 8772 main/data of 80726; CSS/markup/loader/patch/giant interiors remain,deep split remainder
+SPLIT-PATCH7,BLOCKED,split,NOT_SPLIT,S1,7 large patch closures 925-1147 lines not force-split,split-gpt registry,split + regression
+SPLIT-GIANT19,BLOCKED,split,NOT_SPLIT,S1,19 giant functions >400 lines internals not cut,bkBoot1083 vData812 vStock808 handleMemberAct786 etc,split + regression
+SPLIT-PRODUCTS6,BLOCKED,split,NOT_SPLIT,S2,6 closure product functions remain,products 42/48 extracted,extract + regression
+SPLIT-MD5HEX,FAIL,split,FAIL,S1,"md5hex x2 different bodies, global overwrite","V05 closure finding, not fixed",fix + test
+SPLIT-DOMAIN,BLOCKED,split,UNVERIFIED,S2,Domain classification semantics not fully verified,vpack18 D10 legal-domain swap undetected by path gate,semantic review
+SPLIT-COVERAGE,BLOCKED,split,UNVERIFIED,S2,Coverage recalculation/threshold incomplete,no line-coverage claim,coverage run
+SRC-BINDING,BLOCKED,source,UNPROVEN,S1,Authoritative source/build binding unproven,vpack21-24 GPT NO-GO reason,bind formal source to build
+PC-MEMBER-PRICE,FAIL,real-pc,FAIL,S1,Existing order does not switch to member price after member selection,real PC 2026-12-22 left member price vs right original,"fix source, circled shot, GPT, real retest"
+PC-NAME-GHOST,FAIL,real-pc,FAIL,S2,Top-right name ghosting/blur every page,real PC screenshots,fix + real retest
+PC-A1-TRUNC,FAIL,real-pc,FAIL,S2,A1 table amount bottom truncated,real PC business page,fix + real retest
+PC-SEARCH-SYNC,FAIL,real-pc,FAIL,S2,Dish search typed text not synced into search bar,typed gb only in keyboard window,fix + real retest
+PC-TOOLTIP,FAIL,real-pc,FAIL,S2,Tooltip occludes report/stock/member areas,real PC observations,fix + real retest
+PC-DUP-PACKAGE,FAIL,real-pc,FAIL,S2,Duplicate package card,member page observation,fix + real retest
+PC-STOCK-RAIL,FAIL,real-pc,FAIL,S2,Stock left rail text truncation,real PC stock page,fix + real retest
+PC-KB-ICON,BLOCKED,real-pc,FIXED_UNPACKED,S2,Keyboard icon below search box fixed in source only,"headless 32px to 0px, unpacked, installed unchanged",pack approval + real retest
+PC-MODULES,UNTESTED,real-pc,UNTESTED,S1,Remaining modules not completed under single control,16 modules incomplete due concurrent control,single-control regression
+CLASSIC-BAN,FAIL,classic,BANNED,S0,"Classic 1.0.89 main script truncated, will not open",do not sell/install/upgrade/use as acceptance,fixed build + Win7/Win10 real test
+ANDROID-LAUNCH,FAIL,android,FAIL,S1,Android launch failures not proven fixed,"Testin 37/50, 16 pass, 21 launch-fail, retest blocked quota",free retest real devices
+WIN-PAGEERROR,FAIL,windows,FAIL,S1,Windows 1.0.88 workflow 4 pageerrors reading on,install/launch/modules passed but workflow Failure,root cause + rerun
+HOT-UPDATE,BLOCKED,updater,NOT_DEPLOYED,S1,"Hot update v3 undeployed, full nupkg dual-mirror 404","GPT NO-GO, no code signing, manifest hash+HTTPS only",deploy domestic first + fault injection + GPT
+FUND,BLOCKED,fund,BLOCKED,S0,True payment channel/merchant/settlement materials missing,code 29/29 is not compliance announcement,real materials
+WORKER,BLOCKED,cloud,NOT_DEPLOYED,S1,Cloud split Worker undeployed; never overwrite guest relay,deployment needs confirmation,deploy independent worker
+CLOUD-LOGIN,UNTESTED,cloud,UNCONFIRMED,S2,Real successful cloud login on user machine not confirmed,entry disappeared after tap,real machine confirm
+REMOTE,BLOCKED,cloud,NOT_ONLINE,S2,Remote maintenance not online,"online worker is guest relay, not remote sessions",new worker + client repoint
+RUN72,BLOCKED,longrun,INCOMPLETE,S1,"72h isolated DB run incomplete, interruptions 61.6min, snapshot 805.9/4320min at 2026-12-22 15:42 CST","segmented, not continuous, not merchant real machine; watchdogs paused","finish or rerun after split/bugs, final with interruptions"
+REAL-PAY,UNTESTED,real,UNTESTED,S0,Real payment/refund untested,needs user confirmation,real channel test
+REAL-PRINT,UNTESTED,real,UNTESTED,S1,Real printing untested,hardware not connected,real printer test
+REAL-SMS,UNTESTED,real,UNTESTED,S2,Real SMS untested,channel not connected,real SMS test
+REAL-DUAL,UNTESTED,real,UNTESTED,S1,Dual-machine real test untested,simulation only,two real machines
+REAL-WIN7,UNTESTED,real,UNTESTED,S1,True Win7/Win10 classic untested,classic banned snapshot,real Win7/Win10
+TIMER10,BLOCKED,ops,DISABLED,S2,10-minute detailed reporting timer disabled since 2026-12-22 14:14:47 CST,"enabled=false next_run=null, who paused unknown",user re-enable decision
+LANDING-STD,BLOCKED,research,NOT_DELIVERED,S2,POS landing/test standards + design learning report not delivered,"requested 2026-12-22, peers not yet mapped with evidence",research + apply
+TOKEN-ROTATE,BLOCKED,security,PENDING,S1,Tokens pasted in chat should be rotated,secrets not recorded here,rotate + update secrets
+LAN-PLAIN,ACCEPTED_RISK,security,ACCEPTED,S2,LAN plaintext 3 Snyk findings accepted for now by user,"foreign line slow, no cloud-relay HTTPS",revisit
+RB-NO-AUTO-ROLLBACK,FAIL,updater,FAIL,S1,"No automatic version rollback when new version crashes on startup (U04/S06)","rollback drill 22 items PASS16 FAIL3 BLOCKED3; update.js download/save/apply only, no health marker or previous-version restore; T629 evidence agrees",implement health-marker auto-revert or manual rollback package + Windows drill + GPT
+RB-PARTIAL-OPEN,FAIL,database,FAIL,S2,"open() partial migration state: schema_version bumped before constraint migration (M03)","schema-open.js DDL/ALTER/schema bump autocommit before migrateConstraints tx; failure leaves schema=2 constraint_v unset, old version then schema_too_new",bump schema_version only after migration or wrap open migration + regression
+RB-REAL-DRILL,BLOCKED,updater,BLOCKED,S1,"Real Velopack apply/power-loss/migration-interrupt/Windows startup drill not run (U05/M08/S07)","isolated synthetic drill only, product code not executed this session, Linux headless no Windows/Velopack/Electron",Windows real-device drill with explicit go-ahead

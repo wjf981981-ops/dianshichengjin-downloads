@@ -1,7 +1,19 @@
-$ python3 /home/hatch/workspace/proactivity/v06-closure/staging/split-gpt-source/v06-closure-evidence/neg-test.py --clone /home/hatch/workspace/proactivity/v06-closure/clone2\nexit=0\nPASS neg-delete-row exit=1
+PASS neg-delete-row exit=1
 PASS neg-rename-channel exit=1
 PASS neg-type-flip exit=1
 PASS neg-summary-count exit=1
 PASS neg-empty-csv exit=1
 PASS neg-extra-row exit=1
-neg total=6 pass=6 fail=0
+PASS neg-inventory-delete-row exit=1
+PASS neg-inventory-permission-flip exit=1
+PASS neg-probe-tally-hide-fail exit=1
+PASS neg-probe-verdict-flip exit=1
+PASS neg-results-csv-truncate exit=1
+PASS neg-omit-main-on exit=1 gate_fails=FAIL csv_rows_exact;FAIL main_channels_equal;FAIL main_types_equal;FAIL main_counter_exact
+PASS neg-omit-main-handle exit=1 gate_fails=FAIL csv_rows_exact;FAIL main_channels_equal;FAIL main_types_equal;FAIL invoke_has_handle
+PASS neg-omit-preload-send exit=1 gate_fails=FAIL csv_rows_exact;FAIL preload_channels_equal;FAIL preload_types_equal;FAIL preload_counter_exact
+PASS neg-omit-preload-invoke exit=1 gate_fails=FAIL csv_rows_exact;FAIL preload_channels_equal;FAIL preload_types_equal;FAIL invoke_has_handle
+PASS neg-dup-preload-ref exit=1 gate_fails=FAIL preload_refs_106_106;FAIL preload_counter_exact;FAIL preload_dup_exact;FAIL summary_counts
+PASS neg-dup-main-reg exit=1 gate_fails=FAIL csv_rows_exact;FAIL main_channels_equal;FAIL main_types_equal;FAIL no_dup_main
+PASS neg-omit-preload-on exit=1 gate_fails=FAIL csv_rows_exact;FAIL preload_channels_equal;FAIL preload_types_equal;FAIL preload_counter_exact
+neg total=18 pass=18 fail=0

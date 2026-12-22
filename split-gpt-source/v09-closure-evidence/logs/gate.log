@@ -1,0 +1,23 @@
+PASS unique_ids 46
+PASS count_matches
+PASS no_go
+PASS classic_banned
+PASS no_pass_status
+PASS allowed_categories
+PASS strict834_sum
+PASS historical834_sum
+PASS required_gates
+PASS required_blockers
+PASS evidence_nonempty
+PASS counts_match
+PASS rollback_counts {'PASS': 16, 'FAIL': 3, 'BLOCKED': 3}
+PASS rollback_fail_ids
+PASS rollback_baseline
+PASS rollback_consistency
+PASS mapping_834
+PASS mapping_historical {'PASS': 749, 'BLOCKED': 75, 'UNTESTED': 5, 'FAIL': 5}
+PASS mapping_strict {'BLOCKED': 745, 'FAIL': 14, 'PASS': 74, 'EXPECTED_REJECTION': 1}
+PASS mapping_mismatch
+PASS mapping_rollback_ids
+PASS summary_ext_match
+gate total=22 pass=22 fail=0

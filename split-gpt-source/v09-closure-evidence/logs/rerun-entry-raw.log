@@ -1,0 +1,8 @@
+cleanclone-clone exit 0
+cleanclone-checkout exit 0
+cleanclone-head exit 0
+cleanclone-status exit 0
+gate exit 0
+neg exit 0
+verify exit 0
+rerun PASS baseline 8e831bf9387c0915377b1dc1798beefd52ab0761
