@@ -1,0 +1,35 @@
+name: stage0-probes-independent-rerun
+# For GPT to install at .github/workflows/ on audit branch. Fail-closed.
+on:
+  workflow_dispatch:
+    inputs:
+      sha: {description: fixed SHA containing stage0-probes-evidence, required: true}
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ inputs.sha }}"}
+      - name: assert fixed SHA and env
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ inputs.sha }}"
+          uname -a; node --version; python3 --version
+      - name: verify hashes fail-closed
+        working-directory: split-gpt-source/stage0-probes-evidence
+        run: python3 verify-hashes.py .
+      - name: install chromium for checkout probe
+        run: |
+          set -euo pipefail
+          npm i -g playwright-core@1.66.1 || npm i playwright-core@1.66.1
+          npx -y playwright-core@1.66.1 install chromium --with-deps || npx -y playwright@1.66.1 install chromium --with-deps
+          ls ~/.cache/ms-playwright
+      - name: rerun stage0 probes (originals, fake HOME, snapshot)
+        working-directory: split-gpt-source/stage0-probes-evidence
+        run: node rerun.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage0-probes-rerun-logs
+          path: split-gpt-source/stage0-probes-evidence/rerun-logs
+          if-no-files-found: warn
