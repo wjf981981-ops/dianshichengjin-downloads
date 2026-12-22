@@ -1,0 +1,41 @@
+
+> dianshichengjin-ts@2.0.0-alpha.3 test
+> node scripts/build.mjs && node scripts/run-tests.mjs
+
+build ok
+✔ checkout member price + discount in cents (2.561642ms)
+✔ order state machine rejects illegal transition (0.741402ms)
+✔ payment idempotency + partial refund cap (0.763585ms)
+✔ inventory atomic deduct (0.565448ms)
+✔ print receipt excludes returned lines (0.605268ms)
+✔ IPC handlers + preload whitelist (1.41334ms)
+✔ inventory duplicate sku cannot go negative; invalid qty rejected (55.038617ms)
+✔ payment key conflict, duplicate id, refund idempotency (0.756705ms)
+✔ money percent exact, negative/invalid rejected, format (0.443205ms)
+✔ checkout member price above unit price rejected (0.373801ms)
+✔ IPC runtime validation, sender pin, persistent table, refund key (1.581943ms)
+✔ table lifecycle (3.051958ms)
+✔ menu soldout + pinyin search (0.684938ms)
+✔ member 6-digit card, recharge bonus, spend points (1.125368ms)
+✔ coupon threshold/expiry/once (0.525238ms)
+✔ reservation conflict window (0.644006ms)
+✔ kds reject clears token to empty string (0.471567ms)
+✔ report turnover vs received口径 (3.340631ms)
+✔ staff permissions, member export boss only (0.50613ms)
+✔ marketing saving + recharge bonus (1.17361ms)
+✔ finance ledger reconcile + deposit (2.14678ms)
+✔ takeout flow + net (0.751697ms)
+✔ backup schema_too_new not masked (0.566089ms)
+✔ refund key mandatory, cross-namespace conflict, member_balance needs member (2.758468ms)
+✔ member negative/float spend cannot inflate balance; idempotent recharge/spend; masked find (1.668052ms)
+✔ report duplicate/invalid rejected, net+avg口径, ranking only paid (1.780941ms)
+✔ finance invalid flow and deposit_out cap (0.530055ms)
+✔ IPC member_balance charge/refund moves balance once; recharge/find channels (1.532759ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 531.541228
