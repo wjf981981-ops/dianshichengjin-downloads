@@ -9,3 +9,5 @@ case,command,expected_exit,actual_exit,expected_diagnostic,diagnostic_found,resu
 07-malformed-bytes,python3 verify-hashes.py,1,1,MISMATCH bad-bytes:logs/cleanclone-raw.log,true,PASS,logs/case-07-malformed-bytes.log,fe38638d18078537de54357ac8c525609aa3f2ff61b1389d08b02ab9fc00e85e
 08-malformed-sha,python3 verify-hashes.py,1,1,MISMATCH bad-sha256:logs/cleanclone-raw.log,true,PASS,logs/case-08-malformed-sha.log,1878e3989eb33490498cbebbbe92f2b6dd79f5c031ed854b65c8f2b4d71203d9
 09-content-tamper,python3 verify-hashes.py,1,1,MISMATCH logs/gate.stdout.log,true,PASS,logs/case-09-content-tamper.log,443b6cec44ca831c7d43f2e9bea698a7b69a24a5f3d246aa61736a68c6d3daf8
+10-bad-header,python3 verify-hashes.py,1,1,MISMATCH LOG-SHA256.csv bad-header,true,PASS,logs/case-10-bad-header.log,d8fdeb1b249de22d6f1d2253af1d4c52a95a642155b93ae53ef6770b5c7f752e
+11-csv-malformed,python3 verify-hashes.py,1,1,MISMATCH malformed:logs/cleanclone-raw.log,true,PASS,logs/case-11-csv-malformed.log,d4305e208473731cee90c17436ac73765fb3e6a45dbdaae7e4d0fc6e3a3ef515

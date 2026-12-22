@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GPT independent rerun entry: V04 LOG-SHA256.csv nine destructive negatives + baseline.
+"""GPT independent rerun entry: V04 LOG-SHA256.csv eleven destructive negatives + baseline.
 
 Usage:
   python3 rerun_log_neg.py [--out DIR] [--keep-work]
@@ -8,7 +8,7 @@ baseline SHA, copies split-gpt-source/vpack17 into isolated case dirs,
 tampers only LOG-SHA256.csv (content-tamper tampers a listed log file),
 runs each case as an independent subprocess `python3 verify-hashes.py`,
 and writes per-case raw logs + results.csv into --out (default ./rerun-out).
-Exit 0 only if baseline + all nine negatives match expected exit/diagnostic.
+Exit 0 only if baseline + all eleven negatives match expected exit/diagnostic.
 No repository files are modified; all work happens in a temp directory.
 """
 import argparse, csv, hashlib, os, shutil, subprocess, sys, tempfile
@@ -26,6 +26,8 @@ CASES = [
     ("07-malformed-bytes", 1, "MISMATCH bad-bytes:logs/cleanclone-raw.log"),
     ("08-malformed-sha", 1, "MISMATCH bad-sha256:logs/cleanclone-raw.log"),
     ("09-content-tamper", 1, "MISMATCH logs/gate.stdout.log"),
+    ("10-bad-header", 1, "MISMATCH LOG-SHA256.csv bad-header"),
+    ("11-csv-malformed", 1, "MISMATCH malformed:logs/cleanclone-raw.log"),
 ]
 
 def run(cmd, cwd=None):
@@ -59,6 +61,12 @@ def tamper(case, vdir):
     elif case == "09-content-tamper":
         with open(os.path.join(vdir, "logs/gate.stdout.log"), "ab") as f:
             f.write(b"TAMPER\n")
+    elif case == "10-bad-header":
+        lines[0] = "path,bytes,sha"
+        open(fp, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    elif case == "11-csv-malformed":
+        lines[1] = lines[1] + ",extra-field"
+        open(fp, "w", encoding="utf-8").write("\n".join(lines) + "\n")
 
 def main():
     ap = argparse.ArgumentParser()
@@ -82,7 +90,13 @@ def main():
         rc2, status, se2 = run(["git", "-C", repo, "status", "--porcelain"])
         open(os.path.join(out, "cleanclone-head-status.log"), "w").write(
             f"baseline={BASELINE}\nHEAD={head.strip()}\nmatch={head.strip() == BASELINE}\n"
-            f"status_porcelain_lines={len([l for l in status.splitlines() if l])}\n")
+            f"rev_parse_exit={rc}\nstatus_exit={rc2}\n"
+            f"status_porcelain_lines={len([l for l in status.splitlines() if l])}\n"
+            f"--- rev-parse stderr ---\n{se}--- status stdout ---\n{status}--- status stderr ---\n{se2}")
+        if rc != 0:
+            raise SystemExit(f"FAIL-CLOSED git rev-parse HEAD exit={rc}: {se.strip()}")
+        if rc2 != 0:
+            raise SystemExit(f"FAIL-CLOSED git status --porcelain exit={rc2}: {se2.strip()}")
         assert head.strip() == BASELINE and not status.strip()
         src = os.path.join(repo, "split-gpt-source/vpack17")
         for name, exp_exit, exp_diag in CASES:

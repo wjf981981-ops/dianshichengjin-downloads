@@ -1,4 +1,9 @@
 baseline=8122193ea49a766c1f044b0fed5aa7accb31eda2
 HEAD=8122193ea49a766c1f044b0fed5aa7accb31eda2
 match=True
+rev_parse_exit=0
+status_exit=0
 status_porcelain_lines=0
+--- rev-parse stderr ---
+--- status stdout ---
+--- status stderr ---

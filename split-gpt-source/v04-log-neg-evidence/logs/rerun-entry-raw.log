@@ -1,0 +1,14 @@
+00-baseline exit 0 PASS
+01-missing exit 1 PASS
+02-empty exit 1 PASS
+03-header-only exit 1 PASS
+04-delete-record exit 1 PASS
+05-duplicate exit 1 PASS
+06-extra exit 1 PASS
+07-malformed-bytes exit 1 PASS
+08-malformed-sha exit 1 PASS
+09-content-tamper exit 1 PASS
+10-bad-header exit 1 PASS
+11-csv-malformed exit 1 PASS
+total=12 pass=12 fail=0
+exit=0

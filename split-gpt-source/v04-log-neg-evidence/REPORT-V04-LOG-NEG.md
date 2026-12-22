@@ -1,10 +1,11 @@
-# V04 LOG-SHA256.csv 九类破坏性负测证据
+# V04 LOG-SHA256.csv 十一类破坏性负测证据
 
-固定基准 `8122193ea49a766c1f044b0fed5aa7accb31eda2`。GPT指出此前九类负测只篡改 HASHES.csv，未覆盖 LOG-SHA256.csv；本包补齐。
+固定基准 `8122193ea49a766c1f044b0fed5aa7accb31eda2`。GPT指出此前九类负测只篡改 HASHES.csv，未覆盖 LOG-SHA256.csv；本包补齐，并新增 bad-header、CSV malformed 两项。
 
 - 真 clean-clone：全新 full clone，直接 checkout 固定 SHA，HEAD 一致，status porcelain 0 行（logs/cleanclone-*.log）。
-- 九类负测+正常基线：隔离副本独立 subprocess，只篡改 LOG-SHA256.csv（content-tamper 篡改其列出的 logs/gate.stdout.log），10/10 PASS。
-- GPT 独立复跑入口：`python3 rerun_log_neg.py --out rerun-out`（需可写大临时目录，如 TMPDIR 指向磁盘目录；全 PASS 才 exit 0）。
+- git status rc 检查 fail-closed：rev-parse/status 退出码写入 cleanclone-head-status.log，非 0 直接 SystemExit，不继续。
+- 十一类负测+正常基线：隔离副本独立 subprocess，只篡改 LOG-SHA256.csv（content-tamper 篡改其列出的 logs/gate.stdout.log），12/12 PASS。
+- GPT 独立复跑入口：`python3 rerun_log_neg.py --out rerun-out`（需可写大临时目录，如 TMPDIR 指向磁盘目录；全 PASS 才 exit 0）；维护者实际运行完整原始输出见 logs/rerun-entry-raw.log（exit=0）。
 - 边界：Linux VM headless，非 Windows 真机；完整源码 NO-GO 维持，不自称 V04 通过。
 
 | case | expected_exit | actual_exit | expected_diagnostic | result | log_sha256 |
@@ -19,3 +20,5 @@
 | 07-malformed-bytes | 1 | 1 | MISMATCH bad-bytes:logs/cleanclone-raw.log | PASS | fe38638d18078537de54357ac8c525609aa3f2ff61b1389d08b02ab9fc00e85e |
 | 08-malformed-sha | 1 | 1 | MISMATCH bad-sha256:logs/cleanclone-raw.log | PASS | 1878e3989eb33490498cbebbbe92f2b6dd79f5c031ed854b65c8f2b4d71203d9 |
 | 09-content-tamper | 1 | 1 | MISMATCH logs/gate.stdout.log | PASS | 443b6cec44ca831c7d43f2e9bea698a7b69a24a5f3d246aa61736a68c6d3daf8 |
+| 10-bad-header | 1 | 1 | MISMATCH LOG-SHA256.csv bad-header | PASS | d8fdeb1b249de22d6f1d2253af1d4c52a95a642155b93ae53ef6770b5c7f752e |
+| 11-csv-malformed | 1 | 1 | MISMATCH malformed:logs/cleanclone-raw.log | PASS | d4305e208473731cee90c17436ac73765fb3e6a45dbdaae7e4d0fc6e3a3ef515 |
