@@ -1,0 +1,46 @@
+clean_clone_raw started_at=2026-12-22T02:20:09Z node=v24.22.1 platform=Linux-x86_64 approved_by_owner=true
+$ git clone --filter=blob:none --sparse --no-checkout https://github.com/wjf981981-ops/dianshichengjin-downloads.git /home/hatch/workspace/proactivity/v03-vpack11/clone
+Cloning into '/home/hatch/workspace/proactivity/v03-vpack11/clone'...
+[exit=0]
+$ git -C /home/hatch/workspace/proactivity/v03-vpack11/clone sparse-checkout set split-deep2-source split-gpt-source
+[exit=0]
+$ git -C /home/hatch/workspace/proactivity/v03-vpack11/clone checkout 5018d8659a2230531ca132396a640b72bd302216
+Note: switching to '5018d8659a2230531ca132396a640b72bd302216'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 5018d86 Add vpack10 V03 true clean-clone raw evidence, P1-P13, N11 dual, hash recalc
+[exit=0]
+$ git -C /home/hatch/workspace/proactivity/v03-vpack11/clone rev-parse HEAD
+5018d8659a2230531ca132396a640b72bd302216
+[exit=0]
+$ git -C /home/hatch/workspace/proactivity/v03-vpack11/clone sparse-checkout list
+split-deep2-source
+split-gpt-source
+[exit=0]
+$ git -C clone status --porcelain --untracked-files=all  # before
+[exit=0 lines=0]
+$ node split-gpt-source/vpack9/gate-v03.cjs --require-git --log-dir /home/hatch/workspace/proactivity/v03-vpack11/staging/split-gpt-source/vpack11/logs  # cwd=/home/hatch/workspace/proactivity/v03-vpack11/clone
+[exit=0 stdout_bytes=11738 stderr_bytes=0]
+$ node /home/hatch/workspace/proactivity/v03-vpack11/staging/split-gpt-source/vpack11/param-test.cjs /home/hatch/workspace/proactivity/v03-vpack11/clone  # cwd=/home/hatch/workspace/proactivity/v03-vpack11/clone
+[exit=0 stdout_bytes=6761 stderr_bytes=0]
+$ node split-gpt-source/vpack9/neg-extra.cjs  # cwd=/home/hatch/workspace/proactivity/v03-vpack11/clone
+[exit=0 stdout_bytes=3103 stderr_bytes=0]
+$ python3 /home/hatch/workspace/proactivity/v03-vpack11/staging/split-gpt-source/vpack11/verify-hashes.py /home/hatch/workspace/proactivity/v03-vpack11/clone  # cwd=/home/hatch/workspace/proactivity/v03-vpack11/clone
+[exit=0 stdout_bytes=7200 stderr_bytes=0]
+$ git -C clone status --porcelain --untracked-files=all  # after
+[exit=0 lines=0]
+clean_clone_raw finished_at=2026-12-22T02:22:16Z
