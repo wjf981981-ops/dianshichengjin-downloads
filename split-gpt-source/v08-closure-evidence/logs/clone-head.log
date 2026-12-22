@@ -1,0 +1,16 @@
+# baseline HEAD verify (sparse clone, checkout detach baseline; clone approved by owner)
+command: git clone --filter=blob:none --sparse https://github.com/wjf981981-ops/dianshichengjin-downloads.git clone
+cwd: /tmp/v08-work
+baseline_sha: 8e831bf9387c0915377b1dc1798beefd52ab0761
+actual_head: 8e831bf9387c0915377b1dc1798beefd52ab0761
+head_match: true
+clone_stderr_recorded: Cloning into 'clone'... Updating files 100% (2/2) done, exit 0
+sparse_paths: split-gpt-source split-deep2-source split-deep-source split20-source
+checkout: git checkout --detach 8e831bf9387c0915377b1dc1798beefd52ab0761 -> HEAD is now at 8e831bf V05 closure
+exit_code: 0
+duration_sec: 0.096
+--- stdout ---
+8e831bf9387c0915377b1dc1798beefd52ab0761
+--- stderr ---
+
+--- end ---
