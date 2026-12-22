@@ -1,0 +1,410 @@
+/* split-deep2: modules/cashier/08-fastfood-scan.js 第792-1584行 (part 2/3), 须按 loader 顺序加载, 函数体逐字未改 */
+function speakBrowser(text,token){
+ var v=ensureVoiceCfg();
+ try{var u=new SpeechSynthesisUtterance(retailText(text));
+  var vt=VOICE_TYPES.meadow,exact=selectedSystemVoice();
+  u.lang=exact?(exact.lang||v.lang||"zh-CN"):"zh-CN";
+  u.volume=Math.min(1,Math.max(0,v.volume==null?1:v.volume));
+  u.rate=Math.min(1.6,Math.max(0.5,(v.rate||0.92)*(exact?1:vt.rateMul)));
+  u.pitch=Math.min(2,Math.max(0.5,(exact?1:vt.pitch)*(v.pitch||1)*voiceRecordingPitchMul(activeVoiceRecording())));
+  var voice=pickVoice();if(voice)u.voice=voice;
+  speechSynthesis.speak(u)}catch(e){}}
+/* 客服小助手预合成语音包（app/voice/*.mp3，共290句）：常用句优先播预合成，
+   金额/桌号/号码/数量用数字原子音拼接（同一嗓音），姓名菜名等未知部分
+   才拼接系统 TTS；音频缺失自动回退系统语音。 */
+var VOICE_PRESET_EXACT={
+ "您好呀，欢迎光临。我是您的小助手，祝您生意兴隆哦。":"welcome",
+ "欢迎光临":"welcome","收款到账":"pay_received","收款成功":"pay_success",
+ "结账成功":"checkout_success","扫码下单":"scan_order","新订单来了":"new_order",
+ "呼叫服务员":"call_waiter","预订客人已到店":"reserve_arrived",
+ "打印故障":"print_fault","补打成功":"reprint_success","库存预警":"stock_warn",
+ "请及时补货":"restock","已沽清":"soldout","请取餐":"order_done",
+ "餐好了，请取餐":"order_done","新会员扫码办会员成功":"member_new",
+ "智能中心提醒，请查看页面上的建议":"smart_tip",
+ "点餐已同步后厨":"sync_kitchen","已送单，后厨打印中":"sent_kitchen",
+ "谢谢惠顾，欢迎下次光临":"thanks","开台成功":"open_table",
+ "开始营业啦，祝您生意兴隆":"open_store",
+ "开始营业啦祝您生意兴隆":"open_store",
+ "打烊啦，今天辛苦啦":"close_store",
+ "打烊啦今天辛苦啦":"close_store",
+ "交班完成，辛苦啦":"shift_handover",
+ "交班完成辛苦啦":"shift_handover",
+ "日结完成，今天的账都对好啦":"day_close",
+ "日结完成今天的账都对好啦":"day_close",
+ "数据备份完成，放心啦":"backup_done",
+ "数据备份完成放心啦":"backup_done",
+ "备份没成功，请检查一下哦":"backup_fail",
+ "备份没成功请检查一下哦":"backup_fail",
+ "有新版本可以升级啦":"upgrade_ready",
+ "升级完成，已经是最新版啦":"upgrade_done",
+ "升级完成已经是最新版啦":"upgrade_done",
+ "网络断开啦，先本地营业，数据不会丢哦":"offline",
+ "网络断开啦先本地营业数据不会丢哦":"offline",
+ "网络恢复啦，数据同步中":"online",
+ "网络恢复啦数据同步中":"online",
+ "数据同步完成":"sync_done",
+ "同步没成功，稍后会自动重试":"sync_fail",
+ "同步没成功稍后会自动重试":"sync_fail",
+ "现金清点完成":"cash_count_done",
+ "加菜成功，已同步后厨":"add_dish",
+ "加菜成功已同步后厨":"add_dish",
+ "菜品已加入":"dish_added",
+ "退菜成功":"return_dish",
+ "赠菜成功":"gift_dish",
+ "催菜已发送，后厨收到啦":"urge_dish",
+ "催菜已发送后厨收到啦":"urge_dish",
+ "菜做好啦，请上菜":"dish_ready",
+ "菜做好啦请上菜":"dish_ready",
+ "菜上齐啦":"all_dishes_done",
+ "转台成功":"transfer_table",
+ "合台成功":"merge_table",
+ "拆台成功":"split_table",
+ "清台完成":"clear_table",
+ "桌台已预订":"table_reserved",
+ "预结单已打印":"prebill",
+ "已挂单":"hold_order",
+ "取单成功":"retrieve_order",
+ "订单已取消":"cancel_order",
+ "接单成功":"order_accepted",
+ "订单超时啦，请及时处理":"order_timeout",
+ "订单超时啦请及时处理":"order_timeout",
+ "后厨有新订单啦":"kitchen_new_order",
+ "后厨催菜啦，请加快出餐":"kitchen_urge",
+ "后厨催菜啦请加快出餐":"kitchen_urge",
+ "后厨单已打印":"kitchen_print_done",
+ "已恢复供应":"soldout_recover",
+ "已清空":"cart_cleared",
+ "客人已入座":"guest_seated",
+ "贵宾到店啦，请接待":"vip_arrived",
+ "贵宾到店啦请接待":"vip_arrived",
+ "支付没成功，请重试一下哦":"pay_fail",
+ "支付没成功请重试一下哦":"pay_fail",
+ "等待顾客付款":"pay_waiting",
+ "付款超时啦":"pay_timeout",
+ "扫码收款成功":"pay_qr_success",
+ "请扫码付款":"scan_pay_please",
+ "付款码不对哦，请重新扫一下":"pay_code_invalid",
+ "付款码不对哦请重新扫一下":"pay_code_invalid",
+ "退款成功":"refund_success",
+ "退款没成功，请检查一下":"refund_fail",
+ "退款没成功请检查一下":"refund_fail",
+ "优惠已生效":"discount_applied",
+ "优惠券核销成功":"coupon_used",
+ "这张券不能用哦，请看一下原因":"coupon_invalid",
+ "这张券不能用哦请看一下原因":"coupon_invalid",
+ "团购券核销成功":"groupbuy_redeemed",
+ "团购新订单来啦":"groupbuy_new",
+ "发票开好啦":"invoice_done",
+ "钱箱已打开":"cash_drawer_open",
+ "分单完成":"split_bill",
+ "AA结账完成":"aa_done",
+ "挂账成功":"credit_success",
+ "免单成功":"free_success",
+ "反结账成功":"reverse_checkout",
+ "账单已作废":"void_bill",
+ "会员余额支付成功":"member_pay_success",
+ "储值成功":"member_recharge_success",
+ "积分已到账":"member_points",
+ "会员升级啦，恭喜恭喜":"member_upgrade",
+ "会员升级啦恭喜恭喜":"member_upgrade",
+ "今天有会员过生日，别忘了送祝福哦":"member_birthday",
+ "今天有会员过生日别忘了送祝福哦":"member_birthday",
+ "优惠券已发放":"coupon_issued",
+ "优惠券快到期啦":"coupon_expire",
+ "新会员加入，欢迎欢迎":"new_member_welcome",
+ "新会员加入欢迎欢迎":"new_member_welcome",
+ "新活动开始啦":"activity_start",
+ "活动结束啦":"activity_end",
+ "外卖新订单来啦，请及时接单":"delivery_new",
+ "外卖新订单来啦请及时接单":"delivery_new",
+ "外卖已接单":"delivery_accepted",
+ "外卖顾客催单啦":"delivery_urge",
+ "外卖订单已取消":"delivery_cancel",
+ "外卖退款申请来啦，请处理":"delivery_refund",
+ "外卖退款申请来啦请处理":"delivery_refund",
+ "外卖餐做好啦，请打包":"delivery_ready",
+ "外卖餐做好啦请打包":"delivery_ready",
+ "骑手已取餐":"delivery_pickup",
+ "外卖订单快超时啦":"delivery_timeout",
+ "骑手到店啦":"rider_arrived",
+ "新预订来啦":"reserve_new",
+ "预订客人快到啦，准备接待哦":"reserve_remind",
+ "预订客人快到啦准备接待哦":"reserve_remind",
+ "预订时间快到啦":"reserve_time_remind",
+ "预订已取消":"reserve_cancel",
+ "有客人取号等位啦":"wait_new",
+ "等位客人等太久啦":"wait_timeout",
+ "过号啦":"wait_pass",
+ "座位准备好啦":"seat_ready",
+ "有新客诉啦，请及时处理":"complaint_new",
+ "有新客诉啦请及时处理":"complaint_new",
+ "有新评价啦":"review_new",
+ "有差评啦，请及时处理":"rating_bad",
+ "有差评啦请及时处理":"rating_bad",
+ "采购到货啦，请验收":"purchase_arrived",
+ "采购到货啦请验收":"purchase_arrived",
+ "盘点完成":"stock_count_done",
+ "有原料快过期啦，请及时处理":"stock_expire",
+ "有原料快过期啦请及时处理":"stock_expire",
+ "原料用完啦，请及时补货":"stock_out",
+ "原料用完啦请及时补货":"stock_out",
+ "库存不足啦":"stock_low_suffix",
+ "供应商付款完成":"supplier_pay",
+ "打印机恢复正常啦":"printer_online",
+ "打印机离线啦，请检查一下":"printer_offline",
+ "打印机离线啦请检查一下":"printer_offline",
+ "打印机没纸啦，请装纸":"printer_no_paper",
+ "打印机没纸啦请装纸":"printer_no_paper",
+ "打印机卡纸啦，请处理一下":"printer_jam",
+ "打印机卡纸啦请处理一下":"printer_jam",
+ "打印成功":"print_success",
+ "打印队列有点忙，请稍等":"print_queue_full",
+ "打印队列有点忙请稍等":"print_queue_full",
+ "标签打印完成":"label_print_done",
+ "电子秤连接成功":"scale_connected",
+ "电子秤离线啦":"scale_offline",
+ "设备离线啦，请检查一下":"device_offline",
+ "设备离线啦请检查一下":"device_offline",
+ "叫号完成":"caller_done",
+ "我在呢，有什么可以帮您":"assistant_hello",
+ "我在呢有什么可以帮您":"assistant_hello",
+ "好啦，已经帮您弄好啦":"assistant_done",
+ "好啦已经帮您弄好啦":"assistant_done",
+ "稍等一下哦，我马上处理":"assistant_wait",
+ "稍等一下哦我马上处理":"assistant_wait",
+ "不好意思，我没听懂，再说一次好吗":"assistant_not_understand",
+ "不好意思我没听懂再说一次好吗":"assistant_not_understand",
+ "出了点小问题，请再试一次哦":"assistant_error",
+ "出了点小问题请再试一次哦":"assistant_error",
+ "拜拜，欢迎下次再来":"goodbye",
+ "拜拜欢迎下次再来":"goodbye",
+ "早上好，新的一天生意兴隆":"good_morning",
+ "早上好新的一天生意兴隆":"good_morning",
+ "晚安，今天辛苦啦":"good_night",
+ "晚安今天辛苦啦":"good_night",
+ "生日快乐，祝您天天开心":"happy_birthday",
+ "生日快乐祝您天天开心":"happy_birthday",
+ "恭喜恭喜":"congratulations",
+ "祝您用餐愉快":"enjoy_meal",
+ "谢谢等待":"thanks_wait",
+ "不好意思，让您久等啦":"sorry_wait",
+ "不好意思让您久等啦":"sorry_wait",
+ "请稍等":"please_wait",
+ "马上来啦":"coming",
+ "请检查一下":"please_check",
+ "请及时处理":"please_handle",
+ "已完成":"suffix_done",
+ "已做好":"dish_done_suffix",
+ "餐好啦":"meal_ready_suffix",
+ "订单好啦":"order_ready_suffix",
+ "号餐好啦，请取餐":"pickup_ready_suffix",
+ "号餐好啦请取餐":"pickup_ready_suffix",
+ "号顾客，请入座":"seat_please_suffix",
+ "号顾客请入座":"seat_please_suffix",};
+var VOICE_PRESET_PHRASES=[
+ ["收款到账","pay_received"],["收款成功","pay_success"],["结账成功","checkout_success"],
+ ["扫码下单","scan_order"],["新订单来了","new_order"],["呼叫服务员","call_waiter"],
+ ["预订客人已到店","reserve_arrived"],["打印故障","print_fault"],
+ ["补打成功","reprint_success"],["库存预警","stock_warn"],["请及时补货","restock"],
+ ["已沽清","soldout"],["已恢复供应","soldout_recover"],["请取餐","order_done"],
+ ["点餐已同步后厨","sync_kitchen"],["已同步后厨","sync_kitchen"],
+ ["手机尾号","phone_tail_prefix"],["找您","change_prefix"],["实收","received_prefix"],
+ ["应收","due_prefix"],["会员余额","balance_prefix"],["当前积分","points_prefix"],
+ ["只剩","only_left"],["合计","total_word"],["优惠","discount_word"],
+ ["开始营业啦祝您生意兴隆","open_store"],
+ ["打烊啦今天辛苦啦","close_store"],
+ ["交班完成辛苦啦","shift_handover"],
+ ["日结完成今天的账都对好啦","day_close"],
+ ["数据备份完成放心啦","backup_done"],
+ ["备份没成功请检查一下哦","backup_fail"],
+ ["有新版本可以升级啦","upgrade_ready"],
+ ["升级完成已经是最新版啦","upgrade_done"],
+ ["网络断开啦先本地营业数据不会丢哦","offline"],
+ ["网络恢复啦数据同步中","online"],
+ ["数据同步完成","sync_done"],
+ ["同步没成功稍后会自动重试","sync_fail"],
+ ["现金清点完成","cash_count_done"],
+ ["加菜成功已同步后厨","add_dish"],
+ ["菜品已加入","dish_added"],
+ ["退菜成功","return_dish"],
+ ["赠菜成功","gift_dish"],
+ ["催菜已发送后厨收到啦","urge_dish"],
+ ["菜做好啦请上菜","dish_ready"],
+ ["菜上齐啦","all_dishes_done"],
+ ["转台成功","transfer_table"],
+ ["合台成功","merge_table"],
+ ["拆台成功","split_table"],
+ ["清台完成","clear_table"],
+ ["桌台已预订","table_reserved"],
+ ["预结单已打印","prebill"],
+ ["已挂单","hold_order"],
+ ["取单成功","retrieve_order"],
+ ["订单已取消","cancel_order"],
+ ["接单成功","order_accepted"],
+ ["订单超时啦请及时处理","order_timeout"],
+ ["后厨有新订单啦","kitchen_new_order"],
+ ["后厨催菜啦请加快出餐","kitchen_urge"],
+ ["后厨单已打印","kitchen_print_done"],
+ ["已恢复供应","soldout_recover"],
+ ["已清空","cart_cleared"],
+ ["客人已入座","guest_seated"],
+ ["贵宾到店啦请接待","vip_arrived"],
+ ["支付没成功请重试一下哦","pay_fail"],
+ ["等待顾客付款","pay_waiting"],
+ ["付款超时啦","pay_timeout"],
+ ["扫码收款成功","pay_qr_success"],
+ ["请扫码付款","scan_pay_please"],
+ ["付款码不对哦请重新扫一下","pay_code_invalid"],
+ ["退款成功","refund_success"],
+ ["退款没成功请检查一下","refund_fail"],
+ ["优惠已生效","discount_applied"],
+ ["优惠券核销成功","coupon_used"],
+ ["这张券不能用哦请看一下原因","coupon_invalid"],
+ ["团购券核销成功","groupbuy_redeemed"],
+ ["团购新订单来啦","groupbuy_new"],
+ ["发票开好啦","invoice_done"],
+ ["钱箱已打开","cash_drawer_open"],
+ ["分单完成","split_bill"],
+ ["AA结账完成","aa_done"],
+ ["挂账成功","credit_success"],
+ ["免单成功","free_success"],
+ ["反结账成功","reverse_checkout"],
+ ["账单已作废","void_bill"],
+ ["会员余额支付成功","member_pay_success"],
+ ["储值成功","member_recharge_success"],
+ ["积分已到账","member_points"],
+ ["会员升级啦恭喜恭喜","member_upgrade"],
+ ["今天有会员过生日别忘了送祝福哦","member_birthday"],
+ ["优惠券已发放","coupon_issued"],
+ ["优惠券快到期啦","coupon_expire"],
+ ["新会员加入欢迎欢迎","new_member_welcome"],
+ ["新活动开始啦","activity_start"],
+ ["活动结束啦","activity_end"],
+ ["外卖新订单来啦请及时接单","delivery_new"],
+ ["外卖已接单","delivery_accepted"],
+ ["外卖顾客催单啦","delivery_urge"],
+ ["外卖订单已取消","delivery_cancel"],
+ ["外卖退款申请来啦请处理","delivery_refund"],
+ ["外卖餐做好啦请打包","delivery_ready"],
+ ["骑手已取餐","delivery_pickup"],
+ ["外卖订单快超时啦","delivery_timeout"],
+ ["骑手到店啦","rider_arrived"],
+ ["新预订来啦","reserve_new"],
+ ["预订客人快到啦准备接待哦","reserve_remind"],
+ ["预订时间快到啦","reserve_time_remind"],
+ ["预订已取消","reserve_cancel"],
+ ["有客人取号等位啦","wait_new"],
+ ["等位客人等太久啦","wait_timeout"],
+ ["过号啦","wait_pass"],
+ ["座位准备好啦","seat_ready"],
+ ["有新客诉啦请及时处理","complaint_new"],
+ ["有新评价啦","review_new"],
+ ["有差评啦请及时处理","rating_bad"],
+ ["采购到货啦请验收","purchase_arrived"],
+ ["盘点完成","stock_count_done"],
+ ["有原料快过期啦请及时处理","stock_expire"],
+ ["原料用完啦请及时补货","stock_out"],
+ ["库存不足啦","stock_low_suffix"],
+ ["供应商付款完成","supplier_pay"],
+ ["打印机恢复正常啦","printer_online"],
+ ["打印机离线啦请检查一下","printer_offline"],
+ ["打印机没纸啦请装纸","printer_no_paper"],
+ ["打印机卡纸啦请处理一下","printer_jam"],
+ ["打印成功","print_success"],
+ ["打印队列有点忙请稍等","print_queue_full"],
+ ["标签打印完成","label_print_done"],
+ ["电子秤连接成功","scale_connected"],
+ ["电子秤离线啦","scale_offline"],
+ ["设备离线啦请检查一下","device_offline"],
+ ["叫号完成","caller_done"],
+ ["我在呢有什么可以帮您","assistant_hello"],
+ ["好啦已经帮您弄好啦","assistant_done"],
+ ["稍等一下哦我马上处理","assistant_wait"],
+ ["不好意思我没听懂再说一次好吗","assistant_not_understand"],
+ ["出了点小问题请再试一次哦","assistant_error"],
+ ["拜拜欢迎下次再来","goodbye"],
+ ["早上好新的一天生意兴隆","good_morning"],
+ ["晚安今天辛苦啦","good_night"],
+ ["生日快乐祝您天天开心","happy_birthday"],
+ ["恭喜恭喜","congratulations"],
+ ["祝您用餐愉快","enjoy_meal"],
+ ["谢谢等待","thanks_wait"],
+ ["不好意思让您久等啦","sorry_wait"],
+ ["请稍等","please_wait"],
+ ["马上来啦","coming"],
+ ["请检查一下","please_check"],
+ ["请及时处理","please_handle"],
+ ["已完成","suffix_done"],
+ ["已做好","dish_done_suffix"],
+ ["餐好啦","meal_ready_suffix"],
+ ["订单好啦","order_ready_suffix"],
+ ["号餐好啦请取餐","pickup_ready_suffix"],
+ ["号顾客请入座","seat_please_suffix"],].sort(function(a,b){return b[0].length-a[0].length});
+function vpA(name){return {a:name}}
+function __fsc102292(__fsL102291){
+__fsL102291.n=Math.floor(Math.abs(__fsL102291.n));
+if(__fsL102291.n===0)return {__r:1,v:([vpA("num_0")])};
+if(__fsL102291.n>=100000000){__fsL102291.hi=(Math.floor(__fsL102291.n/100000000));__fsL102291.lo=(__fsL102291.n%100000000);
+  __fsL102291.s=(vpNumSegs(__fsL102291.hi));__fsL102291.s.push(vpA("num_yi"));
+  if(__fsL102291.lo){if(__fsL102291.lo<10000000)__fsL102291.s.push(vpA("num_0"));__fsL102291.s=__fsL102291.s.concat(vpNumSegs(__fsL102291.lo))}return {__r:1,v:(__fsL102291.s)};}
+if(__fsL102291.n>=10000){__fsL102291.hi2=(Math.floor(__fsL102291.n/10000));__fsL102291.lo2=(__fsL102291.n%10000);
+  __fsL102291.s2=(__fsL102291.hi2<10?[vpA("wan_"+__fsL102291.hi2)]:vpNumSegs(__fsL102291.hi2).concat([vpA("num_wan")]));
+  if(__fsL102291.lo2){if(__fsL102291.lo2<1000)__fsL102291.s2.push(vpA("num_0"));__fsL102291.s2=__fsL102291.s2.concat(vpNumSegs(__fsL102291.lo2))}return {__r:1,v:(__fsL102291.s2)};}
+if(__fsL102291.n>=1000){__fsL102291.q=(Math.floor(__fsL102291.n/1000));__fsL102291.r=(__fsL102291.n%1000);__fsL102291.s3=([vpA("thousand_"+__fsL102291.q)]);
+  if(__fsL102291.r){if(__fsL102291.r<100)__fsL102291.s3.push(vpA("num_0"));__fsL102291.s3=__fsL102291.s3.concat(vpNumSegs(__fsL102291.r))}return {__r:1,v:(__fsL102291.s3)};}
+}
+function __fsc102293(__fsL102291){
+if(__fsL102291.n>=100){__fsL102291.h=(Math.floor(__fsL102291.n/100));__fsL102291.r2=(__fsL102291.n%100);__fsL102291.s4=([vpA("hundred_"+__fsL102291.h)]);
+  if(__fsL102291.r2){if(__fsL102291.r2<10)__fsL102291.s4.push(vpA("num_0"));__fsL102291.s4=__fsL102291.s4.concat(vpNumSegs(__fsL102291.r2))}return {__r:1,v:(__fsL102291.s4)};}
+if(__fsL102291.n>=20){__fsL102291.t=(Math.floor(__fsL102291.n/10));__fsL102291.d=(__fsL102291.n%10);__fsL102291.s5=([vpA("num_"+(__fsL102291.t*10))]);
+  if(__fsL102291.d)__fsL102291.s5.push(vpA("num_"+__fsL102291.d));return {__r:1,v:(__fsL102291.s5)};}
+return {__r:1,v:([vpA("num_"+__fsL102291.n)])};
+}
+function vpNumSegs(n){var __fsL102291={__this:this,__args:arguments};__fsL102291.n=n;var __hs=[__fsc102292,__fsc102293];for(var __i=0;__i<__hs.length;__i++){var __o=__hs[__i](__fsL102291);if(__o&&__o.__r)return __o.v}}
+function vpDigitsSegs(str){
+ var s=[],str2=String(str||"").toUpperCase();
+ for(var i=0;i<str2.length;i++){var c=str2[i];
+  if(c>="0"&&c<="9")s.push(vpA("num_"+c));
+  else if(c>="A"&&c<="Z")s.push(vpA("letter_"+c.toLowerCase()))}
+ return s}
+function vpAmountSegs(str,suffixClip){
+ var parts=String(str).split("."),intPart=parseInt(parts[0],10)||0,cents=0;
+ if(parts[1])cents=parseInt((parts[1]+"00").slice(0,2),10)||0;
+ var s=vpNumSegs(intPart);
+ if(suffixClip){
+  if(cents){s.push(vpA("unit_dot"));
+   s=s.concat(vpDigitsSegs((cents<10?"0":"")+cents))}
+  s.push(vpA(suffixClip));return s}
+ s.push(vpA("yuan"));
+ if(!cents){s.push(vpA("unit_zheng"));return s}
+ var jiao=Math.floor(cents/10),fen=cents%10;
+ if(jiao){s.push(vpA("num_"+jiao));s.push(vpA("unit_jiao"))}
+ if(fen){s.push(vpA("num_"+fen));s.push(vpA("unit_fen"))}
+ return s}
+function vpCnNum(s){
+ var map={"零":0,"一":1,"二":2,"两":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9};
+ var units={"十":10,"百":100,"千":1000},result=0,current=null;
+ for(var i=0;i<s.length;i++){var c=s[i];
+  if(map[c]!==undefined)current=map[c];
+  else if(units[c]){result+=(current===null?1:current)*units[c];current=null}
+  else return null}
+ return result+(current||0)}
+function vpPrefixSegs(prefix){
+ var p=String(prefix||"").trim();
+ var m=p.match(/^([A-Za-z]{1,3}\d{1,4}|\d{1,5}|[零一二三四五六七八九两十百千]+)(号桌|桌|号)?$/);
+ if(m&&(/[0-9A-Za-z]/.test(m[1])||m[2])){
+  var s;
+  if(/[A-Za-z]/.test(m[1]))s=vpDigitsSegs(m[1]);
+  else if(/^\d+$/.test(m[1]))s=vpNumSegs(parseInt(m[1],10));
+  else{var v=vpCnNum(m[1]);if(v===null)return [{t:p}];s=vpNumSegs(v)}
+  if(m[2]==="号桌"){s.push(vpA("unit_hao"));s.push(vpA("unit_zhuo"))}
+  else if(m[2]==="桌")s.push(vpA("unit_zhuo"));
+  else if(m[2]==="号")s.push(vpA("unit_hao"));
+  return s}
+ return [{t:p}]}
+var VP_UNIT_MAP={"号桌":["unit_hao","unit_zhuo"],"号":["unit_hao"],"桌":["unit_zhuo"],
+ "人":["unit_ren"],"份":["unit_portion"],"道":["unit_dao"],"杯":["unit_bei"],
+ "瓶":["unit_ping"],"斤":["unit_jin"],"公斤":["unit_kg"],"个":["unit_ge"],
+ "件":["unit_jian"],"台":["unit_tai"],"单":["unit_dan"],"张":["unit_zhang"],
+ "次":["unit_ci"],"天":["unit_tian"],"小时":["unit_hour"],"分钟":["unit_minute"],
+ "积分":["unit_points"],"人份":["unit_ren","unit_portion"]};
