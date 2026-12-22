@@ -1,0 +1,15 @@
+{
+  "baseline": "8e831bf9387c0915377b1dc1798beefd52ab0761",
+  "head": "8e831bf9387c0915377b1dc1798beefd52ab0761",
+  "repo": "https://github.com/wjf981981-ops/dianshichengjin-downloads.git",
+  "pass": 14,
+  "fail": 4,
+  "blocked": 3,
+  "deps_hits_by_scope": {
+    "build": 1,
+    "tests": 5,
+    "evidence-or-doc": 115
+  },
+  "verdict": "NO-GO",
+  "note": "headless clean-env only; not packaged, not real-device, not uploaded"
+}

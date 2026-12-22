@@ -1,0 +1,3 @@
+$ /usr/bin/python3 verify-hashes.py
+exit=0
+verify total=27 mismatch=0

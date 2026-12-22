@@ -1,0 +1,8 @@
+$ git -C /tmp/v10-clean-rebuild/clone status --porcelain
+cwd=None
+env=clean(env -i,HOME=/tmp/v10-clean-rebuild/empty-home)
+exit=0 seconds=0.16
+--- stdout ---
+
+--- stderr ---
+

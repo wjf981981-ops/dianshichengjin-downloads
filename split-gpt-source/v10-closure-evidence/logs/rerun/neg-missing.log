@@ -1,0 +1,4 @@
+$ /usr/bin/python3 verify-hashes.py
+exit=1
+MISMATCH HASHES.csv missing
+verify total=0 mismatch=1

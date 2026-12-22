@@ -1,0 +1,11 @@
+{
+  "baseline": "8e831bf9387c0915377b1dc1798beefd52ab0761",
+  "node": "v24.22.1",
+  "python": "3.12.3",
+  "git": "2.43.0",
+  "playwright-core": "1.66.1",
+  "chromium_headless_shell": "1260",
+  "acorn": "8.19.2",
+  "note": "Pin exact versions; resolve via env PLAYWRIGHT_CORE_PATH / CHROMIUM_EXECUTABLE_PATH / ACORN_PATH or node_modules. No HOME cache paths in patched probes.",
+  "clean_env": "env -i PATH=/usr/bin:/bin HOME=<empty tmp> LANG=C.UTF-8"
+}

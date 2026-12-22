@@ -1,0 +1,31 @@
+$ node /home/hatch/workspace/proactivity/v10-closure/staging/split-gpt-source/v10-closure-evidence/patched/probe-renderer.relative.cjs /tmp/v10-clean-rebuild/clone/split-gpt-source/app
+cwd=/tmp
+env=inherited
+exit=0 seconds=29.58
+--- stdout ---
+PASS syntax all js (183)
+BLOCKED I18N_EXTRA equal orig-not-in-repo
+PASS loader entries exist (146)
+PASS defer after 26-format-nop
+PASS modules loaded 146/146
+PASS pageerrors 0 after load
+PASS deferred errors empty
+PASS css all loaded
+PASS home tiles 23
+PASS module sweep 23/23
+PASS chain free table
+PASS chain opened
+PASS chain dish btn
+PASS chain order item
+PASS chain sent
+PASS chain checkout btn
+PASS chain checkout modal
+PASS chain confirm btn
+PASS chain bill created
+PASS chain bill paid
+PASS pageerrors 0 total
+
+TOTAL pass=20 fail=0
+
+--- stderr ---
+

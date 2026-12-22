@@ -1,0 +1,9 @@
+$ node -e const fs=require('fs'),path=require('path'),vm=require('vm');const APP=process.argv[1];let n=0,f=0;(function w(d){for(const x of fs.readdirSync(d)){const p=path.join(d,x);fs.statSync(p).isDirectory()?w(p):p.endsWith('.js')&&(n++,(()=>{try{new vm.Script(fs.readFileSync(p,'utf8'),{filename:p})}catch(e){f++;console.log('SYNTAX-FAIL',path.relative(APP,p),e.message)}})())}})(APP);console.log(`syntax total=${n} fail=${f}`);process.exit(f?1:0) /tmp/v10-clean-rebuild/clone/split-gpt-source/app
+cwd=None
+env=clean(env -i,HOME=/tmp/v10-clean-rebuild/empty-home)
+exit=0 seconds=0.26
+--- stdout ---
+syntax total=183 fail=0
+
+--- stderr ---
+

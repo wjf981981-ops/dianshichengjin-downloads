@@ -1,0 +1,30 @@
+name: v10-independent-rerun
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "split-gpt-source/v10-closure-evidence/**"
+      - ".github/workflows/v10-independent-rerun.yml"
+jobs:
+  rerun-v10:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: V10 rerun (fresh full clone inside)
+        id: rerun
+        continue-on-error: true
+        run: python3 split-gpt-source/v10-closure-evidence/rerun_v10.py --out rerun-out
+      - name: Upload raw logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v10-rerun-out
+          path: rerun-out/
+      - name: Gate result
+        if: steps.rerun.outcome == 'failure'
+        run: |
+          echo "V10 gate FAIL (expected while build inputs/deps not in repo); see artifact"
+          exit 1

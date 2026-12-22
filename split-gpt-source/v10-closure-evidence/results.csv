@@ -1,0 +1,22 @@
+id,item,status,detail
+V10-01,干净环境 sparse clone,PASS,exit=0
+V10-02,sparse-checkout split-gpt-source+hot-update-v3,PASS,exit=0
+V10-03,checkout 基准 8e831bf,PASS,exit=0
+V10-04,HEAD==基准且工作树干净,PASS,HEAD=8e831bf9387c0915377b1dc1798beefd52ab0761 porcelain_bytes=0
+V10-05,绝对路径/HOME/PLAYWRIGHT 全量扫描,PASS,"hits=121 by_scope={'build': 1, 'tests': 5, 'evidence-or-doc': 115} (deps-scan.csv)"
+V10-06,app 源码无 HOME/绝对路径依赖,PASS,app-source hits=0
+V10-07,tests/build 仍含 HOME 依赖(原样),FAIL,"tests=5 build=1 -> patched/ 相对路径版替代,源未改"
+V10-08,依赖版本锁定清单,PASS,deps-lock.json playwright-core=1.66.1 chromium=1260 acorn=8.19.2 node=v24.22.1
+V10-09,干净环境 app 全 JS 语法,PASS,syntax total=183 fail=0
+V10-10,"干净环境 probe-boundaries(相对路径,异cwd)",PASS,exit=0 RESULT 8/8
+V10-11,原 probe-db 干净环境(预期暴露 HOME 依赖),FAIL,exit=1 first_err=node:internal/modules/cjs/loader:1568
+V10-12,补丁版 probe-db 干净环境,PASS,exit=0 TOTAL pass=67 fail=0
+V10-13,原 probe-equiv 干净环境(需仓库外原版 db.js),BLOCKED,"exit=2 原版不在仓库内,干净环境无此输入 first_err=Error: Cannot find module '/tmp/v10-clean-rebuild/empty-home/workspace/.dscj-build/app/db.js'"
+V10-14,补丁版 probe-renderer 无锁定依赖时,BLOCKED,"exit=2 干净环境未装 playwright-core=1.66.1/chromium-1260,明确阻塞不假过"
+V10-15,补丁版 probe-renderer 锁定依赖路径注入后,PASS,exit=0 TOTAL pass=20 fail=0;子项BLOCKED I18N_EXTRA原版不在仓库
+V10-16,build-gpt.cjs 干净重建自包含性,FAIL,"exit=1 需仓库外 ../split-deep2 + ../audit-fail-fix + acorn(HOME兜底),仓库内不可独立重建 first_err=node:internal/modules/cjs/loader:1568"
+V10-17,"豪华版适配(Win7/低内存才关GPU,正常机不动)",PASS,"hits=4 静态证据,非真机"
+V10-18,经典版 Win7 兜底(PS2/printui/WMI/statfs/Electron22),PASS,"hits=19 静态证据;1.0.89经典版截断禁装未解除,真Win7未测"
+V10-19,安卓高级版 IndexedDB 存储层,PASS,"hits=2 loader IDB;APK未打包,真机启动未证(Testin 21台启动失败未解)"
+V10-20,三版打包/真机验收,BLOCKED,"本轮不打包(任务限定);豪华/经典/安卓真机均未验,经典1.0.89禁装"
+V10-21,仓库外相对依赖清单(split-deep/split-deep2/audit-fail-fix/.dscj-build),FAIL,hits=5 external-relative-deps.txt;干净克隆内不存在

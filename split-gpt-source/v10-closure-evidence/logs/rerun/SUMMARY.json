@@ -1,0 +1,115 @@
+{
+ "gate": "V10",
+ "baseline_sha": "8e831bf9387c0915377b1dc1798beefd52ab0761",
+ "items": [
+  {
+   "item": "head_match",
+   "result": "PASS",
+   "detail": "head=8e831bf9387c0915377b1dc1798beefd52ab0761 rev_parse_exit=0"
+  },
+  {
+   "item": "status_clean",
+   "result": "PASS",
+   "detail": "status_exit=0 porcelain_lines=0"
+  },
+  {
+   "item": "generators_present",
+   "result": "PASS",
+   "detail": "split-deep2-source/build-deep2.cjs,split-gpt-source/build-gpt.cjs,split-deep2-source/vpack/build-vpack.cjs"
+  },
+  {
+   "item": "generator_inputs_in_repo",
+   "result": "FAIL",
+   "detail": "missing=split-deep/app,split-deep2/app,audit-fail-fix"
+  },
+  {
+   "item": "deps_declared",
+   "result": "FAIL",
+   "detail": "package_json=none acorn/playwright-core resolved from local HOME paths in scripts"
+  },
+  {
+   "item": "probe-boundaries",
+   "result": "PASS",
+   "detail": "exit=0"
+  },
+  {
+   "item": "probe-main",
+   "result": "PASS",
+   "detail": "exit=0"
+  },
+  {
+   "item": "probe-db",
+   "result": "FAIL",
+   "detail": "exit=2"
+  },
+  {
+   "item": "probe-equiv",
+   "result": "FAIL",
+   "detail": "exit=2"
+  },
+  {
+   "item": "probe-renderer",
+   "result": "FAIL",
+   "detail": "exit=1"
+  },
+  {
+   "item": "split_gpt_hashes",
+   "result": "PASS",
+   "detail": "rows=285 mismatch=0"
+  },
+  {
+   "item": "negative_tests",
+   "result": "PASS",
+   "detail": "9/9"
+  }
+ ],
+ "negative": [
+  {
+   "case": "baseline",
+   "exit": 0,
+   "result": "PASS"
+  },
+  {
+   "case": "missing",
+   "exit": 1,
+   "result": "PASS"
+  },
+  {
+   "case": "empty",
+   "exit": 1,
+   "result": "PASS"
+  },
+  {
+   "case": "header-only",
+   "exit": 1,
+   "result": "PASS"
+  },
+  {
+   "case": "delete-record",
+   "exit": 1,
+   "result": "PASS"
+  },
+  {
+   "case": "duplicate",
+   "exit": 1,
+   "result": "PASS"
+  },
+  {
+   "case": "extra",
+   "exit": 1,
+   "result": "PASS"
+  },
+  {
+   "case": "bad-header",
+   "exit": 1,
+   "result": "PASS"
+  },
+  {
+   "case": "malformed",
+   "exit": 1,
+   "result": "PASS"
+  }
+ ],
+ "pass": 7,
+ "total": 12
+}

@@ -1,0 +1,11 @@
+$ git clone --filter=blob:none --sparse https://github.com/wjf981981-ops/dianshichengjin-downloads.git /tmp/v10-clean-rebuild/clone
+cwd=None
+env=clean(env -i,HOME=/tmp/v10-clean-rebuild/empty-home)
+exit=0 seconds=9.03
+--- stdout ---
+
+--- stderr ---
+Cloning into '/tmp/v10-clean-rebuild/clone'...
+Updating files: 100% (2/2)
+Updating files: 100% (2/2), done.
+

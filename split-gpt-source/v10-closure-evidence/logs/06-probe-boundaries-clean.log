@@ -1,0 +1,17 @@
+$ node /tmp/v10-clean-rebuild/clone/split-gpt-source/tests/probe-boundaries.cjs
+cwd=/tmp
+env=clean(env -i,HOME=/tmp/v10-clean-rebuild/empty-home)
+exit=0 seconds=0.39
+--- stdout ---
+PASS loader entries exist 146
+PASS defer at patch-01
+PASS products extracted once+order
+PASS syntax all js 183
+PASS domain manifest covers all js
+PASS patches no cross-reference
+PASS multi-machine four files
+PASS CTX.md present
+RESULT 8/8
+
+--- stderr ---
+

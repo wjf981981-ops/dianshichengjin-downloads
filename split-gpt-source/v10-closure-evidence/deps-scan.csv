@@ -1,0 +1,122 @@
+scope,path,line,text
+build,build-gpt.cjs,7,"let acorn; try{acorn=require('acorn')}catch(e){acorn=require(path.join(process.env.HOME,'workspace/proactivity/code-scan-20261221/node_modules/acorn'))}"
+tests,tests/probe-db.cjs,4,"const APP = path.join(os.homedir(), 'workspace/proactivity/split-gpt/app/database');"
+tests,tests/probe-equiv.cjs,57,"const orig = await run(path.join(process.env.HOME, 'workspace/.dscj-build/app/db.js'));"
+tests,tests/probe-equiv.cjs,58,"const split = await run(path.join(process.env.HOME, 'workspace/proactivity/split-gpt/app/database/db.js'));"
+tests,tests/probe-renderer.cjs,50,const { chromium } = require(process.env.HOME + '/.bun/install/cache/playwright-core@1.66.1@@@1');
+tests,tests/probe-renderer.cjs,52,"executablePath: process.env.HOME + '/.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell',"
+evidence-or-doc,v04-closure-evidence/REPORT-V04-CLOSURE.md,7,- clone：`git clone https://github.com/wjf981981-ops/dianshichengjin-downloads.git /home/hatch/workspace/proactivity/v04-closure/cleanclone-20261222071300-11553/repo`（full，无 sparse/blobless/depth，新目录）
+evidence-or-doc,v04-closure-evidence/REPORT-V04-CLOSURE.md,8,- checkout：`git -C /home/hatch/workspace/proactivity/v04-closure/cleanclone-20261222071300-11553/repo checkout --detach 8122193ea49a766c1f044b0fed5aa7accb31eda2`（直接 checkout 固定 SHA）
+evidence-or-doc,v04-closure-evidence/SUMMARY.json,6,"""clone_dir"": ""/home/hatch/workspace/proactivity/v04-closure/cleanclone-20261222071300-11553/repo"","
+evidence-or-doc,vpack13/COVERAGE.json,13,"""cmd"": ""node /home/hatch/workspace/proactivity/split-gpt/tests/probe-boundaries.cjs"","
+evidence-or-doc,vpack13/COVERAGE.json,18,"""cmd"": ""node /home/hatch/workspace/proactivity/split-gpt/tests/probe-db.cjs"","
+evidence-or-doc,vpack13/COVERAGE.json,23,"""cmd"": ""node /home/hatch/workspace/proactivity/split-gpt/tests/probe-main.cjs /home/hatch/workspace/proactivity/split-gpt/app/main/app.js"","
+evidence-or-doc,vpack13/COVERAGE.json,28,"""cmd"": ""node /home/hatch/workspace/proactivity/v04-vpack13/staging/split-gpt-source/vpack13/gate-v04.cjs"","
+evidence-or-doc,vpack13/REPORT-V04.md,25,playwright-core，干净环境依赖属 V10 缺口）、main 原版/拆分 exit 0、gate exit 0。
+evidence-or-doc,vpack13/SUMMARY.json,24,"""renderer"": ""21/21 exit0 (headless Chromium via HOME playwright-core; clean-env dependency is V10 gap)"","
+evidence-or-doc,vpack19/logs/probes/FG-db-results.json,307,"""dbPath"": ""/home/hatch/workspace/proactivity/vpack19-834-item/work/.fgtmp/fg-YCNssw/点石成金.db"","
+evidence-or-doc,vpack19/logs/probes/FG-db-results.json,336,"""dbPath"": ""/home/hatch/workspace/proactivity/vpack19-834-item/work/.fgtmp/fg-YCNssw/点石成金.db"","
+evidence-or-doc,vpack19/probes/FA-node.cjs,4,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/FA-ui.cjs,4,const HOME=os.homedir();
+evidence-or-doc,vpack19/probes/FA-ui.cjs,5,"const exe=path.join(HOME,'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack19/probes/FB-cdp.cjs,9,"const exe=path.join(os.homedir(),'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack19/probes/FB-cdp.cjs,166,"const c=await launch('file://'+path.join(os.homedir(),'workspace/.dscj-build/app/index.html'));"
+evidence-or-doc,vpack19/probes/FB-http.cjs,6,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/FB-http.cjs,157,"const exe=path.join(os.homedir(),'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack19/probes/FC-probe.cjs,4,"const exe=path.join(os.homedir(),'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack19/probes/FC-probe.cjs,28,"await send('Page.navigate',{url:'file:///home/hatch/workspace/.dscj-build/app/index.html'});"
+evidence-or-doc,vpack19/probes/FD-oldb-migration.cjs,3,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/FD-probe.cjs,3,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/FD-probe2.cjs,3,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/FE-cdp.cjs,5,"const RT=path.join(os.homedir(),'workspace/proactivity/full-test-table-20261221/retest');"
+evidence-or-doc,vpack19/probes/FE-cdp.cjs,24,"const exeDir=fs.readdirSync(path.join(os.homedir(),'.cache/ms-playwright'))"
+evidence-or-doc,vpack19/probes/FE-cdp.cjs,26,"const exe=path.join(os.homedir(),'.cache/ms-playwright',exeDir,"
+evidence-or-doc,vpack19/probes/FE-cdp.cjs,45,"await send('Page.navigate',{url:'file://'+path.join(os.homedir(),"
+evidence-or-doc,vpack19/probes/FE-probe.cjs,5,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/FE-probe.cjs,6,"const RT=path.join(os.homedir(),'workspace/proactivity/full-test-table-20261221/retest');"
+evidence-or-doc,vpack19/probes/FF-chromium.cjs,4,const HOME=os.homedir();
+evidence-or-doc,vpack19/probes/FF-chromium.cjs,5,"const exe=path.join(HOME,'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack19/probes/FF-probe.cjs,5,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/FG-db.cjs,4,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/FG-focus.cjs,3,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/FG-smoke.cjs,3,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/FG-ui.cjs,5,"const HOME=os.homedir();const APP=path.join(HOME,'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/FG-ui.cjs,7,"const exe=path.join(HOME,'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack19/probes/R1-db.cjs,4,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/R1-dianbao.cjs,4,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/R1-main.cjs,6,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/R1-ui.cjs,4,const HOME=os.homedir();
+evidence-or-doc,vpack19/probes/R1-ui.cjs,5,"const exe=path.join(HOME,'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack19/probes/R1-ui2.cjs,4,const HOME=os.homedir();
+evidence-or-doc,vpack19/probes/R1-ui2.cjs,5,"const exe=path.join(HOME,'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack19/probes/R2-db.cjs,5,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/R2-main.cjs,6,const HOME=os.homedir();
+evidence-or-doc,vpack19/probes/R2-main.cjs,49,"const exe=path.join(HOME,'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack19/probes/R3-cdp.cjs,7,"const exe=path.join(os.homedir(),'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack19/probes/R3-cdp.cjs,316,"const c=await launch('file://'+path.join(os.homedir(),'workspace/.dscj-build/app/index.html'));"
+evidence-or-doc,vpack19/probes/R3-http.cjs,6,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/R3-http.cjs,156,"const exe=path.join(os.homedir(),'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack19/probes/R4-cdp.cjs,20,"const exeDir=fs.readdirSync(path.join(os.homedir(),'.cache/ms-playwright'))"
+evidence-or-doc,vpack19/probes/R4-cdp.cjs,22,"const exe=path.join(os.homedir(),'.cache/ms-playwright',exeDir,"
+evidence-or-doc,vpack19/probes/R4-cdp.cjs,41,"await send('Page.navigate',{url:'file://'+path.join(os.homedir(),"
+evidence-or-doc,vpack19/probes/R4-probe.cjs,5,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/R5-probe.cjs,4,"const exe = path.join(os.homedir(), '.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack19/probes/R5-probe.cjs,31,"await send('Page.navigate', {url: 'file:///home/hatch/workspace/.dscj-build/app/index.html'});"
+evidence-or-doc,vpack19/probes/R6-probe.cjs,4,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/R6-probe2.cjs,4,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/R7-chromium.cjs,5,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/R7-chromium.cjs,16,"const chrome=spawn(path.join(os.homedir(),'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell'),"
+evidence-or-doc,vpack19/probes/R7-probe.cjs,5,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/R8-db.cjs,4,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/R8-db2.cjs,4,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/R8-main.cjs,5,"const APP=path.join(os.homedir(),'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/R8-ui.cjs,5,"const HOME=os.homedir();const APP=path.join(HOME,'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/R8-ui.cjs,6,"const exe=path.join(HOME,'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack19/probes/R8-ui2.cjs,5,"const HOME=os.homedir();const APP=path.join(HOME,'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/R8-ui2.cjs,6,"const exe=path.join(HOME,'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack19/probes/R8-ui3.cjs,5,"const HOME=os.homedir();const APP=path.join(HOME,'workspace/.dscj-build/app');"
+evidence-or-doc,vpack19/probes/R8-ui3.cjs,6,"const exe=path.join(HOME,'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack2/README-V02.md,23,PLAYWRIGHT_CORE=<playwright-core路径> CHROMIUM_PATH=<chromium路径> node vpack2/tests/probe-renderer-rel.cjs
+evidence-or-doc,vpack2/build-v02.cjs,45,"if (dbProbe.includes('homedir(), \'workspace')) throw new Error('db probe abs path remains');"
+evidence-or-doc,vpack2/build-v02.cjs,77,"""let chromium = null; try { chromium = require(process.env.PLAYWRIGHT_CORE || 'playwright-core').chromium; } catch (e) {}"");"
+evidence-or-doc,vpack2/build-v02.cjs,81,"""if (!chromium) { console.log('SKIP browser section: playwright-core not available (set PLAYWRIGHT_CORE/CHROMIUM_PATH)'); "" +"
+evidence-or-doc,vpack2/build-v02.cjs,133,const home = process.env.HOME;
+evidence-or-doc,vpack2/build-v02.cjs,135,"PLAYWRIGHT_CORE: home + '/.bun/install/cache/playwright-core@1.66.1@@@1',"
+evidence-or-doc,vpack2/build-v02.cjs,136,"CHROMIUM_PATH: home + '/.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell',"
+evidence-or-doc,vpack2/build-v02.cjs,152,const cmd = 'node ' + args.join(' ') + (name === 'renderer' ? '  # env PLAYWRIGHT_CORE/CHROMIUM_PATH/SHOT_DIR set' : '');
+evidence-or-doc,vpack2/build-v02.cjs,237,PLAYWRIGHT_CORE=<playwright-core路径> CHROMIUM_PATH=<chromium路径> node vpack2/tests/probe-renderer-rel.cjs
+evidence-or-doc,vpack2/tests/probe-renderer-rel.cjs,46,let chromium = null; try { chromium = require(process.env.PLAYWRIGHT_CORE || 'playwright-core').chromium; } catch (e) {}
+evidence-or-doc,vpack2/tests/probe-renderer-rel.cjs,47,if (!chromium) { console.log('SKIP browser section: playwright-core not available (set PLAYWRIGHT_CORE/CHROMIUM_PATH)'); console.log('\nTOTAL pass=' + pass + ' fail=' + fail + ' browser=SKIPPED'); pro
+evidence-or-doc,vpack21/logs/probes/FG-db-results.json,307,"""dbPath"": ""/home/hatch/workspace/proactivity/vpack21-bound/work/.fgtmp/fg-sITzoq/点石成金.db"","
+evidence-or-doc,vpack21/logs/probes/FG-db-results.json,336,"""dbPath"": ""/home/hatch/workspace/proactivity/vpack21-bound/work/.fgtmp/fg-sITzoq/点石成金.db"","
+evidence-or-doc,vpack21/probes/FA-ui.cjs,4,const HOME=os.homedir();
+evidence-or-doc,vpack21/probes/FA-ui.cjs,5,"const exe=path.join(HOME,'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack21/probes/FB-cdp.cjs,9,"const exe=path.join(os.homedir(),'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack21/probes/FB-http.cjs,157,"const exe=path.join(os.homedir(),'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack21/probes/FC-probe.cjs,4,"const exe=path.join(os.homedir(),'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack21/probes/FE-cdp.cjs,5,"const RT=path.join(os.homedir(),'workspace/proactivity/full-test-table-20261221/retest');"
+evidence-or-doc,vpack21/probes/FE-cdp.cjs,24,"const exeDir=fs.readdirSync(path.join(os.homedir(),'.cache/ms-playwright'))"
+evidence-or-doc,vpack21/probes/FE-cdp.cjs,26,"const exe=path.join(os.homedir(),'.cache/ms-playwright',exeDir,"
+evidence-or-doc,vpack21/probes/FE-probe.cjs,6,"const RT=path.join(os.homedir(),'workspace/proactivity/full-test-table-20261221/retest');"
+evidence-or-doc,vpack21/probes/FF-chromium.cjs,4,const HOME=os.homedir();
+evidence-or-doc,vpack21/probes/FF-chromium.cjs,5,"const exe=path.join(HOME,'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack21/probes/FG-ui.cjs,5,const HOME=os.homedir();const APP=process.env.DSCJ_APP;
+evidence-or-doc,vpack21/probes/FG-ui.cjs,7,"const exe=path.join(HOME,'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack21/probes/R1-ui.cjs,4,const HOME=os.homedir();
+evidence-or-doc,vpack21/probes/R1-ui.cjs,5,"const exe=path.join(HOME,'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack21/probes/R1-ui2.cjs,4,const HOME=os.homedir();
+evidence-or-doc,vpack21/probes/R1-ui2.cjs,5,"const exe=path.join(HOME,'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack21/probes/R2-main.cjs,6,const HOME=os.homedir();
+evidence-or-doc,vpack21/probes/R2-main.cjs,49,"const exe=path.join(HOME,'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack21/probes/R3-cdp.cjs,7,"const exe=path.join(os.homedir(),'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack21/probes/R3-http.cjs,156,"const exe=path.join(os.homedir(),'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack21/probes/R4-cdp.cjs,20,"const exeDir=fs.readdirSync(path.join(os.homedir(),'.cache/ms-playwright'))"
+evidence-or-doc,vpack21/probes/R4-cdp.cjs,22,"const exe=path.join(os.homedir(),'.cache/ms-playwright',exeDir,"
+evidence-or-doc,vpack21/probes/R5-probe.cjs,4,"const exe = path.join(os.homedir(), '.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack21/probes/R7-chromium.cjs,16,"const chrome=spawn(path.join(os.homedir(),'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell'),"
+evidence-or-doc,vpack21/probes/R8-ui.cjs,5,const HOME=os.homedir();const APP=process.env.DSCJ_APP;
+evidence-or-doc,vpack21/probes/R8-ui.cjs,6,"const exe=path.join(HOME,'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack21/probes/R8-ui2.cjs,5,const HOME=os.homedir();const APP=process.env.DSCJ_APP;
+evidence-or-doc,vpack21/probes/R8-ui2.cjs,6,"const exe=path.join(HOME,'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"
+evidence-or-doc,vpack21/probes/R8-ui3.cjs,5,const HOME=os.homedir();const APP=process.env.DSCJ_APP;
+evidence-or-doc,vpack21/probes/R8-ui3.cjs,6,"const exe=path.join(HOME,'.cache/ms-playwright/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell');"

@@ -1,0 +1,11 @@
+$ node tests/probe-boundaries.cjs
+exit=0
+PASS loader entries exist 146
+PASS defer at patch-01
+PASS products extracted once+order
+PASS syntax all js 183
+PASS domain manifest covers all js
+PASS patches no cross-reference
+PASS multi-machine four files
+PASS CTX.md present
+RESULT 8/8

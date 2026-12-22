@@ -1,0 +1,34 @@
+{
+  "deluxe_win7_lowmem_conditional": [
+    "app/main/app.js:12:const _isWin7 = process.platform === 'win32' && /^6\\.1\\./.test(_rel);",
+    "app/main/app.js:13:const _lowMem = _os.totalmem() <= 4.5 * 1024 * 1024 * 1024;",
+    "app/main/app.js:14:if (_isWin7 || _lowMem) {",
+    "app/main/app.js:15:app.disableHardwareAcceleration();"
+  ],
+  "classic_fallbacks": [
+    "app/main/app.js:12:const _isWin7 = process.platform === 'win32' && /^6\\.1\\./.test(_rel);",
+    "app/main/devices/control-drivers.js:31:# 经典版真Win7只有PS2.0无ConvertFrom-Json(PS3+), 用.NET自带JavaScriptSerializer兜底",
+    "app/main/devices/control-drivers.js:35:$jsonSer=New-Object System.Web.Script.Serialization.JavaScriptSerializer}",
+    "app/main/devices/control-drivers.js:154:\"以管理员运行再试\"误导。Win7 改走 rundll32 printui.dll 经典入口",
+    "app/main/devices/control-drivers.js:157:const isWin7 = process.platform === 'win32' && /^6\\.1\\./.test(_os.release() || '');",
+    "app/main/devices/control-drivers.js:172:['printui.dll,PrintUIEntry', '/ia', '/m', 'Generic / Text Only',",
+    "app/main/devices/devices.js:71:/* 经典版真Win7只有PowerShell2.0, 无Get-CimInstance(PS3+), 用Get-WmiObject兜底 */",
+    "app/main/devices/devices.js:73:+ \"if(Get-Command Get-CimInstance -ErrorAction SilentlyContinue){Get-CimInstance Win32_PnPEntity}else{Get-WmiObject Win32_PnPEntity}\"",
+    "app/main/ipc/db-open.js:121:/* W004 protocol.handle/net.fetch 是 Electron25+ API, 经典版 Electron22",
+    "app/main/ipc/pay-tools.js:134:/* 经典版真Win7只有PS2.0无Get-CimInstance, Get-WmiObject兜底, 指纹不因系统旧而变 */",
+    "app/main/ipc/pay-tools.js:137:\"try{if(Get-Command Get-CimInstance -ErrorAction SilentlyContinue){(Get-CimInstance Win32_BaseBoard).SerialNumber}else{(Get-WmiObject Win32_",
+    "app/main/ipc/pay-tools.js:138:\"try{if(Get-Command Get-CimInstance -ErrorAction SilentlyContinue){(Get-CimInstance Win32_BIOS).SerialNumber}else{(Get-WmiObject Win32_BIOS)",
+    "app/main/ipc/pay-tools.js:139:\"try{if(Get-Command Get-CimInstance -ErrorAction SilentlyContinue){(Get-CimInstance Win32_ComputerSystemProduct).UUID}else{(Get-WmiObject Wi",
+    "app/main/security/ipc-session.js:237:/* W015 fs.statfsSync 是 Node18+ API, Electron22(Node16)/Win7 没有。",
+    "app/main/security/ipc-session.js:238:兼容顺序: statfsSync -> wmic logicaldisk(Win7/10 自带) -> PowerShell",
+    "app/main/window/data-dir.js:34:if (typeof fs.statfsSync === 'function') {",
+    "app/main/window/data-dir.js:35:const st = fs.statfsSync(p);",
+    "app/main/window/data-dir.js:50:if (typeof fs.statfsSync === 'function') {",
+    "app/main/window/data-dir.js:51:const st = fs.statfsSync(p);"
+  ],
+  "android_idb": [
+    "app/renderer/app/loader.js:9:if(!window.indexedDB)return Promise.reject(new Error(\"no idb\"));",
+    "app/renderer/app/loader.js:11:var rq=indexedDB.open(\"dscj-store\",1);"
+  ],
+  "edition_flags": []
+}

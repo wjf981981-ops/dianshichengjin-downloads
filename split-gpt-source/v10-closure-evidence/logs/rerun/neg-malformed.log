@@ -1,0 +1,4 @@
+$ /usr/bin/python3 verify-hashes.py
+exit=1
+MISMATCH malformed:HASHES.csv unexpected end of data
+verify total=0 mismatch=1

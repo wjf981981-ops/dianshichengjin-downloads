@@ -1,0 +1,26 @@
+$ node /tmp/v10-clean-rebuild/clone/split-gpt-source/tests/probe-equiv.cjs
+cwd=/tmp
+env=clean(env -i,HOME=/tmp/v10-clean-rebuild/empty-home)
+exit=2 seconds=0.15
+--- stdout ---
+
+--- stderr ---
+Error: Cannot find module '/tmp/v10-clean-rebuild/empty-home/workspace/.dscj-build/app/db.js'
+Require stack:
+- /tmp/v10-clean-rebuild/clone/split-gpt-source/tests/probe-equiv.cjs
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    at Module._load (node:internal/modules/cjs/loader:1341:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1674:12)
+    at require (node:internal/modules/helpers:157:16)
+    at run (/tmp/v10-clean-rebuild/clone/split-gpt-source/tests/probe-equiv.cjs:29:34)
+    at /tmp/v10-clean-rebuild/clone/split-gpt-source/tests/probe-equiv.cjs:57:22 {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/tmp/v10-clean-rebuild/clone/split-gpt-source/tests/probe-equiv.cjs'
+  ]
+}
+

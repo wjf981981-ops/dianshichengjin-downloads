@@ -1,0 +1,5 @@
+build-gpt.cjs:2:/* split-gpt: 按 GPT/Gemini 逻辑边界标准在 split-deep2 独立副本上继续改。
+build-gpt.cjs:3:输入只读: ../split-deep2/app, ../audit-fail-fix/database (multi-machine 四分+CTX)
+build-gpt.cjs:8:const ROOT=__dirname, SRC=path.join(ROOT,'..','split-deep2'), AUD=path.join(ROOT,'..','audit-fail-fix');
+build-gpt.cjs:15:fs.writeFileSync(p,fs.readFileSync(p,'utf8').replaceAll('split-deep2/app','split-gpt/app').replaceAll('split-deep2 渲染层探针','split-gpt 渲染层探针')
+build-gpt.cjs:87:const manifest={base:'split-deep2',loaderEntries:mods.length,deferIndex:patchIdx,

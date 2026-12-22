@@ -1,0 +1,2 @@
+$ git -C clone status --porcelain
+exit=0

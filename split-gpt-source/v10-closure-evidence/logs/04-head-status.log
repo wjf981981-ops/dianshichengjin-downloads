@@ -1,0 +1,9 @@
+$ git -C /tmp/v10-clean-rebuild/clone rev-parse HEAD
+cwd=None
+env=clean(env -i,HOME=/tmp/v10-clean-rebuild/empty-home)
+exit=0 seconds=0.04
+--- stdout ---
+8e831bf9387c0915377b1dc1798beefd52ab0761
+
+--- stderr ---
+

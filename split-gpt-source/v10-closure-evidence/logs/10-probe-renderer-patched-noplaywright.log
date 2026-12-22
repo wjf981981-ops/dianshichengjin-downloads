@@ -1,0 +1,30 @@
+$ node /home/hatch/workspace/proactivity/v10-closure/staging/split-gpt-source/v10-closure-evidence/patched/probe-renderer.relative.cjs /tmp/v10-clean-rebuild/clone/split-gpt-source/app
+cwd=/tmp
+env=clean(env -i,HOME=/tmp/v10-clean-rebuild/empty-home)
+exit=2 seconds=0.3
+--- stdout ---
+PASS syntax all js (183)
+BLOCKED I18N_EXTRA equal orig-not-in-repo
+PASS loader entries exist (146)
+PASS defer after 26-format-nop
+
+--- stderr ---
+PROBE ERROR Error: Cannot find module 'playwright-core'
+Require stack:
+- /home/hatch/workspace/proactivity/v10-closure/staging/split-gpt-source/v10-closure-evidence/patched/probe-renderer.relative.cjs
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
+    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
+    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)
+    at Module._load (node:internal/modules/cjs/loader:1341:5)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.require (node:internal/modules/cjs/loader:1674:12)
+    at require (node:internal/modules/helpers:157:16)
+    at /home/hatch/workspace/proactivity/v10-closure/staging/split-gpt-source/v10-closure-evidence/patched/probe-renderer.relative.cjs:48:24
+    at Object.<anonymous> (/home/hatch/workspace/proactivity/v10-closure/staging/split-gpt-source/v10-closure-evidence/patched/probe-renderer.relative.cjs:152:3) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    '/home/hatch/workspace/proactivity/v10-closure/staging/split-gpt-source/v10-closure-evidence/patched/probe-renderer.relative.cjs'
+  ]
+}
+
