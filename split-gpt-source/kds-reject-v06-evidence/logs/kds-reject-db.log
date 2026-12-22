@@ -1,0 +1,19 @@
+PASS createDb ok
+PASS approve with token
+PASS byToken before reject finds device
+PASS reject approved device ok
+PASS rejected status + token cleared
+PASS byToken after reject null (old token dead)
+PASS re-reject idempotent
+PASS reject unknown id creates rejected tombstone
+PASS reject empty id fails
+PASS approve unknown no-token device_not_found
+PASS approve rejected tombstone flips approved (admin un-ban)
+PASS revoke token ok
+PASS byToken after revoke null, status kept
+PASS disable employee upsert ok
+PASS disabled employee device token kicked
+PASS roster without E9 upsert ok
+PASS removed employee device rejected+token cleared
+PASS list devices ok
+TALLY PASS=18 FAIL=0

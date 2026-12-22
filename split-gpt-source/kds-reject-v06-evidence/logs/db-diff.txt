@@ -1,0 +1,24 @@
+2807c2807
+<           revokedTokens = db.prepare('UPDATE kds_local_devices SET token=NULL, updated_at=?'
+---
+>           revokedTokens = db.prepare('UPDATE kds_local_devices SET token=\'\', updated_at=?'
+2815c2815
+<           db.prepare("UPDATE kds_local_devices SET status='rejected', token=NULL, updated_at=? WHERE emp_no<>'' AND emp_no NOT IN (" + ph + ')')
+---
+>           db.prepare("UPDATE kds_local_devices SET status='rejected', token='', updated_at=? WHERE emp_no<>'' AND emp_no NOT IN (" + ph + ')')
+2819c2819
+<           db.prepare("UPDATE kds_local_devices SET status='rejected', token=NULL, updated_at=? WHERE emp_no<>''").run(now);
+---
+>           db.prepare("UPDATE kds_local_devices SET status='rejected', token='', updated_at=? WHERE emp_no<>''").run(now);
+2842c2842
+<         VALUES(?,?,NULL,'rejected',NULL,?,?) ON CONFLICT(device_id) DO UPDATE SET
+---
+>         VALUES(?,?,'','rejected',NULL,?,?) ON CONFLICT(device_id) DO UPDATE SET
+2844c2844
+<         token=NULL, status='rejected', approved_at=NULL, updated_at=excluded.updated_at`)
+---
+>         token='', status='rejected', approved_at=NULL, updated_at=excluded.updated_at`)
+2854c2854
+<       const r = db.prepare('UPDATE kds_local_devices SET token=NULL, updated_at=? WHERE device_id=?')
+---
+>       const r = db.prepare('UPDATE kds_local_devices SET token=\'\', updated_at=? WHERE device_id=?')
