@@ -1,0 +1,9 @@
+channel,preload_line,main_handler_line,db_functions_called
+dscj-mm-notify,230,196,mmEnsureConfig
+dscj-mm-config-get,211,201,mmEnsureConfig
+dscj-mm-config-set,212,219,mmSetPairing
+dscj-mm-discover,213,242,mmRevoke|mmHashes|mmH
+dscj-mm-revoke,214,249,mmRevoke|mmHashes
+dscj-mm-hashes,215,261,mmHashes|mmGetFields
+dscj-mm-fields,216,266,mmGetFields
+# db.js exports: mmEnsureConfig mmSetPairing mmPair mmAuth mmRevoke mmRotateToken mmDeviceValid mmHashes mmGetFields mmApply mmCrossMemberQuery mmCrossMemberRedeem mmCrossInventorySummary mmCrossInventoryTransfer

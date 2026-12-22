@@ -1,0 +1,38 @@
+$ node vpack4/probe-mm-equiv.cjs <split-deep2 db.js> <split-gpt db.js>
+steps=34 orig=/home/hatch/workspace/proactivity/split-deep2/app/database/db.js split=/home/hatch/workspace/proactivity/v02-v03/staging/split-gpt-source/app/database/db.js
+PASS seed out=same state=same
+PASS ensureConfig out=same state=same
+PASS setPairing-on out=same state=same
+PASS pair-wrong-code out=same state=same
+PASS pair-ok out=same state=same
+PASS auth-ok out=same state=same
+PASS auth-bad out=same state=same
+PASS deviceValid out=same state=same
+PASS hashes out=same state=same
+PASS getFields out=same state=same
+PASS apply-ok out=same state=same
+PASS apply-conflict-stale-base out=same state=same
+PASS apply-host-only-reject out=same state=same
+PASS apply-boss-only-staff-reject out=same state=same
+PASS apply-not-allowlisted out=same state=same
+PASS cross-query-phone out=same state=same
+PASS cross-query-none out=same state=same
+PASS redeem-negative out=same state=same
+PASS redeem-ok out=same state=same
+PASS redeem-idempotent out=same state=same
+PASS redeem-insufficient out=same state=same
+PASS inv-summary out=same state=same
+PASS transfer-ok out=same state=same
+PASS transfer-idempotent out=same state=same
+PASS transfer-insufficient out=same state=same
+PASS transfer-bad-qty out=same state=same
+PASS transfer-bad-key out=same state=same
+PASS transfer-no-id out=same state=same
+PASS rotate-token out=same state=same
+PASS auth-old-token-after-rotate out=same state=same
+PASS revoke out=same state=same
+PASS deviceValid-after-revoke out=same state=same
+PASS setPairing-off out=same state=same
+PASS pair-when-disabled out=same state=same
+RESULT PASS steps=34/34
+exit=0

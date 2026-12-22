@@ -1,0 +1,5 @@
+$ node vpack4/gate-v03-mm.cjs
+mapping_functions=35
+ipc_channels=7
+RESULT PASS
+exit=0
