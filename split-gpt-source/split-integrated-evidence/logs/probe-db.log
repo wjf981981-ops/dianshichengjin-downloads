@@ -1,0 +1,5 @@
+PASS waiterPayCreate zero amount rejected
+PASS waiterPayCreate normal ok
+PASS waiter return negative qty does not full-return
+
+TOTAL pass=67 fail=0
