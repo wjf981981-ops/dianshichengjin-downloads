@@ -1,0 +1,62 @@
+name: equiv-renderer-independent-rerun
+# Phase 1 only: probe-equiv + probe-renderer independent rerun.
+# Baseline gate evidence: ecebd0b99823c24e10c84ba9da695ec86f35e3a6
+# Prepared for GPT to install at repo root .github/workflows/ on an audit
+# branch (maintainer integration cannot write workflows). Fail-closed:
+# any step failure fails the job; logs + screenshots uploaded as artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: fixed SHA to verify (must contain gpt-fix-gate-evidence and integration-prep-evidence)
+        required: true
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+      - name: assert fixed SHA
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ inputs.sha }}"
+          git rev-parse HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: build split editions from gate baseline
+        working-directory: split-gpt-source/gpt-fix-gate-evidence
+        run: |
+          set -euo pipefail
+          mkdir -p ../integration-prep-evidence/rerun-logs
+          node build.cjs | tee ../integration-prep-evidence/rerun-logs/build.log
+      - name: probe-equiv (orig db vs split db)
+        working-directory: split-gpt-source/integration-prep-evidence
+        run: |
+          set -euo pipefail
+          python3 verify-hashes.py . | tee rerun-logs/hash-verify.log
+          node probes/probe-equiv.cjs | tee rerun-logs/probe-equiv.log
+          grep -q "EQUIV PASS" rerun-logs/probe-equiv.log
+      - name: install playwright-core and chromium
+        working-directory: split-gpt-source/integration-prep-evidence
+        run: |
+          set -euo pipefail
+          npm install --no-save playwright-core@1.66.1
+          npx playwright-core install --with-deps chromium
+      - name: probe-renderer (chromium load/login/sweep/chain)
+        working-directory: split-gpt-source/integration-prep-evidence
+        env:
+          SHOTS_DIR: rerun-shots
+        run: |
+          set -euo pipefail
+          node probes/probe-renderer.cjs | tee rerun-logs/probe-renderer.log
+          grep -q "TOTAL pass=21 fail=0" rerun-logs/probe-renderer.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: equiv-renderer-rerun-logs
+          path: |
+            split-gpt-source/integration-prep-evidence/rerun-logs
+            split-gpt-source/integration-prep-evidence/rerun-shots
+          if-no-files-found: warn
