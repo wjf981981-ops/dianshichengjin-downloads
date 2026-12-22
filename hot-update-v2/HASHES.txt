@@ -1,0 +1,10 @@
+8cfd52cb2607ff1da8fb135c58655405102bf44680af4dda186ba1adeb928441  hot-update-v2/REPORT.md
+f7b4eaca93cdc2524c6283815f5be2dc63fdbaf9cf3efc7cc2edac8c526b77b6  hot-update-v2/app/hot-update.js
+599a61c8e4355312c9d739b3bdc0254f5d574b0962b56f4c9a6323a7c7456bec  hot-update-v2/app/main.js
+5eeaba53b9d88463f9c9997c708bb7f50906aa39ffdcf7dbc38034a4b2a62d7c  hot-update-v2/evidence/audit189.log
+929ee094bb83454b6cda6a0ee4738541f6c178af5ad9bb228079058cf83bb198  hot-update-v2/evidence/hot-update.diff
+290ec0dc64c5ae0a8c3efcfc126d00fb58eab6d3050f126691a80af1c933a2fd  hot-update-v2/evidence/main.diff
+cbbcffab33fe42a834b1da4d5b1f0608f1ad18d11b59fdb4396a3d79c78bb680  hot-update-v2/evidence/make-hot.mjs
+97b4d72a8a92705f6e43e82e1bcb99d5de4b16872a7052ebc19b40e7cd0254f8  hot-update-v2/evidence/probe2.log
+d6c164e4629c40f2b099f9b49e47867f7e9b1f69f46e81b1380c997329837550  hot-update-v2/evidence/probe2.mjs
+6b91a45888324203074d406088c6f3f2894597ebdc1b2e960ceff39aee0d9634  hot-update-v2/hotpkg/hot.json

@@ -1,0 +1,142 @@
+--- /home/hatch/workspace/.dscj-build/app/main.js.bak-pre-gpt-nogo-hot	2026-12-22 00:48:27.497487068 +0000
++++ /home/hatch/workspace/.dscj-build/app/main.js	2026-12-22 00:48:53.220153580 +0000
+@@ -801,7 +801,7 @@
+ let velopack = null, updateManager = null, pendingUpdate = null, lastCheck = null;
+ let downloadedUpdate = null, downloadedUrl = null, downloadingUpdate = false, autoTimer = null, lastDownloadError = '';
+ let downloadPromise = null, autoCycleRunning = false;
+-let checkPromise = null, applyPromise = null, applyingUpdate = false;
++let checkPromise = null, applyPromise = null, applyingUpdate = false, lastRestartError = '';
+ // 手动升级: 进软件只检查并提示新版(红点+提示), 不自动下载、不空闲自动升级; 点「升级」才下载安装重启.
+ function autoCfgFile(){ try { return path.join(app.getPath('userData'), 'auto-update.json'); } catch(e){ return null; } }
+ // 一次升级到位(连升): Velopack增量一版一跳, 跨多版要点多次。重启前写连升标记(目标版+步数),
+@@ -824,7 +824,7 @@
+   velopack.VelopackApp.build().run();
+ } catch (e) { velopack = null; }
+ /* 热更新(界面文件直跳, 不走增量链): 经典版 velopack 被禁=null 时热更新一并禁用, 不串升豪华界面 */
+-let hot = null, hotState = null, pendingHot = null;
++let hot = null, hotState = null, pendingHot = null, hotFailedVersion = '';
+ try { hot = require('./hot-update.js'); } catch (e) { hot = null; }
+ function hotRoot(){ try { return path.join(app.getPath('userData'), 'hot-update'); } catch(e){ return null; } }
+ function baseVersion(){
+@@ -933,7 +933,7 @@
+     /* 增量清单双镜像都挂时, 热更新清单还能救 */
+     try {
+       const hb = await hot.fetchHotManifest(UPDATE_URLS.map(u => u + 'hot/'), baseVersion(), cur);
+-      if (hb) { pendingHot = hb;
++      if (hb && hb.manifest.version !== hotFailedVersion) { pendingHot = hb;
+         lastCheck = { current: cur, latest: hb.manifest.version, hasUpdate: true, needsFull: false, hot: true, source: hb.url };
+         return lastCheck; }
+     } catch (e) {}
+@@ -969,7 +969,7 @@
+   if (hot && velopack) {
+     try { hotBest = await hot.fetchHotManifest(UPDATE_URLS.map(u => u + 'hot/'), baseVersion(), cur); } catch (e) {}
+   }
+-  if (hotBest && (!hasUpdate || needsFull || cmpVer(hotBest.manifest.version, best.latest) >= 0)) {
++  if (hotBest && hotBest.manifest.version !== hotFailedVersion && (!hasUpdate || needsFull || cmpVer(hotBest.manifest.version, best.latest) >= 0)) {
+     pendingHot = hotBest;
+     lastCheck = { current: cur, latest: hotBest.manifest.version, hasUpdate: true, needsFull: false, hot: true, source: hotBest.url };
+     return lastCheck;
+@@ -1105,6 +1105,7 @@
+   const send = (st) => notifyUpgradeStatus(win, st);
+   try {
+     if (!(await saveDataBeforeUpgrade(win))) {
++      lastRestartError = 'save';
+       send({ state:'error', message:'数据保存失败，已取消升级' });
+       applyingUpdate = false;
+       return false;
+@@ -1115,14 +1116,15 @@
+     setTimeout(() => app.quit(), 300);
+     return true;
+   } catch(e) {
++    lastRestartError = String(e&&e.message||e);
+     applyingUpdate = false;
+-    send({ state:'error', message:String(e&&e.message||e) });
++    send({ state:'error', message:lastRestartError });
+     return false;
+   }
+ }
+ async function tryIdleApply(win) {
+-  // 已取消空闲自动升级: 下载好的更新也只等商家手动点「升级」, 绝不自动重启
+-  return;
++  // 手动升级规矩(老公定): 空闲不自动升级/重启, 只提示; 返回false表示未接管
++  return false;
+ }
+ let lastNotifiedLatest = '';
+ async function autoUpdateCycle(win) {
+@@ -1147,13 +1149,19 @@
+ // 返回 true 表示已接管(正在连升或等忙完), 本轮不再走普通自动升级。
+ let chainRunning = false;
+ async function continueChainUpgrade(win) {
+-  // 已取消连升自动续跑: 手动升完一版重启后, 还有新版也只提示, 再手动点「升级」
++  // 手动升级规矩: 不连升自动续跑。旧连升标记只清掉并走普通检查提示, 不下载不重启。
+   const chain = readChain();
+   if (!chain) return false;
+   clearChain();
+   await autoUpdateCycle(win);
+   return true;
+ }
++function fullFallback(send, message) {
++  const m = message || '在线升级没成功，已打开下载页，请下载新版安装包覆盖安装（数据保留）';
++  try { shell.openExternal(DOWNLOAD_PAGE); } catch (e) {}
++  send({ state:'error', message:m });
++  return { ok:false, needsFull:true, fallback:true, message:m };
++}
+ async function applyUpdate(win) {
+   if (applyPromise) return applyPromise;
+   applyPromise = applyUpdateOnce(win).finally(() => { applyPromise = null; });
+@@ -1165,10 +1173,15 @@
+     if (!pendingHot) await checkForUpdate();
+     if (pendingHot && hot && velopack) {
+       const target = pendingHot; pendingHot = null;
++      // 先保存备份再切换热版: 崩溃/断电也不能在没备份时用上新界面
++      if (!(await saveDataBeforeUpgrade(win))) {
++        send({ state:'error', message:'数据保存失败，已取消升级' });
++        return { ok:false, message:'数据保存失败，已取消升级' };
++      }
+       send({ state:'downloading', percent:0, latest:target.manifest.version, message:'正在下载新版…' });
+       const mirrors = [target.url].concat(UPDATE_URLS.map(u => u + 'hot/').filter(u => u !== target.url));
+       const r = await hot.downloadHot(mirrors, target.manifest, hotRoot(), null,
+-        (perc) => send({ state:'downloading', percent:perc }));
++        (perc) => send({ state:'downloading', percent:perc }), baseVersion(), currentVersion());
+       if (r.ok) {
+         if (!(await saveDataBeforeUpgrade(win))) {
+           try { hot.rollbackHot(hotRoot(), r.version); hotState = null; } catch(e){}
+@@ -1179,7 +1192,8 @@
+         setTimeout(() => { try { app.relaunch(); } catch(e){} app.quit(); }, 300);
+         return { ok:true, hot:true, version:r.version };
+       }
+-      /* 热更新下载失败不卡死: 落回 Velopack 增量/全量下载页兜底 */
++      /* 热更新失败闭环: 记住失败版不再重选同版, 落回 Velopack 增量, 再失败全量下载页兜底 */
++      hotFailedVersion = target.manifest.version;
+       send({ state:'downloading', percent:0, message:'热更新下载失败，改走安装包升级…' });
+       lastCheck = null; pendingUpdate = null;
+     }
+@@ -1188,19 +1202,20 @@
+       if (r.error) { send({ state:'error', message:r.error }); return { ok:false, message:r.error }; }
+       if (!r.hasUpdate) { const m = '已是最新版 v' + r.current;
+         send({ state:'latest', current:r.current, message:m }); return { ok:false, latest:true, message:m }; }
+-      if (r.needsFull) { const m = '当前版本太旧，在线增量升级升不了，已打开下载页，请下载新版安装包覆盖安装（数据保留）';
+-        shell.openExternal(DOWNLOAD_PAGE); send({ state:'error', message:m }); return { ok:false, needsFull:true, message:m }; }
++      if (r.needsFull) return fullFallback(send, '当前版本太旧，在线增量升级升不了，已打开下载页，请下载新版安装包覆盖安装（数据保留）');
+     }
+     const um = getUpdateManager();
+-    if (!um || !pendingUpdate) { const m = !um ? '当前是便携/未安装版，不能在线升级，请下载新版安装包覆盖安装' : '升级服务器连接失败，请检查网络后重试';
+-      shell.openExternal(DOWNLOAD_PAGE); send({ state:'error', message:m }); return { ok:false, message:m }; }
++    if (!um || !pendingUpdate) return fullFallback(send, !um
++      ? '当前是便携/未安装版，不能在线升级，已打开下载页，请下载新版安装包覆盖安装（数据保留）'
++      : '在线升级没拿到更新包，已打开下载页，请下载新版安装包覆盖安装（数据保留）');
+     // 手动升级直接升: 商家点了才下载, 先保存数据再重启
+     if (!(await downloadPending(win))) {
+-      const m = '下载更新失败：' + (lastDownloadError || '请检查网络后重试');
+-      return { ok:false, message:m }; }
++      return fullFallback(send, '增量下载失败（' + (lastDownloadError || '网络异常') + '），已打开下载页，请下载新版安装包覆盖安装（数据保留）');
++    }
+     if (!(await restartApplyUpdate(win))) {
+-      const m = '数据保存失败或升级已在进行，已取消本次升级';
+-      return { ok:false, message:m };
++      if (applyingUpdate) return { ok:false, message:'升级已在进行' };
++      if (lastRestartError === 'save') return { ok:false, message:'数据保存失败，已取消本次升级' };
++      return fullFallback(send, '增量安装失败（' + (lastRestartError || '未知') + '），已打开下载页，请下载新版安装包覆盖安装（数据保留）');
+     }
+     return { ok:true };
+   } catch(e) {
