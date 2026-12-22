@@ -1,0 +1,39 @@
+
+> dianshichengjin-ts@2.0.0-alpha.2 test
+> npm run build && node --test dist/tests/core.test.js dist/tests/migration.test.js dist/tests/fix.test.js
+
+
+> dianshichengjin-ts@2.0.0-alpha.2 build
+> tsc -p tsconfig.json && mkdir -p dist/src/renderer && cp src/renderer/index.html dist/src/renderer/index.html
+
+✔ checkout member price + discount in cents (1.361051ms)
+✔ order state machine rejects illegal transition (0.731357ms)
+✔ payment idempotency + partial refund cap (0.612118ms)
+✔ inventory atomic deduct (0.555183ms)
+✔ print receipt excludes returned lines (0.662954ms)
+✔ IPC handlers + preload whitelist (1.276945ms)
+✔ inventory duplicate sku cannot go negative; invalid qty rejected (3.510746ms)
+✔ payment key conflict, duplicate id, refund idempotency (1.009464ms)
+✔ money percent exact, negative/invalid rejected, format (1.083595ms)
+✔ checkout member price above unit price rejected (0.545418ms)
+✔ IPC runtime validation, sender pin, persistent table, refund key (1.762384ms)
+✔ table lifecycle (2.082995ms)
+✔ menu soldout + pinyin search (0.441643ms)
+✔ member 6-digit card, recharge bonus, spend points (0.498998ms)
+✔ coupon threshold/expiry/once (0.348813ms)
+✔ reservation conflict window (0.570746ms)
+✔ kds reject clears token to empty string (0.338257ms)
+✔ report turnover vs received口径 (1.971407ms)
+✔ staff permissions, member export boss only (0.3199ms)
+✔ marketing saving + recharge bonus (1.134082ms)
+✔ finance ledger reconcile + deposit (1.029464ms)
+✔ takeout flow + net (0.462394ms)
+✔ backup schema_too_new not masked (0.416294ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 360.5884

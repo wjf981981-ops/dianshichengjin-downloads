@@ -1,0 +1,394 @@
+diff -ru proactivity/ts-fix/backup-pre/src/domain/inventory.ts dianshichengjin-ts/src/domain/inventory.ts
+--- proactivity/ts-fix/backup-pre/src/domain/inventory.ts	2026-12-22 16:05:13.771668959 +0000
++++ dianshichengjin-ts/src/domain/inventory.ts	2026-12-22 16:16:28.372908529 +0000
+@@ -1,35 +1,33 @@
+ export interface StockItem {
+-  readonly sku: string;
+-  readonly name: string;
+-  readonly qty: number;
+-  readonly lowThreshold: number;
++  readonly sku: string; readonly name: string; readonly qty: number; readonly lowThreshold: number;
+ }
+-
++const validQty = (v: number, zero: boolean): boolean => Number.isSafeInteger(v) && (zero ? v >= 0 : v > 0);
+ export class Inventory {
+   private readonly items = new Map<string, StockItem>();
+-
+   upsert(item: StockItem): void {
+-    if (item.qty < 0) throw new Error("negative_stock");
+-    this.items.set(item.sku, item);
++    if (!item.sku.trim() || !item.name.trim()) throw new Error("invalid_stock_item");
++    if (!validQty(item.qty, true) || !validQty(item.lowThreshold, true)) throw new Error("invalid_stock_qty");
++    this.items.set(item.sku, { ...item });
+   }
+-
+-  /** Atomic multi-deduct: all or nothing, never negative. */
++  /** Atomic: duplicate SKUs aggregated before checking, all or nothing, never negative. */
+   deduct(lines: readonly { sku: string; qty: number }[]): void {
++    if (!Array.isArray(lines) || lines.length === 0) throw new Error("invalid_stock_lines");
++    const need = new Map<string, number>();
+     for (const l of lines) {
+-      const it = this.items.get(l.sku);
+-      if (!it || it.qty < l.qty) throw new Error(`insufficient_stock:${l.sku}`);
++      if (!l.sku.trim() || !validQty(l.qty, false)) throw new Error(`invalid_stock_qty:${l.sku}`);
++      const total = (need.get(l.sku) ?? 0) + l.qty;
++      if (!Number.isSafeInteger(total)) throw new Error(`invalid_stock_qty:${l.sku}`);
++      need.set(l.sku, total);
+     }
+-    for (const l of lines) {
+-      const it = this.items.get(l.sku)!;
+-      this.items.set(l.sku, { ...it, qty: it.qty - l.qty });
++    for (const [sku, qty] of need) {
++      const it = this.items.get(sku);
++      if (!it || it.qty < qty) throw new Error(`insufficient_stock:${sku}`);
++    }
++    for (const [sku, qty] of need) {
++      const it = this.items.get(sku)!;
++      this.items.set(sku, { ...it, qty: it.qty - qty });
+     }
+   }
+-
+-  lowStock(): StockItem[] {
+-    return [...this.items.values()].filter((i) => i.qty <= i.lowThreshold);
+-  }
+-
+-  get(sku: string): StockItem | undefined {
+-    return this.items.get(sku);
+-  }
++  lowStock(): StockItem[] { return [...this.items.values()].filter((i) => i.qty <= i.lowThreshold).map((i) => ({ ...i })); }
++  get(sku: string): StockItem | undefined { const it = this.items.get(sku); return it ? { ...it } : undefined; }
+ }
+diff -ru proactivity/ts-fix/backup-pre/src/domain/money.ts dianshichengjin-ts/src/domain/money.ts
+--- proactivity/ts-fix/backup-pre/src/domain/money.ts	2026-12-22 16:05:13.774668959 +0000
++++ dianshichengjin-ts/src/domain/money.ts	2026-12-22 16:16:28.372776541 +0000
+@@ -1,17 +1,33 @@
+ /** Money is always integer cents. No floats cross module boundaries. */
+ export type Cents = number & { readonly __cents: unique symbol };
+ export function cents(v: number): Cents {
+-  if (!Number.isSafeInteger(v)) throw new Error(`invalid_cents:${v}`);
++  if (!Number.isSafeInteger(v) || Object.is(v, -0)) throw new Error(`invalid_cents:${v}`);
+   return v as Cents;
+ }
++export function assertCents(v: number, opts: { min?: number } = {}): Cents {
++  const c = cents(v);
++  if (opts.min !== undefined && c < opts.min) throw new Error(`invalid_cents:${v}`);
++  return c;
++}
+ export const addCents = (a: Cents, b: Cents): Cents => cents(a + b);
++export const subCents = (a: Cents, b: Cents): Cents => cents(a - b);
+ export const mulCents = (a: Cents, qty: number): Cents => {
+   if (!Number.isSafeInteger(qty) || qty < 0) throw new Error(`invalid_qty:${qty}`);
+   return cents(a * qty);
+ };
+-/** Round-half-up percentage of an amount, e.g. pctOff(amount, 10) = 10% off value. */
++/** Round-half-up percentage of a non-negative amount; pct may have 2 decimals. */
+ export function percentOf(amount: Cents, pct: number): Cents {
+-  if (!(pct >= 0 && pct <= 100)) throw new Error(`invalid_pct:${pct}`);
+-  return cents(Math.floor((amount * pct + 50) / 100));
++  assertCents(amount, { min: 0 });
++  if (!Number.isFinite(pct) || pct < 0 || pct > 100) throw new Error(`invalid_pct:${pct}`);
++  const scaled = Math.round(pct * 100);
++  if (Math.abs(pct * 100 - scaled) > 1e-9) throw new Error(`invalid_pct:${pct}`);
++  const v = (BigInt(amount) * BigInt(scaled) + 5000n) / 10000n;
++  if (v > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error("invalid_cents:overflow");
++  return cents(Number(v));
+ }
+-export const formatYuan = (a: Cents): string => (a / 100).toFixed(2);
++export const formatYuan = (a: Cents): string => {
++  assertCents(a);
++  const sign = a < 0 ? "-" : "";
++  const abs = Math.abs(a);
++  return `${sign}${Math.floor(abs / 100)}.${String(abs % 100).padStart(2, "0")}`;
++};
+diff -ru proactivity/ts-fix/backup-pre/src/domain/order.ts dianshichengjin-ts/src/domain/order.ts
+--- proactivity/ts-fix/backup-pre/src/domain/order.ts	2026-12-22 16:05:13.718668960 +0000
++++ dianshichengjin-ts/src/domain/order.ts	2026-12-22 16:16:28.373019936 +0000
+@@ -1,4 +1,4 @@
+-import { Cents, addCents, cents, mulCents, percentOf } from "./money";
++import { Cents, addCents, assertCents, cents, mulCents, percentOf } from "./money";
+ 
+ export type OrderStatus = "open" | "sent" | "served" | "paid" | "refunded" | "cancelled";
+ export type LineStatus = "pending" | "sent" | "served" | "returned";
+@@ -49,7 +49,14 @@
+ export function checkout(order: Order, discountPct = 0): CheckoutBreakdown {
+   let subtotal = cents(0);
+   let memberSaving = cents(0);
++  if (!Array.isArray(order.lines)) throw new Error("invalid_order_lines");
+   for (const line of order.lines) {
++    assertCents(line.unitPrice, { min: 0 });
++    if (line.memberPrice !== undefined) {
++      assertCents(line.memberPrice, { min: 0 });
++      if (line.memberPrice > line.unitPrice) throw new Error("invalid_member_price");
++    }
++    if (!Number.isSafeInteger(line.qty) || line.qty <= 0) throw new Error(`invalid_qty:${line.qty}`);
+     if (line.status === "returned") continue;
+     subtotal = addCents(subtotal, mulCents(line.unitPrice, line.qty));
+     if (order.memberId && line.memberPrice !== undefined) {
+diff -ru proactivity/ts-fix/backup-pre/src/domain/payment.ts dianshichengjin-ts/src/domain/payment.ts
+--- proactivity/ts-fix/backup-pre/src/domain/payment.ts	2026-12-22 16:05:13.776357081 +0000
++++ dianshichengjin-ts/src/domain/payment.ts	2026-12-22 16:16:28.372972866 +0000
+@@ -1,49 +1,54 @@
+-import { Cents, cents } from "./money";
+-
++import { Cents, assertCents, cents } from "./money";
+ export type PayMethod = "cash" | "wechat" | "alipay" | "member_balance" | "bank_card";
+ export type PaymentStatus = "pending" | "paid" | "failed" | "refunded" | "partially_refunded";
+-
++export const PAY_METHODS: readonly PayMethod[] = ["cash", "wechat", "alipay", "member_balance", "bank_card"];
+ export interface Payment {
+-  readonly id: string;
+-  readonly orderId: string;
+-  readonly method: PayMethod;
+-  readonly amount: Cents;
+-  readonly refunded: Cents;
+-  readonly status: PaymentStatus;
++  readonly id: string; readonly orderId: string; readonly method: PayMethod;
++  readonly amount: Cents; readonly refunded: Cents; readonly status: PaymentStatus;
+   readonly idempotencyKey: string;
+ }
+-
+-/** Idempotent ledger: same idempotencyKey never charges twice. */
++function reqId(v: string, field: string): string {
++  if (typeof v !== "string" || !v.trim() || v.length > 128) throw new Error(`invalid_${field}`);
++  return v;
++}
++/** Same key+payload replays; same key+different payload is a conflict, never silent. */
+ export class PaymentLedger {
+   private readonly byKey = new Map<string, Payment>();
+   private readonly byId = new Map<string, Payment>();
+-
++  private readonly refundByKey = new Map<string, { paymentId: string; amount: Cents; result: Payment }>();
+   charge(p: Omit<Payment, "refunded" | "status">): Payment {
++    reqId(p.id, "payment_id"); reqId(p.orderId, "order_id"); reqId(p.idempotencyKey, "idempotency_key");
++    if (!PAY_METHODS.includes(p.method)) throw new Error("invalid_pay_method");
++    assertCents(p.amount, { min: 1 });
+     const existing = this.byKey.get(p.idempotencyKey);
+-    if (existing) return existing;
+-    if (p.amount <= 0) throw new Error("invalid_amount");
++    if (existing) {
++      if (existing.orderId !== p.orderId || existing.method !== p.method || existing.amount !== p.amount) throw new Error("idempotency_conflict");
++      return existing;
++    }
++    if (this.byId.has(p.id)) throw new Error("duplicate_payment_id");
+     const payment: Payment = { ...p, refunded: cents(0), status: "paid" };
+-    this.byKey.set(p.idempotencyKey, payment);
+-    this.byId.set(p.id, payment);
++    this.byKey.set(p.idempotencyKey, payment); this.byId.set(p.id, payment);
+     return payment;
+   }
+-
+-  refund(paymentId: string, amount: Cents): Payment {
++  refund(paymentId: string, amount: Cents, idempotencyKey?: string): Payment {
++    reqId(paymentId, "payment_id"); assertCents(amount, { min: 1 });
++    if (idempotencyKey !== undefined) {
++      reqId(idempotencyKey, "idempotency_key");
++      const prior = this.refundByKey.get(idempotencyKey);
++      if (prior) {
++        if (prior.paymentId !== paymentId || prior.amount !== amount) throw new Error("idempotency_conflict");
++        return prior.result;
++      }
++    }
+     const p = this.byId.get(paymentId);
+     if (!p) throw new Error(`payment_not_found:${paymentId}`);
+-    if (amount <= 0 || p.refunded + amount > p.amount) throw new Error("refund_exceeds_paid");
++    if (p.status !== "paid" && p.status !== "partially_refunded") throw new Error(`refund_not_allowed:${p.status}`);
++    if (p.refunded + amount > p.amount) throw new Error("refund_exceeds_paid");
+     const refunded = cents(p.refunded + amount);
+-    const next: Payment = {
+-      ...p,
+-      refunded,
+-      status: refunded === p.amount ? "refunded" : "partially_refunded",
+-    };
+-    this.byId.set(p.id, next);
+-    this.byKey.set(p.idempotencyKey, next);
++    const next: Payment = { ...p, refunded, status: refunded === p.amount ? "refunded" : "partially_refunded" };
++    this.byId.set(p.id, next); this.byKey.set(p.idempotencyKey, next);
++    if (idempotencyKey !== undefined) this.refundByKey.set(idempotencyKey, { paymentId, amount, result: next });
+     return next;
+   }
+-
+-  get(id: string): Payment | undefined {
+-    return this.byId.get(id);
+-  }
++  get(id: string): Payment | undefined { return this.byId.get(id); }
+ }
+diff -ru proactivity/ts-fix/backup-pre/src/domain/table.ts dianshichengjin-ts/src/domain/table.ts
+--- proactivity/ts-fix/backup-pre/src/domain/table.ts	2026-12-22 16:11:10.109666214 +0000
++++ dianshichengjin-ts/src/domain/table.ts	2026-12-22 16:16:41.339320137 +0000
+@@ -11,7 +11,8 @@
+ }
+ export class TableBoard {
+   private readonly tables = new Map<string, Table>();
+-  upsert(t: Table): void { if (t.seats <= 0) throw new Error("invalid_seats"); this.tables.set(t.id, t); }
++  upsert(t: Table): void { if (!t.id.trim() || !Number.isSafeInteger(t.seats) || t.seats <= 0) throw new Error("invalid_table"); this.tables.set(t.id, { ...t }); }
++  get(id: string): Table | undefined { const t = this.tables.get(id); return t ? { ...t } : undefined; }
+   open(id: string, orderId: string): Table { const t = this.must(id); const n = transitionTable(t, "occupied", orderId); this.tables.set(id, n); return n; }
+   close(id: string): Table { const t = this.must(id); const n = transitionTable(transitionTable(t, "prebill"), "paid"); const f = transitionTable(n, "free"); this.tables.set(id, f); return f; }
+   byStatus(s: TableStatus): Table[] { return [...this.tables.values()].filter((t) => t.status === s); }
+diff -ru proactivity/ts-fix/backup-pre/src/main/index.ts dianshichengjin-ts/src/main/index.ts
+--- proactivity/ts-fix/backup-pre/src/main/index.ts	2026-12-22 16:11:32.978895682 +0000
++++ dianshichengjin-ts/src/main/index.ts	2026-12-22 16:16:41.339513647 +0000
+@@ -1,25 +1,106 @@
+-import { checkout } from "../domain/order";
+-import { PaymentLedger } from "../domain/payment";
+-import { cents } from "../domain/money";
++import { checkout, type Order } from "../domain/order";
++import { PaymentLedger, PAY_METHODS, type PayMethod } from "../domain/payment";
++import { assertCents, cents, type Cents } from "../domain/money";
+ import type { IpcApi, IpcChannel } from "../shared/ipc";
+ import { MemberBook } from "../domain/member";
+-import { TableBoard } from "../domain/table";
++import { TableBoard, type Table, type TableStatus } from "../domain/table";
+ import { summarizeDay } from "../domain/report";
+ 
+-/**
+- * Electron main entry (skeleton). Electron is loaded lazily so domain/IPC
+- * handlers stay unit-testable in plain Node without the Electron binary.
+- */
+-export function createHandlers(ledger = new PaymentLedger(), members = new MemberBook()): IpcApi {
++/** Runtime IPC validation: types are erased at the boundary, never trust req. */
++type Obj = Record<string, unknown>;
++const obj = (v: unknown): Obj => {
++  if (typeof v !== "object" || v === null || Array.isArray(v)) throw new Error("invalid_ipc_request");
++  return v as Obj;
++};
++const str = (v: unknown, f: string): string => {
++  if (typeof v !== "string" || !v.trim() || v.length > 256) throw new Error(`invalid_${f}`);
++  return v;
++};
++const money = (v: unknown, min: number): Cents => {
++  if (typeof v !== "number") throw new Error("invalid_cents");
++  return assertCents(v, { min });
++};
++const arr = (v: unknown, f: string, max = 10000): unknown[] => {
++  if (!Array.isArray(v) || v.length > max) throw new Error(`invalid_${f}`);
++  return v;
++};
++function validOrder(v: unknown): Order {
++  const o = obj(v);
++  str(o.id, "order_id"); str(o.tableId, "table_id");
++  if (!["open", "sent", "served", "paid", "refunded", "cancelled"].includes(o.status as string)) throw new Error("invalid_order_status");
++  if (typeof o.createdAt !== "number" || !Number.isFinite(o.createdAt)) throw new Error("invalid_created_at");
++  if (o.memberId !== undefined) str(o.memberId, "member_id");
++  for (const lv of arr(o.lines, "order_lines", 2000)) {
++    const l = obj(lv);
++    str(l.id, "line_id"); str(l.dishId, "dish_id"); str(l.name, "dish_name");
++    money(l.unitPrice, 0);
++    if (l.memberPrice !== undefined) money(l.memberPrice, 0);
++    if (!Number.isSafeInteger(l.qty) || (l.qty as number) <= 0) throw new Error("invalid_qty");
++    if (!["pending", "sent", "served", "returned"].includes(l.status as string)) throw new Error("invalid_line_status");
++  }
++  return v as Order;
++}
++function validTable(v: unknown): Table {
++  const t = obj(v);
++  str(t.id, "table_id"); str(t.name, "table_name"); str(t.area, "table_area");
++  if (!Number.isSafeInteger(t.seats) || (t.seats as number) <= 0) throw new Error("invalid_seats");
++  if (!["free", "occupied", "prebill", "reserved", "paid"].includes(t.status as TableStatus)) throw new Error("invalid_table_status");
++  return v as Table;
++}
++/** Only the local renderer main frame may call IPC; remote/subframe/missing rejected. */
++export function isTrustedSender(url: string | undefined, isMainFrame: boolean): boolean {
++  if (!isMainFrame || !url) return false;
++  try {
++    const u = new URL(url);
++    return u.protocol === "file:" && decodeURIComponent(u.pathname).endsWith("/renderer/index.html");
++  } catch { return false; }
++}
++
++export function createHandlers(
++  ledger = new PaymentLedger(), members = new MemberBook(), tables = new TableBoard(),
++): IpcApi {
+   let seq = 0;
++  const chargeIds = new Map<string, string>();
+   return {
+-    "order:checkout-preview": async ({ order, discountPct }) => checkout(order, discountPct ?? 0),
+-    "payment:charge": async (req) => ledger.charge({ id: `pay-${++seq}`, ...req }),
+-    "payment:refund": async ({ paymentId, amount }) => ledger.refund(paymentId, cents(amount)),
+-    "member:register": async ({ name, phone }) => members.register(name, phone),
+-    "member:recharge": async ({ memberId, amount }) => members.recharge(memberId, cents(amount)),
+-    "table:open": async ({ table, orderId }) => { const b = new TableBoard(); b.upsert(table); return b.open(table.id, orderId); },
+-    "report:day": async ({ orders, received, refunds }) => summarizeDay(orders, received, refunds),
++    "order:checkout-preview": async (req) => {
++      const r = obj(req);
++      const pct = r.discountPct === undefined ? 0 : r.discountPct;
++      if (typeof pct !== "number") throw new Error("invalid_pct");
++      return checkout(validOrder(r.order), pct);
++    },
++    "payment:charge": async (req) => {
++      const r = obj(req);
++      const key = str(r.idempotencyKey, "idempotency_key");
++      if (!PAY_METHODS.includes(r.method as PayMethod)) throw new Error("invalid_pay_method");
++      const amount = money(r.amount, 1);
++      const orderId = str(r.orderId, "order_id");
++      // Reuse the original payment id on idempotent replay; seq only for new keys.
++      const id = chargeIds.get(key) ?? `pay-${++seq}`;
++      const payment = ledger.charge({ id, orderId, method: r.method as PayMethod, amount, idempotencyKey: key });
++      chargeIds.set(key, payment.id);
++      return payment;
++    },
++    "payment:refund": async (req) => {
++      const r = obj(req);
++      return ledger.refund(str(r.paymentId, "payment_id"), money(r.amount, 1), str(r.idempotencyKey, "idempotency_key"));
++    },
++    "member:register": async (req) => { const r = obj(req); return members.register(str(r.name, "name"), str(r.phone, "phone")); },
++    "member:recharge": async (req) => { const r = obj(req); return members.recharge(str(r.memberId, "member_id"), money(r.amount, 1)); },
++    "table:open": async (req) => {
++      const r = obj(req);
++      const table = validTable(r.table);
++      // Persistent board: never let a caller-supplied snapshot reset an occupied table.
++      if (!tables.get(table.id)) tables.upsert(table);
++      return tables.open(table.id, str(r.orderId, "order_id"));
++    },
++    "report:day": async (req) => {
++      const r = obj(req);
++      return summarizeDay(
++        arr(r.orders, "orders").map(validOrder),
++        arr(r.received, "received").map((v) => money(v, 0)),
++        arr(r.refunds, "refunds").map((v) => money(v, 0)),
++      );
++    },
+     "app:version": async () => "2.0.0-alpha.2",
+   };
+ }
+@@ -29,19 +110,18 @@
+   const electron = require("electron") as typeof import("electron");
+   const handlers = createHandlers();
+   for (const channel of Object.keys(handlers) as IpcChannel[]) {
+-    electron.ipcMain.handle(channel, (_e, req) =>
+-      (handlers[channel] as (r: unknown) => Promise<unknown>)(req),
+-    );
++    electron.ipcMain.handle(channel, (e, req) => {
++      const ev = e as { senderFrame?: { url?: string; parent?: unknown } | null };
++      const frame = ev.senderFrame;
++      if (!isTrustedSender(frame?.url, !!frame && !frame.parent)) throw new Error("ipc_not_allowed");
++      return (handlers[channel] as (r: unknown) => Promise<unknown>)(req);
++    });
+   }
+   await electron.app.whenReady();
+   const win = new electron.BrowserWindow({
+-    width: 1440,
+-    height: 900,
++    width: 1440, height: 900,
+     webPreferences: { preload: `${__dirname}/../preload/index.js`, contextIsolation: true, nodeIntegration: false },
+   });
+   await win.loadFile(`${__dirname}/../renderer/index.html`);
+ }
+-
+-if (require.main === module && process.versions.electron) {
+-  void startElectron();
+-}
++if (require.main === module && process.versions.electron) void startElectron();
+diff -ru proactivity/ts-fix/backup-pre/src/shared/ipc.ts dianshichengjin-ts/src/shared/ipc.ts
+--- proactivity/ts-fix/backup-pre/src/shared/ipc.ts	2026-12-22 16:11:32.978706328 +0000
++++ dianshichengjin-ts/src/shared/ipc.ts	2026-12-22 16:16:28.373077302 +0000
+@@ -8,7 +8,7 @@
+ export interface IpcApi {
+   "order:checkout-preview"(req: { order: Order; discountPct?: number }): Promise<CheckoutBreakdown>;
+   "payment:charge"(req: { orderId: string; method: PayMethod; amount: Cents; idempotencyKey: string }): Promise<Payment>;
+-  "payment:refund"(req: { paymentId: string; amount: Cents }): Promise<Payment>;
++  "payment:refund"(req: { paymentId: string; amount: Cents; idempotencyKey: string }): Promise<Payment>;
+   "member:register"(req: { name: string; phone: string }): Promise<Member>;
+   "member:recharge"(req: { memberId: string; amount: Cents }): Promise<Member>;
+   "table:open"(req: { table: Table; orderId: string }): Promise<Table>;
+Only in dianshichengjin-ts/tests: fix.test.ts
