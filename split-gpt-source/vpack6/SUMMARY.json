@@ -1,0 +1,36 @@
+{
+ "pack": "vpack6",
+ "fixes": [
+  "default-path ../../ (was ../../../)",
+  "git_blob binding v2 + live ls-tree (--require-git) + GitHub API 8/8",
+  "double-log metadata envelope",
+  "negative tests N1-N8 all exit 1"
+ ],
+ "orig_commit": "add700938906546ca8fbc7160e828f94165c739d",
+ "split_commit": "e46578316a2ebb0284f266695431d40e961e3352",
+ "vpack5_commit": "cae735e02e4f290e551dc361991b73bb7383796e",
+ "probe_steps": "34/34",
+ "true_call_methods": 14,
+ "double_run_stdout_identical": true,
+ "negative_tests": "8/8 rejected",
+ "git_api_verify": "8/8 OK",
+ "logs": {
+  "gate.log": {
+   "bytes": 10768,
+   "sha256": "5b017a12385e1ddb1e140f03b48b5f1bebcc57785be3ea1f70088ddcf144be97"
+  },
+  "git-api-verify.log": {
+   "bytes": 1879,
+   "sha256": "10d309a01ade1a8e63ecaf01779770d5733a2020dacb3ecb839912bf2ad488e9"
+  },
+  "probe-run1.log": {
+   "bytes": 4153,
+   "sha256": "4111ede8ccc5a87f550cf8d47b05606185db70013e3978e06a2bbe6cebccaa6a"
+  },
+  "probe-run2.log": {
+   "bytes": 4153,
+   "sha256": "0ce3ee0e532980f1ff7bf4bba22c8f5211c1afa1fceb7058bc1f8c6d6ada776f"
+  }
+ },
+ "note": "NO-GO maintained; staging run embedded-blob-only (no .git), live ls-tree on --require-git in checkout."
+}
