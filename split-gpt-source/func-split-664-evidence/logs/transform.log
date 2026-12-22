@@ -1,0 +1,94 @@
+merged transformed renderer/modules/finance/11-reports-data/part-06.js
+merged transformed renderer/modules/inventory/14-stock/part-06.js
+merged transformed renderer/modules/cashier/21-actions-b/part-07.js
+merged transformed renderer/modules/finance/11-reports-data/part-02.js
+merged transformed renderer/modules/finance/11-reports-data/part-03.js
+merged transformed renderer/modules/tables/10-home-reserve-delivery/part-04.js
+merged transformed renderer/modules/marketing/12-marketing/part-02.js
+merged transformed renderer/modules/settings/17-store-miniapp-system/part-04.js
+merged transformed renderer/modules/devices/16-devices-monitor/part-02.js
+merged transformed renderer/modules/shared/19-actions-a/part-05.js
+transformed database/backup/backup-files.js
+transformed database/backup/backup-restore.js
+transformed database/db.js
+transformed database/migrations/migrate-constraints.js
+transformed database/repositories/images-big.js
+transformed database/repositories/kds.js
+transformed database/repositories/mm-cross-inventory.js
+transformed database/repositories/mm-cross-member.js
+transformed database/repositories/mm-sync-apply.js
+transformed database/repositories/mm-sync-core.js
+transformed database/repositories/multi-machine.js
+transformed database/repositories/waiter.js
+transformed database/schema/schema-open.js
+transformed database/shared/image-validate.js
+transformed database/transactions/busy-close.js
+transformed database/transactions/state-save.js
+transformed renderer/modules/assistant/20-assistant-input/part-01.js
+transformed renderer/modules/cashier/06-order-checkout/part-01.js
+transformed renderer/modules/cashier/08-fastfood-scan/part-01.js
+transformed renderer/modules/cashier/08-fastfood-scan/part-03.js
+transformed renderer/modules/cashier/21-actions-b/part-01.js
+transformed renderer/modules/cashier/21-actions-b/part-02.js
+transformed renderer/modules/cashier/21-actions-b/part-03.js
+transformed renderer/modules/cashier/21-actions-b/part-04.js
+transformed renderer/modules/cashier/21-actions-b/part-05.js
+transformed renderer/modules/cashier/21-actions-b/part-06.js
+transformed renderer/modules/cashier/22-actions-c/part-01.js
+transformed renderer/modules/cashier/22-actions-c/part-02.js
+transformed renderer/modules/cashier/22-actions-c/part-03.js
+transformed renderer/modules/cashier/22-actions-c/part-04.js
+transformed renderer/modules/cashier/22-actions-c/part-05.js
+transformed renderer/modules/cashier/23-actions-d/part-01.js
+transformed renderer/modules/cashier/23-actions-d/part-02.js
+transformed renderer/modules/cashier/23-actions-d/part-03.js
+transformed renderer/modules/cashier/23-actions-d/part-04.js
+transformed renderer/modules/cashier/23-actions-d/part-05.js
+transformed renderer/modules/collaboration/24-comm-supply/part-01.js
+transformed renderer/modules/collaboration/24-comm-supply/part-03.js
+transformed renderer/modules/devices/16-devices-monitor/part-01.js
+transformed renderer/modules/devices/16-devices-monitor/part-03.js
+transformed renderer/modules/finance/09-bills-license-brand/part-01.js
+transformed renderer/modules/finance/09-bills-license-brand/part-03.js
+transformed renderer/modules/finance/11-reports-data/part-01.js
+transformed renderer/modules/finance/11-reports-data/part-04.js
+transformed renderer/modules/finance/11-reports-data/part-05.js
+transformed renderer/modules/members/13-members/part-01.js
+transformed renderer/modules/members/13-members/part-04.js
+transformed renderer/modules/print/15-print-pay-tools/part-03.js
+transformed renderer/modules/print/15-print-pay-tools/part-05.js
+transformed renderer/modules/products/from-cashier-21-actions-b-part-01.js
+transformed renderer/modules/products/from-cashier-23-actions-d-part-01.js
+transformed renderer/modules/products/from-finance-11-reports-data-part-01.js
+transformed renderer/modules/settings/17-store-miniapp-system/part-03.js
+transformed renderer/modules/shared/01-core-state/part-02.js
+transformed renderer/modules/shared/05-i18n/part-07.js
+transformed renderer/modules/shared/05-i18n/part-08.js
+transformed renderer/modules/shared/19-actions-a/part-01.js
+transformed renderer/modules/shared/19-actions-a/part-02.js
+transformed renderer/modules/shared/19-actions-a/part-03.js
+transformed renderer/modules/staff/02-login-cloud-kds/part-01.js
+transformed renderer/modules/staff/25-supply-security/part-03.js
+transformed renderer/modules/supply/supply.js
+transformed renderer/modules/tables/04-biz-tables/part-01.js
+transformed renderer/modules/tables/10-home-reserve-delivery/part-01.js
+transformed renderer/modules/tables/10-home-reserve-delivery/part-02.js
+switch done 46 fail 0
+data done 95 fail 0
+cases 1379 handlers 1329
+warnings 15
+WARN let/const for-of head converted database/backup/backup-files.js:register
+WARN let/const for-of head converted database/migrations/migrate-constraints.js:register
+WARN loop let capture kept inline database/repositories/images-big.js:register
+WARN nested extraction blocked by block var arr in database/repositories/images-big.js:register
+WARN let/const for-of head converted database/repositories/kds.js:register
+WARN let/const for-of head converted database/repositories/kds.js:register
+WARN let/const for-of head converted database/repositories/mm-sync-apply.js:register
+WARN let/const for-of head converted database/repositories/mm-sync-apply.js:register
+WARN let/const for-of head converted database/repositories/mm-sync-core.js:register
+WARN let/const for-of head converted database/repositories/waiter.js:register
+WARN let/const for-of head converted database/transactions/state-save.js:register
+WARN let/const for-of head converted database/transactions/state-save.js:register
+WARN let/const for-of head converted database/transactions/state-save.js:register
+WARN let/const for-of head converted database/transactions/state-save.js:register
+WARN let/const for-of head converted database/transactions/state-save.js:register

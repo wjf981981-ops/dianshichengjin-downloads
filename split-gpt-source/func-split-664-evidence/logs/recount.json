@@ -1,0 +1,3758 @@
+{
+ "before": {
+  "files": 241,
+  "total": 12251,
+  "over": 781
+ },
+ "after": {
+  "files": 241,
+  "total": 17749,
+  "over": 623,
+  "cats": {
+   "switch": 0,
+   "data": 1,
+   "view": 0,
+   "other": 622
+  }
+ },
+ "residual": [
+  {
+   "file": "database/repositories/images-big.js",
+   "name": "__fsc901",
+   "lines": 79,
+   "cx": 64
+  },
+  {
+   "file": "main/devices/control-drivers.js",
+   "name": "register",
+   "lines": 148,
+   "cx": 47
+  },
+  {
+   "file": "main/devices/device-ipc.js",
+   "name": "register",
+   "lines": 108,
+   "cx": 56
+  },
+  {
+   "file": "main/devices/devices.js",
+   "name": "parseWeight",
+   "lines": 26,
+   "cx": 17
+  },
+  {
+   "file": "main/devices/devices.js",
+   "name": "openTcp",
+   "lines": 24,
+   "cx": 16
+  },
+  {
+   "file": "main/devices/devices.js",
+   "name": "isPublicIpv4",
+   "lines": 17,
+   "cx": 39
+  },
+  {
+   "file": "main/devices/devices.js",
+   "name": "isPublicIp",
+   "lines": 24,
+   "cx": 28
+  },
+  {
+   "file": "main/devices/devices.js",
+   "name": "httpsPostJson",
+   "lines": 41,
+   "cx": 18
+  },
+  {
+   "file": "main/devices/devices.js",
+   "name": "llmChat",
+   "lines": 20,
+   "cx": 23
+  },
+  {
+   "file": "main/ipc/db-ipc.js",
+   "name": "register",
+   "lines": 452,
+   "cx": 310
+  },
+  {
+   "file": "main/ipc/db-ipc.js",
+   "name": "scrubSecrets",
+   "lines": 13,
+   "cx": 16
+  },
+  {
+   "file": "main/ipc/db-ipc.js",
+   "name": "restoreSentinels",
+   "lines": 18,
+   "cx": 16
+  },
+  {
+   "file": "main/ipc/db-ipc.js",
+   "name": "dbSaveGuard",
+   "lines": 134,
+   "cx": 100
+  },
+  {
+   "file": "main/ipc/db-open.js",
+   "name": "register",
+   "lines": 314,
+   "cx": 121
+  },
+  {
+   "file": "main/ipc/db-open.js",
+   "name": "preMigrationBackup",
+   "lines": 55,
+   "cx": 21
+  },
+  {
+   "file": "main/ipc/db-open.js",
+   "name": "planMigration",
+   "lines": 60,
+   "cx": 35
+  },
+  {
+   "file": "main/ipc/db-open.js",
+   "name": "walk",
+   "lines": 45,
+   "cx": 29
+  },
+  {
+   "file": "main/ipc/db-open.js",
+   "name": "copyDirSync",
+   "lines": 57,
+   "cx": 23
+  },
+  {
+   "file": "main/ipc/pay-tools.js",
+   "name": "register",
+   "lines": 371,
+   "cx": 144
+  },
+  {
+   "file": "main/network/kds-http.parts/part-01.js",
+   "name": "register",
+   "lines": 311,
+   "cx": 213
+  },
+  {
+   "file": "main/network/kds-http.parts/part-01.js",
+   "name": "kdsHttpHandler",
+   "lines": 283,
+   "cx": 213
+  },
+  {
+   "file": "main/network/kds-ipc.js",
+   "name": "register",
+   "lines": 227,
+   "cx": 171
+  },
+  {
+   "file": "main/network/kds-lan.js",
+   "name": "register",
+   "lines": 553,
+   "cx": 334
+  },
+  {
+   "file": "main/network/kds-lan.js",
+   "name": "kdsLoginVerify",
+   "lines": 44,
+   "cx": 42
+  },
+  {
+   "file": "main/network/kds-lan.js",
+   "name": "kdsEnsureIdentity",
+   "lines": 20,
+   "cx": 20
+  },
+  {
+   "file": "main/network/kds-lan.js",
+   "name": "kdsMemSetOrders",
+   "lines": 38,
+   "cx": 33
+  },
+  {
+   "file": "main/network/kds-lan.js",
+   "name": "kdsBroadcastAddrs",
+   "lines": 16,
+   "cx": 18
+  },
+  {
+   "file": "main/network/kds-lan.js",
+   "name": "kdsStartUdp",
+   "lines": 28,
+   "cx": 17
+  },
+  {
+   "file": "main/network/kds-lan.js",
+   "name": "kdsAuthDevice",
+   "lines": 27,
+   "cx": 26
+  },
+  {
+   "file": "main/network/kds-lan.js",
+   "name": "payChannelCall",
+   "lines": 17,
+   "cx": 21
+  },
+  {
+   "file": "main/network/kds-lan.js",
+   "name": "waiterPermsFor",
+   "lines": 15,
+   "cx": 23
+  },
+  {
+   "file": "main/network/kds-lan.js",
+   "name": "waiterSanitizeItems",
+   "lines": 22,
+   "cx": 19
+  },
+  {
+   "file": "main/network/kds-lan.js",
+   "name": "kdsFilterOrdersByStation",
+   "lines": 16,
+   "cx": 16
+  },
+  {
+   "file": "main/network/multi-machine.js",
+   "name": "register",
+   "lines": 275,
+   "cx": 161
+  },
+  {
+   "file": "main/network/multi-machine.js",
+   "name": "mmHttpHandler",
+   "lines": 113,
+   "cx": 78
+  },
+  {
+   "file": "main/network/print-agent.js",
+   "name": "register",
+   "lines": 183,
+   "cx": 109
+  },
+  {
+   "file": "main/network/print-agent.js",
+   "name": "printAgentToken",
+   "lines": 22,
+   "cx": 18
+  },
+  {
+   "file": "main/network/print-agent.js",
+   "name": "printAgentAuthOk",
+   "lines": 20,
+   "cx": 23
+  },
+  {
+   "file": "main/network/print-agent.js",
+   "name": "startPrintAgent",
+   "lines": 65,
+   "cx": 26
+  },
+  {
+   "file": "main/print/print-raw.js",
+   "name": "register",
+   "lines": 70,
+   "cx": 17
+  },
+  {
+   "file": "main/update/update.js",
+   "name": "register",
+   "lines": 359,
+   "cx": 156
+  },
+  {
+   "file": "main/update/update.js",
+   "name": "notifyUpgradeStatus",
+   "lines": 23,
+   "cx": 21
+  },
+  {
+   "file": "main/update/update.js",
+   "name": "checkForUpdateOnce",
+   "lines": 37,
+   "cx": 22
+  },
+  {
+   "file": "main/update/update.js",
+   "name": "downloadPending",
+   "lines": 63,
+   "cx": 25
+  },
+  {
+   "file": "main/window/data-dir.js",
+   "name": "register",
+   "lines": 234,
+   "cx": 101
+  },
+  {
+   "file": "main/window/data-dir.js",
+   "name": "resolveDataDir",
+   "lines": 22,
+   "cx": 17
+  },
+  {
+   "file": "main/window/window.js",
+   "name": "register",
+   "lines": 466,
+   "cx": 139
+  },
+  {
+   "file": "main/window/window.js",
+   "name": "createWindow",
+   "lines": 118,
+   "cx": 39
+  },
+  {
+   "file": "renderer/app/loader.parts/part-01-idb.js",
+   "name": "<anon>",
+   "lines": 118,
+   "cx": 64
+  },
+  {
+   "file": "renderer/app/loader.parts/part-01-idb.js",
+   "name": "pumpKey",
+   "lines": 25,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-01.js",
+   "name": "guideShowStep",
+   "lines": 48,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-02.js",
+   "name": "aiStats",
+   "lines": 19,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-02.js",
+   "name": "<anon>",
+   "lines": 8,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-02.js",
+   "name": "aiDoAction",
+   "lines": 28,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-02.js",
+   "name": "devBridgeInit",
+   "lines": 28,
+   "cx": 28
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-02.js",
+   "name": "<anon>",
+   "lines": 25,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-02.js",
+   "name": "scanRoute",
+   "lines": 14,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-02.js",
+   "name": "<anon>",
+   "lines": 28,
+   "cx": 23
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-02.js",
+   "name": "spDecode",
+   "lines": 13,
+   "cx": 30
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-02.js",
+   "name": "kbCandidates",
+   "lines": 32,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-02.js",
+   "name": "kbPlace",
+   "lines": 39,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-02.js",
+   "name": "kbRender",
+   "lines": 75,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-02.js",
+   "name": "kbInsert",
+   "lines": 19,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-02.js",
+   "name": "kbIsSearch",
+   "lines": 19,
+   "cx": 31
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-02.js",
+   "name": "<anon>",
+   "lines": 47,
+   "cx": 36
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-03.js",
+   "name": "applyNote",
+   "lines": 29,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-03.js",
+   "name": "voiceStart",
+   "lines": 47,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-03.js",
+   "name": "parseVoice",
+   "lines": 81,
+   "cx": 32
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-03.js",
+   "name": "<anon>",
+   "lines": 38,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-03.js",
+   "name": "voiceConfirm",
+   "lines": 32,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-03.js",
+   "name": "backupDataNoMembers",
+   "lines": 56,
+   "cx": 42
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-03.js",
+   "name": "_applyBackupImages",
+   "lines": 13,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/assistant/20-assistant-input/part-03.js",
+   "name": "applyImportedBackup",
+   "lines": 76,
+   "cx": 63
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-01.js",
+   "name": "cartHtml",
+   "lines": 57,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-01.js",
+   "name": "<anon>",
+   "lines": 53,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-01.js",
+   "name": "soldoutModal",
+   "lines": 64,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-01.js",
+   "name": "addToOrder",
+   "lines": 31,
+   "cx": 39
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-01.js",
+   "name": "reservedInfoModal",
+   "lines": 81,
+   "cx": 28
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-01.js",
+   "name": "captureRvForm",
+   "lines": 12,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-01.js",
+   "name": "incomingCallModal",
+   "lines": 35,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-02.js",
+   "name": "coJoinRestore",
+   "lines": 36,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-02.js",
+   "name": "coSyncOrderChange",
+   "lines": 45,
+   "cx": 30
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-02.js",
+   "name": "coClaimSplitItems",
+   "lines": 17,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-02.js",
+   "name": "coSyncSplitClaimMode",
+   "lines": 17,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-02.js",
+   "name": "checkoutModal",
+   "lines": 209,
+   "cx": 98
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-02.js",
+   "name": "coCalc",
+   "lines": 169,
+   "cx": 92
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-02.js",
+   "name": "cardCheck",
+   "lines": 16,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-02.js",
+   "name": "couponCheck",
+   "lines": 42,
+   "cx": 55
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-03.js",
+   "name": "couponReturnOnRefund",
+   "lines": 42,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-03.js",
+   "name": "<anon>",
+   "lines": 30,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-03.js",
+   "name": "billStockRestore",
+   "lines": 33,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-03.js",
+   "name": "<anon>",
+   "lines": 30,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-03.js",
+   "name": "billMemberRollback",
+   "lines": 122,
+   "cx": 107
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-03.js",
+   "name": "<anon>",
+   "lines": 39,
+   "cx": 40
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-03.js",
+   "name": "coMemberCoupons",
+   "lines": 14,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-03.js",
+   "name": "coCouponHtml",
+   "lines": 29,
+   "cx": 28
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-03.js",
+   "name": "coRecalc",
+   "lines": 73,
+   "cx": 42
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-04.parts/part-01.js",
+   "name": "finishCheckoutNow",
+   "lines": 298,
+   "cx": 312
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-04.parts/part-01.js",
+   "name": "<anon>",
+   "lines": 41,
+   "cx": 23
+  },
+  {
+   "file": "renderer/modules/cashier/06-order-checkout/part-04.parts/part-02.js",
+   "name": "<anon>",
+   "lines": 31,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/cashier/08-fastfood-scan/part-01.js",
+   "name": "fastScanAdd",
+   "lines": 38,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/cashier/08-fastfood-scan/part-01.js",
+   "name": "<anon>",
+   "lines": 27,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/cashier/08-fastfood-scan/part-01.js",
+   "name": "<anon>",
+   "lines": 22,
+   "cx": 23
+  },
+  {
+   "file": "renderer/modules/cashier/08-fastfood-scan/part-01.js",
+   "name": "<anon>",
+   "lines": 17,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/cashier/08-fastfood-scan/part-01.js",
+   "name": "analyzeVoicePitch",
+   "lines": 25,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/cashier/08-fastfood-scan/part-01.js",
+   "name": "ensureVoiceCfg",
+   "lines": 17,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/cashier/08-fastfood-scan/part-01.js",
+   "name": "voiceScore",
+   "lines": 15,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/cashier/08-fastfood-scan/part-02.js",
+   "name": "vpNumSegs",
+   "lines": 16,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/cashier/08-fastfood-scan/part-02.js",
+   "name": "vpGenericSegs",
+   "lines": 51,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/cashier/08-fastfood-scan/part-02.js",
+   "name": "voicePresetSegments",
+   "lines": 50,
+   "cx": 31
+  },
+  {
+   "file": "renderer/modules/cashier/08-fastfood-scan/part-02.js",
+   "name": "speakPresetSegments",
+   "lines": 35,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/cashier/08-fastfood-scan/part-02.js",
+   "name": "next",
+   "lines": 32,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/cashier/08-fastfood-scan/part-03.js",
+   "name": "handleCallQr",
+   "lines": 43,
+   "cx": 30
+  },
+  {
+   "file": "renderer/modules/cashier/08-fastfood-scan/part-03.js",
+   "name": "callScanModal",
+   "lines": 33,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/cashier/08-fastfood-scan/part-03.js",
+   "name": "couponParse",
+   "lines": 22,
+   "cx": 30
+  },
+  {
+   "file": "renderer/modules/cashier/08-fastfood-scan/part-03.js",
+   "name": "pick",
+   "lines": 4,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/cashier/patch-04-patch-72205.parts/part-01.js",
+   "name": "<anon>",
+   "lines": 144,
+   "cx": 88
+  },
+  {
+   "file": "renderer/modules/cashier/patch-04-patch-72205.parts/part-01.js",
+   "name": "fc2Boot",
+   "lines": 140,
+   "cx": 87
+  },
+  {
+   "file": "renderer/modules/cashier/patch-04-patch-72205.parts/part-01.js",
+   "name": "fc2EnsureDay",
+   "lines": 21,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/cashier/patch-04-patch-72205.parts/part-02.js",
+   "name": "fc2Decorate",
+   "lines": 76,
+   "cx": 34
+  },
+  {
+   "file": "renderer/modules/cashier/patch-04-patch-72205.parts/part-03.js",
+   "name": "fc2VoidSearch",
+   "lines": 36,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/cashier/patch-04-patch-72205.parts/part-04.js",
+   "name": "<anon>",
+   "lines": 115,
+   "cx": 79
+  },
+  {
+   "file": "renderer/modules/cashier/patch-04-patch-72205.parts/part-05.js",
+   "name": "<anon>",
+   "lines": 43,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/cashier/patch-04-patch-72205.parts/part-05.js",
+   "name": "<anon>",
+   "lines": 55,
+   "cx": 31
+  },
+  {
+   "file": "renderer/modules/cashier/patch-05-patch-73144.parts/part-01.js",
+   "name": "<anon>",
+   "lines": 129,
+   "cx": 86
+  },
+  {
+   "file": "renderer/modules/cashier/patch-05-patch-73144.parts/part-01.js",
+   "name": "mtBoot",
+   "lines": 125,
+   "cx": 85
+  },
+  {
+   "file": "renderer/modules/cashier/patch-05-patch-73144.parts/part-01.js",
+   "name": "mtEnsureDay",
+   "lines": 21,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/cashier/patch-05-patch-73144.parts/part-03.js",
+   "name": "mtDecorate",
+   "lines": 92,
+   "cx": 41
+  },
+  {
+   "file": "renderer/modules/cashier/patch-05-patch-73144.parts/part-03.js",
+   "name": "mtVoidSearch",
+   "lines": 35,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/cashier/patch-05-patch-73144.parts/part-04.js",
+   "name": "<anon>",
+   "lines": 115,
+   "cx": 78
+  },
+  {
+   "file": "renderer/modules/cashier/patch-05-patch-73144.parts/part-05.js",
+   "name": "<anon>",
+   "lines": 36,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/cashier/patch-05-patch-73144.parts/part-05.js",
+   "name": "<anon>",
+   "lines": 38,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/cashier/patch-06-patch-74071.parts/part-01.js",
+   "name": "<anon>",
+   "lines": 135,
+   "cx": 88
+  },
+  {
+   "file": "renderer/modules/cashier/patch-06-patch-74071.parts/part-01.js",
+   "name": "cfBoot",
+   "lines": 131,
+   "cx": 87
+  },
+  {
+   "file": "renderer/modules/cashier/patch-06-patch-74071.parts/part-01.js",
+   "name": "cfEnsureDay",
+   "lines": 21,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/cashier/patch-06-patch-74071.parts/part-02.js",
+   "name": "cfSpecOpen",
+   "lines": 12,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/cashier/patch-06-patch-74071.parts/part-03.js",
+   "name": "cfDecorate",
+   "lines": 107,
+   "cx": 43
+  },
+  {
+   "file": "renderer/modules/cashier/patch-06-patch-74071.parts/part-03.js",
+   "name": "cfLabelOpen",
+   "lines": 25,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/cashier/patch-06-patch-74071.parts/part-03.js",
+   "name": "cfVoidSearch",
+   "lines": 35,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/cashier/patch-06-patch-74071.parts/part-04.js",
+   "name": "<anon>",
+   "lines": 120,
+   "cx": 83
+  },
+  {
+   "file": "renderer/modules/cashier/patch-06-patch-74071.parts/part-05.js",
+   "name": "<anon>",
+   "lines": 38,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/cashier/patch-06-patch-74071.parts/part-05.js",
+   "name": "<anon>",
+   "lines": 41,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/cashier/patch-07-patch-75075.parts/part-01.js",
+   "name": "<anon>",
+   "lines": 146,
+   "cx": 61
+  },
+  {
+   "file": "renderer/modules/cashier/patch-07-patch-75075.parts/part-01.js",
+   "name": "rtBoot",
+   "lines": 142,
+   "cx": 60
+  },
+  {
+   "file": "renderer/modules/cashier/patch-07-patch-75075.parts/part-01.js",
+   "name": "rtIsolate",
+   "lines": 22,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/cashier/patch-07-patch-75075.parts/part-02.js",
+   "name": "rtScanAdd",
+   "lines": 25,
+   "cx": 23
+  },
+  {
+   "file": "renderer/modules/cashier/patch-07-patch-75075.parts/part-03.js",
+   "name": "rtDecorate",
+   "lines": 109,
+   "cx": 39
+  },
+  {
+   "file": "renderer/modules/cashier/patch-07-patch-75075.parts/part-03.js",
+   "name": "rtSummary",
+   "lines": 28,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/cashier/patch-07-patch-75075.parts/part-04.js",
+   "name": "<anon>",
+   "lines": 90,
+   "cx": 74
+  },
+  {
+   "file": "renderer/modules/cashier/patch-07-patch-75075.parts/part-05.js",
+   "name": "<anon>",
+   "lines": 40,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/cashier/patch-07-patch-75075.parts/part-05.js",
+   "name": "<anon>",
+   "lines": 40,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/cashier/patch-08-patch-76056.parts/part-01.js",
+   "name": "<anon>",
+   "lines": 172,
+   "cx": 97
+  },
+  {
+   "file": "renderer/modules/cashier/patch-08-patch-76056.parts/part-01.js",
+   "name": "bfBoot",
+   "lines": 168,
+   "cx": 96
+  },
+  {
+   "file": "renderer/modules/cashier/patch-08-patch-76056.parts/part-01.js",
+   "name": "bfSyncBilling",
+   "lines": 48,
+   "cx": 29
+  },
+  {
+   "file": "renderer/modules/cashier/patch-08-patch-76056.parts/part-01.js",
+   "name": "bfSyncBase",
+   "lines": 28,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/cashier/patch-08-patch-76056.parts/part-03.js",
+   "name": "bfPanelHtml",
+   "lines": 143,
+   "cx": 15
+  },
+  {
+   "file": "renderer/modules/cashier/patch-08-patch-76056.parts/part-03.js",
+   "name": "bfFindBills",
+   "lines": 16,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/cashier/patch-08-patch-76056.parts/part-03.js",
+   "name": "bfSummary",
+   "lines": 35,
+   "cx": 38
+  },
+  {
+   "file": "renderer/modules/cashier/patch-08-patch-76056.parts/part-03.js",
+   "name": "<anon>",
+   "lines": 11,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/cashier/patch-08-patch-76056.parts/part-03.js",
+   "name": "bfDecorate",
+   "lines": 43,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/cashier/patch-08-patch-76056.parts/part-04.js",
+   "name": "<anon>",
+   "lines": 108,
+   "cx": 64
+  },
+  {
+   "file": "renderer/modules/cashier/patch-08-patch-76056.parts/part-05.js",
+   "name": "<anon>",
+   "lines": 21,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/cashier/patch-09-patch-77069.parts/part-01.js",
+   "name": "<anon>",
+   "lines": 172,
+   "cx": 76
+  },
+  {
+   "file": "renderer/modules/cashier/patch-09-patch-77069.parts/part-01.js",
+   "name": "bkBoot",
+   "lines": 168,
+   "cx": 75
+  },
+  {
+   "file": "renderer/modules/cashier/patch-09-patch-77069.parts/part-01.js",
+   "name": "bkIsolate",
+   "lines": 22,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/cashier/patch-09-patch-77069.parts/part-02.js",
+   "name": "bkCakeSave",
+   "lines": 34,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/cashier/patch-09-patch-77069.parts/part-03.js",
+   "name": "bkDecorate",
+   "lines": 88,
+   "cx": 32
+  },
+  {
+   "file": "renderer/modules/cashier/patch-09-patch-77069.parts/part-03.js",
+   "name": "bkSummary",
+   "lines": 30,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/cashier/patch-09-patch-77069.parts/part-04.js",
+   "name": "<anon>",
+   "lines": 99,
+   "cx": 78
+  },
+  {
+   "file": "renderer/modules/cashier/patch-09-patch-77069.parts/part-05.js",
+   "name": "<anon>",
+   "lines": 36,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/cashier/patch-09-patch-77069.parts/part-05.js",
+   "name": "<anon>",
+   "lines": 49,
+   "cx": 29
+  },
+  {
+   "file": "renderer/modules/cashier/patch-18-dscj-cart-rail-drag-js.js",
+   "name": "<anon>",
+   "lines": 304,
+   "cx": 168
+  },
+  {
+   "file": "renderer/modules/cashier/patch-18-dscj-cart-rail-drag-js.js",
+   "name": "<anon>",
+   "lines": 90,
+   "cx": 46
+  },
+  {
+   "file": "renderer/modules/cashier/patch-18-dscj-cart-rail-drag-js.js",
+   "name": "<anon>",
+   "lines": 53,
+   "cx": 30
+  },
+  {
+   "file": "renderer/modules/cashier/patch-20-dscj-checkout-dish-dialog-js.js",
+   "name": "<anon>",
+   "lines": 253,
+   "cx": 159
+  },
+  {
+   "file": "renderer/modules/cashier/patch-20-dscj-checkout-dish-dialog-js.js",
+   "name": "doGift",
+   "lines": 17,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/cashier/patch-20-dscj-checkout-dish-dialog-js.js",
+   "name": "doReturn",
+   "lines": 33,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/cashier/patch-20-dscj-checkout-dish-dialog-js.js",
+   "name": "doDisc",
+   "lines": 29,
+   "cx": 31
+  },
+  {
+   "file": "renderer/modules/cashier/patch-20-dscj-checkout-dish-dialog-js.js",
+   "name": "<anon>",
+   "lines": 31,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/collaboration/24-comm-supply/part-01.js",
+   "name": "<anon>",
+   "lines": 282,
+   "cx": 1406
+  },
+  {
+   "file": "renderer/modules/collaboration/24-comm-supply/part-01.js",
+   "name": "<anon>",
+   "lines": 268,
+   "cx": 181
+  },
+  {
+   "file": "renderer/modules/collaboration/24-comm-supply/part-01.js",
+   "name": "<anon>",
+   "lines": 42,
+   "cx": 40
+  },
+  {
+   "file": "renderer/modules/collaboration/24-comm-supply/part-02.js",
+   "name": "<anon>",
+   "lines": 416,
+   "cx": 293
+  },
+  {
+   "file": "renderer/modules/collaboration/24-comm-supply/part-02.js",
+   "name": "<anon>",
+   "lines": 217,
+   "cx": 234
+  },
+  {
+   "file": "renderer/modules/collaboration/24-comm-supply/part-03.js",
+   "name": "cxMsgBody",
+   "lines": 23,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/collaboration/24-comm-supply/part-04.js",
+   "name": "cxStartCall",
+   "lines": 35,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/collaboration/24-comm-supply/part-04.js",
+   "name": "cxBindChatInputs",
+   "lines": 18,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/collaboration/24-comm-supply/part-04.js",
+   "name": "<anon>",
+   "lines": 318,
+   "cx": 214
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-01.js",
+   "name": "<anon>",
+   "lines": 55,
+   "cx": 34
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-01.js",
+   "name": "mmLoadPersistedBase",
+   "lines": 12,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-02.js",
+   "name": "mmLedgerAppliedDelta",
+   "lines": 20,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-02.js",
+   "name": "mmKeepLocalSecrets",
+   "lines": 13,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-02.js",
+   "name": "mmHandleConflicts",
+   "lines": 32,
+   "cx": 28
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-02.js",
+   "name": "<anon>",
+   "lines": 26,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-02.js",
+   "name": "mmApplyRemote",
+   "lines": 50,
+   "cx": 41
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-02.js",
+   "name": "<anon>",
+   "lines": 32,
+   "cx": 28
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-02.js",
+   "name": "mmPushInner",
+   "lines": 55,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-02.js",
+   "name": "<anon>",
+   "lines": 31,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-02.js",
+   "name": "mmPullInner",
+   "lines": 45,
+   "cx": 36
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-03.js",
+   "name": "mmSseConnect",
+   "lines": 28,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-03.js",
+   "name": "mmConnectClient",
+   "lines": 55,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-03.js",
+   "name": "<anon>",
+   "lines": 51,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-03.js",
+   "name": "<anon>",
+   "lines": 48,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-03.js",
+   "name": "mmChip",
+   "lines": 52,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-04.js",
+   "name": "mmCardFill",
+   "lines": 22,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-04.js",
+   "name": "<anon>",
+   "lines": 119,
+   "cx": 78
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-05.js",
+   "name": "mmInitHost",
+   "lines": 23,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-05.js",
+   "name": "mmInit",
+   "lines": 46,
+   "cx": 31
+  },
+  {
+   "file": "renderer/modules/devices/16-devices-monitor/part-01.js",
+   "name": "segRun",
+   "lines": 193,
+   "cx": 45
+  },
+  {
+   "file": "renderer/modules/devices/16-devices-monitor/part-01.js",
+   "name": "<anon>",
+   "lines": 156,
+   "cx": 38
+  },
+  {
+   "file": "renderer/modules/devices/16-devices-monitor/part-01.js",
+   "name": "<anon>",
+   "lines": 119,
+   "cx": 33
+  },
+  {
+   "file": "renderer/modules/devices/16-devices-monitor/part-01.js",
+   "name": "verify",
+   "lines": 54,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/devices/16-devices-monitor/part-01.js",
+   "name": "<anon>",
+   "lines": 51,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/devices/16-devices-monitor/part-02.parts/part-01.js",
+   "name": "dvrHtml",
+   "lines": 98,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/finance/09-bills-license-brand/part-01.js",
+   "name": "ensureInvoiceCfg",
+   "lines": 23,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/finance/09-bills-license-brand/part-01.js",
+   "name": "<anon>",
+   "lines": 16,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/finance/09-bills-license-brand/part-01.js",
+   "name": "invoiceIssue",
+   "lines": 28,
+   "cx": 23
+  },
+  {
+   "file": "renderer/modules/finance/09-bills-license-brand/part-01.js",
+   "name": "applyBillVoid",
+   "lines": 145,
+   "cx": 95
+  },
+  {
+   "file": "renderer/modules/finance/09-bills-license-brand/part-01.js",
+   "name": "<anon>",
+   "lines": 95,
+   "cx": 62
+  },
+  {
+   "file": "renderer/modules/finance/09-bills-license-brand/part-01.js",
+   "name": "cloudLicInfo",
+   "lines": 18,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/finance/09-bills-license-brand/part-01.js",
+   "name": "cloudLicCheck",
+   "lines": 49,
+   "cx": 33
+  },
+  {
+   "file": "renderer/modules/finance/09-bills-license-brand/part-01.js",
+   "name": "<anon>",
+   "lines": 27,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/finance/09-bills-license-brand/part-02.js",
+   "name": "checkStoreDisable",
+   "lines": 19,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/finance/09-bills-license-brand/part-02.js",
+   "name": "<anon>",
+   "lines": 17,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/finance/09-bills-license-brand/part-02.js",
+   "name": "textTemplateHtml",
+   "lines": 46,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/finance/09-bills-license-brand/part-02.js",
+   "name": "brandParamsCollect",
+   "lines": 14,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/finance/09-bills-license-brand/part-02.js",
+   "name": "brandArchiveApply",
+   "lines": 15,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/finance/09-bills-license-brand/part-02.js",
+   "name": "brandArchiveConflicts",
+   "lines": 30,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/finance/09-bills-license-brand/part-02.js",
+   "name": "applyBrand",
+   "lines": 36,
+   "cx": 34
+  },
+  {
+   "file": "renderer/modules/finance/09-bills-license-brand/part-02.js",
+   "name": "bossAnalysis",
+   "lines": 46,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/finance/09-bills-license-brand/part-02.js",
+   "name": "bossWarnings",
+   "lines": 15,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/finance/09-bills-license-brand/part-02.js",
+   "name": "bossAdviceRows",
+   "lines": 37,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/finance/11-reports-data/part-01.js",
+   "name": "formatReportTables",
+   "lines": 31,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/finance/11-reports-data/part-01.js",
+   "name": "<anon>",
+   "lines": 30,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/finance/11-reports-data/part-01.js",
+   "name": "memRepExtra",
+   "lines": 79,
+   "cx": 68
+  },
+  {
+   "file": "renderer/modules/finance/11-reports-data/part-02.parts/part-01.js",
+   "name": "bizRepExtra",
+   "lines": 231,
+   "cx": 186
+  },
+  {
+   "file": "renderer/modules/finance/11-reports-data/part-02.parts/part-01.js",
+   "name": "<anon>",
+   "lines": 12,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/finance/patch-02-patch-71769.js",
+   "name": "<anon>",
+   "lines": 247,
+   "cx": 131
+  },
+  {
+   "file": "renderer/modules/finance/patch-02-patch-71769.js",
+   "name": "tableTitle",
+   "lines": 23,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/finance/patch-02-patch-71769.js",
+   "name": "printRows",
+   "lines": 52,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/finance/patch-02-patch-71769.js",
+   "name": "scan",
+   "lines": 39,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/finance/patch-02-patch-71769.js",
+   "name": "<anon>",
+   "lines": 34,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/finance/patch-02-patch-71769.js",
+   "name": "scanDivLists",
+   "lines": 55,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/finance/patch-02-patch-71769.js",
+   "name": "<anon>",
+   "lines": 53,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/finance/patch-03-patch-72076.js",
+   "name": "<anon>",
+   "lines": 87,
+   "cx": 55
+  },
+  {
+   "file": "renderer/modules/finance/patch-03-patch-72076.js",
+   "name": "railFix",
+   "lines": 69,
+   "cx": 43
+  },
+  {
+   "file": "renderer/modules/finance/patch-03-patch-72076.js",
+   "name": "<anon>",
+   "lines": 65,
+   "cx": 39
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-01.js",
+   "name": "ensureStockCfg",
+   "lines": 103,
+   "cx": 46
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-01.js",
+   "name": "<anon>",
+   "lines": 11,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-01.js",
+   "name": "stockLedgerAdd",
+   "lines": 22,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-01.js",
+   "name": "invMoveWh",
+   "lines": 31,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-01.js",
+   "name": "invUndoMoveWh",
+   "lines": 31,
+   "cx": 30
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-01.js",
+   "name": "<anon>",
+   "lines": 16,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-01.js",
+   "name": "invConsume",
+   "lines": 49,
+   "cx": 50
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-01.js",
+   "name": "invConsumeWh",
+   "lines": 56,
+   "cx": 40
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-01.js",
+   "name": "sbiVisible",
+   "lines": 19,
+   "cx": 30
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-01.js",
+   "name": "<anon>",
+   "lines": 12,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-01.js",
+   "name": "sbiParsePaste",
+   "lines": 42,
+   "cx": 36
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-01.js",
+   "name": "<anon>",
+   "lines": 34,
+   "cx": 34
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-02.js",
+   "name": "sbiPost",
+   "lines": 57,
+   "cx": 36
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-02.js",
+   "name": "ccBindItem",
+   "lines": 16,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-02.js",
+   "name": "ccCollect",
+   "lines": 18,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-02.js",
+   "name": "cntApplySheet",
+   "lines": 42,
+   "cx": 30
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-02.js",
+   "name": "<anon>",
+   "lines": 16,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-03.js",
+   "name": "transferShortageApply",
+   "lines": 40,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-03.js",
+   "name": "stockCloseCalc",
+   "lines": 44,
+   "cx": 32
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-03.js",
+   "name": "stockTheoAct",
+   "lines": 22,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-03.js",
+   "name": "ledgerFiltered",
+   "lines": 16,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-03.js",
+   "name": "<anon>",
+   "lines": 14,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-03.js",
+   "name": "<anon>",
+   "lines": 48,
+   "cx": 49
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-03.js",
+   "name": "<anon>",
+   "lines": 13,
+   "cx": 28
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-04.js",
+   "name": "stk2Html",
+   "lines": 97,
+   "cx": 36
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-04.js",
+   "name": "stk2PurchaseHtml",
+   "lines": 85,
+   "cx": 33
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-04.js",
+   "name": "stk2AcctHtml",
+   "lines": 65,
+   "cx": 30
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-04.js",
+   "name": "stk2ApplyDoc",
+   "lines": 30,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-04.js",
+   "name": "stk2Act",
+   "lines": 328,
+   "cx": 176
+  },
+  {
+   "file": "renderer/modules/inventory/14-stock/part-05.js",
+   "name": "stkRepExtra",
+   "lines": 166,
+   "cx": 135
+  },
+  {
+   "file": "renderer/modules/kitchen/kds-sync.js",
+   "name": "kdsEventSync",
+   "lines": 42,
+   "cx": 23
+  },
+  {
+   "file": "renderer/modules/kitchen/kds-sync.js",
+   "name": "kdsSync",
+   "lines": 19,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/kitchen/kds-sync.js",
+   "name": "kdsLanPush",
+   "lines": 62,
+   "cx": 76
+  },
+  {
+   "file": "renderer/modules/kitchen/kds-sync.js",
+   "name": "<anon>",
+   "lines": 9,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/kitchen/kds-sync.js",
+   "name": "kdsLanHandleEvent",
+   "lines": 150,
+   "cx": 151
+  },
+  {
+   "file": "renderer/modules/kitchen/kds-sync.js",
+   "name": "<anon>",
+   "lines": 10,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/kitchen/kds-sync.js",
+   "name": "kdsLanPoll",
+   "lines": 28,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/marketing/12-marketing/part-01.js",
+   "name": "couponRuleText",
+   "lines": 21,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/marketing/12-marketing/part-01.js",
+   "name": "packCopyText",
+   "lines": 14,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/marketing/12-marketing/part-01.js",
+   "name": "ensureMarketingCfg",
+   "lines": 92,
+   "cx": 95
+  },
+  {
+   "file": "renderer/modules/marketing/12-marketing/part-01.js",
+   "name": "<anon>",
+   "lines": 22,
+   "cx": 49
+  },
+  {
+   "file": "renderer/modules/marketing/12-marketing/part-01.js",
+   "name": "<anon>",
+   "lines": 6,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/marketing/12-marketing/part-01.js",
+   "name": "promoFromDef",
+   "lines": 14,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/marketing/12-marketing/part-01.js",
+   "name": "promoActiveNow",
+   "lines": 10,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/marketing/12-marketing/part-01.js",
+   "name": "promoAudienceOk",
+   "lines": 20,
+   "cx": 35
+  },
+  {
+   "file": "renderer/modules/marketing/12-marketing/part-01.js",
+   "name": "promoSaving",
+   "lines": 77,
+   "cx": 108
+  },
+  {
+   "file": "renderer/modules/marketing/12-marketing/part-01.js",
+   "name": "mktCheckoutCalc",
+   "lines": 27,
+   "cx": 30
+  },
+  {
+   "file": "renderer/modules/marketing/12-marketing/part-01.js",
+   "name": "tryAdd",
+   "lines": 14,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/marketing/12-marketing/part-01.js",
+   "name": "mktAfterCheckout",
+   "lines": 68,
+   "cx": 65
+  },
+  {
+   "file": "renderer/modules/marketing/12-marketing/part-01.js",
+   "name": "<anon>",
+   "lines": 44,
+   "cx": 41
+  },
+  {
+   "file": "renderer/modules/marketing/12-marketing/part-01.js",
+   "name": "promoRuleText",
+   "lines": 41,
+   "cx": 42
+  },
+  {
+   "file": "renderer/modules/marketing/12-marketing/part-02.parts/part-01.js",
+   "name": "promoFormHtml",
+   "lines": 84,
+   "cx": 28
+  },
+  {
+   "file": "renderer/modules/marketing/12-marketing/part-02.parts/part-01.js",
+   "name": "mktPromoActionDo",
+   "lines": 129,
+   "cx": 95
+  },
+  {
+   "file": "renderer/modules/members/13-members/part-01.js",
+   "name": "mpRuleText",
+   "lines": 48,
+   "cx": 45
+  },
+  {
+   "file": "renderer/modules/members/13-members/part-01.js",
+   "name": "memberPromosHtml",
+   "lines": 230,
+   "cx": 98
+  },
+  {
+   "file": "renderer/modules/members/13-members/part-01.js",
+   "name": "<anon>",
+   "lines": 117,
+   "cx": 59
+  },
+  {
+   "file": "renderer/modules/members/13-members/part-01.js",
+   "name": "memberReportData",
+   "lines": 88,
+   "cx": 47
+  },
+  {
+   "file": "renderer/modules/members/13-members/part-01.js",
+   "name": "memberReportHtml",
+   "lines": 102,
+   "cx": 11
+  },
+  {
+   "file": "renderer/modules/members/13-members/part-02.js",
+   "name": "showMemberDetail",
+   "lines": 161,
+   "cx": 56
+  },
+  {
+   "file": "renderer/modules/members/13-members/part-03.js",
+   "name": "impApply",
+   "lines": 218,
+   "cx": 164
+  },
+  {
+   "file": "renderer/modules/members/13-members/part-03.js",
+   "name": "<anon>",
+   "lines": 75,
+   "cx": 57
+  },
+  {
+   "file": "renderer/modules/members/13-members/part-03.js",
+   "name": "<anon>",
+   "lines": 24,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/members/13-members/part-03.js",
+   "name": "<anon>",
+   "lines": 23,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/members/13-members/part-03.js",
+   "name": "<anon>",
+   "lines": 62,
+   "cx": 60
+  },
+  {
+   "file": "renderer/modules/members/13-members/part-03.js",
+   "name": "impDownloadXlsx",
+   "lines": 93,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/members/13-members/part-03.js",
+   "name": "memPointsExpireCheck",
+   "lines": 24,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/members/13-members/part-04.js",
+   "name": "memberPacksHtml",
+   "lines": 139,
+   "cx": 52
+  },
+  {
+   "file": "renderer/modules/members/13-members/part-04.js",
+   "name": "<anon>",
+   "lines": 81,
+   "cx": 38
+  },
+  {
+   "file": "renderer/modules/members/13-members/part-04.js",
+   "name": "memberAssetsHtml",
+   "lines": 99,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/members/13-members/part-04.js",
+   "name": "smsRecordsHtml",
+   "lines": 48,
+   "cx": 30
+  },
+  {
+   "file": "renderer/modules/members/13-members/part-04.js",
+   "name": "<anon>",
+   "lines": 8,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/members/patch-01-patch-71733.js",
+   "name": "<anon>",
+   "lines": 29,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/payment/patch-21-dscj-checkout-mempay-js.js",
+   "name": "<anon>",
+   "lines": 209,
+   "cx": 137
+  },
+  {
+   "file": "renderer/modules/payment/patch-21-dscj-checkout-mempay-js.js",
+   "name": "entriesHtml",
+   "lines": 49,
+   "cx": 28
+  },
+  {
+   "file": "renderer/modules/payment/patch-21-dscj-checkout-mempay-js.js",
+   "name": "<anon>",
+   "lines": 73,
+   "cx": 61
+  },
+  {
+   "file": "renderer/modules/payment/patch-21-dscj-checkout-mempay-js.js",
+   "name": "<anon>",
+   "lines": 8,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/payment/patch-21-dscj-checkout-mempay-js.js",
+   "name": "<anon>",
+   "lines": 8,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/print/07-params-receipt/part-01.js",
+   "name": "ticketFieldOfLine",
+   "lines": 32,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/print/07-params-receipt/part-01.js",
+   "name": "classifyTicket",
+   "lines": 29,
+   "cx": 28
+  },
+  {
+   "file": "renderer/modules/print/07-params-receipt/part-01.js",
+   "name": "applyTicketText",
+   "lines": 24,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/print/07-params-receipt/part-01.js",
+   "name": "ticketSampleText",
+   "lines": 54,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/print/07-params-receipt/part-01.js",
+   "name": "mkRowHtml",
+   "lines": 39,
+   "cx": 32
+  },
+  {
+   "file": "renderer/modules/print/07-params-receipt/part-01.js",
+   "name": "tkHead",
+   "lines": 21,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/print/07-params-receipt/part-01.js",
+   "name": "tkItemLines",
+   "lines": 54,
+   "cx": 44
+  },
+  {
+   "file": "renderer/modules/print/07-params-receipt/part-01.js",
+   "name": "<anon>",
+   "lines": 36,
+   "cx": 37
+  },
+  {
+   "file": "renderer/modules/print/07-params-receipt/part-02.js",
+   "name": "tkSortItems",
+   "lines": 10,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/print/07-params-receipt/part-02.js",
+   "name": "guestTicketText",
+   "lines": 34,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/print/07-params-receipt/part-02.js",
+   "name": "kitchenTicketText",
+   "lines": 27,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/print/07-params-receipt/part-02.js",
+   "name": "printKitchenTickets",
+   "lines": 39,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/print/07-params-receipt/part-02.js",
+   "name": "printStationTickets",
+   "lines": 21,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/print/07-params-receipt/part-02.js",
+   "name": "receiptHtml",
+   "lines": 44,
+   "cx": 26
+  },
+  {
+   "file": "renderer/modules/print/07-params-receipt/part-02.js",
+   "name": "receiptText",
+   "lines": 138,
+   "cx": 105
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-01.js",
+   "name": "addDiscoveredPrinter",
+   "lines": 19,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-01.js",
+   "name": "fillReportsMembers",
+   "lines": 134,
+   "cx": 31
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-01.js",
+   "name": "printerFor",
+   "lines": 26,
+   "cx": 34
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-01.js",
+   "name": "ensurePrintRecords",
+   "lines": 21,
+   "cx": 26
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-01.js",
+   "name": "escposBytes",
+   "lines": 72,
+   "cx": 58
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-01.js",
+   "name": "<anon>",
+   "lines": 44,
+   "cx": 26
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-01.js",
+   "name": "sendNative",
+   "lines": 16,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-01.js",
+   "name": "sendAgent",
+   "lines": 31,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-01.js",
+   "name": "enqueuePrint",
+   "lines": 35,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-02.js",
+   "name": "processPrintJob",
+   "lines": 52,
+   "cx": 37
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-02.js",
+   "name": "<anon>",
+   "lines": 13,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-02.js",
+   "name": "printerEditChannelHtml",
+   "lines": 50,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-02.js",
+   "name": "payCfgValidate",
+   "lines": 19,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-02.js",
+   "name": "payVerifyResponse",
+   "lines": 15,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-02.js",
+   "name": "payStatusOf",
+   "lines": 7,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-02.js",
+   "name": "payReq",
+   "lines": 32,
+   "cx": 30
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-02.js",
+   "name": "payReqSend",
+   "lines": 27,
+   "cx": 29
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-02.js",
+   "name": "<anon>",
+   "lines": 16,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-02.js",
+   "name": "<anon>",
+   "lines": 15,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-02.js",
+   "name": "finishCheckoutInner",
+   "lines": 21,
+   "cx": 26
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-02.js",
+   "name": "payPanelCancel",
+   "lines": 52,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-02.js",
+   "name": "payCreate",
+   "lines": 84,
+   "cx": 47
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-02.js",
+   "name": "<anon>",
+   "lines": 27,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-02.js",
+   "name": "<anon>",
+   "lines": 28,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-02.js",
+   "name": "payPoll",
+   "lines": 37,
+   "cx": 26
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-02.js",
+   "name": "query",
+   "lines": 31,
+   "cx": 23
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-02.js",
+   "name": "payBizFailMsg",
+   "lines": 11,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-03.js",
+   "name": "refundBillReal",
+   "lines": 73,
+   "cx": 56
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-03.js",
+   "name": "<anon>",
+   "lines": 19,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-03.js",
+   "name": "rechargeApplyPending",
+   "lines": 98,
+   "cx": 78
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-03.js",
+   "name": "<anon>",
+   "lines": 25,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-03.js",
+   "name": "rechargeRecoverPending",
+   "lines": 38,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-03.js",
+   "name": "payCollect",
+   "lines": 81,
+   "cx": 39
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-03.js",
+   "name": "payReconcileCsv",
+   "lines": 68,
+   "cx": 46
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-03.js",
+   "name": "<anon>",
+   "lines": 45,
+   "cx": 35
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-03.js",
+   "name": "calcEval",
+   "lines": 25,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-03.js",
+   "name": "calcPress",
+   "lines": 25,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-03.js",
+   "name": "toolShot",
+   "lines": 29,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-04.js",
+   "name": "lanBlocked",
+   "lines": 255,
+   "cx": 78
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-04.js",
+   "name": "qrGenContent",
+   "lines": 146,
+   "cx": 47
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-04.js",
+   "name": "wxQuery",
+   "lines": 36,
+   "cx": 23
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-05.js",
+   "name": "dianbaoHtml",
+   "lines": 96,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-05.js",
+   "name": "receiptSettingsHtml",
+   "lines": 133,
+   "cx": 10
+  },
+  {
+   "file": "renderer/modules/products/from-settings-17-store-miniapp-system-part-04.js",
+   "name": "dishEditModal",
+   "lines": 75,
+   "cx": 41
+  },
+  {
+   "file": "renderer/modules/products/from-shared-03-topbar-search-part-02.js",
+   "name": "menuPoolEls",
+   "lines": 20,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/products/from-shared-03-topbar-search-part-03.js",
+   "name": "applyMenuPools",
+   "lines": 63,
+   "cx": 42
+  },
+  {
+   "file": "renderer/modules/products/from-shared-03-topbar-search-part-03.js",
+   "name": "<anon>",
+   "lines": 56,
+   "cx": 37
+  },
+  {
+   "file": "renderer/modules/products/from-shared-05-i18n-part-08.js",
+   "name": "transferDishModal",
+   "lines": 33,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/products/from-staff-18-group-staff-part-01.js",
+   "name": "doReturnDish",
+   "lines": 36,
+   "cx": 32
+  },
+  {
+   "file": "renderer/modules/settings/17-store-miniapp-system/part-01.js",
+   "name": "mini2PreviewHtml",
+   "lines": 45,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/settings/17-store-miniapp-system/part-01.js",
+   "name": "mini2RightHtml",
+   "lines": 112,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/settings/17-store-miniapp-system/part-01.js",
+   "name": "gap8Html",
+   "lines": 100,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/settings/17-store-miniapp-system/part-01.js",
+   "name": "gapAct",
+   "lines": 62,
+   "cx": 32
+  },
+  {
+   "file": "renderer/modules/settings/17-store-miniapp-system/part-01.js",
+   "name": "mini2Act",
+   "lines": 102,
+   "cx": 48
+  },
+  {
+   "file": "renderer/modules/settings/17-store-miniapp-system/part-01.js",
+   "name": "decorCompNorm",
+   "lines": 20,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/settings/17-store-miniapp-system/part-01.js",
+   "name": "<anon>",
+   "lines": 17,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/settings/17-store-miniapp-system/part-01.js",
+   "name": "decorStyleNorm",
+   "lines": 46,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/settings/17-store-miniapp-system/part-02.js",
+   "name": "ensureMiniDecor",
+   "lines": 37,
+   "cx": 53
+  },
+  {
+   "file": "renderer/modules/settings/17-store-miniapp-system/part-02.js",
+   "name": "decorPagesNorm",
+   "lines": 21,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/settings/17-store-miniapp-system/part-02.js",
+   "name": "decorStyleFromDom",
+   "lines": 47,
+   "cx": 35
+  },
+  {
+   "file": "renderer/modules/settings/17-store-miniapp-system/part-02.js",
+   "name": "miniPreviewHtml",
+   "lines": 75,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/settings/17-store-miniapp-system/part-02.js",
+   "name": "miniDecorHtml",
+   "lines": 174,
+   "cx": 26
+  },
+  {
+   "file": "renderer/modules/settings/17-store-miniapp-system/part-02.js",
+   "name": "miniPhoneOver",
+   "lines": 32,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/settings/17-store-miniapp-system/part-03.js",
+   "name": "miniGuestPreviewHtml",
+   "lines": 173,
+   "cx": 71
+  },
+  {
+   "file": "renderer/modules/settings/17-store-miniapp-system/part-03.js",
+   "name": "<anon>",
+   "lines": 19,
+   "cx": 28
+  },
+  {
+   "file": "renderer/modules/settings/17-store-miniapp-system/part-03.js",
+   "name": "<anon>",
+   "lines": 67,
+   "cx": 32
+  },
+  {
+   "file": "renderer/modules/settings/17-store-miniapp-system/part-03.js",
+   "name": "<anon>",
+   "lines": 21,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/settings/17-store-miniapp-system/part-04.parts/part-01.js",
+   "name": "customSaveAll",
+   "lines": 72,
+   "cx": 34
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-02.js",
+   "name": "billDbQuery",
+   "lines": 23,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-02.js",
+   "name": "memberPromoActive",
+   "lines": 14,
+   "cx": 23
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-02.js",
+   "name": "memberCrossBlocked",
+   "lines": 13,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-02.js",
+   "name": "memberPromoAudienceOk",
+   "lines": 12,
+   "cx": 32
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-02.js",
+   "name": "mpLimitOk",
+   "lines": 7,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-02.js",
+   "name": "memberPromoOffFor",
+   "lines": 107,
+   "cx": 126
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-02.js",
+   "name": "<anon>",
+   "lines": 101,
+   "cx": 125
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-02.js",
+   "name": "mpGrantCombo",
+   "lines": 29,
+   "cx": 35
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-02.js",
+   "name": "mpCheckoutGrants",
+   "lines": 30,
+   "cx": 30
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-02.js",
+   "name": "<anon>",
+   "lines": 28,
+   "cx": 30
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-02.js",
+   "name": "mpApplyOpenGift",
+   "lines": 16,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-02.js",
+   "name": "packOk",
+   "lines": 15,
+   "cx": 35
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-02.js",
+   "name": "ensureTerminals",
+   "lines": 14,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-02.js",
+   "name": "<anon>",
+   "lines": 10,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-02.js",
+   "name": "_pickNewerState",
+   "lines": 11,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-02.js",
+   "name": "_raiseSeq",
+   "lines": 21,
+   "cx": 26
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-03.js",
+   "name": "_mergeConflictState",
+   "lines": 34,
+   "cx": 41
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-03.js",
+   "name": "<anon>",
+   "lines": 18,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-03.js",
+   "name": "_tryIncrementalSave",
+   "lines": 59,
+   "cx": 42
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-03.js",
+   "name": "flushSave",
+   "lines": 103,
+   "cx": 105
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-03.js",
+   "name": "<anon>",
+   "lines": 33,
+   "cx": 26
+  },
+  {
+   "file": "renderer/modules/shared/01-core-state/part-03.js",
+   "name": "<anon>",
+   "lines": 32,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-01.js",
+   "name": "renderNav",
+   "lines": 64,
+   "cx": 56
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-01.js",
+   "name": "globalSearchIndex",
+   "lines": 39,
+   "cx": 47
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-01.js",
+   "name": "upgradeHtml",
+   "lines": 75,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-01.js",
+   "name": "checkUpgradeHost",
+   "lines": 24,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-01.js",
+   "name": "checkUpgrade",
+   "lines": 75,
+   "cx": 33
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-01.js",
+   "name": "downloadLatest",
+   "lines": 57,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-02.js",
+   "name": "assistantAnimalSvg",
+   "lines": 66,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-02.js",
+   "name": "catWanderTick",
+   "lines": 30,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-02.js",
+   "name": "applyCat",
+   "lines": 37,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-02.js",
+   "name": "applyTheme",
+   "lines": 155,
+   "cx": 104
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-02.js",
+   "name": "<anon>",
+   "lines": 29,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-03.js",
+   "name": "winTabGo",
+   "lines": 23,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-03.js",
+   "name": "fitTableCards",
+   "lines": 47,
+   "cx": 28
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-03.js",
+   "name": "<anon>",
+   "lines": 29,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-04.js",
+   "name": "fitBoxText",
+   "lines": 50,
+   "cx": 44
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-04.js",
+   "name": "<anon>",
+   "lines": 31,
+   "cx": 29
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-04.js",
+   "name": "<anon>",
+   "lines": 27,
+   "cx": 26
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-04.js",
+   "name": "renderInner",
+   "lines": 70,
+   "cx": 66
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-04.js",
+   "name": "collapseSettingCards",
+   "lines": 309,
+   "cx": 182
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-04.js",
+   "name": "<anon>",
+   "lines": 31,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/shared/03-topbar-search/part-04.js",
+   "name": "<anon>",
+   "lines": 31,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/shared/05-i18n/part-07.js",
+   "name": "i18nProtectedNames",
+   "lines": 22,
+   "cx": 23
+  },
+  {
+   "file": "renderer/modules/shared/05-i18n/part-07.js",
+   "name": "applyUiLang",
+   "lines": 47,
+   "cx": 39
+  },
+  {
+   "file": "renderer/modules/shared/05-i18n/part-07.js",
+   "name": "<anon>",
+   "lines": 14,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/shared/05-i18n/part-07.js",
+   "name": "<anon>",
+   "lines": 373,
+   "cx": 201
+  },
+  {
+   "file": "renderer/modules/shared/05-i18n/part-07.js",
+   "name": "resolve",
+   "lines": 52,
+   "cx": 67
+  },
+  {
+   "file": "renderer/modules/shared/05-i18n/part-07.js",
+   "name": "findHit",
+   "lines": 14,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/shared/05-i18n/part-08.js",
+   "name": "tablePickAction",
+   "lines": 55,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/shared/05-i18n/part-08.js",
+   "name": "tblCardHtml",
+   "lines": 19,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/shared/05-i18n/part-08.js",
+   "name": "syncPerPersonFees",
+   "lines": 33,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/shared/05-i18n/part-08.js",
+   "name": "openTableModal",
+   "lines": 33,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/shared/19-actions-a/part-02.js",
+   "name": "grpPeopleHtml",
+   "lines": 111,
+   "cx": 31
+  },
+  {
+   "file": "renderer/modules/shared/19-actions-a/part-02.js",
+   "name": "<anon>",
+   "lines": 51,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/shared/19-actions-a/part-02.js",
+   "name": "grpMeta",
+   "lines": 13,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/shared/19-actions-a/part-02.js",
+   "name": "grpLockBlocked",
+   "lines": 15,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/shared/19-actions-a/part-02.js",
+   "name": "grpAnomalies",
+   "lines": 15,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/shared/19-actions-a/part-02.js",
+   "name": "grpCrossClear",
+   "lines": 19,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/shared/19-actions-a/part-03.js",
+   "name": "terminalHtml",
+   "lines": 101,
+   "cx": 36
+  },
+  {
+   "file": "renderer/modules/shared/19-actions-a/part-03.js",
+   "name": "<anon>",
+   "lines": 12,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/shared/19-actions-a/part-03.js",
+   "name": "resetDemoSystemSettings",
+   "lines": 68,
+   "cx": 44
+  },
+  {
+   "file": "renderer/modules/shared/19-actions-a/part-03.js",
+   "name": "cleanCommRefs",
+   "lines": 25,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/shared/19-actions-a/part-04.js",
+   "name": "executeClearDemo",
+   "lines": 121,
+   "cx": 61
+  },
+  {
+   "file": "renderer/modules/shared/19-actions-a/part-04.js",
+   "name": "executeRestoreDemo",
+   "lines": 22,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/shared/19-actions-a/part-04.js",
+   "name": "dbInfoFill",
+   "lines": 22,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-01.js",
+   "name": "modeOpsHtml",
+   "lines": 191,
+   "cx": 43
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-01.js",
+   "name": "<anon>",
+   "lines": 168,
+   "cx": 130
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-01.js",
+   "name": "planStockMoves",
+   "lines": 37,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-01.js",
+   "name": "<anon>",
+   "lines": 32,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-01.js",
+   "name": "execStockMoves",
+   "lines": 26,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-01.js",
+   "name": "sendDeductScan",
+   "lines": 31,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-01.js",
+   "name": "<anon>",
+   "lines": 40,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-01.js",
+   "name": "<anon>",
+   "lines": 90,
+   "cx": 61
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-01.js",
+   "name": "<anon>",
+   "lines": 26,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-01.js",
+   "name": "railShort",
+   "lines": 23,
+   "cx": 23
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-02.js",
+   "name": "nopRailShorten",
+   "lines": 93,
+   "cx": 50
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-02.js",
+   "name": "<anon>",
+   "lines": 55,
+   "cx": 32
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-02.js",
+   "name": "<anon>",
+   "lines": 28,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-02.js",
+   "name": "railAnchorFix",
+   "lines": 38,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-02.js",
+   "name": "<anon>",
+   "lines": 41,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-02.js",
+   "name": "nopTitleOf",
+   "lines": 16,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-02.js",
+   "name": "nopSingle",
+   "lines": 211,
+   "cx": 139
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-02.js",
+   "name": "<anon>",
+   "lines": 44,
+   "cx": 52
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-02.js",
+   "name": "<anon>",
+   "lines": 25,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-02.js",
+   "name": "<anon>",
+   "lines": 24,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-02.js",
+   "name": "nopStockPost",
+   "lines": 50,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-02.js",
+   "name": "nopPost",
+   "lines": 30,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/shared/26-format-nop/part-03.js",
+   "name": "<anon>",
+   "lines": 115,
+   "cx": 65
+  },
+  {
+   "file": "renderer/modules/shared/patch-13-dscj-gap-scroll-js.js",
+   "name": "<anon>",
+   "lines": 53,
+   "cx": 32
+  },
+  {
+   "file": "renderer/modules/shared/patch-13-dscj-gap-scroll-js.js",
+   "name": "<anon>",
+   "lines": 26,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/shared/patch-14-dscj-table-hscroll-js.js",
+   "name": "<anon>",
+   "lines": 64,
+   "cx": 23
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-01.js",
+   "name": "loginPersonName",
+   "lines": 9,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-01.js",
+   "name": "merchantLogin",
+   "lines": 75,
+   "cx": 46
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-01.js",
+   "name": "relayPublishMenu",
+   "lines": 18,
+   "cx": 35
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-01.js",
+   "name": "relayPoll",
+   "lines": 30,
+   "cx": 34
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-01.js",
+   "name": "<anon>",
+   "lines": 26,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-01.js",
+   "name": "buildKdsDoc",
+   "lines": 13,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-01.js",
+   "name": "<anon>",
+   "lines": 8,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-01.js",
+   "name": "kdsApplyStatus",
+   "lines": 19,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "syncStampRecords",
+   "lines": 24,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "<anon>",
+   "lines": 13,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "syncMemberBase",
+   "lines": 9,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "flagDupCouponBills",
+   "lines": 23,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "mergeMemberCouponsCards",
+   "lines": 66,
+   "cx": 57
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "<anon>",
+   "lines": 19,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "<anon>",
+   "lines": 32,
+   "cx": 31
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "syncMergeLocal",
+   "lines": 87,
+   "cx": 116
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "<anon>",
+   "lines": 67,
+   "cx": 99
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "syncReassembleChunks",
+   "lines": 35,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "syncCollect",
+   "lines": 29,
+   "cx": 23
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "<anon>",
+   "lines": 20,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "syncPush",
+   "lines": 36,
+   "cx": 28
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "<anon>",
+   "lines": 21,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "syncPull",
+   "lines": 50,
+   "cx": 40
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "<anon>",
+   "lines": 47,
+   "cx": 34
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "<anon>",
+   "lines": 37,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "memberJoinPoll",
+   "lines": 32,
+   "cx": 29
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "<anon>",
+   "lines": 29,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "<anon>",
+   "lines": 23,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "guestReqPoll",
+   "lines": 32,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "<anon>",
+   "lines": 29,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "applyRetailTerms",
+   "lines": 23,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "numGuardBad",
+   "lines": 17,
+   "cx": 23
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "<anon>",
+   "lines": 16,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "safeLink",
+   "lines": 28,
+   "cx": 38
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "closeModal",
+   "lines": 10,
+   "cx": 23
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-04.js",
+   "name": "printerProbe",
+   "lines": 13,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-04.js",
+   "name": "printerHeartbeat",
+   "lines": 35,
+   "cx": 36
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-04.js",
+   "name": "<anon>",
+   "lines": 26,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-04.js",
+   "name": "<anon>",
+   "lines": 23,
+   "cx": 23
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-04.js",
+   "name": "hostBridge",
+   "lines": 20,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/staff/18-group-staff/part-01.js",
+   "name": "grpStats",
+   "lines": 26,
+   "cx": 33
+  },
+  {
+   "file": "renderer/modules/staff/18-group-staff/part-01.js",
+   "name": "staffRolesEnsure",
+   "lines": 60,
+   "cx": 28
+  },
+  {
+   "file": "renderer/modules/staff/18-group-staff/part-01.js",
+   "name": "discRoundLimits",
+   "lines": 21,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/staff/18-group-staff/part-01.js",
+   "name": "doReturnAll",
+   "lines": 34,
+   "cx": 29
+  },
+  {
+   "file": "renderer/modules/staff/18-group-staff/part-02.js",
+   "name": "bulkCfg",
+   "lines": 177,
+   "cx": 108
+  },
+  {
+   "file": "renderer/modules/staff/18-group-staff/part-02.js",
+   "name": "bulkDo",
+   "lines": 224,
+   "cx": 250
+  },
+  {
+   "file": "renderer/modules/staff/18-group-staff/part-02.js",
+   "name": "<anon>",
+   "lines": 173,
+   "cx": 207
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-02.js",
+   "name": "<anon>",
+   "lines": 534,
+   "cx": 272
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-02.js",
+   "name": "<anon>",
+   "lines": 40,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-03.js",
+   "name": "secCan",
+   "lines": 13,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-03.js",
+   "name": "<anon>",
+   "lines": 82,
+   "cx": 41
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-03.js",
+   "name": "<anon>",
+   "lines": 184,
+   "cx": 129
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-03.js",
+   "name": "gapHtml",
+   "lines": 130,
+   "cx": 70
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-03.js",
+   "name": "<anon>",
+   "lines": 32,
+   "cx": 26
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-03.js",
+   "name": "<anon>",
+   "lines": 8,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-03.js",
+   "name": "<anon>",
+   "lines": 3,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-03.js",
+   "name": "<anon>",
+   "lines": 161,
+   "cx": 84
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-03.js",
+   "name": "html2",
+   "lines": 81,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-03.js",
+   "name": "<anon>",
+   "lines": 44,
+   "cx": 34
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-03.js",
+   "name": "<anon>",
+   "lines": 7,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-04.js",
+   "name": "<anon>",
+   "lines": 187,
+   "cx": 97
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-04.js",
+   "name": "opsHtml",
+   "lines": 127,
+   "cx": 47
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-04.js",
+   "name": "<anon>",
+   "lines": 27,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-04.js",
+   "name": "<anon>",
+   "lines": 8,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-04.js",
+   "name": "<anon>",
+   "lines": 133,
+   "cx": 80
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-04.js",
+   "name": "html3",
+   "lines": 85,
+   "cx": 29
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-04.js",
+   "name": "<anon>",
+   "lines": 27,
+   "cx": 23
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-04.js",
+   "name": "<anon>",
+   "lines": 8,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/staff/25-supply-security/part-04.js",
+   "name": "<anon>",
+   "lines": 3,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/supply/supply.js",
+   "name": "spEnsure",
+   "lines": 108,
+   "cx": 5
+  },
+  {
+   "file": "renderer/modules/supply/supply.js",
+   "name": "spConsume",
+   "lines": 17,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/supply/supply.js",
+   "name": "spAddAllocBatches",
+   "lines": 17,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/tables/04-biz-tables/part-01.js",
+   "name": "checkAutoDayClose",
+   "lines": 54,
+   "cx": 36
+  },
+  {
+   "file": "renderer/modules/tables/04-biz-tables/part-01.js",
+   "name": "dayCloseDiff",
+   "lines": 12,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/tables/04-biz-tables/part-01.js",
+   "name": "creditNormalizeBills",
+   "lines": 35,
+   "cx": 42
+  },
+  {
+   "file": "renderer/modules/tables/04-biz-tables/part-01.js",
+   "name": "<anon>",
+   "lines": 32,
+   "cx": 41
+  },
+  {
+   "file": "renderer/modules/tables/04-biz-tables/part-01.js",
+   "name": "shiftStats",
+   "lines": 46,
+   "cx": 36
+  },
+  {
+   "file": "renderer/modules/tables/04-biz-tables/part-01.js",
+   "name": "statsOfBills",
+   "lines": 83,
+   "cx": 72
+  },
+  {
+   "file": "renderer/modules/tables/04-biz-tables/part-01.js",
+   "name": "<anon>",
+   "lines": 22,
+   "cx": 38
+  },
+  {
+   "file": "renderer/modules/tables/04-biz-tables/part-01.js",
+   "name": "<anon>",
+   "lines": 18,
+   "cx": 36
+  },
+  {
+   "file": "renderer/modules/tables/04-biz-tables/part-01.js",
+   "name": "handoverText",
+   "lines": 48,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/tables/04-biz-tables/part-01.js",
+   "name": "todayPrintText",
+   "lines": 52,
+   "cx": 63
+  },
+  {
+   "file": "renderer/modules/tables/04-biz-tables/part-01.js",
+   "name": "handoverExtra",
+   "lines": 9,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/tables/04-biz-tables/part-02.js",
+   "name": "saveHandover",
+   "lines": 35,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/tables/04-biz-tables/part-02.js",
+   "name": "autoBackupOnHandover",
+   "lines": 26,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/tables/04-biz-tables/part-02.js",
+   "name": "memberSearch",
+   "lines": 15,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/tables/04-biz-tables/part-02.js",
+   "name": "memberCouponsHtml",
+   "lines": 11,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/tables/04-biz-tables/part-02.js",
+   "name": "memBarInner",
+   "lines": 45,
+   "cx": 19
+  },
+  {
+   "file": "renderer/modules/tables/04-biz-tables/part-02.js",
+   "name": "mergeGuardReason",
+   "lines": 17,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/tables/04-biz-tables/part-02.js",
+   "name": "reserveTableCfg",
+   "lines": 41,
+   "cx": 30
+  },
+  {
+   "file": "renderer/modules/tables/04-biz-tables/part-03.js",
+   "name": "tableFieldValue",
+   "lines": 53,
+   "cx": 50
+  },
+  {
+   "file": "renderer/modules/tables/10-home-reserve-delivery/part-01.js",
+   "name": "festivalOf",
+   "lines": 56,
+   "cx": 39
+  },
+  {
+   "file": "renderer/modules/tables/10-home-reserve-delivery/part-01.js",
+   "name": "reserveCalendar",
+   "lines": 123,
+   "cx": 20
+  },
+  {
+   "file": "renderer/modules/tables/10-home-reserve-delivery/part-01.js",
+   "name": "reserveTableSettingsHtml",
+   "lines": 155,
+   "cx": 11
+  },
+  {
+   "file": "renderer/modules/tables/10-home-reserve-delivery/part-02.js",
+   "name": "reserveTableMap",
+   "lines": 85,
+   "cx": 43
+  },
+  {
+   "file": "renderer/modules/tables/10-home-reserve-delivery/part-02.js",
+   "name": "<anon>",
+   "lines": 54,
+   "cx": 36
+  },
+  {
+   "file": "renderer/modules/tables/10-home-reserve-delivery/part-02.js",
+   "name": "<anon>",
+   "lines": 45,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/tables/10-home-reserve-delivery/part-02.js",
+   "name": "_fv",
+   "lines": 19,
+   "cx": 21
+  },
+  {
+   "file": "renderer/modules/tables/10-home-reserve-delivery/part-02.js",
+   "name": "ensureReserveCfg",
+   "lines": 110,
+   "cx": 78
+  },
+  {
+   "file": "renderer/modules/tables/10-home-reserve-delivery/part-02.js",
+   "name": "<anon>",
+   "lines": 11,
+   "cx": 32
+  },
+  {
+   "file": "renderer/modules/tables/10-home-reserve-delivery/part-02.js",
+   "name": "<anon>",
+   "lines": 8,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/tables/10-home-reserve-delivery/part-02.js",
+   "name": "resRepGroup",
+   "lines": 15,
+   "cx": 18
+  },
+  {
+   "file": "renderer/modules/tables/10-home-reserve-delivery/part-02.js",
+   "name": "<anon>",
+   "lines": 11,
+   "cx": 17
+  },
+  {
+   "file": "renderer/modules/tables/10-home-reserve-delivery/part-02.js",
+   "name": "resRepStats",
+   "lines": 28,
+   "cx": 27
+  },
+  {
+   "file": "renderer/modules/tables/10-home-reserve-delivery/part-02.js",
+   "name": "<anon>",
+   "lines": 13,
+   "cx": 24
+  },
+  {
+   "file": "renderer/modules/tables/10-home-reserve-delivery/part-02.js",
+   "name": "resRepData",
+   "lines": 48,
+   "cx": 22
+  },
+  {
+   "file": "renderer/modules/tables/10-home-reserve-delivery/part-03.js",
+   "name": "resDeepParts",
+   "lines": 81,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/tables/10-home-reserve-delivery/part-03.js",
+   "name": "fdBoardHtml",
+   "lines": 65,
+   "cx": 25
+  },
+  {
+   "file": "renderer/modules/tables/10-home-reserve-delivery/part-03.js",
+   "name": "<anon>",
+   "lines": 32,
+   "cx": 16
+  },
+  {
+   "file": "renderer/modules/tables/10-home-reserve-delivery/part-04.parts/part-01.js",
+   "name": "frontDeskHtml",
+   "lines": 93,
+   "cx": 24
+  },
+  {
+   "file": "renderer/shared/00-qrcode.js",
+   "name": "<anon>",
+   "lines": 1,
+   "cx": 222
+  },
+  {
+   "file": "renderer/shared/00-qrcode.js",
+   "name": "<anon>",
+   "lines": 1,
+   "cx": 18
+  },
+  {
+   "file": "renderer/shared/00-qrcode.js",
+   "name": "<anon>",
+   "lines": 1,
+   "cx": 17
+  },
+  {
+   "file": "renderer/shared/00-qrcode.js",
+   "name": "<anon>",
+   "lines": 1,
+   "cx": 42
+  },
+  {
+   "file": "renderer/shared/00-qrcode.js",
+   "name": "<anon>",
+   "lines": 1,
+   "cx": 16
+  },
+  {
+   "file": "tools-agent/tools-agent.parts/part-01.js",
+   "name": "parseDianbaoJson",
+   "lines": 14,
+   "cx": 17
+  },
+  {
+   "file": "tools-agent/tools-agent.parts/part-01.js",
+   "name": "createToolsAgent",
+   "lines": 119,
+   "cx": 50
+  },
+  {
+   "file": "tools-agent/tools-agent.parts/part-02.js",
+   "name": "zip",
+   "lines": 42,
+   "cx": 20
+  },
+  {
+   "file": "tools-agent/tools-agent.parts/part-02.js",
+   "name": "printerSetIp",
+   "lines": 33,
+   "cx": 24
+  },
+  {
+   "file": "tools-agent/tools-agent.parts/part-02.js",
+   "name": "dianbaoAuthOk",
+   "lines": 32,
+   "cx": 25
+  },
+  {
+   "file": "tools-agent/tools-agent.parts/part-03.js",
+   "name": "pushDbOrder",
+   "lines": 29,
+   "cx": 16
+  },
+  {
+   "file": "tools-agent/tools-agent.parts/part-03.js",
+   "name": "feedDbBuffer",
+   "lines": 32,
+   "cx": 16
+  },
+  {
+   "file": "tools-agent/tools-agent.parts/part-03.js",
+   "name": "dianbaoStart",
+   "lines": 68,
+   "cx": 16
+  },
+  {
+   "file": "tools-agent/tools-agent.parts/part-03.js",
+   "name": "startHttp",
+   "lines": 40,
+   "cx": 18
+  }
+ ]
+}

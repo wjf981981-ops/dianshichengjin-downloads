@@ -1,0 +1,15 @@
+/* 点食成金样式 26-dscj-small-screen-20261221.css（原 index.html 79709 行 style#dscj-small-screen-20261221，顺序即层叠顺序） */
+/* 小屏自适应（老公2026-12-21小尺寸显示器左栏盖表格）：1366/1280左栏收窄、主区让位对齐、横向不串滚 */
+@media(max-width:1400px){
+ html.rep-rail-fixed #view .card[id^="repSec-"] .mod-layout>.cat-rail{width:180px!important}
+ html.rep-rail-fixed #view .card[id^="repSec-"] .mod-main{margin-left:196px!important}
+ #view .card[id^="repSec-"] .cat-rail .cat-btn,#view .card[id^="repSec-"] .cat-rail .cat-sub{font-size:14px!important;padding:0 10px!important;min-height:44px}
+ #view{overflow-x:hidden!important}
+ #view .card[id^="repSec-"] .mod-main{min-width:0!important}
+ #view .card[id^="repSec-"] .rep-wrap{max-width:100%!important;overflow-x:auto!important}
+}
+@media(max-width:1100px){
+ html.rep-rail-fixed #view .card[id^="repSec-"] .mod-layout>.cat-rail{width:160px!important}
+ html.rep-rail-fixed #view .card[id^="repSec-"] .mod-main{margin-left:176px!important}
+ #view .card[id^="repSec-"] .cat-rail .cat-btn,#view .card[id^="repSec-"] .cat-rail .cat-sub{font-size:13px!important;padding:0 8px!important}
+}
