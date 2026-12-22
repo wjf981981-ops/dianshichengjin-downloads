@@ -1,0 +1,79 @@
+{
+ "gate": "V05",
+ "baseline_sha": "886028f06c0007374bf53ac7bbedf4a7a6743f62",
+ "js_files": 183,
+ "functions": 3446,
+ "unique_names": 3320,
+ "by_domain": {
+  "database": 171,
+  "main": 196,
+  "preload": 1,
+  "renderer": 3036,
+  "tools-agent": 42
+ },
+ "renderer_missing_vs_deep2": [],
+ "renderer_extra_vs_deep2": [
+  "_take",
+  "a",
+  "b",
+  "batchOk",
+  "batchReady",
+  "checkWaiters",
+  "clearOldXorRemember",
+  "closeLang",
+  "cxSafeUrl",
+  "d",
+  "doPut",
+  "g",
+  "i",
+  "idbFlush",
+  "idbGet",
+  "idbLastError",
+  "idbPut",
+  "itemCovers",
+  "j",
+  "k",
+  "loadSecureRemember",
+  "m",
+  "n",
+  "openDb",
+  "pruneOutcomes",
+  "pumpKey",
+  "resetSeedLoginOnce",
+  "runMain",
+  "s",
+  "sanitizeImport",
+  "scrubDeep",
+  "settleCur",
+  "slot",
+  "walk"
+ ],
+ "extended_forms": {
+  "arrow-assign": 195,
+  "funcexpr-assign": 128
+ },
+ "hot_update_functions": 19,
+ "setup_fallback_functions": 12,
+ "main_missing4_in_hot_main": [
+  "baseVersion",
+  "fullFallback",
+  "hotRoot",
+  "initHotState"
+ ],
+ "md5hex": [
+  {
+   "file": "renderer/modules/devices/16-devices-monitor/part-01.js",
+   "line": 395,
+   "body_bytes": 1351,
+   "body_sha256": "18a10d2d287f3445a0e92c583afe828cc763559cd95d65646a17997e67e5f4e2"
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-02.js",
+   "line": 230,
+   "body_bytes": 1363,
+   "body_sha256": "6e013ae03bf9f27d3d49605539dca76982f8c03ca3e7cd4f87cf453ce9d7bd11"
+  }
+ ],
+ "dup_names_total": 55,
+ "boundary": "function-declaration inventory with proper lexer; old regex stripper missed 49 renderer fns (extractor bug, now 0); md5hex duplicate bodies differ (global override finding, not fixed here); hot/setup not in split tree, inventoried separately; headless not real-device; NO-GO maintained"
+}

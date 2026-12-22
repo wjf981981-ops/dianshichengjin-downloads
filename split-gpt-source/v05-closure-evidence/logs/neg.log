@@ -1,0 +1,9 @@
+$ /usr/bin/python3 neg-test.py --clone /home/hatch/workspace/proactivity/v05-closure/clone
+exit=0
+baseline exit 0 expected 0 PASS
+delete-inventory-row exit 1 expected 1 PASS
+rename-function exit 1 expected 1 PASS
+extra-renderer-row exit 1 expected 1 PASS
+summary-count-tamper exit 1 expected 1 PASS
+hot-row-delete exit 1 expected 1 PASS
+neg total=6 pass=6

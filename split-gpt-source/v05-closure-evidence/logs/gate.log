@@ -1,0 +1,14 @@
+$ /usr/bin/python3 gate-v05.py --clone /home/hatch/workspace/proactivity/v05-closure/clone
+exit=0
+PASS inventory exact recompute rows=3446
+PASS summary functions 3446
+PASS renderer missing vs deep2 = 0 []
+PASS renderer extra exact 34
+PASS renderer-vs-deep2.csv exact 
+PASS top dup main ['register']
+PASS top dup database ['register']
+PASS top dup renderer ['md5hex']
+PASS hot+setup inventoried 
+PASS main missing4 in hot main 
+PASS md5hex bodies differ 
+gate total=10 fail=0

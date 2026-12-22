@@ -1,0 +1,17 @@
+$ /usr/bin/python3 verify-hashes.py
+exit=0
+OK README.md
+OK REPORT-V05.md
+OK SUMMARY.json
+OK deep2-function-map.csv
+OK duplicates.csv
+OK extended-forms.csv
+OK function-inventory.csv
+OK gate-v05.py
+OK hot-setup-inventory.csv
+OK neg-test.py
+OK renderer-vs-deep2.csv
+OK verify-hashes.py
+OK logs/gate.log
+OK logs/neg.log
+verify total=14 mismatch=0
