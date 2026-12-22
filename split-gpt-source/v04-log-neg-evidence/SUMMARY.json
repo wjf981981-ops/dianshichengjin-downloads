@@ -1,0 +1,11 @@
+{
+  "baseline_sha": "8122193ea49a766c1f044b0fed5aa7accb31eda2",
+  "target": "LOG-SHA256.csv",
+  "cases": 10,
+  "pass": 10,
+  "fail": 0,
+  "cleanclone_head_match": true,
+  "status_porcelain_lines": 0,
+  "rerun_entry": "python3 rerun_log_neg.py --out rerun-out",
+  "note": "Linux VM headless; NO-GO maintained; maintainer evidence pending GPT independent review"
+}

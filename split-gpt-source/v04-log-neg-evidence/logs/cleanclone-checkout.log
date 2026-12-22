@@ -1,0 +1,5 @@
+$ git checkout --detach 8122193ea49a766c1f044b0fed5aa7accb31eda2
+exit=0
+--- stdout ---
+--- stderr ---
+HEAD is now at 8122193 vpack17 V04 hash-manifest fail-closed

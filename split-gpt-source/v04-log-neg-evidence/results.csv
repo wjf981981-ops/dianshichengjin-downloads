@@ -1,0 +1,11 @@
+case,command,expected_exit,actual_exit,expected_diagnostic,diagnostic_found,result,log,log_sha256
+00-baseline,python3 verify-hashes.py,0,0,verify total=13 mismatch=0,true,PASS,logs/case-00-baseline.log,32d4bfaff6089330ce881b98a54f8e40ba40136bd86d0d004bf7b5c6994d500d
+01-missing,python3 verify-hashes.py,1,1,MISMATCH LOG-SHA256.csv missing,true,PASS,logs/case-01-missing.log,d57cdd0953050274ff1682394f66c1cc9eab19822afe26a2d00b55b6b1b2a78c
+02-empty,python3 verify-hashes.py,1,1,MISMATCH LOG-SHA256.csv empty,true,PASS,logs/case-02-empty.log,f00bd61f7cc7f8ee34a3c10bafcb03b2bb9598c7bdbce4e98c935c8f9530794b
+03-header-only,python3 verify-hashes.py,1,1,MISMATCH LOG-SHA256.csv row-count=0 expected=7,true,PASS,logs/case-03-header-only.log,a17d5b3f025e4e478d1f97898f0d560e6796fe5574cc62c0a61f8972dbe598d1
+04-delete-record,python3 verify-hashes.py,1,1,MISMATCH missing-record:logs/cleanclone-raw.log,true,PASS,logs/case-04-delete-record.log,8091f7e53c7579852d7bca9ae2b25edc43cbb23a06bcb12279a17a4238198d8f
+05-duplicate,python3 verify-hashes.py,1,1,MISMATCH duplicate:logs/cleanclone-raw.log,true,PASS,logs/case-05-duplicate.log,ae96109a92a19034d037c78b59b3d24ce6b71252ea189f80108b4e9dbd24743b
+06-extra,python3 verify-hashes.py,1,1,MISMATCH unexpected-path:extra.txt,true,PASS,logs/case-06-extra.log,36c74596f51d006172d015db290dafc966465755d9cd90ec580309010056e352
+07-malformed-bytes,python3 verify-hashes.py,1,1,MISMATCH bad-bytes:logs/cleanclone-raw.log,true,PASS,logs/case-07-malformed-bytes.log,fe38638d18078537de54357ac8c525609aa3f2ff61b1389d08b02ab9fc00e85e
+08-malformed-sha,python3 verify-hashes.py,1,1,MISMATCH bad-sha256:logs/cleanclone-raw.log,true,PASS,logs/case-08-malformed-sha.log,1878e3989eb33490498cbebbbe92f2b6dd79f5c031ed854b65c8f2b4d71203d9
+09-content-tamper,python3 verify-hashes.py,1,1,MISMATCH logs/gate.stdout.log,true,PASS,logs/case-09-content-tamper.log,443b6cec44ca831c7d43f2e9bea698a7b69a24a5f3d246aa61736a68c6d3daf8

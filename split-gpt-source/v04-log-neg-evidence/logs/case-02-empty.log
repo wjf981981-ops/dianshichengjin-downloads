@@ -1,0 +1,16 @@
+case=02-empty
+command=/usr/bin/python3 verify-hashes.py
+cwd=<isolated>/case-02-empty/vpack17
+exit=1
+expected_exit=1
+expected_diagnostic=MISMATCH LOG-SHA256.csv empty
+--- stdout ---
+OK README.md
+OK REPORT-V04.md
+OK SUMMARY.json
+OK gate-v04.cjs
+OK neg-test.cjs
+OK verify-hashes.py
+MISMATCH LOG-SHA256.csv empty
+verify total=6 mismatch=1
+--- stderr ---
