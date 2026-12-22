@@ -1,0 +1,59 @@
+name: Stage0 dccde94 independent rerun
+
+on:
+  push:
+    branches:
+      - audit/stage0-dccde94-independent-rerun
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  independent-rerun:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout fixed audited commit
+        uses: actions/checkout@v4
+        with:
+          ref: dccde94de313cf1b884f523af91feaf5380d808f
+          fetch-depth: 1
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify evidence manifest
+        run: |
+          mkdir -p rerun-out
+          python split-gpt-source/v06-split-sync-evidence/verify-hashes.py split-gpt-source/v06-split-sync-evidence | tee rerun-out/hash-verify.log
+
+      - name: Independently rerun V06 IPC probe against fixed source tree
+        run: |
+          node --experimental-sqlite split-gpt-source/v06-split-sync-evidence/probes/ipc-v06.cjs --clone "$GITHUB_WORKSPACE" --out rerun-out/ipc-v06-results.json 2>&1 | tee rerun-out/ipc-v06.log
+
+      - name: Record audited commit and environment
+        if: always()
+        run: |
+          {
+            echo "audited_sha=dccde94de313cf1b884f523af91feaf5380d808f"
+            echo "runner=ubuntu-24.04"
+            python --version
+            node --version
+          } | tee rerun-out/environment.txt
+
+      - name: Upload independent rerun evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage0-dccde94-independent-rerun
+          path: rerun-out/
+          if-no-files-found: error
+          retention-days: 30
