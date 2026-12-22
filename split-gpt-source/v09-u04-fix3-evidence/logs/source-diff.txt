@@ -1,0 +1,340 @@
+--- a/app/main.js
++++ b/app/main.js
+@@ -901,9 +901,23 @@
+ let rbGuard = null;
+ try { rbGuard = require('./rollback-guard.js'); } catch (e) { rbGuard = null; }
+ function rbRoot(){ try { return app.getPath('userData'); } catch(e){ return null; } }
+-/* V09 U04 稳定版完整清单: 程序目录递归枚举全部文件(界面/主进程/
+-   图标/语音/驱动/tools/node_modules), 不是只挑核心文件; 热版
+-   界面内容取热版目录。缺必需文件/符号链接返回 null 阻止升级。 */
++/* V09 U04 稳定版完整清单: 安装根递归枚举全部文件(Electron
++   运行时 exe/dll/pak/locales + resources/app 界面/主进程/图标/
++   语音/驱动/tools/node_modules), 与安装包升级替换范围一致,
++   不是只挑核心文件; 热版界面内容取热版目录。缺必需文件/
++   符号链接返回 null 阻止升级。 */
++function rbInstallDir(){
++  return rbGuard ? rbGuard.installRootOf(__dirname) : __dirname;
++}
++/* 旧版遗留清单名相对 app 目录(无 resources/app/ 前缀):
++   回滚目标/复验仍按旧范围走, 不把旧备份错恢复到安装根。 */
++function rbLegacyScope(){
++  try {
++    const st = rbGuard.readState(rbRoot());
++    return !!(st.stable && st.stable.files.length &&
++      !st.stable.files.some(f => f.name === 'resources/app/main.js'));
++  } catch(e){ return false; }
++}
+ function rbStableEntries(){
+   try {
+     if (!rbGuard) return null;
+@@ -913,7 +927,22 @@
+       if (hs.indexPath) overrides['index.html'] = hs.indexPath;
+       if (hs.waiterPath) overrides['waiter.html'] = hs.waiterPath;
+     }
+-    return rbGuard.collectEntries(__dirname, overrides);
++    return rbGuard.collectInstallEntries(__dirname, overrides);
++  } catch(e){ return null; }
++}
++/* 回滚复验用 entries: 与稳定清单同范围(旧清单按 app 范围,
++   新清单按安装根范围), 否则完整集合比对必然不一致。 */
++function rbVerifyEntries(){
++  try {
++    if (!rbGuard) return null;
++    const hs = initHotState();
++    const overrides = {};
++    if (hs && hs.version === currentVersion()) {
++      if (hs.indexPath) overrides['index.html'] = hs.indexPath;
++      if (hs.waiterPath) overrides['waiter.html'] = hs.waiterPath;
++    }
++    return rbLegacyScope() ? rbGuard.collectEntries(__dirname, overrides)
++      : rbGuard.collectInstallEntries(__dirname, overrides);
+   } catch(e){ return null; }
+ }
+ /* 升级前必须落稳定清单+备份并复验; 失败返回 false, 调用方
+@@ -955,7 +984,8 @@
+ function rbNoteCrash(){ try { if (rbGuard && rbRoot()) rbGuard.noteCrash(rbRoot(), currentVersion()); } catch(e){} }
+ function rbFailClosed(message){
+   try { dialog.showMessageBoxSync({ type:'error', title:'软件异常', message }); } catch(e){}
+-  app.exit(1); return true;
++  try { app.exit(1); } catch(e){ process.exit(1); }
++  return true;
+ }
+ /* 真实回滚链。返回 true=已处理(退出/重启/阻止启动),
+    false=已回稳定版且完整集合复验通过, 可正常启动。 */
+@@ -965,7 +995,7 @@
+   /* 已回到稳定版(Setup 覆盖/上次恢复后重启): 先完整集合复验,
+      一致才 completeRollback 放行, 不一致 fail-closed。 */
+   if (r.previous && cur === r.previous) {
+-    const entries = rbStableEntries();
++    const entries = rbVerifyEntries();
+     const done = entries && rbGuard.completeRollbackEntries(root, entries);
+     if (done && done.ok) {
+       writeCrashLog('version-rollback-verified', new Error('已回退稳定版 v' + r.previous + '，完整集合复验通过'));
+@@ -979,7 +1009,7 @@
+   if (hs && hs.version === r.failed && hot) {
+     try {
+       hot.rollbackHot(hotRoot(), r.failed); hotState = null;
+-      const entries = rbStableEntries();
++      const entries = rbVerifyEntries();
+       const done = entries && rbGuard.completeRollbackEntries(root, entries);
+       if (!done || !done.ok) {
+         writeCrashLog('version-rollback-verify-failed', new Error('热版回退后完整集合复验不通过: ' + ((done && done.mismatches) || []).join(',')));
+@@ -994,9 +1024,10 @@
+   const st = rbGuard.readState(root);
+   if (st.stable && st.stable.backup) {
+     const backupDir = path.join(root, st.stable.backup);
+-    const rs = rbGuard.restoreStableFiles(root, backupDir, __dirname);
++    const targetDir = rbLegacyScope() ? __dirname : rbInstallDir();
++    const rs = rbGuard.restoreStableFiles(root, backupDir, targetDir);
+     if (rs.ok) {
+-      const done = rbGuard.completeRollback(root, __dirname);
++      const done = rbGuard.completeRollback(root, targetDir);
+       if (done.ok) {
+         try { dialog.showMessageBoxSync({ type:'warning', title:'软件回退',
+           message:'新版 v' + r.failed + ' 反复启动失败，已自动恢复上一版 v' + r.previous + '（数据保留）。' }); } catch(e){}
+@@ -1019,20 +1050,38 @@
+   /* 无任何恢复路径: fail-closed, 绝不启动失败/混合版本。 */
+   return rbFailClosed('新版 v' + r.failed + ' 反复启动失败且自动恢复未成功，已阻止启动以防数据不一致（数据保存在本机）。请联系售后回退上一版 v' + (r.previous || '') + '。');
+ }
++/* 启动版本检查 fail-closed(GPT U04 第三轮): 守卫模块缺失、
++   状态目录不可用、检查/回滚链任何异常, 一律阻止启动,
++   绝不 fail-open 放行未验证/混合版本。返回 true=已阻止/
++   已处理回滚, false=确认可正常启动。 */
+ function rbBootCheck(force){
+-  if (!rbGuard || !rbRoot()) return false;
+-  let r; try { r = force ? rbGuard.forceRollback(rbRoot(), currentVersion()) : rbGuard.checkBoot(rbRoot(), currentVersion()); } catch(e){ return false; }
+-  if (r && r.action === 'fail-closed') { // V09 U04 状态损坏禁止启动不一致版本
+-    writeCrashLog('version-fail-closed', new Error('版本健康状态损坏(' + (r.reason || '') + ')，已阻止启动，请联系售后'));
+-    return rbFailClosed('版本状态损坏，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
+-  }
+-  if (r && r.action === 'recovered-stable') {
+-    writeCrashLog('version-recovered-stable', new Error('升级 v' + (r.interrupted || '') + ' 在替换前中断，继续使用稳定版'));
+-    return false;
+-  }
+-  if (!r || r.action !== 'rollback') return false;
+-  writeCrashLog('version-rollback', new Error('新版 v' + r.failed + ' 未确认健康反复启动，自动回退上一版 v' + (r.previous || '?')));
+-  return rbExecuteRollback(r);
++  try {
++    if (!rbGuard || !rbRoot()) {
++      return rbFailClosed('版本校验组件缺失，已阻止启动以防数据不一致（数据保存在本机）。请联系售后重新安装。');
++    }
++    const r = force ? rbGuard.forceRollback(rbRoot(), currentVersion())
++      : rbGuard.checkBoot(rbRoot(), currentVersion());
++    if (!r || typeof r.action !== 'string') {
++      return rbFailClosed('版本校验结果异常，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
++    }
++    if (r.action === 'fail-closed') { // V09 U04 状态损坏禁止启动不一致版本
++      try { writeCrashLog('version-fail-closed', new Error('版本健康状态损坏(' + (r.reason || '') + ')，已阻止启动，请联系售后')); } catch(e){}
++      return rbFailClosed('版本状态损坏，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
++    }
++    if (r.action === 'recovered-stable') {
++      try { writeCrashLog('version-recovered-stable', new Error('升级 v' + (r.interrupted || '') + ' 在替换前中断，继续使用稳定版')); } catch(e){}
++      return false;
++    }
++    if (r.action === 'ok' || r.action === 'watch') return false;
++    if (r.action !== 'rollback') {
++      return rbFailClosed('版本校验结果异常，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
++    }
++    try { writeCrashLog('version-rollback', new Error('新版 v' + r.failed + ' 未确认健康反复启动，自动回退上一版 v' + (r.previous || '?'))); } catch(e){}
++    return rbExecuteRollback(r);
++  } catch(e){
++    try { writeCrashLog('version-boot-check-failed', e); } catch(_){}
++    return rbFailClosed('版本校验异常，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
++  }
+ }
+ const DOWNLOAD_PAGE = 'https://dianshichengjin-downloads.pages.dev/';
+ function cmpVer(a, b) {
+--- a/app/rollback-guard.js
++++ b/app/rollback-guard.js
+@@ -268,7 +268,9 @@
+   const r = readStateRaw(root);
+   if (!r.ok) return { action: 'fail-closed', reason: r.error, phase: 'ROLLBACK', state: r.state };
+   const s = r.state;
+-  if (!isVer(current)) return { action: 'ok', phase: s.phase, state: s };
++  /* 当前版本读不出/非法=程序文件可能混合或损坏, fail-closed,
++     不当正常版放行(GPT U04 第三轮)。 */
++  if (!isVer(current)) return { action: 'fail-closed', reason: 'invalid_current_version', phase: s.phase, state: s };
+   if (s.phase === 'ROLLBACK' && s.rollback && !s.rollback.verified) {
+     return { action: 'rollback', failed: s.rollback.failed, previous: s.rollback.previous,
+       phase: 'ROLLBACK', resume: true, state: s };
+@@ -481,6 +483,7 @@
+ }
+ module.exports = { MAX_ATTEMPTS, PHASES, REQUIRED_CORE: M.REQUIRED_CORE,
+   isVer, sha256: M.sha256, isExcluded, collectEntries: M.collectEntries,
++  installRootOf: M.installRootOf, collectInstallEntries: M.collectInstallEntries,
+   readState, readStateRaw, writeState, buildManifest, manifestDigest,
+   verifyManifest, verifyEntries: M.verifyEntries, verifyStable,
+   prepareStableBackup, markPhase, recordPending, checkBoot, noteCrash,
+--- a/app/rollback-manifest.js
++++ b/app/rollback-manifest.js
+@@ -80,6 +80,58 @@
+   }
+   return entries;
+ }
++/* 安装目录根: 生产布局 <安装根>/resources/app(main.js 所在),
++   Velopack 的 app-<版本> 目录与 NSIS 的 $INSTDIR 都是这个根,
++   安装包升级替换的正是这一整棵树(Electron 运行时 exe/dll/pak/
++   locales + resources/app)。非生产布局(源码目录直跑)返回
++   appDir 本身。 */
++function installRootOf(appDir) {
++  const dir = path.resolve(appDir);
++  if (path.basename(dir) === 'app' &&
++      path.basename(path.dirname(dir)) === 'resources') {
++    return path.dirname(path.dirname(dir));
++  }
++  return dir;
++}
++/* GPT U04 第三轮: 清单范围=安装包升级替换范围。生产布局下
++   递归枚举安装根全部文件, 清单名相对安装根(如
++   Dianshichengjin.exe、locales/zh-CN.pak、
++   resources/app/main.js), 运行时文件不再漏在清单外;
++   overrides 仍按 app 相对名传(index.html 等热版映射)。
++   缺根目录 exe/resources.pak/icudtl.dat 说明运行时不完整,
++   抛错阻止升级。非生产布局退回 app 目录完整集合。 */
++const REQUIRED_RUNTIME = ['resources.pak', 'icudtl.dat',
++  'snapshot_blob.bin', 'v8_context_snapshot.bin'];
++function collectInstallEntries(appDir, overrides) {
++  const root = installRootOf(appDir);
++  if (root === path.resolve(appDir)) return collectEntries(appDir, overrides);
++  const names = walkFiles(root).filter(n => !isExcluded(n));
++  const entries = [];
++  for (const name of names) {
++    const appRel = name.startsWith('resources/app/')
++      ? name.slice('resources/app/'.length) : null;
++    const p = (appRel && overrides && overrides[appRel]) ||
++      path.join(root, name);
++    const st = fs.lstatSync(p);
++    if (st.isSymbolicLink() || !st.isFile()) {
++      throw new Error('invalid_install_file:' + name);
++    }
++    entries.push({ name, path: p });
++  }
++  const have = new Set(entries.map(e => e.name));
++  for (const core of REQUIRED_CORE) {
++    if (!have.has('resources/app/' + core)) {
++      throw new Error('missing_core_file:resources/app/' + core);
++    }
++  }
++  if (!entries.some(e => !e.name.includes('/') && /\.exe$/i.test(e.name))) {
++    throw new Error('missing_runtime_file:<root>.exe');
++  }
++  for (const rt of REQUIRED_RUNTIME) {
++    if (!have.has(rt)) throw new Error('missing_runtime_file:' + rt);
++  }
++  return entries;
++}
+ /* entries=[{name,path}] -> [{name,sha256,size}] */
+ function buildManifest(entries) {
+   if (!Array.isArray(entries) || !entries.length) throw new Error('invalid_manifest');
+@@ -139,6 +191,7 @@
+   }
+   return { ok: mismatches.length === 0, mismatches };
+ }
+-module.exports = { REQUIRED_CORE, sha256, validName, isExcluded,
+-  validManifest, manifestDigest, cleanFiles, walkFiles, collectEntries,
++module.exports = { REQUIRED_CORE, REQUIRED_RUNTIME, sha256, validName,
++  isExcluded, validManifest, manifestDigest, cleanFiles, walkFiles,
++  collectEntries, installRootOf, collectInstallEntries,
+   buildManifest, verifyManifest, verifyEntries };
+--- a/verify-hashes.py
++++ b/verify-hashes.py
+@@ -1,18 +1,58 @@
+ #!/usr/bin/env python3
+ """Fail-closed HASHES.csv verifier (recursive, no scope whitelist).
++
+ Scans EVERY file under the evidence root recursively, including
+ source/ and any nested directory: an unlisted file anywhere is
+-EXTRA. Detects: malformed rows, duplicate paths, path traversal,
+-bad sha/size fields, missing files, symlinks, content/size
+-mismatch, and extra files not listed in the manifest.
++EXTRA. Path-escape hardening (GPT U04 round 3): a listed path is
++rejected when it is absolute (POSIX or Windows drive/UNC), contains
++backslash, colon (drive/ADS), control chars, empty/dot/dot-dot
++segments, trailing dot/space segments (Windows aliases), or when
++any component under the root is a symlink or the resolved target
++escapes the root. Duplicate detection is case-folded and
++NFC-normalized so Windows/macOS aliases cannot shadow each other.
++Also detects: malformed rows, bad sha/size fields, missing files,
++symlinks anywhere in the tree, content/size mismatch, extra files.
+ HASHES.csv self-row (empty sha, size 0) is the only allowed
+ self-reference. Exit 0 only when checked>0 and mismatch==0.
+ """
+-import hashlib, pathlib, re, sys
+-root = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else pathlib.Path(__file__).parent.resolve()
++import hashlib, pathlib, re, sys, unicodedata
++
++root = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 \
++    else pathlib.Path(__file__).parent.resolve()
+ manifest = root / "HASHES.csv"
+ if not manifest.is_file() or manifest.is_symlink():
+     print("MISMATCH HASHES.csv missing"); sys.exit(1)
++
++def bad_path(rel):
++    """Return reason string if rel is not a safe ./-relative path."""
++    if not rel.startswith("./"):
++        return "not-relative"
++    body = rel[2:]
++    if not body or body != body.strip():
++        return "empty-or-padded"
++    if "\\" in body or ":" in body:
++        return "backslash-or-colon"
++    if any(ord(c) < 32 or ord(c) == 127 for c in body):
++        return "control-char"
++    for seg in body.split("/"):
++        if seg in ("", ".", ".."):
++            return "dot-segment"
++        if seg.endswith(".") or seg.endswith(" "):
++            return "windows-alias-segment"
++    return None
++
++def escapes(body):
++    """True if any component is a symlink or resolution leaves root."""
++    cur = root
++    for seg in body.split("/"):
++        cur = cur / seg
++        if cur.is_symlink():
++            return True
++    try:
++        return not (root / body).resolve().is_relative_to(root)
++    except Exception:
++        return True
++
+ rows = [l for l in manifest.read_text().splitlines() if l.strip()]
+ bad = 0; checked = 0; seen = set(); listed = set()
+ for line in rows:
+@@ -20,20 +60,27 @@
+     if len(parts) != 3:
+         print("MALFORMED", line[:80]); bad += 1; continue
+     rel, sha, size = parts
+-    if rel in seen:
++    key = unicodedata.normalize("NFC", rel).casefold()
++    if key in seen:
+         print("DUPLICATE", rel); bad += 1; continue
+-    seen.add(rel)
++    seen.add(key)
+     if rel == "./HASHES.csv":
+         if sha != "" or size != "0":
+             print("MALFORMED self-row", line[:80]); bad += 1
+         continue
+-    if not rel.startswith("./") or ".." in pathlib.PurePosixPath(rel).parts:
+-        print("TRAVERSAL", rel); bad += 1; continue
+-    if not re.fullmatch(r"[0-9a-f]{64}", sha) or not size.isdigit():
++    why = bad_path(rel)
++    if why:
++        print("TRAVERSAL", rel, why); bad += 1; continue
++    if not re.fullmatch(r"[0-9a-f]{64}", sha) \
++            or not re.fullmatch(r"0|[1-9][0-9]{0,17}", size):
+         print("MALFORMED fields", rel); bad += 1; continue
+-    listed.add(rel[2:])
+-    f = root / rel[2:]; checked += 1
+-    if f.is_symlink() or not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest() != sha or f.stat().st_size != int(size):
++    body = rel[2:]
++    if escapes(body):
++        print("TRAVERSAL", rel, "symlink-or-escape"); bad += 1; continue
++    listed.add(body)
++    f = root / body; checked += 1
++    if not f.is_file() or f.stat().st_size != int(size) \
++            or hashlib.sha256(f.read_bytes()).hexdigest() != sha:
+         print("MISMATCH", rel); bad += 1
+ actual = set()
+ for f in root.rglob("*"):

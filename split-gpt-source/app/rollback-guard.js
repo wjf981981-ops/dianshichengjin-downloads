@@ -268,7 +268,9 @@ function checkBoot(root, current) {
   const r = readStateRaw(root);
   if (!r.ok) return { action: 'fail-closed', reason: r.error, phase: 'ROLLBACK', state: r.state };
   const s = r.state;
-  if (!isVer(current)) return { action: 'ok', phase: s.phase, state: s };
+  /* 当前版本读不出/非法=程序文件可能混合或损坏, fail-closed,
+     不当正常版放行(GPT U04 第三轮)。 */
+  if (!isVer(current)) return { action: 'fail-closed', reason: 'invalid_current_version', phase: s.phase, state: s };
   if (s.phase === 'ROLLBACK' && s.rollback && !s.rollback.verified) {
     return { action: 'rollback', failed: s.rollback.failed, previous: s.rollback.previous,
       phase: 'ROLLBACK', resume: true, state: s };
@@ -481,6 +483,7 @@ function findPreviousSetup(root, previous) {
 }
 module.exports = { MAX_ATTEMPTS, PHASES, REQUIRED_CORE: M.REQUIRED_CORE,
   isVer, sha256: M.sha256, isExcluded, collectEntries: M.collectEntries,
+  installRootOf: M.installRootOf, collectInstallEntries: M.collectInstallEntries,
   readState, readStateRaw, writeState, buildManifest, manifestDigest,
   verifyManifest, verifyEntries: M.verifyEntries, verifyStable,
   prepareStableBackup, markPhase, recordPending, checkBoot, noteCrash,

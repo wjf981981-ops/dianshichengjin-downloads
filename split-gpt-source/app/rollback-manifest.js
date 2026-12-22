@@ -80,6 +80,58 @@ function collectEntries(appDir, overrides) {
   }
   return entries;
 }
+/* 安装目录根: 生产布局 <安装根>/resources/app(main.js 所在),
+   Velopack 的 app-<版本> 目录与 NSIS 的 $INSTDIR 都是这个根,
+   安装包升级替换的正是这一整棵树(Electron 运行时 exe/dll/pak/
+   locales + resources/app)。非生产布局(源码目录直跑)返回
+   appDir 本身。 */
+function installRootOf(appDir) {
+  const dir = path.resolve(appDir);
+  if (path.basename(dir) === 'app' &&
+      path.basename(path.dirname(dir)) === 'resources') {
+    return path.dirname(path.dirname(dir));
+  }
+  return dir;
+}
+/* GPT U04 第三轮: 清单范围=安装包升级替换范围。生产布局下
+   递归枚举安装根全部文件, 清单名相对安装根(如
+   Dianshichengjin.exe、locales/zh-CN.pak、
+   resources/app/main.js), 运行时文件不再漏在清单外;
+   overrides 仍按 app 相对名传(index.html 等热版映射)。
+   缺根目录 exe/resources.pak/icudtl.dat 说明运行时不完整,
+   抛错阻止升级。非生产布局退回 app 目录完整集合。 */
+const REQUIRED_RUNTIME = ['resources.pak', 'icudtl.dat',
+  'snapshot_blob.bin', 'v8_context_snapshot.bin'];
+function collectInstallEntries(appDir, overrides) {
+  const root = installRootOf(appDir);
+  if (root === path.resolve(appDir)) return collectEntries(appDir, overrides);
+  const names = walkFiles(root).filter(n => !isExcluded(n));
+  const entries = [];
+  for (const name of names) {
+    const appRel = name.startsWith('resources/app/')
+      ? name.slice('resources/app/'.length) : null;
+    const p = (appRel && overrides && overrides[appRel]) ||
+      path.join(root, name);
+    const st = fs.lstatSync(p);
+    if (st.isSymbolicLink() || !st.isFile()) {
+      throw new Error('invalid_install_file:' + name);
+    }
+    entries.push({ name, path: p });
+  }
+  const have = new Set(entries.map(e => e.name));
+  for (const core of REQUIRED_CORE) {
+    if (!have.has('resources/app/' + core)) {
+      throw new Error('missing_core_file:resources/app/' + core);
+    }
+  }
+  if (!entries.some(e => !e.name.includes('/') && /\.exe$/i.test(e.name))) {
+    throw new Error('missing_runtime_file:<root>.exe');
+  }
+  for (const rt of REQUIRED_RUNTIME) {
+    if (!have.has(rt)) throw new Error('missing_runtime_file:' + rt);
+  }
+  return entries;
+}
 /* entries=[{name,path}] -> [{name,sha256,size}] */
 function buildManifest(entries) {
   if (!Array.isArray(entries) || !entries.length) throw new Error('invalid_manifest');
@@ -139,6 +191,7 @@ function verifyEntries(files, entries) {
   }
   return { ok: mismatches.length === 0, mismatches };
 }
-module.exports = { REQUIRED_CORE, sha256, validName, isExcluded,
-  validManifest, manifestDigest, cleanFiles, walkFiles, collectEntries,
+module.exports = { REQUIRED_CORE, REQUIRED_RUNTIME, sha256, validName,
+  isExcluded, validManifest, manifestDigest, cleanFiles, walkFiles,
+  collectEntries, installRootOf, collectInstallEntries,
   buildManifest, verifyManifest, verifyEntries };

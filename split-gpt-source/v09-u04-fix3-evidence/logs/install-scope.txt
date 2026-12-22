@@ -1,0 +1,35 @@
+# 安装包升级替换范围对照 (Velopack slim-stage 1.0.89 打包输入, 只读枚举)
+安装树总文件: 375
+resources/app 内: 352
+resources/app 外(Electron运行时, 旧清单漏掉): 23
+
+## 运行时文件(新清单 collectInstallEntries 全部纳入, 名相对安装根)
+Dianshichengjin.exe
+LICENSE
+LICENSES.chromium.html
+chrome_100_percent.pak
+chrome_200_percent.pak
+d3dcompiler_47.dll
+ffmpeg.dll
+icon.ico
+icudtl.dat
+libEGL.dll
+libGLESv2.dll
+locales/en-US.pak
+locales/ja.pak
+locales/ko.pak
+locales/zh-CN.pak
+locales/zh-TW.pak
+resources.pak
+snapshot_blob.bin
+v8_context_snapshot.bin
+version
+vk_swiftshader.dll
+vk_swiftshader_icd.json
+vulkan-1.dll
+
+## 说明
+- Velopack 升级替换 app-<版本> 整棵树; NSIS 经典版 File /r payload\*.* 替换 $INSTDIR 整棵树, 两者根下均为 exe/dll/pak/locales + resources/app。
+- 旧清单只枚举 resources/app(当前源 359), 运行时 23 文件不在清单/备份/复验内, 运行时被新版替换后回滚会留混合运行时。
+- 新清单 collectInstallEntries 枚举安装根全部文件; 当前源 app 359 + 运行时 23 = 382(以生产安装树为准)。
+- 1.0.89 舞台 app 内 352, 与当前源 359 差为其后新增文件(rollback/hot-update 等), 非范围差异。
