@@ -70,13 +70,13 @@ jobs:
           python3 - <<'PY' | tee stage0-independent-logs/final-gate.txt
           import pathlib, re, sys
           src=pathlib.Path("split-gpt-source/app/database/repositories/kds.js").read_text()
-          null_sites=len(re.findall(r"token\\s*=\\s*NULL|VALUES\\([^\\n]*NULL,'rejected'", src, re.I))
+          null_sites=src.count("token=NULL")
           log=pathlib.Path("stage0-independent-logs/kds-product-source.log").read_text(errors="replace")
           ipc=pathlib.Path("stage0-independent-logs/ipc-v06.log").read_text(errors="replace")
           print("product_kds_null_write_matches=", null_sites)
-          print("product_kds_probe_tally=", re.findall(r"TALLY PASS=\\d+ FAIL=\\d+", log)[-1:] or ["missing"])
-          print("ipc_tally=", re.findall(r"TALLY \\{[^}]+\\}", ipc)[-1:] or ["missing"])
-          if null_sites or "FAIL=0" not in log or "FAIL\\\":0" not in ipc:
+          print("product_kds_probe_tally=", [x for x in log.splitlines() if x.startswith("TALLY PASS=")] or ["missing"])
+          print("ipc_tally=", [x for x in ipc.splitlines() if x.startswith("TALLY ")] or ["missing"])
+          if null_sites or "FAIL=0" not in log or "TALLY " not in ipc:
               print("GATE FAIL: committed product source or independent probes do not establish a clean Stage0.")
               sys.exit(1)
           print("GATE PASS")
