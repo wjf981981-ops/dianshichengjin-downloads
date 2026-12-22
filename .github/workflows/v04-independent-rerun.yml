@@ -4,8 +4,6 @@ on:
   push:
     branches:
       - audit/v04-886028f-independent-rerun
-    paths:
-      - .github/workflows/v04-independent-rerun.yml
   workflow_dispatch:
 
 permissions:
