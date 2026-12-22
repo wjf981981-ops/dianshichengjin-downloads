@@ -32,7 +32,7 @@ jobs:
           set -euo pipefail
           npx --yes playwright@1.55.0 install chromium --with-deps
           CACHE="$HOME/.cache/ms-playwright"
-          ACTUAL_BIN="$(find "$CACHE" -type f -perm -u+x \\( -name chrome-headless-shell -o -name headless_shell \\) | head -n 1)"
+          ACTUAL_BIN="$(find "$CACHE" -type f -perm -u+x \( -name chrome-headless-shell -o -name headless_shell \) | head -n 1)"
           test -n "$ACTUAL_BIN"
           TARGET="$CACHE/chromium_headless_shell-1260/chrome-headless-shell-linux64"
           mkdir -p "$TARGET"
