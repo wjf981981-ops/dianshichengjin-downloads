@@ -32,14 +32,15 @@ jobs:
           set -euo pipefail
           npx --yes playwright@1.55.0 install chromium --with-deps
           CACHE="$HOME/.cache/ms-playwright"
-          ACTUAL="$(find "$CACHE" -maxdepth 1 -type d -name 'chromium_headless_shell-*' | sort -V | tail -n 1)"
-          test -n "$ACTUAL"
-          if [ "$(basename "$ACTUAL")" != "chromium_headless_shell-1260" ]; then
-            ln -s "$(basename "$ACTUAL")" "$CACHE/chromium_headless_shell-1260"
-          fi
-          test -x "$CACHE/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell"
+          ACTUAL_BIN="$(find "$CACHE" -type f -name chrome-headless-shell -perm -u+x | head -n 1)"
+          test -n "$ACTUAL_BIN"
+          TARGET="$CACHE/chromium_headless_shell-1260/chrome-headless-shell-linux64"
+          mkdir -p "$TARGET"
+          ln -sfn "$ACTUAL_BIN" "$TARGET/chrome-headless-shell"
+          test -x "$TARGET/chrome-headless-shell"
           echo "CHROMIUM_CACHE=$CACHE"
-          find "$CACHE/chromium_headless_shell-1260" -maxdepth 2 -type f -name chrome-headless-shell -print
+          echo "Actual Chromium binary: $ACTUAL_BIN"
+          ls -l "$TARGET/chrome-headless-shell"
       - name: Prepare immutable test copy with corrected passHash assertion
         run: |
           set -euo pipefail
