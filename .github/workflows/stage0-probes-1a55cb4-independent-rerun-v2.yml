@@ -1,0 +1,94 @@
+name: stage0-probes-1a55cb4-independent-rerun-v2
+on:
+  push:
+    branches:
+      - audit/stage0-probes-1a55cb4-rerun-v2
+permissions:
+  contents: read
+jobs:
+  rerun:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact reviewed commit
+        uses: actions/checkout@v4
+        with:
+          ref: 1a55cb4f0a549ad0fc75e8f131e7a25cc296b918
+          fetch-depth: 1
+      - name: Assert immutable target
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "1a55cb4f0a549ad0fc75e8f131e7a25cc296b918"
+          echo "TARGET_SHA=$(git rev-parse HEAD)"
+          node --version
+          python3 --version
+      - name: Verify original evidence manifests
+        run: |
+          set -euo pipefail
+          python3 split-gpt-source/stage0-probes-evidence/verify-hashes.py split-gpt-source/stage0-probes-evidence
+          python3 split-gpt-source/passhash-fix-evidence/verify-hashes.py split-gpt-source/passhash-fix-evidence
+      - name: Install Chromium for checkout probe
+        run: |
+          set -euo pipefail
+          npx --yes playwright@1.55.0 install chromium --with-deps
+          CACHE="$HOME/.cache/ms-playwright"
+          ACTUAL="$(find "$CACHE" -maxdepth 1 -type d -name 'chromium_headless_shell-*' | sort -V | tail -n 1)"
+          test -n "$ACTUAL"
+          if [ "$(basename "$ACTUAL")" != "chromium_headless_shell-1260" ]; then
+            ln -s "$(basename "$ACTUAL")" "$CACHE/chromium_headless_shell-1260"
+          fi
+          test -x "$CACHE/chromium_headless_shell-1260/chrome-headless-shell-linux64/chrome-headless-shell"
+          echo "CHROMIUM_CACHE=$CACHE"
+          find "$CACHE/chromium_headless_shell-1260" -maxdepth 2 -type f -name chrome-headless-shell -print
+      - name: Prepare immutable test copy with corrected passHash assertion
+        run: |
+          set -euo pipefail
+          SRC="$GITHUB_WORKSPACE/split-gpt-source/stage0-probes-evidence"
+          FIX="$GITHUB_WORKSPACE/split-gpt-source/passhash-fix-evidence"
+          DST="$RUNNER_TEMP/stage0-probes-evidence"
+          cp -a "$SRC" "$DST"
+          cp "$FIX/probe2.cjs" "$DST/probes/security-gemini-probe2.cjs"
+          echo "stage0 original probe manifest verified before overlay"
+          sha256sum "$DST/probes/security-gemini-probe2.cjs"
+          grep -q 'first-load passHash redacted' "$DST/probes/security-gemini-probe2.cjs"
+      - name: Execute probes against frozen source snapshot
+        id: probe
+        continue-on-error: true
+        working-directory: ${{ runner.temp }}/stage0-probes-evidence
+        run: |
+          set +e
+          export CHROMIUM_CACHE="$HOME/.cache/ms-playwright"
+          node rerun.cjs 2>&1 | tee rerun-logs/actions-rerun.log
+          rc=${PIPESTATUS[0]}
+          echo "rerun_exit=$rc" | tee rerun-logs/actions-exit.txt
+          exit "$rc"
+      - name: Record independent gate decision
+        if: always()
+        run: |
+          set +e
+          OUT="$RUNNER_TEMP/stage0-probes-evidence/rerun-logs"
+          mkdir -p "$OUT"
+          node - "$OUT/summary.json" "$OUT/independent-gate.txt" <<'NODE'
+          const fs=require('fs');
+          const [summaryPath,outPath]=process.argv.slice(2);
+          let s={results:[]}, reasons=[];
+          try{s=JSON.parse(fs.readFileSync(summaryPath,'utf8'))}catch(e){reasons.push('summary.json missing/unreadable')}
+          const ipc=(s.results||[]).find(x=>x.probe==='ipc-v06');
+          if(!ipc||ipc.exit==='BLOCKED') reasons.push('IPC V06 not independently executed: CLONE split-source fixture is absent');
+          const p=(s.results||[]).find(x=>x.probe==='security-gemini-probe2');
+          if(!p||p.exit!==0||!String(p.tail||'').includes('22 pass / 0 fail')) reasons.push('passHash/100k backup probe did not report 22 pass / 0 fail');
+          for(const x of (s.results||[])) if(typeof x.exit==='number'&&x.exit!==0) reasons.push(x.probe+' exit='+x.exit);
+          fs.writeFileSync(outPath,(reasons.length?'NO-GO\\n':'PASS\\n')+reasons.join('\\n')+'\\n');
+          console.log(fs.readFileSync(outPath,'utf8'));
+          process.exit(reasons.length?1:0);
+          NODE
+      - name: Upload all independent rerun evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage0-probes-1a55cb4-independent-rerun-v2
+          path: |
+            ${{ runner.temp }}/stage0-probes-evidence/rerun-logs/
+            ${{ runner.temp }}/stage0-probes-evidence/source-snapshot/
+          if-no-files-found: warn
+          retention-days: 30
