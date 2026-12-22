@@ -1,0 +1,13 @@
+name: rest58-independent-rerun
+on: [workflow_dispatch]
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: python3 split-gpt-source/split-rest58-evidence/rerun_rest58.py --sha ${{ github.sha }} --out rerun-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: rest58-rerun, path: rerun-out}

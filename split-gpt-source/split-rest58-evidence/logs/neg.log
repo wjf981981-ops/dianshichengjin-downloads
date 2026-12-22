@@ -1,0 +1,7 @@
+$ /usr/bin/python3 neg-test.py
+exit=0
+baseline exit 0 PASS
+tamper-part exit 1 PASS
+delete-part exit 1 PASS
+swap-parts exit 1 PASS
+neg total=4 pass=4
