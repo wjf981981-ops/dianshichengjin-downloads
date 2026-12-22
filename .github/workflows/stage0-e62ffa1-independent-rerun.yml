@@ -1,0 +1,141 @@
+name: Stage0 independent rerun - e62ffa1
+on:
+  push:
+    branches:
+      - audit/stage0-e62ffa1-independent-rerun
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  independent-stage0:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout immutable audit target
+        uses: actions/checkout@v4
+        with:
+          ref: e62ffa19c8d542cd8893cbc5a54c569cc8f02ecc
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Prepare evidence directory
+        id: prep
+        run: |
+          mkdir -p "$RUNNER_TEMP/stage0-e62ffa1"
+          echo "evidence=$RUNNER_TEMP/stage0-e62ffa1" >> "$GITHUB_OUTPUT"
+      - name: Verify evidence hashes
+        id: hashes
+        continue-on-error: true
+        run: |
+          python split-gpt-source/ast3-clear-evidence/verify-hashes.py split-gpt-source/ast3-clear-evidence 2>&1 | tee "$RUNNER_TEMP/stage0-e62ffa1/hashes.log"
+      - name: Syntax-check changed product files
+        id: syntax
+        continue-on-error: true
+        run: |
+          node --check split-gpt-source/app/main/ipc/pay-tools.js
+          node --check split-gpt-source/app/renderer/shared/00-qrcode.js
+          echo "SYNTAX PASS" | tee "$RUNNER_TEMP/stage0-e62ffa1/syntax.log"
+      - name: Independently parse product JS and recalculate own cyclomatic complexity
+        id: ast
+        continue-on-error: true
+        run: |
+          cd split-gpt-source
+          npm ci --ignore-scripts
+          cat > "$RUNNER_TEMP/ast-own-gate.cjs" <<'NODE'
+          const fs=require('fs'),path=require('path'),acorn=require(process.cwd()+'/node_modules/acorn');
+          const root=path.resolve('app');let files=0,parseFailures=0,functions=0,over=[],errors=[];
+          const isFn=n=>n&&['FunctionDeclaration','FunctionExpression','ArrowFunctionExpression'].includes(n.type);
+          function ownComplexity(node,isRoot=true){
+            if(!node||typeof node!=='object')return 0;
+            if(!isRoot&&isFn(node))return 0;
+            let n=0;
+            if(['IfStatement','ForStatement','ForInStatement','ForOfStatement','WhileStatement','DoWhileStatement','CatchClause','ConditionalExpression'].includes(node.type))n++;
+            if(node.type==='SwitchCase'&&node.test!==null)n++;
+            if(node.type==='LogicalExpression'&&(node.operator==='&&'||node.operator==='||'))n++;
+            for(const [k,v] of Object.entries(node)){
+              if(['start','end','loc','range'].includes(k))continue;
+              if(Array.isArray(v)){for(const x of v)if(x&&typeof x==='object')n+=ownComplexity(x,false);}
+              else if(v&&typeof v==='object')n+=ownComplexity(v,false);
+            }
+            return n;
+          }
+          function walk(node,rel){
+            if(!node||typeof node!=='object')return;
+            if(isFn(node)){functions++;const cx=1+ownComplexity(node.body);if(cx>15)over.push({file:rel,name:node.id?.name||'<anon>',cx});}
+            for(const [k,v] of Object.entries(node)){
+              if(['start','end','loc','range'].includes(k))continue;
+              if(Array.isArray(v)){for(const x of v)if(x&&typeof x==='object')walk(x,rel);}
+              else if(v&&typeof v==='object')walk(v,rel);
+            }
+          }
+          function scan(dir){
+            for(const ent of fs.readdirSync(dir,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){
+              const p=path.join(dir,ent.name);
+              if(ent.isDirectory())scan(p);
+              else if(ent.isFile()&&p.endsWith('.js')){
+                files++;const rel=path.relative(root,p).split(path.sep).join('/');
+                try{const src=fs.readFileSync(p,'utf8');const ast=acorn.parse(src,{ecmaVersion:'latest',sourceType:'script',allowReturnOutsideFunction:true,allowAwaitOutsideFunction:true});walk(ast,rel);}
+                catch(e){parseFailures++;errors.push(rel+': '+e.message);}
+              }
+            }
+          }
+          scan(root);
+          console.log(JSON.stringify({files,parseFailures,functions,over_limit_own:over.length,over,errors},null,2));
+          fs.writeFileSync(process.env.RUNNER_TEMP+'/stage0-e62ffa1/ast.json',JSON.stringify({files,parseFailures,functions,over_limit_own:over.length,over,errors},null,2));
+          if(parseFailures||over.length)process.exit(1);
+          NODE
+          node "$RUNNER_TEMP/ast-own-gate.cjs" 2>&1 | tee "$RUNNER_TEMP/stage0-e62ffa1/ast.log"
+      - name: Independently execute V06-491 and V06-555 probes against committed product tree
+        id: ipcdb
+        continue-on-error: true
+        run: |
+          node split-gpt-source/ast3-clear-evidence/probes/probe-491-555-independent.cjs --app split-gpt-source/app 2>&1 | tee "$RUNNER_TEMP/stage0-e62ffa1/ipc-db.log"
+      - name: Independently compare QR matrices against parent revision
+        id: qr
+        continue-on-error: true
+        run: |
+          mkdir -p split-gpt-source/ast3-clear-evidence/backup-pre
+          git show e62ffa19c8d542cd8893cbc5a54c569cc8f02ecc^:split-gpt-source/app/renderer/shared/00-qrcode.js > split-gpt-source/ast3-clear-evidence/backup-pre/00-qrcode.js
+          DSCJ_QR_NEW="$GITHUB_WORKSPACE/split-gpt-source/app/renderer/shared/00-qrcode.js" node split-gpt-source/ast3-clear-evidence/probes/qr-equiv.cjs 2>&1 | tee "$RUNNER_TEMP/stage0-e62ffa1/qr-equiv.log"
+      - name: Check exception approval state
+        id: exception
+        continue-on-error: true
+        run: |
+          python - <<'PY' | tee "$RUNNER_TEMP/stage0-e62ffa1/exception.log"
+          import json
+          p='split-gpt-source/ast3-clear-evidence/CODE_EXCEPTIONS.json'
+          d=json.load(open(p,encoding='utf-8'))
+          pending=[x['path'] for x in d if 'pending' in x.get('review','').lower()]
+          print('pending_exception_reviews=',pending)
+          if pending: raise SystemExit('FAIL: modified third-party QR exception hash is awaiting independent re-approval')
+          print('EXCEPTION APPROVAL PASS')
+          PY
+      - name: Upload independent evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage0-e62ffa1-independent-evidence
+          path: ${{ runner.temp }}/stage0-e62ffa1/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Final fail-closed Stage0 gate
+        if: always()
+        run: |
+          echo "hashes=${{ steps.hashes.outcome }}"
+          echo "syntax=${{ steps.syntax.outcome }}"
+          echo "ast=${{ steps.ast.outcome }}"
+          echo "ipcdb=${{ steps.ipcdb.outcome }}"
+          echo "qr=${{ steps.qr.outcome }}"
+          echo "exception=${{ steps.exception.outcome }}"
+          test "${{ steps.hashes.outcome }}" = success
+          test "${{ steps.syntax.outcome }}" = success
+          test "${{ steps.ast.outcome }}" = success
+          test "${{ steps.ipcdb.outcome }}" = success
+          test "${{ steps.qr.outcome }}" = success
+          test "${{ steps.exception.outcome }}" = success
+          echo "STAGE0 PASS"
