@@ -1,0 +1,20 @@
+PASS U04 pending recorded
+PASS U04 boot1 watch
+PASS U04 boot2 watch
+PASS U04 boot3 rollback to prev
+PASS U04 failed blacklisted
+PASS U04 rollback-request written
+PASS U04 markGood clears pending
+PASS U04 good boot ok
+PASS S06 crashes counted
+PASS S06 force rollback prev
+PASS U04 findPreviousSetup
+PASS U04 no setup for other ver
+PASS guard corrupt state safe
+M03 fail-open result {"ok":false,"error":"migration_failed: CHECK constraint failed: id=1"}
+PASS M03 migrate fail schema stays 1
+PASS M03 migrate fail constraint_v unset
+PASS M03 retry ok
+PASS M03 retry schema=2 constraint=1
+PASS M03 fresh ok schema2
+TOTAL pass=18 fail=0
