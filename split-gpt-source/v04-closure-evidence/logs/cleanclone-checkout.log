@@ -1,0 +1,11 @@
+# direct checkout fixed baseline SHA
+command: git -C /home/hatch/workspace/proactivity/v04-closure/cleanclone-20261222071300-11553/repo checkout --detach 8122193ea49a766c1f044b0fed5aa7accb31eda2
+cwd: /home/hatch/workspace/proactivity/v04-closure
+baseline_sha: 8122193ea49a766c1f044b0fed5aa7accb31eda2
+exit_code: 0
+duration_sec: 2.398
+--- stdout ---
+
+--- stderr ---
+HEAD is now at 8122193 vpack17 V04 hash-manifest fail-closed
+--- end ---

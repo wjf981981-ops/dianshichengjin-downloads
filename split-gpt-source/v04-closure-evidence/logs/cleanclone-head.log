@@ -1,0 +1,20 @@
+# HEAD verification
+expected_head: 8122193ea49a766c1f044b0fed5aa7accb31eda2
+actual_head: 8122193ea49a766c1f044b0fed5aa7accb31eda2
+head_match: true
+
+command: git -C /home/hatch/workspace/proactivity/v04-closure/cleanclone-20261222071300-11553/repo rev-parse HEAD
+exit_code: 0
+duration_sec: 0.082
+--- stdout ---
+8122193ea49a766c1f044b0fed5aa7accb31eda2
+--- stderr ---
+
+
+command: git -C /home/hatch/workspace/proactivity/v04-closure/cleanclone-20261222071300-11553/repo log -1 --format=%H %cI %s
+exit_code: 0
+duration_sec: 0.07
+--- stdout ---
+8122193ea49a766c1f044b0fed5aa7accb31eda2 2026-12-22T12:12:37+08:00 vpack17 V04 hash-manifest fail-closed
+--- stderr ---
+

@@ -1,0 +1,30 @@
+{
+  "gate": "V04",
+  "baseline_sha": "8122193ea49a766c1f044b0fed5aa7accb31eda2",
+  "repo": "wjf981981-ops/dianshichengjin-downloads",
+  "clone": "full fresh clone, no sparse/blobless/depth, no reused directory",
+  "clone_dir": "/home/hatch/workspace/proactivity/v04-closure/cleanclone-20261222071300-11553/repo",
+  "head_actual": "8122193ea49a766c1f044b0fed5aa7accb31eda2",
+  "head_match": true,
+  "porcelain_lines": 0,
+  "cleanclone_verify_exit": 0,
+  "python_cases_total": 10,
+  "python_cases_pass": 10,
+  "python_cases_fail": 0,
+  "cases": [
+    "baseline",
+    "missing",
+    "empty",
+    "header-only",
+    "delete-record",
+    "duplicate",
+    "extra",
+    "malformed-bytes",
+    "malformed-sha",
+    "content-tamper"
+  ],
+  "no_go": true,
+  "packaged": false,
+  "deployed": false,
+  "overwrote_usable": false
+}

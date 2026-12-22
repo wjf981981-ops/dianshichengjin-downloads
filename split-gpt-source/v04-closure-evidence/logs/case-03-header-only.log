@@ -1,0 +1,29 @@
+# Python destructive case header-only (isolated copy, independent subprocess)
+command: python3 verify-hashes.py
+cwd: /home/hatch/workspace/proactivity/v04-closure/cases-20261222071300-11553/case-03-header-only/vpack17
+interpreter: /usr/bin/python3
+case: header-only
+target: HASHES.csv
+expected_exit: 1
+expected_diagnostic: MISMATCH HASHES.csv row-count=0 expected=6
+exit_code: 1
+duration_sec: 0.19
+--- stdout ---
+MISMATCH HASHES.csv row-count=0 expected=6
+MISMATCH missing-record:README.md
+MISMATCH missing-record:REPORT-V04.md
+MISMATCH missing-record:SUMMARY.json
+MISMATCH missing-record:gate-v04.cjs
+MISMATCH missing-record:neg-test.cjs
+MISMATCH missing-record:verify-hashes.py
+OK logs/cleanclone-raw.log
+OK logs/gate.stderr.log
+OK logs/gate.stdout.log
+OK logs/neg.stderr.log
+OK logs/neg.stdout.log
+OK logs/verify-hashes.stderr.log
+OK logs/verify-hashes.stdout.log
+verify total=7 mismatch=7
+--- stderr ---
+
+--- end ---

@@ -1,0 +1,28 @@
+# Python destructive case content-tamper (isolated copy, independent subprocess)
+command: python3 verify-hashes.py
+cwd: /home/hatch/workspace/proactivity/v04-closure/cases-20261222071300-11553/case-09-content-tamper/vpack17
+interpreter: /usr/bin/python3
+case: content-tamper
+target: HASHES.csv + README.md content
+expected_exit: 1
+expected_diagnostic: MISMATCH README.md
+exit_code: 1
+duration_sec: 0.069
+--- stdout ---
+MISMATCH README.md
+OK REPORT-V04.md
+OK SUMMARY.json
+OK gate-v04.cjs
+OK neg-test.cjs
+OK verify-hashes.py
+OK logs/cleanclone-raw.log
+OK logs/gate.stderr.log
+OK logs/gate.stdout.log
+OK logs/neg.stderr.log
+OK logs/neg.stdout.log
+OK logs/verify-hashes.stderr.log
+OK logs/verify-hashes.stdout.log
+verify total=13 mismatch=1
+--- stderr ---
+
+--- end ---

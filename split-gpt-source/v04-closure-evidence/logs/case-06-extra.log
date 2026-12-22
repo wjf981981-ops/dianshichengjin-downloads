@@ -1,0 +1,30 @@
+# Python destructive case extra (isolated copy, independent subprocess)
+command: python3 verify-hashes.py
+cwd: /home/hatch/workspace/proactivity/v04-closure/cases-20261222071300-11553/case-06-extra/vpack17
+interpreter: /usr/bin/python3
+case: extra
+target: HASHES.csv
+expected_exit: 1
+expected_diagnostic: MISMATCH unexpected-path:extra.txt
+exit_code: 1
+duration_sec: 0.101
+--- stdout ---
+MISMATCH HASHES.csv row-count=7 expected=6
+OK README.md
+OK REPORT-V04.md
+OK SUMMARY.json
+OK gate-v04.cjs
+OK neg-test.cjs
+OK verify-hashes.py
+MISMATCH unexpected-path:extra.txt
+OK logs/cleanclone-raw.log
+OK logs/gate.stderr.log
+OK logs/gate.stdout.log
+OK logs/neg.stderr.log
+OK logs/neg.stdout.log
+OK logs/verify-hashes.stderr.log
+OK logs/verify-hashes.stdout.log
+verify total=14 mismatch=2
+--- stderr ---
+
+--- end ---

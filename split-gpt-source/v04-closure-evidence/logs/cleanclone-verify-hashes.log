@@ -1,0 +1,25 @@
+# Python verifier in clean clone at fixed SHA
+command: python3 verify-hashes.py
+cwd: /home/hatch/workspace/proactivity/v04-closure/cleanclone-20261222071300-11553/repo/split-gpt-source/vpack17
+interpreter: /usr/bin/python3
+baseline_sha: 8122193ea49a766c1f044b0fed5aa7accb31eda2
+exit_code: 0
+duration_sec: 0.314
+--- stdout ---
+OK README.md
+OK REPORT-V04.md
+OK SUMMARY.json
+OK gate-v04.cjs
+OK neg-test.cjs
+OK verify-hashes.py
+OK logs/cleanclone-raw.log
+OK logs/gate.stderr.log
+OK logs/gate.stdout.log
+OK logs/neg.stderr.log
+OK logs/neg.stdout.log
+OK logs/verify-hashes.stderr.log
+OK logs/verify-hashes.stdout.log
+verify total=13 mismatch=0
+--- stderr ---
+
+--- end ---

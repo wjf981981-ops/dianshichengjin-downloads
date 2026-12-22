@@ -1,0 +1,30 @@
+# status after checkout
+porcelain_lines: 0
+
+command: git -C /home/hatch/workspace/proactivity/v04-closure/cleanclone-20261222071300-11553/repo status --porcelain=v1
+exit_code: 0
+duration_sec: 0.124
+stdout_bytes: 0
+--- stdout ---
+
+--- stderr ---
+
+
+command: git -C /home/hatch/workspace/proactivity/v04-closure/cleanclone-20261222071300-11553/repo status --short --branch
+exit_code: 0
+duration_sec: 0.131
+stdout_bytes: 20
+--- stdout ---
+## HEAD (no branch)
+--- stderr ---
+
+
+command: git -C /home/hatch/workspace/proactivity/v04-closure/cleanclone-20261222071300-11553/repo status
+exit_code: 0
+duration_sec: 0.171
+stdout_bytes: 63
+--- stdout ---
+HEAD detached at 8122193
+nothing to commit, working tree clean
+--- stderr ---
+

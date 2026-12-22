@@ -1,0 +1,11 @@
+case,command,expected_exit,actual_exit,expected_diagnostic,diagnostic_found,result,log_path,log_sha256
+baseline,python3 verify-hashes.py,0,0,verify total=13 mismatch=0,true,PASS,logs/case-00-baseline.log,d27b3f441b9f7d17bfb550d2b7d7fea42803be2825294f58426d05eb6543f7cb
+missing,python3 verify-hashes.py,1,1,MISMATCH HASHES.csv missing,true,PASS,logs/case-01-missing.log,e6da6c630aaa7cccfd051fce05077f4975551366d1a99690451396f6c901d543
+empty,python3 verify-hashes.py,1,1,MISMATCH HASHES.csv empty,true,PASS,logs/case-02-empty.log,5995ee2faba2c94b96a837e83053e5e0df1796cd6eeec756d8af33be0915d054
+header-only,python3 verify-hashes.py,1,1,MISMATCH HASHES.csv row-count=0 expected=6,true,PASS,logs/case-03-header-only.log,9f9de12c9ab2352192d6d58d7ac16dbdac835d718e3e46f96dde695a8e4ed466
+delete-record,python3 verify-hashes.py,1,1,MISMATCH missing-record:README.md,true,PASS,logs/case-04-delete-record.log,4a371e76321b1cd7243cb47ffc0d138491b6ad4d4c31bd7a7164574258215ecf
+duplicate,python3 verify-hashes.py,1,1,MISMATCH duplicate:README.md,true,PASS,logs/case-05-duplicate.log,bc9096becce3c0f659f6d83d6aeaff927bd684fa1e707032a56690bc406da1d8
+extra,python3 verify-hashes.py,1,1,MISMATCH unexpected-path:extra.txt,true,PASS,logs/case-06-extra.log,305470a954b5913aa16952222e2faffdca9f3b91c6a034ab96e36c62aae5568c
+malformed-bytes,python3 verify-hashes.py,1,1,MISMATCH bad-bytes:README.md,true,PASS,logs/case-07-malformed-bytes.log,0bb97190c2f1e08c9394eaaadaf722b89fc30d3a9ef50873f93b1bc509e33a53
+malformed-sha,python3 verify-hashes.py,1,1,MISMATCH bad-sha256:README.md,true,PASS,logs/case-08-malformed-sha.log,849fc00a5ad84b003cf4de6832b7608e920a152a06cda039d0c56ae457026bf8
+content-tamper,python3 verify-hashes.py,1,1,MISMATCH README.md,true,PASS,logs/case-09-content-tamper.log,0c453ef53bb58108e245789651234e9acdc5bb62c3b3372020d96c4cf784ef53
