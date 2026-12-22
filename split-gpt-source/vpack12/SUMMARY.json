@@ -1,0 +1,58 @@
+{
+ "vpack": "vpack12",
+ "fixed_sha": "ffdaa8e8d6fe14a033e90e32f9fa69ed76a71f6e",
+ "repo": "wjf981981-ops/dianshichengjin-downloads",
+ "approved_by_owner": true,
+ "clean_clone": {
+  "sparse": true,
+  "filter": "blob:none",
+  "head": "ffdaa8e8d6fe14a033e90e32f9fa69ed76a71f6e",
+  "status_untracked_all_before": 0,
+  "status_untracked_all_after": 0,
+  "copied_untracked_files": 0,
+  "raw_log": "logs/cleanclone-raw.log"
+ },
+ "gate": {
+  "exit_code": 0,
+  "git_live": "8/8",
+  "double_run": "34/34",
+  "stdout_sha256": "6f3e75ef6dc20cd9f3c2a6a4a2ef3fab9f1f3f2c980387a2249e84c75241601c",
+  "negative_tests": "8/8",
+  "result": "PASS"
+ },
+ "param_test": {
+  "exit_code": 0,
+  "tests": "P1-P15 15/15",
+  "tracked": "split-gpt-source/vpack11/param-test.cjs",
+  "matrix": "logdir{none,separate,equals} x positional{yes,no} covered",
+  "result": "PASS"
+ },
+ "neg_extra": {
+  "exit_code": 0,
+  "tests": "N9/N10/N11-no-logdir/N11-with-logdir 4/4",
+  "result": "PASS"
+ },
+ "hash_recalc": {
+  "exit_code": 0,
+  "vpack10": "HASHES 17/17 LOG 12/12",
+  "vpack11": "HASHES 19/19 LOG 13/13",
+  "mismatch": 0,
+  "result": "PASS"
+ },
+ "log_sha256": {
+  "logs/cleanclone-meta.log": "1966743ec0bf32696279f85f0d5cda36d76c9b00af251958e23a75976d9a28a3",
+  "logs/cleanclone-raw.log": "32079346ab37e4579a222b77c6247d4d865e78ef8554ba115dbce5ee95217e11",
+  "logs/gate.log": "358f4409d87ad180af349b437c8a9065b89ae71c4f8456aad0010c50bd6a813b",
+  "logs/gate.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "logs/gate.stdout.log": "358f4409d87ad180af349b437c8a9065b89ae71c4f8456aad0010c50bd6a813b",
+  "logs/hash-recalc.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "logs/hash-recalc.stdout.log": "16b2ac0ce172f479f1b5249e58c6b74fc9bf8ed6f3434fe0d61ef7f4c47b1488",
+  "logs/neg-extra.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "logs/neg-extra.stdout.log": "a7464bbfb29928500bc7f4691924160188c0d580ba44f0c8260124fd183dabbc",
+  "logs/param-test.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "logs/param-test.stdout.log": "fabbf1374ce2cbe668c2a1bb4422afdf2d20bd227275efeb13e14d11672f08d0",
+  "logs/probe-run1.log": "939a0b1cf128815cc9a3f36e9840567b178fef42770f069c661b50acdd661409",
+  "logs/probe-run2.log": "c610a823d257fb07c6f72c8bbaa0edaa5f1e5479d64381785a2bcf3f41c402b8"
+ },
+ "boundary": "headless node:sqlite, not real device/production better-sqlite3; big-data/HTTP/true dual-machine uncovered; NO-GO maintained pending GPT re-review; not packaged/deployed/overwritten"
+}

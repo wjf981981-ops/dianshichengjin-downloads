@@ -1,0 +1,37 @@
+param_test node=v24.22.1 platform=linux-x64
+gate_path=/home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/vpack9/gate-v03.cjs
+gate_repo_rel=split-gpt-source/vpack9/gate-v03.cjs
+repo_root=/home/hatch/workspace/proactivity/v03-vpack12/clone
+PARAM P1-positional-no-logdir exit=0 expect_exit=0 match=true ok=true
+PARAM_CMD P1-positional-no-logdir /usr/bin/node /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/vpack9/gate-v03.cjs /home/hatch/workspace/proactivity/v03-vpack12/clone/split-deep2-source/app/database/db.js /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/app/database/db.js cwd=/home/hatch/workspace/proactivity/v03-vpack12/clone
+PARAM P2-positional-before-flags exit=0 expect_exit=0 match=true ok=true
+PARAM_CMD P2-positional-before-flags /usr/bin/node /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/vpack9/gate-v03.cjs /home/hatch/workspace/proactivity/v03-vpack12/clone/split-deep2-source/app/database/db.js /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/app/database/db.js --require-git cwd=/home/hatch/workspace/proactivity/v03-vpack12/clone
+PARAM P3-logdir-equals-positional exit=0 expect_exit=0 match=true ok=true
+PARAM_CMD P3-logdir-equals-positional /usr/bin/node /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/vpack9/gate-v03.cjs --require-git --log-dir=/home/hatch/workspace/proactivity/v03-vpack12/tmp/v03-param11-i5hcOy/p3logs /home/hatch/workspace/proactivity/v03-vpack12/clone/split-deep2-source/app/database/db.js /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/app/database/db.js cwd=/home/hatch/workspace/proactivity/v03-vpack12/clone
+PARAM P4-double-dash exit=0 expect_exit=0 match=true ok=true
+PARAM_CMD P4-double-dash /usr/bin/node /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/vpack9/gate-v03.cjs --require-git -- /home/hatch/workspace/proactivity/v03-vpack12/clone/split-deep2-source/app/database/db.js /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/app/database/db.js cwd=/home/hatch/workspace/proactivity/v03-vpack12/clone
+PARAM P5-unknown-flag exit=2 expect_exit=2 match=true ok=true
+PARAM_CMD P5-unknown-flag /usr/bin/node /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/vpack9/gate-v03.cjs --bogus /home/hatch/workspace/proactivity/v03-vpack12/clone/split-deep2-source/app/database/db.js /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/app/database/db.js cwd=/home/hatch/workspace/proactivity/v03-vpack12/clone
+PARAM P6-logdir-missing-value exit=2 expect_exit=2 match=true ok=true
+PARAM_CMD P6-logdir-missing-value /usr/bin/node /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/vpack9/gate-v03.cjs --log-dir cwd=/home/hatch/workspace/proactivity/v03-vpack12/clone
+PARAM P7-too-many-positional exit=2 expect_exit=2 match=true ok=true
+PARAM_CMD P7-too-many-positional /usr/bin/node /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/vpack9/gate-v03.cjs /home/hatch/workspace/proactivity/v03-vpack12/clone/split-deep2-source/app/database/db.js /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/app/database/db.js /home/hatch/workspace/proactivity/v03-vpack12/clone/split-deep2-source/app/database/db.js cwd=/home/hatch/workspace/proactivity/v03-vpack12/clone
+PARAM P8-logdir-empty exit=2 expect_exit=2 match=true ok=true
+PARAM_CMD P8-logdir-empty /usr/bin/node /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/vpack9/gate-v03.cjs --log-dir= /home/hatch/workspace/proactivity/v03-vpack12/clone/split-deep2-source/app/database/db.js /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/app/database/db.js cwd=/home/hatch/workspace/proactivity/v03-vpack12/clone
+PARAM P9-no-logdir-no-positional exit=0 expect_exit=0 match=true ok=true
+PARAM_CMD P9-no-logdir-no-positional /usr/bin/node /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/vpack9/gate-v03.cjs --require-git cwd=/home/hatch/workspace/proactivity/v03-vpack12/clone
+PARAM P10-logdir-separate-positional exit=0 expect_exit=0 match=true ok=true
+PARAM_CMD P10-logdir-separate-positional /usr/bin/node /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/vpack9/gate-v03.cjs --require-git --log-dir /home/hatch/workspace/proactivity/v03-vpack12/tmp/v03-param11-i5hcOy/p10logs /home/hatch/workspace/proactivity/v03-vpack12/clone/split-deep2-source/app/database/db.js /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/app/database/db.js cwd=/home/hatch/workspace/proactivity/v03-vpack12/clone
+PARAM P11-single-dash-unknown exit=2 expect_exit=2 match=true ok=true
+PARAM_CMD P11-single-dash-unknown /usr/bin/node /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/vpack9/gate-v03.cjs -x /home/hatch/workspace/proactivity/v03-vpack12/clone/split-deep2-source/app/database/db.js /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/app/database/db.js cwd=/home/hatch/workspace/proactivity/v03-vpack12/clone
+PARAM P12-foreign-cwd-default exit=0 expect_exit=0 match=true ok=true
+PARAM_CMD P12-foreign-cwd-default /usr/bin/node /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/vpack9/gate-v03.cjs --require-git cwd=/home/hatch/workspace/proactivity/v03-vpack12/tmp/v03-param11-i5hcOy
+PARAM P13-foreign-cwd-positional exit=0 expect_exit=0 match=true ok=true
+PARAM_CMD P13-foreign-cwd-positional /usr/bin/node /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/vpack9/gate-v03.cjs /home/hatch/workspace/proactivity/v03-vpack12/clone/split-deep2-source/app/database/db.js /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/app/database/db.js cwd=/home/hatch/workspace/proactivity/v03-vpack12/tmp/v03-param11-i5hcOy
+PARAM P14-logdir-separate-no-positional exit=0 expect_exit=0 match=true ok=true
+PARAM_CMD P14-logdir-separate-no-positional /usr/bin/node /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/vpack9/gate-v03.cjs --require-git --log-dir /home/hatch/workspace/proactivity/v03-vpack12/tmp/v03-param11-i5hcOy/p14logs cwd=/home/hatch/workspace/proactivity/v03-vpack12/clone
+PARAM P15-logdir-equals-no-positional exit=0 expect_exit=0 match=true ok=true
+PARAM_CMD P15-logdir-equals-no-positional /usr/bin/node /home/hatch/workspace/proactivity/v03-vpack12/clone/split-gpt-source/vpack9/gate-v03.cjs --require-git --log-dir=/home/hatch/workspace/proactivity/v03-vpack12/tmp/v03-param11-i5hcOy/p15logs cwd=/home/hatch/workspace/proactivity/v03-vpack12/clone
+param_matrix logdir{none,separate,equals} x positional{yes,no} all covered P1,P3,P9,P10,P14,P15
+param_tests=15/15 ok (P1-P15)
+RESULT PASS

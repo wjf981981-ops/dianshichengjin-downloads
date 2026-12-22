@@ -1,0 +1,46 @@
+clean_clone_raw started_at=2026-12-22T02:24:32Z node=v24.22.1 platform=Linux-x86_64 approved_by_owner=true
+$ git clone --filter=blob:none --sparse --no-checkout https://github.com/wjf981981-ops/dianshichengjin-downloads.git /home/hatch/workspace/proactivity/v03-vpack12/clone
+Cloning into '/home/hatch/workspace/proactivity/v03-vpack12/clone'...
+[exit=0]
+$ git -C /home/hatch/workspace/proactivity/v03-vpack12/clone sparse-checkout set split-deep2-source split-gpt-source
+[exit=0]
+$ git -C /home/hatch/workspace/proactivity/v03-vpack12/clone checkout ffdaa8e8d6fe14a033e90e32f9fa69ed76a71f6e
+Note: switching to 'ffdaa8e8d6fe14a033e90e32f9fa69ed76a71f6e'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at ffdaa8e Add vpack11 V03 P14/P15 param matrix, clean-clone raw, hash recalc
+[exit=0]
+$ git -C /home/hatch/workspace/proactivity/v03-vpack12/clone rev-parse HEAD
+ffdaa8e8d6fe14a033e90e32f9fa69ed76a71f6e
+[exit=0]
+$ git -C /home/hatch/workspace/proactivity/v03-vpack12/clone sparse-checkout list
+split-deep2-source
+split-gpt-source
+[exit=0]
+$ git -C clone status --porcelain --untracked-files=all  # before
+[exit=0 lines=0]
+$ node split-gpt-source/vpack9/gate-v03.cjs --require-git --log-dir /home/hatch/workspace/proactivity/v03-vpack12/staging/split-gpt-source/vpack12/logs  # cwd=/home/hatch/workspace/proactivity/v03-vpack12/clone
+[exit=0 stdout_bytes=11738 stderr_bytes=0]
+$ node split-gpt-source/vpack11/param-test.cjs  # cwd=/home/hatch/workspace/proactivity/v03-vpack12/clone
+[exit=0 stdout_bytes=6761 stderr_bytes=0]
+$ node split-gpt-source/vpack9/neg-extra.cjs  # cwd=/home/hatch/workspace/proactivity/v03-vpack12/clone
+[exit=0 stdout_bytes=3103 stderr_bytes=0]
+$ python3 /home/hatch/workspace/proactivity/v03-vpack12/staging/split-gpt-source/vpack12/verify-hashes.py /home/hatch/workspace/proactivity/v03-vpack12/clone  # cwd=/home/hatch/workspace/proactivity/v03-vpack12/clone
+[exit=0 stdout_bytes=7632 stderr_bytes=0]
+$ git -C clone status --porcelain --untracked-files=all  # after
+[exit=0 lines=0]
+clean_clone_raw finished_at=2026-12-22T02:26:36Z

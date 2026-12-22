@@ -1,0 +1,23 @@
+clean_clone=true sparse=true filter=blob:none no_checkout_then_checkout=true
+repo=wjf981981-ops/dianshichengjin-downloads
+fixed_sha=ffdaa8e8d6fe14a033e90e32f9fa69ed76a71f6e
+approved_by_owner=true
+copied_untracked_files_into_clone=0
+tracked_code_run=split-gpt-source/vpack9/gate-v03.cjs,split-gpt-source/vpack11/param-test.cjs,split-gpt-source/vpack9/neg-extra.cjs
+staging_code_run=vpack12/verify-hashes.py
+node=v24.22.1 platform=Linux-x86_64
+started_at=2026-12-22T02:24:48Z
+head=ffdaa8e8d6fe14a033e90e32f9fa69ed76a71f6e
+sparse_paths=split-deep2-source split-gpt-source 
+status_porcelain_untracked_all_lines_before=0
+mm_tmp=workspace-tmp
+command_gate=node split-gpt-source/vpack9/gate-v03.cjs --require-git --log-dir /home/hatch/workspace/proactivity/v03-vpack12/staging/split-gpt-source/vpack12/logs
+exit_gate=0
+command_param-test=node split-gpt-source/vpack11/param-test.cjs
+exit_param-test=0
+command_neg-extra=node split-gpt-source/vpack9/neg-extra.cjs
+exit_neg-extra=0
+command_hash-recalc=python3 /home/hatch/workspace/proactivity/v03-vpack12/staging/split-gpt-source/vpack12/verify-hashes.py /home/hatch/workspace/proactivity/v03-vpack12/clone
+exit_hash-recalc=0
+status_porcelain_untracked_all_lines_after=0
+finished_at=2026-12-22T02:26:36Z

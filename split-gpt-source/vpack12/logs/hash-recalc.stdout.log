@@ -1,0 +1,66 @@
+HASH OK vpack10/LOG-SHA256.csv bytes=1143 sha256=cb2aa30517bc7b178c2ed26124ea7b783f8a86b6a87791323ff3e4c3222110c2
+HASH OK vpack10/README.md bytes=219 sha256=24e1d576c4eff0f1e47f5b3152efc8b6882a150dd7d33dcd768f86cb9e6c4bf5
+HASH OK vpack10/REPORT-V03-CLEANCLOSE2.md bytes=2159 sha256=28b2153e47b2f2cd457c1ecd669398e64c409a62141c2515f470458e5a887381
+HASH OK vpack10/SUMMARY.json bytes=2233 sha256=c746307cfa43247bc72968a63287fe970d13c6758ba69e463b6fb5cd0d38fb97
+HASH OK vpack10/logs/cleanclone-meta.log bytes=880 sha256=7735f128b75568631a76d9af477881c24774526652a9cca90cd272755b9cdeb1
+HASH OK vpack10/logs/gate.log bytes=11738 sha256=010039c5349050828ccc26e133514bfcb14fd16f1ff93875dfe87e74415be09f
+HASH OK vpack10/logs/gate.stderr.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+HASH OK vpack10/logs/gate.stdout.log bytes=11738 sha256=010039c5349050828ccc26e133514bfcb14fd16f1ff93875dfe87e74415be09f
+HASH OK vpack10/logs/hash-recalc.stderr.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+HASH OK vpack10/logs/hash-recalc.stdout.log bytes=3320 sha256=5caeb3d39e7a16aaebc90df4a3e1ee72b27231d8f85ed191b69773848227bffb
+HASH OK vpack10/logs/neg-extra.stderr.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+HASH OK vpack10/logs/neg-extra.stdout.log bytes=3103 sha256=a7464bbfb29928500bc7f4691924160188c0d580ba44f0c8260124fd183dabbc
+HASH OK vpack10/logs/param-test.stderr.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+HASH OK vpack10/logs/param-test.stdout.log bytes=1030 sha256=416b34116d7b287bcb9a2dcb04d34be005fd5c4def514154b7b14e04dfeaf6be
+HASH OK vpack10/logs/probe-run1.log bytes=4153 sha256=c31d36b6e7b70ab03832d3e256b812785814ac0720d4ce63ce8050358c7984a9
+HASH OK vpack10/logs/probe-run2.log bytes=4153 sha256=5652fdae7e825988f30f35fe49ada65e126f22e8ee0fd43fa45e79185b2eda4e
+HASH OK vpack10/verify-hashes.py bytes=1200 sha256=2668f2ea9d4aa55b8c5936103720032c2040003a0ffc60e1a06937f1d9fbf3f7
+manifest=split-gpt-source/vpack10/HASHES.csv ok=17/17 mismatch=0
+HASH OK vpack10/logs/cleanclone-meta.log bytes=880 sha256=7735f128b75568631a76d9af477881c24774526652a9cca90cd272755b9cdeb1
+HASH OK vpack10/logs/gate.log bytes=11738 sha256=010039c5349050828ccc26e133514bfcb14fd16f1ff93875dfe87e74415be09f
+HASH OK vpack10/logs/gate.stderr.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+HASH OK vpack10/logs/gate.stdout.log bytes=11738 sha256=010039c5349050828ccc26e133514bfcb14fd16f1ff93875dfe87e74415be09f
+HASH OK vpack10/logs/hash-recalc.stderr.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+HASH OK vpack10/logs/hash-recalc.stdout.log bytes=3320 sha256=5caeb3d39e7a16aaebc90df4a3e1ee72b27231d8f85ed191b69773848227bffb
+HASH OK vpack10/logs/neg-extra.stderr.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+HASH OK vpack10/logs/neg-extra.stdout.log bytes=3103 sha256=a7464bbfb29928500bc7f4691924160188c0d580ba44f0c8260124fd183dabbc
+HASH OK vpack10/logs/param-test.stderr.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+HASH OK vpack10/logs/param-test.stdout.log bytes=1030 sha256=416b34116d7b287bcb9a2dcb04d34be005fd5c4def514154b7b14e04dfeaf6be
+HASH OK vpack10/logs/probe-run1.log bytes=4153 sha256=c31d36b6e7b70ab03832d3e256b812785814ac0720d4ce63ce8050358c7984a9
+HASH OK vpack10/logs/probe-run2.log bytes=4153 sha256=5652fdae7e825988f30f35fe49ada65e126f22e8ee0fd43fa45e79185b2eda4e
+manifest=split-gpt-source/vpack10/LOG-SHA256.csv ok=12/12 mismatch=0
+HASH OK vpack11/LOG-SHA256.csv bytes=1239 sha256=cee8f98398211cd86d8420deb97e2001dacf44f0b2271965f389d98f93619669
+HASH OK vpack11/README.md bytes=345 sha256=83434547c4f2a6dfc00d4644219b1e7a13f73b088ae884ac69086480f7d98e0a
+HASH OK vpack11/REPORT-V03-CLEANCLOSE3.md bytes=1790 sha256=ca131b3a868ae37d640f4ca01b01a8a00652725bd1e60a1395cd0f128678c49a
+HASH OK vpack11/SUMMARY.json bytes=2623 sha256=ae69b4d6300e8c38504cfc7bdc9f0149994a1c7483f192c668313bc132797b68
+HASH OK vpack11/logs/cleanclone-meta.log bytes=1339 sha256=aed9f78564016f24ee2fc5bf1852ee62987024f9b1f3f601ce78185c127b8f53
+HASH OK vpack11/logs/cleanclone-raw.log bytes=2661 sha256=1fcf549274a0819e8e2ec05be7e349039a7674eb149df6ebac62eb9e34b22249
+HASH OK vpack11/logs/gate.log bytes=11738 sha256=2d52cfbd1484a1d40debb19260413f0a1c631cd6bd7ea3485b8a24f5aee200f0
+HASH OK vpack11/logs/gate.stderr.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+HASH OK vpack11/logs/gate.stdout.log bytes=11738 sha256=2d52cfbd1484a1d40debb19260413f0a1c631cd6bd7ea3485b8a24f5aee200f0
+HASH OK vpack11/logs/hash-recalc.stderr.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+HASH OK vpack11/logs/hash-recalc.stdout.log bytes=7200 sha256=2f7e00da8ec5373ed5e2cfd72814cdf4215c5c6d57f985b349f8084a93d8811c
+HASH OK vpack11/logs/neg-extra.stderr.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+HASH OK vpack11/logs/neg-extra.stdout.log bytes=3103 sha256=a7464bbfb29928500bc7f4691924160188c0d580ba44f0c8260124fd183dabbc
+HASH OK vpack11/logs/param-test.stderr.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+HASH OK vpack11/logs/param-test.stdout.log bytes=6761 sha256=97d0ed15783e55e3cb0e1dccc9f47fd07e1e53f984e51248ebb914e9d9142d56
+HASH OK vpack11/logs/probe-run1.log bytes=4153 sha256=8bd6953273492b2ecc879ca8603248b6726b9fd691a85e43f0ac0ec35c4c7268
+HASH OK vpack11/logs/probe-run2.log bytes=4153 sha256=74530d8852385357a754cee0f5fc6ebfa7839bacfe69fa580cfcdef8630b71d4
+HASH OK vpack11/param-test.cjs bytes=3794 sha256=0a13599cbce4010a505c463e2c7fd614db3b73b2d533e808b277f346c056cd3b
+HASH OK vpack11/verify-hashes.py bytes=1708 sha256=410bb1246d688aadb73ade4446a3299e0fa2f0f7dd70852cda1ea493746e68da
+manifest=split-gpt-source/vpack11/HASHES.csv ok=19/19 mismatch=0
+HASH OK vpack11/logs/cleanclone-meta.log bytes=1339 sha256=aed9f78564016f24ee2fc5bf1852ee62987024f9b1f3f601ce78185c127b8f53
+HASH OK vpack11/logs/cleanclone-raw.log bytes=2661 sha256=1fcf549274a0819e8e2ec05be7e349039a7674eb149df6ebac62eb9e34b22249
+HASH OK vpack11/logs/gate.log bytes=11738 sha256=2d52cfbd1484a1d40debb19260413f0a1c631cd6bd7ea3485b8a24f5aee200f0
+HASH OK vpack11/logs/gate.stderr.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+HASH OK vpack11/logs/gate.stdout.log bytes=11738 sha256=2d52cfbd1484a1d40debb19260413f0a1c631cd6bd7ea3485b8a24f5aee200f0
+HASH OK vpack11/logs/hash-recalc.stderr.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+HASH OK vpack11/logs/hash-recalc.stdout.log bytes=7200 sha256=2f7e00da8ec5373ed5e2cfd72814cdf4215c5c6d57f985b349f8084a93d8811c
+HASH OK vpack11/logs/neg-extra.stderr.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+HASH OK vpack11/logs/neg-extra.stdout.log bytes=3103 sha256=a7464bbfb29928500bc7f4691924160188c0d580ba44f0c8260124fd183dabbc
+HASH OK vpack11/logs/param-test.stderr.log bytes=0 sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+HASH OK vpack11/logs/param-test.stdout.log bytes=6761 sha256=97d0ed15783e55e3cb0e1dccc9f47fd07e1e53f984e51248ebb914e9d9142d56
+HASH OK vpack11/logs/probe-run1.log bytes=4153 sha256=8bd6953273492b2ecc879ca8603248b6726b9fd691a85e43f0ac0ec35c4c7268
+HASH OK vpack11/logs/probe-run2.log bytes=4153 sha256=74530d8852385357a754cee0f5fc6ebfa7839bacfe69fa580cfcdef8630b71d4
+manifest=split-gpt-source/vpack11/LOG-SHA256.csv ok=13/13 mismatch=0
+RESULT PASS
