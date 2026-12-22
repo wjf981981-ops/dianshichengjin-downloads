@@ -1,0 +1,18 @@
+{
+  "version": "1.0.91",
+  "minBase": "1.0.74",
+  "files": [
+    {
+      "name": "index.html",
+      "gz": "index-1.0.91.html.gz",
+      "sha256": "c29354804afd6b48982a96a3a73f713903c6c1edcd50b80fefbc1baabb6b93fd",
+      "size": 5671310
+    },
+    {
+      "name": "waiter.html",
+      "gz": "waiter-1.0.91.html.gz",
+      "sha256": "696636853012bc53369d9cec3dfe52b29ac15b3aade3c60a0773bd8c4fba4157",
+      "size": 53909
+    }
+  ]
+}
