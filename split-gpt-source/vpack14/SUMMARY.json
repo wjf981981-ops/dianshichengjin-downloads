@@ -1,0 +1,8 @@
+{
+  "pack": "vpack14",
+  "fixed_clone_sha": "82de193a5ecc9601d57b0603545d6ba76d2a7676",
+  "p14p15_six_logs": "6/6",
+  "param_tests": "15/15",
+  "gate": "tracked vpack9/gate-v03.cjs",
+  "verdict": "NO-GO maintained, pending GPT review, V04 paused"
+}

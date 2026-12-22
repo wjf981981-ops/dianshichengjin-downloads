@@ -1,0 +1,27 @@
+p14p15_verify node=v24.22.1 platform=linux-x64
+gate_path=/home/hatch/workspace/proactivity/v03-vpack14/clone/split-gpt-source/vpack9/gate-v03.cjs
+gate_repo_rel=split-gpt-source/vpack9/gate-v03.cjs
+out_root=/home/hatch/workspace/proactivity/v03-vpack14/staging/split-gpt-source/vpack14/logs
+CASE_CMD P14 /usr/bin/node /home/hatch/workspace/proactivity/v03-vpack14/clone/split-gpt-source/vpack9/gate-v03.cjs --require-git --log-dir /home/hatch/workspace/proactivity/v03-vpack14/staging/split-gpt-source/vpack14/logs/p14logs cwd=/home/hatch/workspace/proactivity/v03-vpack14/clone
+CASE P14 exit=0 stdout_bytes=11735 stdout_sha256=3a32b57c9460a68b2ff8b26688a79e9e88115acd54ed68fa4025e5c34c09bd29 stderr_bytes=0
+CASE P14 logdir_files=["gate.log","probe-run1.log","probe-run2.log"]
+LOGFILE case=P14 path=logs/p14logs/gate.log bytes=11735 sha256=3a32b57c9460a68b2ff8b26688a79e9e88115acd54ed68fa4025e5c34c09bd29 nonempty=true
+LOGCHECK case=P14 file=gate.log git_live_ok=8 negative_rejected=8 double_identical=true stdout_sha_present=true result_pass=true
+LOGFILE case=P14 path=logs/p14logs/probe-run1.log bytes=4152 sha256=52e7cfad2e82245ae2fe922d9113f9a6097975ef16b12cc6217e79466fb3ad62 nonempty=true
+LOGCHECK case=P14 file=probe-run1.log stdout_section_bytes=3638 stdout_section_sha256=6f3e75ef6dc20cd9f3c2a6a4a2ef3fab9f1f3f2c980387a2249e84c75241601c matches_metadata=true
+LOGFILE case=P14 path=logs/p14logs/probe-run2.log bytes=4152 sha256=0d3a31c2c5b4927f61f471c737cd9ef3a9981601558ca3448c88487355a80856 nonempty=true
+LOGCHECK case=P14 file=probe-run2.log stdout_section_bytes=3638 stdout_section_sha256=6f3e75ef6dc20cd9f3c2a6a4a2ef3fab9f1f3f2c980387a2249e84c75241601c matches_metadata=true
+CASE_CMD P15 /usr/bin/node /home/hatch/workspace/proactivity/v03-vpack14/clone/split-gpt-source/vpack9/gate-v03.cjs --require-git --log-dir=/home/hatch/workspace/proactivity/v03-vpack14/staging/split-gpt-source/vpack14/logs/p15logs cwd=/home/hatch/workspace/proactivity/v03-vpack14/clone
+CASE P15 exit=0 stdout_bytes=11735 stdout_sha256=53d391e3c955390464468ca94964196ce47ff5427c72cf49b1fcbe21e5b3b1a0 stderr_bytes=0
+CASE P15 logdir_files=["gate.log","probe-run1.log","probe-run2.log"]
+LOGFILE case=P15 path=logs/p15logs/gate.log bytes=11735 sha256=53d391e3c955390464468ca94964196ce47ff5427c72cf49b1fcbe21e5b3b1a0 nonempty=true
+LOGCHECK case=P15 file=gate.log git_live_ok=8 negative_rejected=8 double_identical=true stdout_sha_present=true result_pass=true
+LOGFILE case=P15 path=logs/p15logs/probe-run1.log bytes=4152 sha256=99593eebab8f79b250b0002f1fd90cd45ce28062bbd6d37f38a3288c8c7142df nonempty=true
+LOGCHECK case=P15 file=probe-run1.log stdout_section_bytes=3638 stdout_section_sha256=6f3e75ef6dc20cd9f3c2a6a4a2ef3fab9f1f3f2c980387a2249e84c75241601c matches_metadata=true
+LOGFILE case=P15 path=logs/p15logs/probe-run2.log bytes=4152 sha256=4d6c8d14d83322b718985f2a0f5692103f5ec49ae171838aab067292175de08b nonempty=true
+LOGCHECK case=P15 file=probe-run2.log stdout_section_bytes=3638 stdout_section_sha256=6f3e75ef6dc20cd9f3c2a6a4a2ef3fab9f1f3f2c980387a2249e84c75241601c matches_metadata=true
+CROSSCHECK file=probe-run1.log p14_stdout_equals_p15_stdout=true
+CROSSCHECK file=probe-run2.log p14_stdout_equals_p15_stdout=true
+manifest_files=6/6
+MANIFEST_JSON [{"case":"P14","path":"logs/p14logs/gate.log","bytes":11735,"sha256":"3a32b57c9460a68b2ff8b26688a79e9e88115acd54ed68fa4025e5c34c09bd29","nonempty":true},{"case":"P14","path":"logs/p14logs/probe-run1.log","bytes":4152,"sha256":"52e7cfad2e82245ae2fe922d9113f9a6097975ef16b12cc6217e79466fb3ad62","nonempty":true},{"case":"P14","path":"logs/p14logs/probe-run2.log","bytes":4152,"sha256":"0d3a31c2c5b4927f61f471c737cd9ef3a9981601558ca3448c88487355a80856","nonempty":true},{"case":"P15","path":"logs/p15logs/gate.log","bytes":11735,"sha256":"53d391e3c955390464468ca94964196ce47ff5427c72cf49b1fcbe21e5b3b1a0","nonempty":true},{"case":"P15","path":"logs/p15logs/probe-run1.log","bytes":4152,"sha256":"99593eebab8f79b250b0002f1fd90cd45ce28062bbd6d37f38a3288c8c7142df","nonempty":true},{"case":"P15","path":"logs/p15logs/probe-run2.log","bytes":4152,"sha256":"4d6c8d14d83322b718985f2a0f5692103f5ec49ae171838aab067292175de08b","nonempty":true}]
+RESULT PASS p14p15_six_logs=6/6

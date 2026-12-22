@@ -1,0 +1,63 @@
+# vpack9 probe run 1 metadata
+label=probe-run1
+command=node split-gpt-source/vpack9/probe-mm-truecall.cjs split-deep2-source/app/database/db.js split-gpt-source/app/database/db.js
+cwd=<repo-root>
+node=v24.22.1
+platform=linux-x64
+started_at=2026-12-22T03:34:59.163Z
+duration_ms=264
+exit_code=0
+stdout_bytes=3638
+stdout_sha256=6f3e75ef6dc20cd9f3c2a6a4a2ef3fab9f1f3f2c980387a2249e84c75241601c
+stderr_bytes=0
+stderr_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+--- stdout ---
+orig_commit=add700938906546ca8fbc7160e828f94165c739d split_commit=e46578316a2ebb0284f266695431d40e961e3352
+BIND orig db.js bytes=5923 sha256=151f28b3d0b60cb86c0d1fef3da6d9c0f162f871f5f543182555226017ca88f9 git_blob=b78501060f7b1bae1a747bc8fdbbaf3d95503ef1 OK
+BIND orig repositories/multi-machine.js bytes=53654 sha256=20d41ebc9e90417851c745e495cc80eff57fc0ef66c61bf74ea22fd72fc1279a git_blob=17a5226ac1efc11ab8b9c836d1b25f9bf1b9ef26 OK
+BIND split db.js bytes=5923 sha256=151f28b3d0b60cb86c0d1fef3da6d9c0f162f871f5f543182555226017ca88f9 git_blob=b78501060f7b1bae1a747bc8fdbbaf3d95503ef1 OK
+BIND split repositories/mm-cross-inventory.js bytes=10588 sha256=5a8421960ef428e16e478bc027369144ee734f3994a5ac552e236fe25d865d6b git_blob=2474c052ce573eadd7c5c78826a8f57066b682e3 OK
+BIND split repositories/mm-cross-member.js bytes=11406 sha256=61d114134a1f49943405fff6f3d6c72ee37ef2a1927121eb1183d17fb6a0961f git_blob=04434e2697edc67a3dd07410e8e6ad0f768bc46f OK
+BIND split repositories/mm-sync-apply.js bytes=15315 sha256=fe5b52839a939155dd933dd4de53501730f574d1f5df382f1cfdd36e636b6e62 git_blob=d16d7d365fe920fa41b5de76ee05e1ba5aa3737a OK
+BIND split repositories/mm-sync-core.js bytes=17829 sha256=77254cac9dfec876c6b7e987b2b706db4642ddba4ec79ea381d300654c4aeb1e git_blob=29089caf587403c84c0167a97ecc9eb992599f31 OK
+BIND split repositories/multi-machine.js bytes=544 sha256=2089610daa1a5d7712950b91e735af14d17d12cfd3d90b1263565468885c4a3e git_blob=6c003032200ec65b9b23a3900bb5b30a8f795440 OK
+calls_orig={"mmEnsureConfig":1,"mmSetPairing":2,"mmPair":3,"mmAuth":3,"mmDeviceValid":2,"mmHashes":2,"mmGetFields":1,"mmApply":5,"mmCrossMemberQuery":2,"mmCrossMemberRedeem":4,"mmCrossInventorySummary":1,"mmCrossInventoryTransfer":6,"mmRotateToken":1,"mmRevoke":1}
+calls_split={"mmEnsureConfig":1,"mmSetPairing":2,"mmPair":3,"mmAuth":3,"mmDeviceValid":2,"mmHashes":2,"mmGetFields":1,"mmApply":5,"mmCrossMemberQuery":2,"mmCrossMemberRedeem":4,"mmCrossInventorySummary":1,"mmCrossInventoryTransfer":6,"mmRotateToken":1,"mmRevoke":1}
+true_call_methods=14 all_called_both=true
+steps=34 orig=split-deep2-source/app/database/db.js@add700938906546ca8fbc7160e828f94165c739d split=split-gpt-source/app/database/db.js@e46578316a2ebb0284f266695431d40e961e3352
+PASS seed out=same state=same
+PASS ensureConfig out=same state=same
+PASS setPairing-on out=same state=same
+PASS pair-wrong-code out=same state=same
+PASS pair-ok out=same state=same
+PASS auth-ok out=same state=same
+PASS auth-bad out=same state=same
+PASS deviceValid out=same state=same
+PASS hashes out=same state=same
+PASS getFields out=same state=same
+PASS apply-ok out=same state=same
+PASS apply-conflict-stale-base out=same state=same
+PASS apply-host-only-reject out=same state=same
+PASS apply-boss-only-staff-reject out=same state=same
+PASS apply-not-allowlisted out=same state=same
+PASS cross-query-phone out=same state=same
+PASS cross-query-none out=same state=same
+PASS redeem-negative out=same state=same
+PASS redeem-ok out=same state=same
+PASS redeem-idempotent out=same state=same
+PASS redeem-insufficient out=same state=same
+PASS inv-summary out=same state=same
+PASS transfer-ok out=same state=same
+PASS transfer-idempotent out=same state=same
+PASS transfer-insufficient out=same state=same
+PASS transfer-bad-qty out=same state=same
+PASS transfer-bad-key out=same state=same
+PASS transfer-no-id out=same state=same
+PASS rotate-token out=same state=same
+PASS auth-old-token-after-rotate out=same state=same
+PASS revoke out=same state=same
+PASS deviceValid-after-revoke out=same state=same
+PASS setPairing-off out=same state=same
+PASS pair-when-disabled out=same state=same
+RESULT PASS steps=34/34
+--- stderr ---

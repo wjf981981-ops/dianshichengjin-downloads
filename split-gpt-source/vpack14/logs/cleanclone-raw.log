@@ -1,0 +1,41 @@
+clean_clone_raw started_at=2026-12-22T03:27:33Z node=v24.22.1 platform=Linux-x86_64 approved_by_owner=true fixed_sha=82de193a5ecc9601d57b0603545d6ba76d2a7676
+$ git clone --filter=blob:none --sparse --no-checkout https://github.com/wjf981981-ops/dianshichengjin-downloads.git /home/hatch/workspace/proactivity/v03-vpack14/clone
+Cloning into '/home/hatch/workspace/proactivity/v03-vpack14/clone'...
+[exit=0]
+$ git -C /home/hatch/workspace/proactivity/v03-vpack14/clone sparse-checkout set split-deep2-source split-gpt-source
+[exit=0]
+$ git -C /home/hatch/workspace/proactivity/v03-vpack14/clone checkout 82de193a5ecc9601d57b0603545d6ba76d2a7676
+Note: switching to '82de193a5ecc9601d57b0603545d6ba76d2a7676'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 82de193 vpack13: V04 double-run coverage 834-mapping evidence
+[exit=0]
+$ git -C /home/hatch/workspace/proactivity/v03-vpack14/clone rev-parse HEAD
+82de193a5ecc9601d57b0603545d6ba76d2a7676
+[exit=0]
+$ git -C /home/hatch/workspace/proactivity/v03-vpack14/clone status --porcelain --untracked-files=all (before)
+[exit=0 lines_above]
+$ node split-gpt-source/vpack14/p14p15-log-verify.cjs <staging>/logs (script copied into clone as untracked vpack14/, gate=tracked vpack9/gate-v03.cjs, approved_by_owner=true)
+[exit=0 RESULT PASS p14p15_six_logs=6/6, see logs/p14p15-verify.stdout.log]
+$ node split-gpt-source/vpack11/param-test.cjs (tracked)
+[exit=0 param_tests=15/15, see logs/param-test.stdout.log]
+$ git -C clone rev-parse HEAD
+82de193a5ecc9601d57b0603545d6ba76d2a7676
+[exit=0]
+$ git -C clone status --porcelain --untracked-files=all (after; only untracked is copied vpack14 verify script)
+?? split-gpt-source/vpack14/p14p15-log-verify.cjs
+[exit=0 lines_above]
