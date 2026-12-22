@@ -1,0 +1,42 @@
+name: v05-v10-integrated-independent-rerun
+on:
+  push:
+    branches: [audit/v05-v10-integrated-rerun]
+  workflow_dispatch:
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: rerun all
+        run: |
+          mkdir -p rerun-out
+          failed=0
+          run(){ name=$1; shift; echo "=== $name ==="; "$@" > "rerun-out/$name.log" 2>&1; status=$?; echo "$name exit=$status" | tee -a rerun-out/summary.txt; if [ "$status" -ne 0 ]; then failed=1; fi; tail -5 "rerun-out/$name.log"; }
+          B=split-gpt-source
+          run v05-gate python3 $B/v05-closure-evidence/gate-v05.py --clone .
+          run v05-template python3 $B/v05-closure-evidence/template-neg-test.py
+          run v05-neg python3 $B/v05-closure-evidence/neg-test.py --clone .
+          run v06-gate python3 $B/v06-closure-evidence/gate-v06.py --clone .
+          run v06-neg python3 $B/v06-closure-evidence/neg-test.py --clone .
+          run v07 python3 $B/v07-closure-evidence/rerun_v07.py --out rerun-out/v07
+          run v08 python3 $B/v08-closure-evidence/rerun_v08.py
+          run v09 python3 $B/v09-closure-evidence/rerun_v09.py
+          run v10 python3 $B/v10-closure-evidence/rerun_v10.py
+          run rebuild python3 $B/rebuild-deps-evidence/rerun_rebuild_deps.py --sha 257ae6555e84b832000983222a80f3371ce89917
+          run integrated node $B/split-integrated-evidence/verify.cjs
+          cat rerun-out/summary.txt
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v05-v10-integrated-rerun
+          path: rerun-out
