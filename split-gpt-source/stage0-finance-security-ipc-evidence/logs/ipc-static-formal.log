@@ -1,0 +1,338 @@
+main.js ~/workspace/.dscj-build/app/main.js bytes 281235 lines 4964 sha256 5c6fa559791ac5b597759d02684411acd480605184d9010547e7d62802c6855b
+preload.js ~/workspace/.dscj-build/app/preload.js bytes 13848 lines 233 sha256 1d3539b4afa39cb4c833f6816caa1c9e5fa36485c7a4460658a1b749fcfddfed
+
+== main registrations (ipcMain.handle/on + _handle/_on) ==
+total calls 90 unique channels 90
+Counter({'ipcMain.handle': 72, 'ipcMain.on': 14, '_handle': 3, '_on': 1})
+duplicate channels []
+dscj-autostart-get	ipcMain.handle	main.js:469
+dscj-autostart-set	ipcMain.handle	main.js:471
+dscj-capture	ipcMain.handle	main.js:2585
+dscj-capture-all	ipcMain.handle	main.js:2673
+dscj-control-send	ipcMain.handle	main.js:2777
+dscj-control-start	ipcMain.handle	main.js:2766
+dscj-control-stop	ipcMain.handle	main.js:2801
+dscj-data-path	ipcMain.handle	main.js:1810
+dscj-data-path-choose	ipcMain.handle	main.js:1811
+dscj-db-archive	ipcMain.handle	main.js:2299
+dscj-db-backup	ipcMain.handle	main.js:2234
+dscj-db-big-del-member	ipcMain.on	main.js:2265
+dscj-db-big-page	ipcMain.handle	main.js:2271
+dscj-db-big-search	ipcMain.on	main.js:2257
+dscj-db-big-stats	ipcMain.handle	main.js:2294
+dscj-db-cleanup-images	ipcMain.handle	main.js:2320
+dscj-db-image-data	ipcMain.on	main.js:2243
+dscj-db-info	ipcMain.handle	main.js:2212
+dscj-db-load	ipcMain.on	main.js:2089
+dscj-db-open-folder	ipcMain.handle	main.js:2249
+dscj-db-restore	ipcMain.handle	main.js:2238
+dscj-db-retention	ipcMain.handle	main.js:2314
+dscj-db-save	ipcMain.on	main.js:2105
+dscj-db-save-fields	ipcMain.on	main.js:2133
+dscj-db-save-rows	ipcMain.on	main.js:2169
+dscj-db-shard-backup	ipcMain.handle	main.js:2304
+dscj-db-shard-restore	ipcMain.handle	main.js:2309
+dscj-device-command	ipcMain.handle	main.js:3364
+dscj-device-connect	ipcMain.handle	main.js:3324
+dscj-device-disconnect	ipcMain.handle	main.js:3360
+dscj-driver-run	ipcMain.handle	main.js:2811
+dscj-drivers-install	ipcMain.handle	main.js:2864
+dscj-kds-lan-ack-events	ipcMain.handle	main.js:4897
+dscj-kds-lan-approve-device	ipcMain.handle	main.js:4915
+dscj-kds-lan-list-devices	ipcMain.handle	main.js:4941
+dscj-kds-lan-poll-events	ipcMain.handle	main.js:4880
+dscj-kds-lan-reject-device	ipcMain.handle	main.js:4928
+dscj-kds-lan-release-events	ipcMain.handle	main.js:4905
+dscj-kds-lan-set-state	ipcMain.handle	main.js:4745
+dscj-llm-chat	ipcMain.handle	main.js:3387
+dscj-machine-fingerprint	ipcMain.handle	main.js:2480
+dscj-mm-config-get	ipcMain.handle	main.js:4671
+dscj-mm-config-set	ipcMain.handle	main.js:4689
+dscj-mm-discover	ipcMain.handle	main.js:4712
+dscj-mm-fields	ipcMain.handle	main.js:4736
+dscj-mm-hashes	ipcMain.handle	main.js:4731
+dscj-mm-notify	ipcMain.handle	main.js:4666
+dscj-mm-revoke	ipcMain.handle	main.js:4719
+dscj-pay-config-status	ipcMain.handle	main.js:2377
+dscj-pay-request	ipcMain.handle	main.js:3379
+dscj-pay-sign	ipcMain.handle	main.js:2356
+dscj-pay-verify	ipcMain.handle	main.js:2365
+dscj-pbkdf2	_on	main.js:268
+dscj-print-agent-token	ipcMain.handle	main.js:3309
+dscj-print-agent-token-rotate	ipcMain.handle	main.js:3310
+dscj-print-drawer	ipcMain.handle	main.js:3108
+dscj-print-driver	ipcMain.handle	main.js:3102
+dscj-print-list	ipcMain.handle	main.js:3103
+dscj-print-raw	ipcMain.handle	main.js:3101
+dscj-print-test	ipcMain.handle	main.js:3115
+dscj-printer-status	ipcMain.handle	main.js:3373
+dscj-quit-confirmed	ipcMain.on	main.js:1756
+dscj-quit-force	ipcMain.on	main.js:1759
+dscj-remember-clear	ipcMain.handle	main.js:509
+dscj-remember-get	ipcMain.handle	main.js:498
+dscj-remember-set	ipcMain.handle	main.js:487
+dscj-self-check	ipcMain.handle	main.js:1864
+dscj-serial-list	ipcMain.handle	main.js:3323
+dscj-session-lock	_handle	main.js:260
+dscj-session-login	_handle	main.js:254
+dscj-session-set	_handle	main.js:214
+dscj-share-source	ipcMain.handle	main.js:2690
+dscj-shot-delete	ipcMain.handle	main.js:2651
+dscj-shot-list	ipcMain.handle	main.js:2630
+dscj-shot-open-folder	ipcMain.handle	main.js:2661
+dscj-shot-save	ipcMain.handle	main.js:2608
+dscj-soft-install	ipcMain.handle	main.js:2526
+dscj-sysinfo	ipcMain.handle	main.js:2412
+dscj-tool	ipcMain.handle	main.js:2397
+dscj-tool-open	ipcMain.handle	main.js:2400
+dscj-tool-status	ipcMain.handle	main.js:2398
+dscj-update-apply	ipcMain.handle	main.js:1805
+dscj-update-auto-get	ipcMain.handle	main.js:1806
+dscj-update-auto-set	ipcMain.handle	main.js:1807
+dscj-update-check	ipcMain.handle	main.js:1804
+dscj-upgrade-bridge	ipcMain.on	main.js:1772
+dscj-window-fullscreen	ipcMain.on	main.js:1766
+dscj-window-minimize	ipcMain.on	main.js:1700
+dscj-window-quit	ipcMain.on	main.js:1753
+dscj-window-toggle-fullscreen	ipcMain.on	main.js:1762
+
+IPC_ADMIN_ONLY count 40
+dscj-autostart-set,dscj-capture,dscj-capture-all,dscj-control-send,dscj-control-start,dscj-control-stop,dscj-data-path,dscj-data-path-choose,dscj-db-archive,dscj-db-backup,dscj-db-big-del-member,dscj-db-cleanup-images,dscj-db-open-folder,dscj-db-restore,dscj-db-retention,dscj-db-shard-backup,dscj-db-shard-restore,dscj-driver-run,dscj-drivers-install,dscj-kds-lan-approve-device,dscj-kds-lan-list-devices,dscj-kds-lan-reject-device,dscj-mm-config-set,dscj-mm-discover,dscj-mm-revoke,dscj-print-agent-token,dscj-print-agent-token-rotate,dscj-self-check,dscj-share-source,dscj-shot-delete,dscj-shot-list,dscj-shot-open-folder,dscj-shot-save,dscj-soft-install,dscj-sysinfo,dscj-tool,dscj-tool-open,dscj-tool-status,dscj-update-apply,dscj-update-auto-set
+admin-only not registered: []
+
+== preload ipcRenderer refs ==
+total calls 106 unique channels 95
+Counter({'invoke': 80, 'send': 11, 'sendSync': 8, 'on': 7})
+dscj-autostart-get	invoke	preload.js:226
+dscj-autostart-set	invoke	preload.js:227
+dscj-capture	invoke	preload.js:79
+dscj-capture-all	invoke	preload.js:187
+dscj-control-send	invoke	preload.js:190
+dscj-control-start	invoke	preload.js:189
+dscj-control-stop	invoke	preload.js:191
+dscj-data-path	invoke	preload.js:65
+dscj-data-path-choose	invoke	preload.js:66
+dscj-db-archive	invoke	preload.js:153
+dscj-db-backup	invoke	preload.js:142
+dscj-db-big-del-member	sendSync	preload.js:152
+dscj-db-big-page	invoke	preload.js:150
+dscj-db-big-search	sendSync	preload.js:149
+dscj-db-big-stats	invoke	preload.js:151
+dscj-db-cleanup-images	invoke	preload.js:156
+dscj-db-image-data	sendSync	preload.js:146
+dscj-db-info	invoke	preload.js:141
+dscj-db-load	sendSync	preload.js:119
+dscj-db-open-folder	invoke	preload.js:147
+dscj-db-restore	invoke	preload.js:145
+dscj-db-retention	invoke	preload.js:148
+dscj-db-save	sendSync	preload.js:122
+dscj-db-save-fields	sendSync	preload.js:129
+dscj-db-save-rows	sendSync	preload.js:137
+dscj-db-shard-backup	invoke	preload.js:154
+dscj-db-shard-restore	invoke	preload.js:155
+dscj-device-command	invoke	preload.js:163
+dscj-device-connect	invoke	preload.js:161
+dscj-device-data	on	preload.js:164
+dscj-device-disconnect	invoke	preload.js:162
+dscj-dianbao-order	on	preload.js:75
+dscj-driver-run	invoke	preload.js:78
+dscj-drivers-install	invoke	preload.js:77
+dscj-kds-lan-ack-events	invoke	preload.js:200
+dscj-kds-lan-approve-device	invoke	preload.js:204
+dscj-kds-lan-list-devices	invoke	preload.js:206
+dscj-kds-lan-poll-events	invoke	preload.js:198
+dscj-kds-lan-reject-device	invoke	preload.js:205
+dscj-kds-lan-release-events	invoke	preload.js:202
+dscj-kds-lan-set-state	invoke	preload.js:197
+dscj-llm-chat	invoke	preload.js:174
+dscj-machine-fingerprint	invoke	preload.js:183
+dscj-mm-changed	on	preload.js:231
+dscj-mm-config-get	invoke	preload.js:211
+dscj-mm-config-set	invoke	preload.js:212
+dscj-mm-discover	invoke	preload.js:213
+dscj-mm-fields	invoke	preload.js:216
+dscj-mm-hashes	invoke	preload.js:215
+dscj-mm-notify	invoke	preload.js:230
+dscj-mm-revoke	invoke	preload.js:214
+dscj-pay-config-status	invoke	preload.js:39
+dscj-pay-request	invoke	preload.js:172
+dscj-pay-sign	invoke	preload.js:35
+dscj-pay-verify	invoke	preload.js:37
+dscj-pbkdf2	sendSync	preload.js:44
+dscj-print-agent-token	invoke	preload.js:103
+dscj-print-agent-token	invoke	preload.js:112
+dscj-print-drawer	invoke	preload.js:101
+dscj-print-drawer	invoke	preload.js:110
+dscj-print-driver	invoke	preload.js:99
+dscj-print-driver	invoke	preload.js:108
+dscj-print-list	invoke	preload.js:100
+dscj-print-list	invoke	preload.js:109
+dscj-print-raw	invoke	preload.js:98
+dscj-print-raw	invoke	preload.js:107
+dscj-print-test	invoke	preload.js:102
+dscj-print-test	invoke	preload.js:111
+dscj-printer-status	invoke	preload.js:165
+dscj-quit-confirmed	send	preload.js:53
+dscj-quit-confirmed	send	preload.js:96
+dscj-quit-force	send	preload.js:54
+dscj-quit-request	on	preload.js:55
+dscj-quit-request	on	preload.js:97
+dscj-remember-clear	invoke	preload.js:223
+dscj-remember-get	invoke	preload.js:222
+dscj-remember-set	invoke	preload.js:221
+dscj-remote-emergency	on	preload.js:192
+dscj-self-check	invoke	preload.js:67
+dscj-serial-list	invoke	preload.js:160
+dscj-session-lock	invoke	preload.js:31
+dscj-session-login	invoke	preload.js:27
+dscj-session-set	invoke	preload.js:24
+dscj-share-source	invoke	preload.js:188
+dscj-shot-delete	invoke	preload.js:85
+dscj-shot-list	invoke	preload.js:83
+dscj-shot-open-folder	invoke	preload.js:86
+dscj-shot-save	invoke	preload.js:82
+dscj-soft-install	invoke	preload.js:87
+dscj-sysinfo	invoke	preload.js:76
+dscj-tool	invoke	preload.js:73
+dscj-tool-open	invoke	preload.js:72
+dscj-tool-status	invoke	preload.js:74
+dscj-update-apply	invoke	preload.js:61
+dscj-update-auto-get	invoke	preload.js:62
+dscj-update-auto-set	invoke	preload.js:63
+dscj-update-check	invoke	preload.js:60
+dscj-update-status	on	preload.js:64
+dscj-upgrade-bridge	send	preload.js:93
+dscj-window-fullscreen	send	preload.js:92
+dscj-window-minimize	send	preload.js:51
+dscj-window-minimize	send	preload.js:91
+dscj-window-quit	send	preload.js:52
+dscj-window-quit	send	preload.js:95
+dscj-window-toggle-fullscreen	send	preload.js:56
+dscj-window-toggle-fullscreen	send	preload.js:94
+
+preload channels with NO main.js registration: ['dscj-device-data', 'dscj-dianbao-order', 'dscj-mm-changed', 'dscj-quit-request', 'dscj-remote-emergency', 'dscj-update-status']
+main channels with NO preload ref: ['dscj-print-agent-token-rotate']
+
+preload bridges 18 ['dscjSession', 'dscjPay', 'dscjCrypto', 'dscjWindow', 'dscjUpdate', 'dscjTools', 'electronAPI', 'dscjPrint', 'PCPosNative', 'dscjDb', 'dscjDevice', 'dscjLicense', 'dscjRemote', 'dscjKdsLan', 'dscjMm', 'dscjRemember', 'dscjAutostart', 'dscjMmPush']
+generic passthrough expose? False
+function ipcSenderOk -> line 161 : function ipcSenderOk(event) {
+function ipcProofOk -> line 181 : function ipcProofOk() {
+function ipcCanDrawer -> line 190 : function ipcCanDrawer() {
+function ipcAllowed -> line 195 : function ipcAllowed(channel, event) {
+dscj-pay-sign -> line 2356 : ipcMain.handle('dscj-pay-sign', async (event, params) => {
+dscj-pay-verify -> line 2365 : ipcMain.handle('dscj-pay-verify', async (event, params) => {
+dscj-pay-config-status -> line 2377 : ipcMain.handle('dscj-pay-config-status', async () => {
+dscj-print-drawer -> line 201 : if (channel === 'dscj-print-drawer' && !ipcCanDrawer()) return false;
+dscj-print-drawer -> line 3108 : ipcMain.handle('dscj-print-drawer', async (event, payload) => {
+function doPrintRaw -> line 3030 : async function doPrintRaw(payload, opts) {
+
+== ipcSenderOk+ipcProofOk+ipcCanDrawer+ipcAllowed main.js:161-205 ==
+161: function ipcSenderOk(event) {
+162:   try {
+163:     if (!event || !event.sender || !event.senderFrame) return false;
+164:     if (event.senderFrame.parent) return false; // 只认主框架, 子框架一律拒
+165:     const wins = BrowserWindow.getAllWindows();
+166:     if (!wins.some(w => w && !w.isDestroyed() && w.webContents === event.sender)) return false;
+167:     const u = new URL(String(event.senderFrame.url || ''));
+168:     if (u.protocol !== 'file:') return false;
+169:     let p = decodeURIComponent(u.pathname || '');
+170:     if (/^\/[A-Za-z]:\//.test(p)) p = p.slice(1);
+171:     p = p.replace(/\\/g, '/').toLowerCase();
+172:     const norm = x => String(x || '').replace(/\\/g, '/').toLowerCase();
+173:     const appDir = norm(__dirname);
+174:     if (p === appDir + '/index.html' || p === appDir + '/renderer/index.html') return true;
+175:     let ud = ''; try { ud = norm(app.getPath('userData')); } catch (e) {}
+176:     // 热更新界面: userData/hot-update/<版本>/index.html, 锚定全路径
+177:     return !!ud && new RegExp('^' + ud.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') +
+178:       '/hot-update/[^/]+/index\\.html$').test(p);
+179:   } catch (e) { return false; }
+180: }
+181: function ipcProofOk() {
+182:   return !!(ipcSession.verified && ipcSession.role &&
+183:     (!ipcSession.expiresAt || Date.now() <= ipcSession.expiresAt));
+184: }
+185: /* 审计189 钱箱 IPC 角色权限: 开钱箱须结账权限。主进程认三样: 已验真管理员,
+186:    默认结账职务(店长/收银), 或渲染层同步的 op_checkout 权限标志(自定义职务;
+187:    职务预览服务员/后厨同步为 false 即拦, 未登录 role 空且标志 false 即拦)。
+188:    与既有模型一致: 防低权限角色/未登录直调, 不防渲染层被攻陷(见文件头注)。 */
+189: const IPC_DRAWER_ROLES = { '店长': 1, '收银': 1, '收银员': 1 };
+190: function ipcCanDrawer() {
+191:   if (!ipcProofOk()) return false; // 自报角色/结账标志不算数, 须主进程验真会话
+192:   return ipcIsAdmin() || !!IPC_DRAWER_ROLES[ipcSession.role]
+193:     || (!!ipcSession.checkout && !!ipcSession.person);
+194: }
+195: function ipcAllowed(channel, event) {
+196:   if (!ipcSenderOk(event)) return false;
+197:   /* DB004 数据目录异常阻断营业时管理员也登不进来(验真要读库), 允许本机
+198:      主窗口走系统文件夹选择器重新指定数据目录恢复; 其余管理员通道不放行。 */
+199:   if (channel === 'dscj-data-path-choose' && typeof DSCJ_CONFIG_ERROR !== 'undefined' && DSCJ_CONFIG_ERROR) return true;
+200:   if (IPC_ADMIN_ONLY[channel] && !ipcIsAdmin()) return false;
+201:   if (channel === 'dscj-print-drawer' && !ipcCanDrawer()) return false;
+202:   return true;
+203: }
+204: {
+205:   const _handle = ipcMain.handle.bind(ipcMain), _on = ipcMain.on.bind(ipcMain);
+
+== pay-sign/verify/config-status main.js:2356-2383 ==
+2356: ipcMain.handle('dscj-pay-sign', async (event, params) => {
+2357:   if (!payParamsOk(params)) return { ok: false, error: 'bad_params' };
+2358:   if (DSCJ_DB_BLOCKED) return { ok: false, blocked: true, error: DSCJ_DB_BLOCKED };
+2359:   const cfg = paySecretFromDb();
+2360:   if (!cfg) return { ok: false, error: 'pay_not_configured' };
+2361:   if (cfg.signType !== 'md5') return { ok: false, error: 'sign_type_not_md5' };
+2362:   if (!ipcProofOk()) return { ok: false, error: 'ipc_not_allowed' };
+2363:   return { ok: true, sign: paySignMain(params, cfg.secret) };
+2364: });
+2365: ipcMain.handle('dscj-pay-verify', async (event, params) => {
+2366:   if (!payParamsOk(params)) return { ok: false, error: 'bad_params' };
+2367:   const cfg = paySecretFromDb();
+2368:   if (!cfg) return { ok: false, error: 'pay_not_configured' };
+2369:   if (!ipcProofOk()) return { ok: false, error: 'ipc_not_allowed' };
+2370:   if (cfg.signType !== 'md5' || !params.sign) return { ok: true, verified: false, reason: 'no_sign' };
+2371:   const expect = paySignMain(params, cfg.secret);
+2372:   const got = String(params.sign).toUpperCase();
+2373:   const verified = got.length === expect.length &&
+2374:     require('crypto').timingSafeEqual(Buffer.from(got), Buffer.from(expect));
+2375:   return { ok: true, verified };
+2376: });
+2377: ipcMain.handle('dscj-pay-config-status', async () => {
+2378:   const cfg = paySecretFromDb();
+2379:   return { ok: true, configured: !!cfg, enabled: !!(cfg && cfg.enabled),
+2380:     signType: cfg ? cfg.signType : '', hasSecret: !!cfg };
+2381: });
+2382: 
+2383: 
+
+== print-drawer handler main.js:3108-3116 ==
+3108: ipcMain.handle('dscj-print-drawer', async (event, payload) => {
+3109:   if (DSCJ_DB_BLOCKED) throw new Error(DSCJ_DB_BLOCKED + '，不开钱箱'); // DB003
+3110:   /* 角色门禁在 ipcAllowed(审计189: 须结账权限), 这里标记已授权不剥指令 */
+3111:   const p = Object.assign({}, payload || {},
+3112:     { dataBase64: Buffer.from([0x1B, 0x70, 0x00, 0x19, 0xFA]).toString('base64'), title: '开钱箱' });
+3113:   return doPrintRaw(p, { drawerAuthorized: true });
+3114: });
+3115: ipcMain.handle('dscj-print-test', async (event, payload) => {
+3116:   const pr = (payload && payload.printer) || {};
+
+== boolean static checks ==
+PASS sender: senderFrame required
+PASS sender: subframe parent rejected
+PASS sender: window identity check
+PASS sender: file: only
+PASS sender: pinned appDir/index.html
+PASS sender: pinned appDir/renderer/index.html
+PASS sender: hot-update anchored regex
+PASS sender: NO unanchored /index.html/ regex gate
+PASS drawer: ipcProofOk required in ipcCanDrawer
+PASS pay-sign: ipcProofOk gate
+PASS pay-verify: ipcProofOk gate
+PASS pay-verify: timingSafeEqual
+PASS wrapper: ipcMain.handle gated by ipcAllowed
+
+== channel set reconciliation notes ==
+preload-only 6 channels are main->renderer push (ipcRenderer.on), all have webContents.send in main.js:
+dscj-update-status main.js:944,1213; dscj-quit-request main.js:1749; dscj-dianbao-order main.js:2391;
+dscj-remote-emergency main.js:2711; dscj-device-data main.js:3319; dscj-mm-changed main.js:4663.
+main-only 1 channel: dscj-print-agent-token-rotate (main.js:3310, admin-only) has NO preload.js reference
+in formal preload (split preload in probe exposes it); renderer cannot call it via formal preload bridge.
+Registered as observation only, not fixed.

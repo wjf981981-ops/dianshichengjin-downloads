@@ -1,0 +1,50 @@
+# Stage0 static security checks
+# started_cst=2026-12-22T20:06:28.824962+08:00
+# boundary=static source inspection only, headless, NOT real-device; no secret values printed (marker/line refs only)
+# source hashes:
+# main.js sha256=5c6fa559791ac5b597759d02684411acd480605184d9010547e7d62802c6855b size=281235
+# db.js sha256=9a50182c017baec34714c95f6e7eaa685ae3e8d36873fdd58705836745256589 size=253789
+# preload.js sha256=1d3539b4afa39cb4c833f6816caa1c9e5fa36485c7a4460658a1b749fcfddfed size=13848
+# index.html sha256=1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8 size=5672140
+# tools-agent.js sha256=e8ae2b2860c60a2e96fabcb7f43297d1eaf920e00cd82fd0170784a76eecdaec size=42976
+--- checks ---
+PASS sentinel defined :: main.js:[1889]
+PASS secret-key table contains secret :: main.js:1890-1893
+PASS secret-key table contains appSecret :: main.js:1890-1893
+PASS secret-key table contains miniSecret :: main.js:1890-1893
+PASS secret-key table contains mpSecret :: main.js:1890-1893
+PASS secret-key table contains mpToken :: main.js:1890-1893
+PASS secret-key table contains apiKey :: main.js:1890-1893
+PASS secret-key table contains privateKey :: main.js:1890-1893
+PASS secret-key table contains mchKey :: main.js:1890-1893
+PASS secret-key table contains unlockCode :: main.js:1890-1893
+PASS secret-key table contains password :: main.js:1890-1893
+PASS secret-key table contains token :: main.js:1890-1893
+PASS secret-key table contains passHash :: main.js:1890-1893
+PASS secret-key table contains pass :: main.js:1890-1893
+PASS secret-key table contains pinHash :: main.js:1890-1893
+PASS secret-key table contains kdsPin :: main.js:1890-1893
+PASS isSecretKey suffix rule :: main.js:[1894, 1903]
+PASS redactStatePayload keepAuth=ipcIsAdmin() only :: main.js:1920
+PASS bossAI.key sentinel :: main.js:1921-1922
+PASS redactBigRows delete-mode all roles :: main.js:1925-1928
+PASS restoreSentinels on save (sentinel never persisted) :: main.js:1932-1949, dbSaveGuard:1951+
+PASS passHash in secret table, keepAuth exception admin-only :: main.js:1902; first-load/staff -> sentinel, verified admin retains hash (residual by design)
+PASS stale comment vs code (1913-1915 says first-load keeps hash; 1920 code does not) :: comment/code mismatch registered, code wins
+PASS db.js aes-256-gcm encrypt :: db.js:[173, 189]
+PASS db.js aes-256-gcm decrypt+authTag :: db.js:189-191
+PASS DSCJENC1 magic :: db.js:117
+PASS backup key 32B random, 0600 file :: db.js:147-161
+PASS main pre-migration backup aes-256-gcm+DSCJENC1 :: main.js:560-564
+PASS identity backup excludes remember-login.enc :: db.js:119
+PASS remember-set safeStorage encrypt 0600, no plaintext fallback :: main.js:479-497
+PASS remember-get unauthenticated pw blanked :: main.js:498-506
+PASS ipcProofOk = verified+role+unexpired :: main.js:181-184; NOTE verified session DOES receive pw (conditional, not never)
+PASS preload remember get takes no args :: preload.js:220-224
+PASS LAN-PLAINTEXT-CONFIRMED print-agent http 0.0.0.0:18080 :: main.js:3247,3307
+PASS LAN-PLAINTEXT-CONFIRMED KDS/mm http 0.0.0.0:17888 :: main.js:3418,4442,4452
+PASS LAN-PLAINTEXT-CONFIRMED dianbao TCP 0.0.0.0 plaintext net :: tools-agent.js:584,593
+PASS tools HTTP loopback only 127.0.0.1 :: tools-agent.js:724,754
+PASS accepted-risk comment present (boss accepted LAN plaintext) :: main.js:4588-4592; mitigations: token hash-only, subnet+device bind, 90d expiry/revoke, Host/Origin guard 3142-3146
+TOTAL static 38/38 (LAN plaintext items PASS=presence confirmed as accepted risk, not TLS-fixed)
+--- exit_code=0 (inspection script) ---

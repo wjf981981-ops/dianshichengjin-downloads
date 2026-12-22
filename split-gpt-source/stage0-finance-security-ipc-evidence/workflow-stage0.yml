@@ -1,0 +1,46 @@
+name: stage0-finance-security-ipc-evidence-rerun
+# Stage0 evidence integrity rerun. Prepared for GPT to install at repo
+# root .github/workflows/ on an audit branch (maintainer integration
+# cannot write workflows). Fail-closed. Probe full rerun needs a formal
+# source snapshot and is NOT claimed here; this verifies evidence
+# integrity and recorded tallies at a fixed SHA.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: fixed SHA containing stage0-finance-security-ipc-evidence
+        required: true
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+      - name: assert fixed SHA
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ inputs.sha }}"
+          git rev-parse HEAD
+          uname -a; python3 --version; node --version || true
+      - name: verify hashes fail-closed
+        working-directory: split-gpt-source/stage0-finance-security-ipc-evidence
+        run: |
+          set -euo pipefail
+          mkdir -p rerun-logs
+          python3 verify-hashes.py . | tee rerun-logs/hash-verify.log
+      - name: assert recorded tallies
+        working-directory: split-gpt-source/stage0-finance-security-ipc-evidence
+        run: |
+          set -euo pipefail
+          grep -q "| \*\*合计\*\* | \*\*116\*\* | \*\*0\*\* | \*\*0\*\*" summary-finance.md
+          grep -q "548 PASS / 0 FAIL / 15 BLOCKED" summary-ipc.md
+          grep -q "backup_corrupt" logs/security-gemini-probe2.log
+          grep -q "1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8" CONTRACT-FREEZE.md
+          echo "TALLY ASSERT PASS" | tee rerun-logs/tally.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage0-evidence-rerun-logs
+          path: split-gpt-source/stage0-finance-security-ipc-evidence/rerun-logs
+          if-no-files-found: warn

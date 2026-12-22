@@ -1,0 +1,36 @@
+# stage0 finance probe: transfer-batch
+# time_cst: 2026-12-22 20:05:09 CST
+# command: node /tmp/stage0-finance-45J9qe/transfer-batch/probe.cjs  (unmodified copy; probe hardcodes APP=$HOME/workspace/.dscj-build/app, no argv)
+# probe_sha256_orig: ca854e6c26d65aa21a5f97141d4b8c2dc06b3c288b449d5dc136146ce53bafa3
+# probe_sha256_copy: ca854e6c26d65aa21a5f97141d4b8c2dc06b3c288b449d5dc136146ce53bafa3
+# src_index_sha256: 1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8
+# src_dbjs_sha256: 9a50182c017baec34714c95f6e7eaa685ae3e8d36873fdd58705836745256589
+# isolation: temp sqlite DB via mkdtemp under copy dir /tmp/stage0-finance-45J9qe/transfer-batch/tmpdb-* (not formal data)
+# boundary: Linux headless, extracted functions + temp DB; not real device, not real payment
+--- output ---
+PASS 1 移仓alloc合计=7且分批5+2 :: [{"batchId":"btA","qty":5,"price":10,"expire":"2026-12-25","inAt":"2026-12-20","wh":"后厨仓","quarantine":false,"restored":0},{"batchId":"btB","qty":2,"price":20,"expire":"2027-01-10","inAt":"2026-12-21","wh":"后厨仓","quarantine":false,"restored":0}]
+PASS 1 移入批次保留价/效期/原ID :: [{"qty":5,"price":10,"expire":"2026-12-25","inAt":"2026-12-20","wh":"吧台仓","origBatchId":"btA","id":"bt_1"},{"qty":2,"price":20,"expire":"2027-01-10","inAt":"2026-12-21","wh":"吧台仓","origBatchId":"btB","id":"bt_2"}]
+PASS 1 移仓金额=5*10+2*20=90 :: amt=90
+PASS 1 待检批次移仓仍待检不可售 :: {"q":{"qty":2,"price":99,"expire":"2026-12-23","inAt":"2026-12-19","wh":"待检仓","origBatchId":"btQ","quarantine":true,"id":"bt_1"},"alloc2":[{"batchId":"btQ","qty":2,"price":99,"expire":"2026-12-23","inAt":"2026-12-19","wh":"后厨仓","quarantine":true,"restored":0}],"avail":5}
+PASS 2 撤销移仓按alloc退回原仓原价 :: {"r":30,"batches":[{"id":"btA","qty":2,"price":10,"expire":"2026-12-25","inAt":"2026-12-20","wh":"后厨仓"},{"id":"btC","qty":4,"price":30,"expire":"2027-02-01","inAt":"2026-12-18","wh":"吧台仓"},{"qty":3,"price":10,"expire":"2026-12-25","inAt":"2026-12-20","wh":"后厨仓","origBatchId":"btA","id":"bt_2"}]}
+PASS 2 移入批次不足撤销拒绝不顶替 :: r2=null
+PASS 3 跨店调出alloc分批+金额90 :: {"amt":90,"alloc":[{"batchId":"btA","qty":5,"price":10,"expire":"2026-12-25","inAt":"2026-12-20","wh":"后厨仓","restored":0},{"batchId":"btB","qty":2,"price":20,"expire":"2027-01-10","inAt":"2026-12-21","wh":"后厨仓","restored":0}]}
+PASS 3 短收2退回原批次价/效期(10元批) :: [{"id":"btB","qty":3,"price":20,"expire":"2027-01-10","inAt":"2026-12-21","wh":"后厨仓"},{"qty":2,"price":10,"expire":"2026-12-25","inAt":"2026-12-20","wh":"后厨仓","origBatchId":"btA","id":"bt_2"}]
+PASS 3 短收重复处理不重复入账 :: qty=5 was 5
+PASS 4 加权调出amt=4*15=60 alloc均价15 :: {"amt":60,"alloc":[{"batchId":"btA","qty":2,"price":15,"expire":"2026-12-25","inAt":"2026-12-20","wh":"后厨仓","restored":0},{"batchId":"btB","qty":2,"price":15,"expire":"2027-01-10","inAt":"2026-12-21","wh":"后厨仓","restored":0}]}
+PASS 5 供应链调出alloc分批5+2 :: {"got":7,"alloc":[{"batchId":"sbA","qty":5,"prodDate":"2026-12-20","expDate":"2026-12-27","inDate":"2026-12-20","supBatch":"SUP-A","unitPrice":3,"supplierId":"sup1","source":"采购","restored":0},{"batchId":"sbB","qty":2,"prodDate":"2026-12-21","expDate":"2027-01-20","inDate":"2026-12-21","supBatch":"SUP-B","unitPrice":4,"supplierId":"sup2","source":"采购","restored":0}]}
+PASS 5 签收入库保留效期/价/供应商批号 :: [{"id":"bt_1","itemId":"i1","whId":"whs","qty":5,"prodDate":"2026-12-20","expDate":"2026-12-27","inDate":"2026-12-20","supBatch":"SUP-A","unitPrice":3,"supplierId":"sup1","source":"调拨 DB9","origBatchId":"sbA"},{"id":"bt_2","itemId":"i1","whId":"whs","qty":2,"prodDate":"2026-12-21","expDate":"2027-01-20","inDate":"2026-12-21","supBatch":"SUP-B","unitPrice":4,"supplierId":"sup2","source":"调拨 DB9","origBatchId":"sbB"}]
+PASS 6 transfer-save存batchAlloc :: grep
+PASS 6 transfer-undo走invUndoMoveWh :: grep
+PASS 6 跨店撤销走alloc恢复 :: grep
+PASS 6 stk2移库单存batchAlloc :: grep
+PASS 6 供应链调出存alloc :: grep
+PASS 6 流水带batchAlloc :: grep
+PASS 7 跨店调拨返回alloc分批 :: {"ok":true,"itemId":"inv1","name":"五花肉","qty":7,"unit":"斤","fromQty":5,"toQty":8,"amt":90,"batchAlloc":[{"batchId":"btA","qty":5,"price":10,"expire":"2026-12-25","inAt":"2026-12-20","wh":"后厨仓","restored":0},{"batchId":"btB","qty":2,"price":20,"expire":"2027-01-10","inAt":"2026-12-21","wh":"后厨仓","restored":0}]}
+PASS 7 调出店批次真扣(剩btB3+待检2) :: {"id":"inv1","name":"五花肉","unit":"斤","qty":5,"cost":51.6,"warehouse":"后厨仓","expire":"2026-12-23","batches":[{"id":"btB","qty":3,"price":20,"expire":"2027-01-10","inAt":"2026-12-21","wh":"后厨仓"},{"id":"btQ","qty":2,"price":99,"expire":"2026-12-23","inAt":"2026-12-19","wh":"待检仓","quarantine":true}]}
+PASS 7 调入店批次保留价/效期/原ID :: [{"id":"btC","qty":1,"price":30,"expire":"2027-02-01","inAt":"2026-12-18","wh":"后厨仓"},{"qty":5,"price":10,"expire":"2026-12-25","inAt":"2026-12-20","wh":"后厨仓","origBatchId":"btA","id":"btmxynpqvqtxv2q6t"},{"qty":2,"price":20,"expire":"2027-01-10","inAt":"2026-12-21","wh":"后厨仓","origBatchId":"btB","id":"btmxynpqvrfrou684"}]
+PASS 7 幂等重复不重复入账 :: {"ok":true,"itemId":"inv1","name":"五花肉","qty":7,"unit":"斤","fromQty":5,"toQty":8,"amt":90,"batchAlloc":[{"batchId":"btA","qty":5,"price":10,"expire":"2026-12-25","inAt":"2026-12-20","wh":"后厨仓","restored":0},{"batchId":"btB","qty":2,"price":20,"expire":"2027-01-10","inAt":"2026-12-21","wh":"后厨仓","restored":0}],"duplicate":true}
+PASS 7 待检批次不算可调量(只剩3可调,调4拒绝) :: {"ok":false,"error":"insufficient_stock","qty":3}
+TOTAL 23/23
+--- exit_code: 0 ---
+# tmpdb_dirs_created: /tmp/stage0-finance-45J9qe/transfer-batch/tmpdb-FL6SFm 

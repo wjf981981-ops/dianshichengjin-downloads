@@ -1,0 +1,128 @@
+{
+ "mode": "preload",
+ "tmp": "/tmp/stage0-ipc-tmp/v06-ipc-i5AwCZ",
+ "tally": {
+  "PASS": 13,
+  "FAIL": 0,
+  "BLOCKED": 0
+ },
+ "results": [
+  {
+   "id": "V06-001",
+   "channel": "(preload)",
+   "scenario": "exposed bridges",
+   "expected": "18 bridges, static whitelist only",
+   "observed": "[\"dscjSession\",\"dscjPay\",\"dscjCrypto\",\"dscjWindow\",\"dscjUpdate\",\"dscjTools\",\"electronAPI\",\"dscjPrint\",\"PCPosNative\",\"dscjDb\",\"dscjDevice\",\"dscjLicense\",\"dscjRemote\",\"dscjKdsLan\",\"dscjMm\",\"dscjRemember\",\"dscjAutostart\",\"dscjMmPush\"]",
+   "verdict": "PASS",
+   "detail": "no generic invoke/send passthrough exposed"
+  },
+  {
+   "id": "V06-002",
+   "channel": "(preload)",
+   "scenario": "exposed methods",
+   "expected": "count recorded",
+   "observed": "\"112 methods: dscjSession.set,dscjSession.login,dscjSession.lock,dscjPay.sign,dscjPay.verify,dscjPay.configStatus,dscjCrypto.pbkdf2,dscjWindow.minimize,dscjWindow.quit,dscjWindow.quitConfirmed,dscjWindow.quitForce,dscjWindow.onQuitRequest,dscjWindow.toggleFullscreen,dscjUpdate.check,dscjUpdate.apply,...<len=2271>\"",
+   "verdict": "PASS",
+   "detail": "electronAPI+dscjPrint+PCPosNative duplicate print surface"
+  },
+  {
+   "id": "V06-003",
+   "channel": "dscj-driver-run",
+   "scenario": "preload: unknown driver key rejected in preload",
+   "expected": "ok:false, no IPC",
+   "observed": "{\"ret\":{\"ok\":false,\"error\":\"未知驱动\"},\"ipcCalls\":[]}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-004",
+   "channel": "dscj-soft-install",
+   "scenario": "preload: unknown software key rejected in preload",
+   "expected": "ok:false, no IPC",
+   "observed": "{\"ret\":{\"ok\":false,\"error\":\"未知软件\"},\"ipcCalls\":[]}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-005",
+   "channel": "dscj-shot-delete",
+   "scenario": "preload: path traversal name rejected",
+   "expected": "ok:false, no IPC",
+   "observed": "{\"ret\":{\"ok\":false,\"error\":\"bad_params\"},\"ipcCalls\":[]}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-006",
+   "channel": "dscj-db-restore",
+   "scenario": "preload: non-backup name rejected",
+   "expected": "backup_name_invalid, no IPC",
+   "observed": "{\"ret\":{\"ok\":false,\"error\":\"backup_name_invalid\"},\"ipcCalls\":[]}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-007",
+   "channel": "dscj-pay-request",
+   "scenario": "preload: http URL rejected",
+   "expected": "bad_params, no IPC",
+   "observed": "{\"ret\":{\"ok\":false,\"error\":\"bad_params\"},\"ipcCalls\":[]}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-008",
+   "channel": "dscj-pay-request",
+   "scenario": "preload: https URL forwarded",
+   "expected": "invoke dscj-pay-request",
+   "observed": "{\"ret\":{\"ok\":true,\"__from\":\"dscj-pay-request\"},\"ipcCalls\":[{\"mode\":\"invoke\",\"ch\":\"dscj-pay-request\",\"args\":[\"\\\"https://pay.example/notify\\\"\",\"{\\\"a\\\":1}\"]}]}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-009",
+   "channel": "dscj-db-save",
+   "scenario": "preload: non-string payload rejected",
+   "expected": "bad_params, no IPC",
+   "observed": "{\"ret\":{\"ok\":false,\"error\":\"bad_params\"},\"ipcCalls\":[]}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-010",
+   "channel": "dscj-pbkdf2",
+   "scenario": "preload: iter clamped to <=600000, pwd capped",
+   "expected": "sendSync iter=600000",
+   "observed": "{\"ret\":{\"ok\":true,\"__from\":\"dscj-pbkdf2\"},\"ipcCalls\":[{\"mode\":\"sendSync\",\"ch\":\"dscj-pbkdf2\",\"args\":[\"\\\"ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp...<len=314>\",\"\\\"a...",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-011",
+   "channel": "dscj-session-set",
+   "scenario": "preload: role/person/token length caps",
+   "expected": "slice 32/64/128",
+   "observed": "{\"ret\":{\"ok\":true,\"__from\":\"dscj-session-set\"},\"ipcCalls\":[{\"mode\":\"invoke\",\"ch\":\"dscj-session-set\",\"args\":[\"\\\"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\\\"\",\"\\\"pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp\\\"\",\"\\\"tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\\\"\",\"true\"]}]}",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-012",
+   "channel": "dscj-llm-chat",
+   "scenario": "preload: cfg extra fields stripped, messages capped 50",
+   "expected": "only provider/model/key forwarded",
+   "observed": "{\"ret\":{\"ok\":true,\"__from\":\"dscj-llm-chat\"},\"ipcCalls\":[{\"mode\":\"invoke\",\"ch\":\"dscj-llm-chat\",\"args\":[\"{\\\"provider\\\":\\\"glm\\\",\\\"model\\\":\\\"m\\\",\\\"key\\\":\\\"K\\\"}\",\"[{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"hi\\\"},{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"hi\\\"},{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"hi\\\"},{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"hi\\\"},{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"hi\\\"},{\\\"role\\\":\\\"user\\\",\\\"content\\\":\\\"hi\\\"},{\\\"role\\\":\\\"user\\\",\\\"conten...",
+   "verdict": "PASS",
+   "detail": ""
+  },
+  {
+   "id": "V06-013",
+   "channel": "dscj-print-raw",
+   "scenario": "preload: payload forwarded unvalidated (main validates)",
+   "expected": "invoke as-is",
+   "observed": "{\"ret\":{\"ok\":true,\"__from\":\"dscj-print-raw\"},\"ipcCalls\":[{\"mode\":\"invoke\",\"ch\":\"dscj-print-raw\",\"args\":[\"{\\\"dataBase64\\\":\\\"!!!\\\"}\"]}]}",
+   "verdict": "PASS",
+   "detail": ""
+  }
+ ]
+}

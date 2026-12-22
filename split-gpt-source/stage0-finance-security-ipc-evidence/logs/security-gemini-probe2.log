@@ -1,0 +1,44 @@
+# Stage0 security probe rerun
+# started_cst=2026-12-22T20:05:39.358569+08:00
+# probe=gemini-fix probe2.cjs (data- temp dir under /tmp copy, removed by probe; 100k bills+100k members synthetic)
+# command=node /tmp/stage0-sec-run/gemini-probe2.cjs
+# boundary=headless node, isolated temp DB, formal source read-only, no pack/deploy, NOT real-device
+# source_hashes_before_or_at_run:
+# main.js sha256=5c6fa559791ac5b597759d02684411acd480605184d9010547e7d62802c6855b size=281235
+# db.js sha256=9a50182c017baec34714c95f6e7eaa685ae3e8d36873fdd58705836745256589 size=253789
+# preload.js sha256=1d3539b4afa39cb4c833f6816caa1c9e5fa36485c7a4460658a1b749fcfddfed size=13848
+# index.html sha256=1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8 size=5672140
+--- stdout ---
+PASS db open 
+PASS full save 100k+100k 
+ full ms 7545 rev 1
+ inc tables ms 3
+PASS inc save 1 
+ inc tables ms 0
+PASS inc save 2 
+ inc tables ms 1
+PASS inc save 3 
+ inc bills(100k) ms 674
+PASS inc bills 
+PASS load tables persisted [{"id":"t1","name":"A4"}]
+PASS load bills truncated cache {"truncated":true,"totals":{"members":100000,"bills":100000,"memberLedger":0},"archiveBills":0,"archiveLedger":0,"cached":{"members":2000,"bills":20000,"memberLedger":0}}
+PASS bigStats {"ok":true,"members":100000,"memberBalance":10000000,"memberPoints":1000000,"bills":100000,"ledger":0,"archiveBills":0,"archiveLedger":0,"archiveCutoff":0}
+PASS inc conflict CAS {"ok":false,"conflict":true,"rev":5,"error":"save_conflict: 数据已被其他窗口更新(rev 5)，已拒绝覆盖，请刷新后重试"}
+ backup ms 1789
+PASS backup ok 
+PASS backup encrypted header "DSCJENC1"
+PASS backup no plaintext secret 
+PASS key file exists 
+FAIL restore encrypted "backup_corrupt:点石成金备份-2026-12-22-120548-128.db"
+FAIL restored tables A4 [{"id":"t1","name":"ZZZ"}]
+PASS tampered backup rejected "backup_checksum_mismatch:点石成金备份-2026-12-22-120548-128.db"
+PASS first-load pay secret redacted 
+PASS first-load wx secret redacted 
+PASS first-load ai key redacted 
+FAIL first-load passHash kept for login 
+PASS staff passHash redacted 
+
+19 pass / 3 fail
+
+--- stderr (empty) ---
+--- exit_code=1 duration_s=12.1 ---

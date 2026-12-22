@@ -1,0 +1,31 @@
+# Stage0 security probe rerun
+# started_cst=2026-12-22T20:05:32.316225+08:00
+# probe=backup-restore probe.cjs (APP=~/workspace/.dscj-build/app read; WORK=__dirname/work -> /tmp copy, temp synthetic DBs)
+# command=node /tmp/stage0-sec-run/backup-restore-probe.cjs
+# boundary=headless node, isolated temp DB, formal source read-only, no pack/deploy, NOT real-device
+# source_hashes_before_or_at_run:
+# main.js sha256=5c6fa559791ac5b597759d02684411acd480605184d9010547e7d62802c6855b size=281235
+# db.js sha256=9a50182c017baec34714c95f6e7eaa685ae3e8d36873fdd58705836745256589 size=253789
+# preload.js sha256=1d3539b4afa39cb4c833f6816caa1c9e5fa36485c7a4460658a1b749fcfddfed size=13848
+# index.html sha256=1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8 size=5672140
+--- stdout ---
+PASS 1 换机只拷备份目录自动恢复 :: ok=true corruptBlock=false marker=旧机店 bk=true
+PASS 2 密钥损坏从身份备份找回旧备份可恢复 :: backup2=true restoreOld={"ok":true,"file":"/tmp/stage0-sec-run/work/bk-key-U5q4LG/备份/点石成金备份-2026-12-22-120532-840.db","safetyFile":"/tmp/stage0-sec-run/work/bk-key-U5q4LG/备份/恢复前-179794 marker=密钥店
+PASS 3a 分片备份无明文会员 :: shard={"ok":true,"dir":"/tmp/stage0-sec-run/work/bk-shard-QiHkOV/备份/分片","written":192,"skipped":0,"bytes":3947,"shards":192} leak=false
+PASS 3b 加密分片恢复可用 :: {"ok":true,"safetyFile":"/tmp/stage0-sec-run/work/bk-shard-QiHkOV/备份/恢复前-1797941133068.db","counts":{"members":1,"bills":1,"ledger":0},"stats":{"members":{"upse
+PASS 3c 旧明文分片仍可恢复 :: converted=192 restore={"ok":true,"safetyFile":"/tmp/stage0-sec-run/work/bk-shard-QiHkOV/备份/恢复前-1797941133091.db","counts":{"members":1,"bills"
+PASS 4a 迁移前备份加密无明文 :: ok=true pre=恢复前-1797941133100.db head=DSCJENC1 leak=false
+PASS 4b 迁移前备份可恢复 :: {"ok":true,"file":"/tmp/stage0-sec-run/work/bk-mig-rhhDLq/备份/恢复前-1797941133100.db","safetyFile":"/tmp/stage0-sec-run/work/bk-mig-rhhDLq/备份/恢复前-1797941133140.db"
+PASS 5 恢复失败回滚当前数据且库可用 :: restore={"ok":false,"error":"probe_boom;已回滚到恢复前数据","safetyFile":"/tmp/stage0-sec-run/work/bk-rollback-MPcY3D/备份/恢复前-1797941133237.db"} marker=当前店V2 saveAfter=true
+PASS 6 自动恢复受阻不空库开业 :: ok=true corruptBlock=true marker=null
+PASS 7 坏的最新备份不跳过真备份 :: r={"ok":true,"skipped":false,"updated":true,"file":"/tmp/stage0-sec-run/work/bk-skip-5FGydQ/备份/点石成金备份-2026-12-22-120533-373.db","dailyFile":"/tmp/stage0-sec-run/work/bk-skip-5FGydQ/备份/点石成金备份-2026-12-22.
+PASS 8 负保留天数钳制不删备份 :: r.ok=true removed=0 oldExists=true
+PASS 9 身份同步失败不报成功 :: r={"ok":false,"skipped":false,"updated":true,"file":"/tmp/stage0-sec-run/work/bk-ident-IURRjs/备份/点石成金备份-2026-12-22-120533-452.db","dailyFile":"/tmp/stage0-sec-run/work/bk-ident-IURRjs/备份/点石成金备份-2026-12-22.db","removed":0,"
+PASS 10 明文临时残留清扫 :: left=
+PASS 11a 正常恢复数据回来 :: r.ok=true marker=正常店V1
+PASS 11b 篡改备份拒绝且数据不动 :: r2={"ok":false,"error":"backup_checksum_mismatch:点石成金备份-2026-12-22-120533-523.db"} marker=正常店V1
+PASS 12 main迁移备份加密无wal明文拷 :: segLen=2748 enc=true walCopy=false
+TOTAL 16/16
+
+--- stderr (empty) ---
+--- exit_code=0 duration_s=1.2 ---
