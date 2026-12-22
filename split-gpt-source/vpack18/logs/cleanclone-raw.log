@@ -1,0 +1,49 @@
+$ git clone --filter=blob:none --sparse https://github.com/wjf981981-ops/dianshichengjin-downloads.git /home/hatch/workspace/proactivity/vpack18-834-domain/clone
+exit=0
+Cloning into '/home/hatch/workspace/proactivity/vpack18-834-domain/clone'...
+Updating files: 100% (2/2)
+Updating files: 100% (2/2), done.
+
+$ git sparse-checkout set split-gpt-source
+exit=0
+
+$ git checkout 8122193ea49a766c1f044b0fed5aa7accb31eda2
+exit=0
+Note: switching to '8122193ea49a766c1f044b0fed5aa7accb31eda2'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 8122193 vpack17 V04 hash-manifest fail-closed
+
+$ git rev-parse HEAD
+exit=0
+8122193ea49a766c1f044b0fed5aa7accb31eda2
+
+$ git status --porcelain --untracked-files=all
+exit=0
+
+status_before_lines=0
+copied_untracked=only vpack18 staging (gate/neg/verify/csv/report), tracked diff empty checked after copy
+status_after_copy:
+?? split-gpt-source/vpack18/834-RERUN.csv
+?? split-gpt-source/vpack18/README.md
+?? split-gpt-source/vpack18/REPORT.md
+?? split-gpt-source/vpack18/SUMMARY.json
+?? split-gpt-source/vpack18/domain-pathset.csv
+?? split-gpt-source/vpack18/gate-v18.cjs
+?? split-gpt-source/vpack18/neg-test.cjs
+?? split-gpt-source/vpack18/verify-hashes.py
+

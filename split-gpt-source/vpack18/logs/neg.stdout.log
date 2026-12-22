@@ -1,0 +1,18 @@
+PASS D0-baseline-copy exit=0 expected=0
+PASS D1-delete-row exit=1 expected=1
+PASS D2-extra-row exit=1 expected=1
+PASS D3-duplicate-row exit=1 expected=1
+PASS D4-invalid-domain exit=1 expected=1
+PASS D5-wrong-lines exit=1 expected=1
+PASS D6-renamed-path exit=1 expected=1
+PASS D7-missing-manifest exit=1 expected=1
+PASS D8-empty-manifest exit=1 expected=1
+PASS D9-bad-header exit=1 expected=1
+PASS D10-swap-domain-valid-but-wrong-counts-ok exit=0 expected=0
+NOTE D10 domain reassignment to another valid domain is not detectable by path-set gate; domain semantics need review, not claimed.
+PASS M0-baseline-copy exit=0 expected=0
+PASS M1-delete-row exit=1 expected=1
+PASS M2-duplicate-id exit=1 expected=1
+PASS M3-status-flip exit=1 expected=1
+PASS M4-missing-mapping exit=1 expected=1
+RESULT PASS neg pass=16 fail=0

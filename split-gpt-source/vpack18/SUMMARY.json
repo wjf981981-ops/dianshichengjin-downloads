@@ -1,0 +1,36 @@
+{
+ "pack": "vpack18",
+ "baseline_sha": "8122193ea49a766c1f044b0fed5aa7accb31eda2",
+ "approved_by_user": true,
+ "domain": {
+  "rows": 183,
+  "actual_js": 183,
+  "exact_path_set": true,
+  "counts": {
+   "shared": 71,
+   "fulfillment": 76,
+   "security": 9,
+   "funds": 27
+  },
+  "lines_definition": "newline count + 1"
+ },
+ "834": {
+  "rows": 834,
+  "historical": {
+   "pass": 749,
+   "blocked": 75,
+   "untested": 5,
+   "fail": 5
+  },
+  "rerun_scope": "suite regression only (boundaries, vpack17 gate incl db/main double-run, vpack16 gate); NOT item-level rerun",
+  "verdicts": {
+   "not_item_rerun_suite_pass": 749,
+   "blocked_historical": 75,
+   "untested_historical": 5,
+   "failed_historical": 5
+  }
+ },
+ "gate_expected_pass": 20,
+ "neg_expected_pass": 16,
+ "boundaries": "headless node:sqlite; not real device/production better-sqlite3; item-level 834, renderer original compare, istanbul, big-data/HTTP/real dual-machine not covered; NO-GO maintained; no pack/deploy/overwrite"
+}

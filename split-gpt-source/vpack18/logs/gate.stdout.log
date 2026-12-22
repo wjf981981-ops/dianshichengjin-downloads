@@ -1,0 +1,27 @@
+PASS domain header exact
+PASS domain rows=183 actual_js=183
+PASS domain no duplicate paths
+PASS domain exact path set missing=0 extra=0
+PASS domain values in {funds,fulfillment,security,shared}
+DOMAIN_COUNTS {"shared":71,"fulfillment":76,"security":9,"funds":27}
+PASS domain lines recount exact
+PASS domain paths sorted
+PASS 834 header exact
+PASS 834 rows=834
+PASS 834 ids unique
+834_HISTORICAL {"通过":749,"阻塞":75,"未测试":5,"失败（局域网明文，商家已接受风险）":3,"失败（性能P95未达标，FG部分通过）":2}
+PASS 834 historical pass=749 blocked=75 untested=5 fail=5
+PASS 834 rerun header exact
+PASS 834 rerun rows=834
+PASS 834 rerun ids/groups/status match mapping
+834_RERUN_VERDICTS {"not_item_rerun_suite_pass":749,"blocked_historical":75,"untested_historical":5,"failed_historical":5}
+PASS 834 rerun no item-level pass claimed
+SUITE boundaries exit=0 PASS CTX.md present | RESULT 8/8
+PASS suite rerun boundaries exit0
+SUITE vpack17-gate exit=0 PASS hash manifest LOG-SHA256.csv rows=7 | RESULT PASS pass=16 fail=0
+PASS suite rerun vpack17-gate exit0
+SUITE vpack16-gate exit=0 NOTE boundary: function-declaration口径 only; arrow/assignment/method functions not counted; renderer original index.html not in repo, deep2 map used; hot-update/setup-fallback not yet in split tree (known gap above); headless, not real-device | RESULT PASS pass=19 fail=0
+PASS suite rerun vpack16-gate exit0
+PASS hash manifest HASHES.csv rows=8
+PASS hash manifest LOG-SHA256.csv rows=7
+RESULT PASS pass=20 fail=0
