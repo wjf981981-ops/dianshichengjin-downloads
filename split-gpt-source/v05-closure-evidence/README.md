@@ -17,3 +17,6 @@ Rerun (GPT): sparse clone, checkout baseline, then
   python3 neg-test.py --clone <repo>
   python3 verify-hashes.py
 NO-GO maintained. Not packaged/deployed. Headless, not real-device.
+
+Fix round: template ${} lexer (stack, nested, fail-closed) + template-neg-test.py 13/13; md5hex winner=devices by loader order, equivalence 13/13 vs Node crypto, md5hex-rename.patch renames shadowed print copy (evidence only, not applied to tree).
+Rerun: python3 template-neg-test.py; python3 md5hex-handling.py --clone <repo>

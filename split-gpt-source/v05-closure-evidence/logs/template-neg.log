@@ -1,0 +1,17 @@
+$ /usr/bin/python3 template-neg-test.py
+exit=0
+expr-fn PASS
+nested-template PASS
+literal-fake PASS
+brace-in-string PASS
+brace-in-regex PASS
+escaped-expr PASS
+comment-brace PASS
+object-braces PASS
+fn-in-fn-template PASS
+return-regex-quote PASS
+dollar-brace-text PASS
+unterminated-template PASS ValueError: unterminated template literal
+unterminated-expr PASS ValueError: unterminated template literal
+unterminated-string PASS ValueError: unterminated string
+template-neg total=14 fail=0

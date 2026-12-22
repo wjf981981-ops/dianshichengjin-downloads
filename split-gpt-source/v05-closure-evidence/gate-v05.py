@@ -4,36 +4,51 @@ compare committed CSVs exactly. Usage: python3 gate-v05.py --clone <repo> [--pac
 import os,sys,csv,json,argparse
 import re
 def strip_js(s):
-    out=list(s);i=0;n=len(s);prev=''  # last significant char
+    """Blank strings/comments/regex/template-literal text; keep ${} expr code.
+    Template delimiters ${ and matching } are blanked so brace depth = code depth.
+    Unterminated string/template/comment raises ValueError (fail-closed)."""
+    out=list(s);n=len(s)
     def blank(a,b):
         for k in range(a,min(b,n)):
             if out[k]!='\n':out[k]=' '
+    # stack frames: ['code', brace_depth_in_expr or None] / ['tpl']
+    stack=[['code',None]];i=0;prev=''
     while i<n:
-        c=s[i]
+        c=s[i];frame=stack[-1]
+        if frame[0]=='tpl':
+            if c=='\\':blank(i,i+2);i+=2;continue
+            if c=='`':blank(i,i+1);stack.pop();i+=1;prev='x';continue
+            if c=='$' and i+1<n and s[i+1]=='{':
+                blank(i,i+2);stack.append(['code',0]);i+=2;prev='{';continue
+            blank(i,i+1);i+=1;continue
+        # code frame
         if c=='/' and i+1<n and s[i+1]=='/':
             j=s.find('\n',i);j=n if j<0 else j;blank(i,j);i=j;continue
         if c=='/' and i+1<n and s[i+1]=='*':
-            j=s.find('*/',i+2);j=n if j<0 else j+2;blank(i,j);i=j;continue
+            j=s.find('*/',i+2)
+            if j<0:raise ValueError('unterminated block comment')
+            blank(i,j+2);i=j+2;continue
         if c in '"\'':
             j=i+1
             while j<n:
                 if s[j]=='\\':j+=2;continue
-                if s[j]==c or s[j]=='\n':break
+                if s[j]==c:break
+                if s[j]=='\n':raise ValueError('unterminated string')
                 j+=1
+            if j>=n:raise ValueError('unterminated string')
             blank(i,j+1);i=j+1;prev='x';continue
         if c=='`':
-            j=i+1;depth=0
-            while j<n:
-                if s[j]=='\\':j+=2;continue
-                if depth==0 and s[j]=='`':break
-                if s[j]=='$' and j+1<n and s[j+1]=='{':depth+=1;j+=2;continue
-                if depth>0 and s[j]=='{':depth+=1
-                elif depth>0 and s[j]=='}':depth-=1
-                j+=1
-            # blank only literal parts: simplify blank whole (expr fns rare)
-            blank(i,j+1);i=j+1;prev='x';continue
-        if c=='/' and prev in '(,=:[!&|?{};+-*%<>^~' or (c=='/' and prev==''):
-            # regex literal heuristic
+            blank(i,i+1);stack.append(['tpl']);i+=1;continue
+        if c=='{' :
+            if frame[1] is not None:frame[1]+=1
+            prev=c;i+=1;continue
+        if c=='}':
+            if frame[1] is not None:
+                if frame[1]==0:
+                    blank(i,i+1);stack.pop();i+=1;prev='x';continue
+                frame[1]-=1
+            prev=c;i+=1;continue
+        if c=='/' and (prev=='' or prev in '(,=:[!&|?{};+-*%<>^~' or re.search(r'(?:return|typeof|case|instanceof|delete|void|yield|await)$',s[:i].rstrip())):
             j=i+1;inclass=False;ok=False
             while j<n:
                 if s[j]=='\\':j+=2;continue
@@ -48,6 +63,7 @@ def strip_js(s):
                 blank(i,k);i=k;prev='x';continue
         if not c.isspace():prev=c
         i+=1
+    if len(stack)!=1:raise ValueError('unterminated template literal')
     return ''.join(out)
 def fns(text):
     s=strip_js(text);out=[];depth=0
@@ -95,5 +111,8 @@ hot=readcsv('hot-setup-inventory.csv')[1:]
 ok('hot+setup inventoried',sum(1 for h in hot if 'hot-update.js' in h[0])==19 and sum(1 for h in hot if 'setup-fallback' in h[0])==12)
 ok('main missing4 in hot main',summ['main_missing4_in_hot_main']==['baseVersion','fullFallback','hotRoot','initHotState'])
 ok('md5hex bodies differ',len(summ['md5hex'])==2 and summ['md5hex'][0]['body_sha256']!=summ['md5hex'][1]['body_sha256'])
-print(f'gate total={10} fail={fails}')
+ok('md5hex winner devices (loader order)',summ.get('md5hex_handling',{}).get('winner','').endswith('16-devices-monitor/part-01.js'))
+ok('md5hex equivalence vectors',summ.get('md5hex_handling',{}).get('equivalence_pass')==summ.get('md5hex_handling',{}).get('equivalence_total',-1))
+ok('md5hex patch removes dup',summ.get('md5hex_handling',{}).get('patched_top_dup_renderer')==[])
+print(f'gate total={13} fail={fails}')
 sys.exit(1 if fails else 0)

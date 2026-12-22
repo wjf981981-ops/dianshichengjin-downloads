@@ -75,5 +75,17 @@
   }
  ],
  "dup_names_total": 55,
- "boundary": "function-declaration inventory with proper lexer; old regex stripper missed 49 renderer fns (extractor bug, now 0); md5hex duplicate bodies differ (global override finding, not fixed here); hot/setup not in split tree, inventoried separately; headless not real-device; NO-GO maintained"
+ "boundary": "function-declaration inventory with proper lexer; old regex stripper missed 49 renderer fns (extractor bug, now 0); md5hex duplicate handled: winner devices by loader order, equivalence 13/13, rename-shadowed patch in pack (not applied to tree); hot/setup not in split tree, inventoried separately; headless not real-device; NO-GO maintained",
+ "md5hex_handling": {
+  "winner": "renderer/modules/devices/16-devices-monitor/part-01.js",
+  "shadowed": "renderer/modules/print/15-print-pay-tools/part-02.js",
+  "loader_order": "print part-02 before devices part-01, later top-level md5hex (devices) overwrites",
+  "equivalence_total": 13,
+  "equivalence_pass": 13,
+  "equivalence": "both bodies == Node crypto md5 on 13 vectors incl empty/Chinese/emoji/10000-char/non-string",
+  "patch": "md5hex-rename.patch renames shadowed print md5hex->md5hexPrint only; paySign caller unchanged uses global winner devices version = current runtime behavior, zero behavior change",
+  "patched_top_dup_renderer": [],
+  "applied": "evidence patch only, not applied to formal/split tree pending adoption; NO-GO"
+ },
+ "template_lexer": "stack lexer blanks template literal text, keeps ${} expr code, nested templates/strings/regex/comments in expr, unterminated fail-closed ValueError; template-neg-test.py 13/13"
 }

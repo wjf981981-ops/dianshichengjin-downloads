@@ -1,0 +1,11 @@
+--- a/renderer/modules/print/15-print-pay-tools/part-02.js
++++ b/renderer/modules/print/15-print-pay-tools/part-02.js
+@@ -227,7 +227,7 @@
+  if(!c.timeoutSec)c.timeoutSec=120;
+  if(!Array.isArray(S.payRecords))S.payRecords=[];
+  return c}
+-function md5hex(input){
++function md5hexPrint(input){
+  var str=unescape(encodeURIComponent(input)),bytes=[];
+  for(var i=0;i<str.length;i++)bytes.push(str.charCodeAt(i)&0xFF);
+  var origLen=bytes.length;bytes.push(0x80);

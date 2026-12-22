@@ -11,4 +11,7 @@ PASS top dup renderer ['md5hex']
 PASS hot+setup inventoried 
 PASS main missing4 in hot main 
 PASS md5hex bodies differ 
-gate total=10 fail=0
+PASS md5hex winner devices (loader order) 
+PASS md5hex equivalence vectors 
+PASS md5hex patch removes dup 
+gate total=13 fail=0

@@ -1,0 +1,34 @@
+$ /usr/bin/python3 md5hex-handling.py --clone /home/hatch/workspace/proactivity/v05-closure/clone
+exit=0
+loader order print<devices: True winner=devices (later top-level decl overwrites)
+print body sha256 22a41d7744dd89841548ef6e06a0ebb6e5423960f5f7b337e154048bf97bdce7
+devices body sha256 aac3e5eca77edcd6206b2cdbb45ef5aa7bb1ee58ee936cdb8d88bde20eb59949
+"" print=d41d8cd98f00b204e9800998ecf8427e devices=d41d8cd98f00b204e9800998ecf8427e crypto=d41d8cd98f00b204e9800998ecf8427e PASS
+"abc" print=900150983cd24fb0d6963f7d28e17f72 devices=900150983cd24fb0d6963f7d28e17f72 crypto=900150983cd24fb0d6963f7d28e17f72 PASS
+"message digest" print=f96b697d7cb7938d525a2f31aaf161d0 devices=f96b697d7cb7938d525a2f31aaf161d0 crypto=f96b697d7cb7938d525a2f31aaf161d0 PASS
+"abcdefghijklmnopqrst" print=c3fcd3d76192e4007dfb496cca67e13b devices=c3fcd3d76192e4007dfb496cca67e13b crypto=c3fcd3d76192e4007dfb496cca67e13b PASS
+"中文测试密码" print=897f516f946ec3125360958f6b8f1630 devices=897f516f946ec3125360958f6b8f1630 crypto=897f516f946ec3125360958f6b8f1630 PASS
+"passsalt_11" print=0f7e5bdfc0c7f8f410db92933d953a2f devices=0f7e5bdfc0c7f8f410db92933d953a2f crypto=0f7e5bdfc0c7f8f410db92933d953a2f PASS
+"😀emoji" print=e04beb52eb664882198dcab6d67eb289 devices=e04beb52eb664882198dcab6d67eb289 crypto=e04beb52eb664882198dcab6d67eb289 PASS
+"xxxxxxxxxxxxxxxxxxxx" print=b567fcb68d8555227123ab87e255872e devices=b567fcb68d8555227123ab87e255872e crypto=b567fcb68d8555227123ab87e255872e PASS
+"a=1&b=2&key=secret" print=9f565ccd686cfa5dc3b06b3a89e4e3ad devices=9f565ccd686cfa5dc3b06b3a89e4e3ad crypto=9f565ccd686cfa5dc3b06b3a89e4e3ad PASS
+"123" print=202cb962ac59075b964b07152d234b70 devices=202cb962ac59075b964b07152d234b70 crypto=202cb962ac59075b964b07152d234b70 PASS
+"null" print=37a6259cc0c1dae299a7866489dff0bd devices=37a6259cc0c1dae299a7866489dff0bd crypto=37a6259cc0c1dae299a7866489dff0bd PASS
+"undefined" print=5e543256c480ac577d30f76f9120eb74 devices=5e543256c480ac577d30f76f9120eb74 crypto=5e543256c480ac577d30f76f9120eb74 PASS
+"true" print=b326b5062b2f0e69046810717534cb09 devices=b326b5062b2f0e69046810717534cb09 crypto=b326b5062b2f0e69046810717534cb09 PASS
+md5-equiv total=13 pass=13
+patched node --check exit 0
+--- a/renderer/modules/print/15-print-pay-tools/part-02.js
++++ b/renderer/modules/print/15-print-pay-tools/part-02.js
+@@ -227,7 +227,7 @@
+  if(!c.timeoutSec)c.timeoutSec=120;
+  if(!Array.isArray(S.payRecords))S.payRecords=[];
+  return c}
+-function md5hex(input){
++function md5hexPrint(input){
+  var str=unescape(encodeURIComponent(input)),bytes=[];
+  for(var i=0;i<str.length;i++)bytes.push(str.charCodeAt(i)&0xFF);
+  var origLen=bytes.length;bytes.push(0x80);
+
+patched top dup renderer: [] (print renamed md5hexPrint, devices md5hex sole top-level)
+md5-handling PASS

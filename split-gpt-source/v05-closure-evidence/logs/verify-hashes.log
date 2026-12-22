@@ -9,9 +9,15 @@ OK extended-forms.csv
 OK function-inventory.csv
 OK gate-v05.py
 OK hot-setup-inventory.csv
+OK md5hex-handling.py
+OK md5hex-rename.patch
 OK neg-test.py
 OK renderer-vs-deep2.csv
+OK template-neg-test.py
 OK verify-hashes.py
 OK logs/gate.log
+OK logs/md5hex-handling.log
 OK logs/neg.log
-verify total=14 mismatch=0
+OK logs/template-neg.log
+OK logs/verify-hashes.log
+verify total=20 mismatch=0
