@@ -1,0 +1,11 @@
+226a227,229
+>       /* 10万级大库冷盘 quick_check 随机读页可达百秒(恢复假死): 临时 mmap
+>          让内核顺序预读, 查完即关, 不长期映射防截断/IO错误 SIGBUS。 */
+>       try { vdb.pragma('mmap_size = 268435456'); vdb.pragma('cache_size = -65536'); } catch (e) {}
+227a231
+>       try { vdb.pragma('mmap_size = 0'); } catch (e) {}
+496a501,502
+>     /* 同 validateDbFile: 大库冷盘 quick_check 临时 mmap 加速, 查完关映射 */
+>     try { db.pragma('mmap_size = 268435456'); db.pragma('cache_size = -65536'); } catch (e) {}
+497a504
+>     try { db.pragma('mmap_size = 0'); } catch (e) {}

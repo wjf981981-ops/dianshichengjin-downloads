@@ -1,0 +1,7 @@
+seed ok=true ms=10745 rss=739.9MB
+mainDb=点石成金.db size=110.4MB
+PASS 1 10万加密备份成功 :: ok=true err= ms=3889 size=110.4MB head=DSCJENC1 rss=971.3MB
+mutate ok=true rss=747.9MB
+PASS 2 10万加密备份恢复数据完整且60秒内 :: ok=true err= ms=6098 counts={"name":"十万店","bills":100000,"members":100000} rss=662.9MB
+PASS 3 换机只拷备份目录10万自动恢复 :: ok=true corruptBlock=false ms=13636 counts={"name":"十万店","bills":100000,"members":100000} rss=662.9MB
+TOTAL 3/3
