@@ -1,0 +1,76 @@
+PASS isPublicIp block 2002:7f00:0001::1
+PASS isPublicIp block 2002:c0a8:0101::
+PASS isPublicIp block 2001:0000:4136:e378:8000:63bf:3fff:fdd2
+PASS isPublicIp block 2001:0::1
+PASS isPublicIp block 64:ff9b::7f00:1
+PASS isPublicIp block 64:ff9b:1::a9fe:a9fe
+PASS isPublicIp block ::ffff:127.0.0.1
+PASS isPublicIp block ::ffff:7f00:1
+PASS isPublicIp block ::ffff:0:7f00:1
+PASS isPublicIp block ::7f00:1
+PASS isPublicIp block ::1
+PASS isPublicIp block fe80::1
+PASS isPublicIp block fd00::1
+PASS isPublicIp block fec0::1
+PASS isPublicIp block ff02::1
+PASS isPublicIp block 2001:db8::1
+PASS isPublicIp block 2001:2::1
+PASS isPublicIp block 2001:10::1
+PASS isPublicIp block 2001:20::1
+PASS isPublicIp block 3fff::1
+PASS isPublicIp block 100::1
+PASS isPublicIp block 4000::1
+PASS isPublicIp block 5f00::1
+PASS isPublicIp allow 2606:4700:4700::1111
+PASS isPublicIp allow 2001:4860:4860::8888
+PASS isPublicIp allow 2400:3200::1
+PASS isPublicIp allow ::ffff:8.8.8.8
+PASS isPublicIp allow 8.8.8.8
+PASS isPublicIp allow 1.1.1.1
+PASS isPublicIp block v4 127.0.0.1
+PASS isPublicIp block v4 10.0.0.1
+PASS isPublicIp block v4 192.168.1.1
+PASS isPublicIp block v4 172.16.0.1
+PASS isPublicIp block v4 169.254.169.254
+PASS isPublicIp block v4 100.64.0.1
+PASS isPublicIp block v4 0.0.0.0
+PASS isPublicIp block v4 224.0.0.1
+PASS isPublicIp block v4 192.88.99.1
+PASS isPublicIp block v4 198.18.0.1
+PASS resolvePublicHost block 2002:7f00:1::1
+PASS resolvePublicHost block 2001:0::1
+PASS resolvePublicHost block ::ffff:127.0.0.1
+PASS resolvePublicHost allow public
+PASS httpsPostJson reject http
+PASS httpsPostJson reject internal
+PASS httpsPostJson reject 6to4
+PASS httpsPostJson reject teredo
+PASS httpsPostJson reject badport
+PASS httpsPostJson reject creds
+PASS httpsPostJson 302 rejected 接口返回重定向（HTTP 302），已拒绝跟随
+PASS httpsPostJson pinned hostname=IP
+PASS header CRLF stripped
+PASS httpsPostJson 200 ok
+PASS payChannelCall uses httpsPostJson
+PASS payChannelCall no native fetch
+PASS payChannelCall route allowlist
+PASS boss gate /mm/cross-member/redeem
+PASS boss gate /mm/cross-inventory/transfer
+PASS drawer channel gated in ipcAllowed
+PASS doQuit awaits flushSaveDone
+PASS LAN bearer accepted-risk recorded
+PASS drawer unauth blocked
+PASS drawer waiter preview blocked
+PASS drawer kitchen blocked
+PASS drawer cashier allowed
+PASS drawer custom checkout role allowed
+PASS drawer verified boss allowed
+PASS drawer checkout flag without person blocked
+PASS stripDrawerKick removes ESC p, keeps receipt
+PASS stripDrawerKick no-op clean
+PASS index quit-confirm awaits flushSaveDone
+PASS index session sync sends checkout perm
+FAIL flushSaveDone waits IDB drain 1ms
+PASS flushSaveDone reports IDB failure
+
+TOTAL pass=73 fail=1

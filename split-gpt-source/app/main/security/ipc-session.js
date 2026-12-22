@@ -141,12 +141,27 @@ ctx.IPC_ADMIN_ONLY = { 'dscj-data-path-choose': 1, 'dscj-db-restore': 1, 'dscj-d
   'dscj-mm-discover': 1, 'dscj-self-check': 1 };
 function ipcSenderOk(event) {
   try {
-    if (!event || !event.sender) return false;
+    if (!event || !event.sender || !event.senderFrame) return false;
+    if (event.senderFrame.parent) return false; // 只认主框架, 子框架一律拒
     const wins = BrowserWindow.getAllWindows();
     if (!wins.some(w => w && !w.isDestroyed() && w.webContents === event.sender)) return false;
-    const url = String((event.senderFrame && event.senderFrame.url) || event.sender.getURL() || '');
-    return url.startsWith('file:') && /index\.html/.test(url);
+    const u = new URL(String(event.senderFrame.url || ''));
+    if (u.protocol !== 'file:') return false;
+    let p = decodeURIComponent(u.pathname || '');
+    if (/^\/[A-Za-z]:\//.test(p)) p = p.slice(1);
+    p = p.replace(/\\/g, '/').toLowerCase();
+    const norm = x => String(x || '').replace(/\\/g, '/').toLowerCase();
+    const appDir = norm(ctx.appDir);
+    if (p === appDir + '/index.html' || p === appDir + '/renderer/index.html') return true;
+    let ud = ''; try { ud = norm(app.getPath('userData')); } catch (e) {}
+    // 热更新界面: userData/hot-update/<版本>/index.html, 锚定全路径
+    return !!ud && new RegExp('^' + ud.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') +
+      '/hot-update/[^/]+/index\\.html$').test(p);
   } catch (e) { return false; }
+}
+function ipcProofOk() {
+  return !!(ctx.ipcSession.verified && ctx.ipcSession.role &&
+    (!ctx.ipcSession.expiresAt || Date.now() <= ctx.ipcSession.expiresAt));
 }
 /* 审计189 钱箱 IPC 角色权限: 开钱箱须结账权限。主进程认三样: 已验真管理员,
    默认结账职务(店长/收银), 或渲染层同步的 op_checkout 权限标志(自定义职务;
@@ -154,6 +169,7 @@ function ipcSenderOk(event) {
    与既有模型一致: 防低权限角色/未登录直调, 不防渲染层被攻陷(见文件头注)。 */
 ctx.IPC_DRAWER_ROLES = { '店长': 1, '收银': 1, '收银员': 1 };
 function ipcCanDrawer() {
+  if (!ipcProofOk()) return false;
   return ipcIsAdmin() || !!ctx.IPC_DRAWER_ROLES[ctx.ipcSession.role]
     || (!!ctx.ipcSession.checkout && !!ctx.ipcSession.person);
 }
@@ -186,7 +202,17 @@ function ipcAllowed(channel, event) {
     }
     /* S002 降级(职务预览/切低权限)立即清管理员验真与令牌: 升回管理员必须
        重新输密码验真, 不能借锁屏/预览前的 verified 直接恢复管理员 IPC。 */
-    if (!ctx.IPC_ADMIN_ROLES[r] && ctx.ipcSession.verified) ipcClearAdminSession(true);
+    if (!ctx.IPC_ADMIN_ROLES[r]) {
+      const tokOk = ipcSessionTokenOk(token);
+      if (!ctx.ipcSession.verified && !tokOk) {
+        ctx.ipcSession.role = ''; ctx.ipcSession.checkout = false; ctx.ipcSession.person = '';
+        return { ok: false, error: 'session_proof_required' };
+      }
+      ipcClearAdminSession(!tokOk);
+      ctx.ipcSession.role = r; ctx.ipcSession.checkout = !!checkout;
+      ctx.ipcSession.person = String(person || '').slice(0, 64);
+      return { ok: true };
+    }
     if (ctx.IPC_ADMIN_ROLES[r] && !ctx.ipcSession.verified && !ipcSessionTokenOk(token)) {
       /* 管理员角色仍拒绝自报; 但结账标志/登录人照常同步(云端验真/测试店
          主进程验不了密码, 钱箱等营业权限不因此误伤), 管理员 IPC 仍不放行 */
@@ -239,7 +265,7 @@ function ipcAllowed(channel, event) {
    Get-CimInstance(Win11 wmic 已移除时兜底, 该机 statfs 本就可用)。
    全部失败返回 null 表示"检测不到", 调用方不得当作空间充足放行(W007)。 */
 // DSCJ_DISK_START
-Object.assign(ctx, { ipcClearAdminSession, ipcIsAdmin, ipcErr, ipcSessionFile, ipcSessionTokenSave, ipcSessionTokenOk, ipcLegacyHash, ipcVerifyStoredPw, ipcSessionLogin, ipcSenderOk, ipcCanDrawer, ipcAllowed });
+Object.assign(ctx, { ipcProofOk, ipcSenderOk, ipcCanDrawer,  ipcClearAdminSession, ipcIsAdmin, ipcErr, ipcSessionFile, ipcSessionTokenSave, ipcSessionTokenOk, ipcLegacyHash, ipcVerifyStoredPw, ipcSessionLogin, ipcSenderOk, ipcCanDrawer, ipcAllowed });
 ipcClearAdminSession = function (...a) { return ctx.ipcClearAdminSession(...a); };
 ipcIsAdmin = function (...a) { return ctx.ipcIsAdmin(...a); };
 ipcErr = function (...a) { return ctx.ipcErr(...a); };

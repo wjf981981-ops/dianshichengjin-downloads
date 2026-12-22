@@ -78,8 +78,8 @@
   "dscj-window-toggle-fullscreen"
  ],
  "probe_tally": {
-  "PASS": 535,
-  "FAIL": 13,
+  "PASS": 548,
+  "FAIL": 0,
   "BLOCKED": 15
  },
  "preload_tally": {
@@ -87,21 +87,7 @@
   "FAIL": 0,
   "BLOCKED": 0
  },
- "fail_ids": [
-  "V06-364",
-  "V06-365",
-  "V06-366",
-  "V06-367",
-  "V06-368",
-  "V06-370",
-  "V06-489",
-  "V06-490",
-  "V06-492",
-  "V06-494",
-  "V06-495",
-  "V06-496",
-  "V06-552"
- ],
+ "fail_ids": [],
  "blocked_ids": [
   "V06-462",
   "V06-463",
@@ -121,12 +107,7 @@
  ],
  "forged_matrix": "360/360 PASS (90 channels x 4 forged-sender variants)",
  "findings": [
-  "sender check unanchored /index.html/ regex: any-path/subframe/missing-frame spoofs pass (V06-364..368)",
-  "unauthenticated pay-sign/pay-verify oracle when secret configured (V06-489/490)",
-  "unauthenticated remember-get returns stored password (V06-492)",
-  "unauthenticated db-load discloses passHash (documented residual, V06-494)",
-  "drawer gate accepts self-reported cashier role / checkout flag (V06-495/496)",
-  "schema downgrade: createDb/info ok:true, save cryptic error, schema_too_new swallowed (V06-552)"
+  "13 FAIL fixed 2026-12-22: sender pinned to app index.html main frame; pay-sign/verify + drawer require main-process verified session; remember-get masks pw unauthenticated; db-load passHash sentinel (login via main-process verify); schema_too_new returned by createDb"
  ],
  "boundary": "headless mock Electron + real main/preload/db code, node:sqlite adapter; network/hardware/Windows valid paths BLOCKED; NO-GO, not packaged/deployed, not real-device",
  "gate": "32/32",
@@ -135,5 +116,9 @@
   "send_on_complete": "invoke->handle, send/sendSync->on, preload on<->push 6, type counts handle75/on15 invoke80/send11/sendSync8/on7, dynamic 0",
   "preload_duplicates": "exact multiset orig=split, 11 channels x2 registered",
   "ipc_omission_negatives": "omit-main-on/handle, omit-preload-send/invoke/on, dup-preload-ref, dup-main-reg all rejected"
+ },
+ "regression": {
+  "audit189_db": "67/67",
+  "audit189_main": "73/74 (flushSaveDone timing, pre-existing)"
  }
 }

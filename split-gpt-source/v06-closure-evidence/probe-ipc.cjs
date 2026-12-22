@@ -96,7 +96,8 @@ function makeWebContents(url) {
     isDestroyed: () => false };
   return wc;
 }
-const mainWC = makeWebContents('file:///app/renderer/index.html');
+const GOOD_URL = require('url').pathToFileURL(path.join(SRC,'app/renderer/index.html')).href;
+const mainWC = makeWebContents(GOOD_URL);
 function makeWin(wc) {
   const win = { webContents: wc, _fs: false,
     isDestroyed: () => false, minimize: () => counters.minimize++,
@@ -164,7 +165,7 @@ Module._load = function (req, ...rest) {
 
 const ev = (sender, frameUrl, extra) => Object.assign(
   { sender, senderFrame: frameUrl == null ? null : { url: frameUrl }, returnValue: undefined }, extra || {});
-const goodEv = () => ev(mainWC, 'file:///app/renderer/index.html');
+const goodEv = () => ev(mainWC, GOOD_URL);
 
 async function call(ch, event, ...args) {
   const h = handlers.get(ch);
@@ -265,9 +266,9 @@ async function main() {
       adminOnly.length === 40 ? 'PASS' : 'FAIL', adminOnly.join(','));
 
   /* Phase F: forged sender matrix, every channel */
-  const alienWC = makeWebContents('file:///app/renderer/index.html'); // not in windows
+  const alienWC = makeWebContents(GOOD_URL); // not in windows
   const variants = [
-    ['sender-not-a-window', () => ev(alienWC, 'file:///app/renderer/index.html')],
+    ['sender-not-a-window', () => ev(alienWC, GOOD_URL)],
     ['remote-frame', () => ev(mainWC, 'https://evil.example/index.html')],
     ['file-other-page', () => ev(mainWC, 'file:///app/renderer/other.html')],
     ['null-sender', () => ({ sender: null, senderFrame: null, returnValue: undefined })],
@@ -291,7 +292,7 @@ async function main() {
     ['any-path index.html in a window', 'file:///tmp/evil/index.html'],
     ['index.html.evil suffix', 'file:///app/renderer/index.html.evil'],
     ['index.html as path segment', 'file:///app/index.html/extra'],
-    ['subframe file index.html, parent remote', 'file:///app/renderer/index.html'],
+    ['subframe file index.html, parent remote', GOOD_URL],
   ];
   for (const [name, url] of spoofs) {
     const e = ev(mainWC, url);
@@ -307,11 +308,11 @@ async function main() {
     rec('dscj-db-load', 'sender spoof: senderFrame missing, getURL fallback',
         'rejected when frame unknown', r,
         !(r && isBlocked(r.returnValue)) ? 'FAIL' : 'PASS', 'falls back to sender.getURL()');
-    const e2 = ev(mainWC, 'file:///app/renderer/index.html?lang=zh');
+    const e2 = ev(mainWC, GOOD_URL + '?lang=zh');
     const r2 = await call('dscj-db-load', e2, 'pcpos_v1');
     rec('dscj-db-load', 'legit query string on index.html', 'allowed', r2,
         !(r2 && isBlocked(r2.returnValue)) ? 'PASS' : 'FAIL');
-    const e3 = ev(mainWC, 'file:///app/renderer/INDEX.HTML');
+    const e3 = ev(mainWC, GOOD_URL.replace(/index\.html$/,'INDEX.HTML'));
     const r3 = await call('dscj-db-load', e3, 'pcpos_v1');
     rec('dscj-db-load', 'uppercase INDEX.HTML (Windows case)', 'allowed or documented reject', r3,
         (r3 && isBlocked(r3.returnValue)) ? 'FAIL' : 'PASS', 'regex case-sensitive; loadFile uses lowercase so impact low');

@@ -13,6 +13,8 @@ OK probe-results-preload.json
 OK probe-results.json
 OK v06-rerun.yml
 OK verify-hashes.py
+OK logs/audit189-db.log
+OK logs/audit189-main.log
 OK logs/clone-baseline.log
 OK logs/clone.log
 OK logs/gate.log
@@ -20,4 +22,4 @@ OK logs/inventory.log
 OK logs/neg.log
 OK logs/probe.log
 MISMATCH logs/verify.log
-verify total=22 mismatch=1
+verify total=24 mismatch=1

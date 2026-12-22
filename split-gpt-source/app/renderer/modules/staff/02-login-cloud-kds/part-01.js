@@ -355,10 +355,22 @@ function merchantLogin(){
   if(!merchantPassVerify(mid,pw,loginSetup.hash)){loginSetup=null;
    loginFail("两次密码不一样，重新设一次","login-pass");return}
   x.passHash=h;x.passChanged=1;loginSetup=null;log("商户设密码",x.storeName+" 商户ID "+mid)}
+ else if(x.passHash==="__DSCJ_SECRET_SAVED__"){
+  /* 登录哈希不下发渲染层: 主进程对库里哈希验真, 验对才进 */
+  if(!(window.dscjSession&&window.dscjSession.login)){loginFail("登录验证不可用，请重启软件","login-pass");return}
+  window.dscjSession.login(mid,acc,pw).then(function(r){
+   if(r&&r.ok){if(r.token)try{sessionStorage.setItem("dscj_ipc_token",r.token)}catch(e){}
+    merchantLoginFinish(x,mid,acc,pw,remember,st,lockKey)}
+   else{if(typeof secLoginFail==="function")secLoginFail(lockKey);
+    loginFail("密码不对，核对后再输","login-pass")}}).catch(function(){
+    loginFail("登录验证失败，请重试","login-pass")});
+  return}
  else if(!merchantPassVerify(mid,pw,x.passHash)){
   if(typeof secLoginFail==="function")secLoginFail(lockKey);
   loginFail("密码不对，核对后再输","login-pass");return}
  else if(pwNeedsUpgrade(x.passHash))x.passHash=merchantPassHash(mid,pw); /* 旧哈希登录自动升级 */
+ merchantLoginFinish(x,mid,acc,pw,remember,st,lockKey)}
+function merchantLoginFinish(x,mid,acc,pw,remember,st,lockKey){
  if(typeof secLoginOk==="function")secLoginOk(lockKey);
  if(remember)saveRememberedLogin(x,pw);else forgetRememberedLogin();
  _rolePreview=null;try{secEnsure().role="集团总经理"}catch(e){}try{ipcSessionSync()}catch(e){}
@@ -377,6 +389,7 @@ function merchantLogin(){
    shiftReserveModalIfNeeded()}catch(e){}},600);
  toast(st!=="active"?lockedMsg():"登录成功 · "+x.storeName
   +(remember?(window.dscjRemember?" · 已记住，下次点登录就行":" · 已记住账号，密码下次手输"):""))}
+
 document.addEventListener("keydown",function(e){
  if(e.key==="Enter"&&e.target&&/^login-(mid|account|pass)$/.test(e.target.id||"")){
   e.preventDefault();merchantLogin()}});

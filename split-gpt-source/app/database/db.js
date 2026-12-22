@@ -37,6 +37,7 @@ function createDb(opts) {
 require('./backup/backup-files.js')(ctx);
 require('./migrations/migrate-constraints.js')(ctx);
 require('./schema/schema-open.js')(ctx);
+  if (ctx.openResult && ctx.openResult.ok === false) return ctx.openResult;
 require('./repositories/images-big.js')(ctx);
 require('./transactions/state-save.js')(ctx);
 require('./backup/backup-restore.js')(ctx);

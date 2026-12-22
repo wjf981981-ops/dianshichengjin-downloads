@@ -217,7 +217,9 @@ ipcMain.handle('dscj-remember-get', async () => {
     const f = rememberFile();
     if (!f || !fs.existsSync(f)) return { ok: true, data: null };
     const ss = require('electron').safeStorage;
-    return { ok: true, data: JSON.parse(ss.decryptString(fs.readFileSync(f))) };
+    const d = JSON.parse(ss.decryptString(fs.readFileSync(f)));
+    if (!(ctx.ipcProofOk && ctx.ipcProofOk())) d.pw = '';
+    return { ok: true, data: d };
   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
 });
 ipcMain.handle('dscj-remember-clear', async () => {

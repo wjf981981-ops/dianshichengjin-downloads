@@ -192,11 +192,11 @@ const migrateConstraints = (...a) => ctx.migrateConstraints(...a);
       // 锁定/权限类错误不是损坏: 不隔离健康库, 直接报失败让渲染层走取新逻辑
       if (/schema_too_new|pre_migration_backup_failed/.test(String((e && e.message) || e))) { // T747/DB005 拒开, 不隔离不覆盖健康主库
         try { if (ctx.db) ctx.db.close(); } catch (_) {}
-        return { ok: false, error: String((e && e.message) || e), dbPath };
+        ctx.openResult = { ok: false, error: String((e && e.message) || e), dbPath }; return ctx.openResult;
       }
       if (preSize > 0 && /locked|busy|EPERM|EACCES|permission/i.test(String((e && e.message) || e))) {
         try { if (ctx.db) ctx.db.close(); } catch (_) {}
-        return { ok: false, error: String((e && e.message) || e), dbPath };
+        ctx.openResult = { ok: false, error: String((e && e.message) || e), dbPath }; return ctx.openResult;
       }
       needRecover = true;
     }
@@ -219,7 +219,7 @@ const migrateConstraints = (...a) => ctx.migrateConstraints(...a);
         if (!restoreLatestBackupToMain()) ctx.corruptBlock = true; // T745 无可用备份: 建空库但禁营业写入
         open();
       } catch (e2) {
-        return { ok: false, error: String((e2 && e2.message) || e2), dbPath };
+        ctx.openResult = { ok: false, error: String((e2 && e2.message) || e2), dbPath }; return ctx.openResult;
       }
     }
   }

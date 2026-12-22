@@ -57,7 +57,7 @@ function redactStatePayload(payload) {
   let obj = null;
   try { obj = JSON.parse(payload); } catch (e) { return payload; }
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return payload;
-  scrubSecrets(obj, 0, 'sentinel', !ctx.ipcSession.role || ipcIsAdmin()); // 密钥全角色哨兵; 首载/管理员保留登录哈希
+  scrubSecrets(obj, 0, 'sentinel', ipcIsAdmin()); // 密钥+登录哈希全哨兵, 仅已验真管理员保留
   if (obj.bossAI && typeof obj.bossAI === 'object' && obj.bossAI.key)
     obj.bossAI.key = ctx.DSCJ_SECRET_SENTINEL;
   return JSON.stringify(obj);

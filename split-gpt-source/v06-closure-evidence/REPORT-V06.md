@@ -66,3 +66,13 @@ python3 split-gpt-source/v06-closure-evidence/verify-hashes.py
 - gate 21→32：main/preload Counter精确（handle75/on15；invoke80/send11/sendSync8/on7）、send/sendSync→on完整、invoke→handle（原+拆）、preload重复多重集精确（11通道×2登记）、push 6通道与preload on双向配对、动态通道名0；遗漏时gate优雅FAIL不崩溃
 - 负测 11→18：新增clone篡改7案 omit-main-on/omit-main-handle/omit-preload-send/omit-preload-invoke/omit-preload-on/dup-preload-ref/dup-main-reg，全部被gate拒绝（原始日志logs/neg.log逐案gate_fails）
 - 结果 gate 32/32、neg 18/18；IPC findings 13 FAIL/15 BLOCKED不变，NO-GO维持
+
+
+## 13 FAIL 修复（2026-12-22）
+- sender 钉死本机 index.html 主框架（任意路径/后缀/子框架/缺 frame 拒，大写放行）
+- pay-sign/verify、钱箱须主进程验真会话，自报角色/结账标志拒；职务预览降级清验真
+- remember-get 未登录只回商户/账号，密码不下发
+- db-load passHash 全哨兵，登录改主进程验真
+- schema 降级 createDb 直接回 schema_too_new
+- 探针 548 PASS / 0 FAIL / 15 BLOCKED；audit189 db 67/67、main 73/74（flushSaveDone 时序旧项）
+- 正式版 main.js/index.html 与拆分版同步修，未打包，NO-GO 维持

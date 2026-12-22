@@ -30,4 +30,4 @@ PASS forged_matrix_360_pass
 PASS admin_unauth_40_pass
 PASS zero_caller_list
 PASS results_csv_mirrors_json
-gate total=32 pass=32 fail=0 (evidence consistency only; IPC findings FAIL=13 BLOCKED=15 remain open, NO-GO)
+gate total=32 pass=32 fail=0 (evidence consistency only; IPC findings FAIL=0 BLOCKED=15 remain open, NO-GO)

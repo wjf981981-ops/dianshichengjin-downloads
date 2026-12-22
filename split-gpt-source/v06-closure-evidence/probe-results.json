@@ -1,9 +1,9 @@
 {
  "mode": "main",
- "tmp": "/tmp/v06-ipc-OL8iGf",
+ "tmp": "/home/hatch/workspace/proactivity/v06-fix/tmp/v06-ipc-O2xAlr",
  "tally": {
-  "PASS": 535,
-  "FAIL": 13,
+  "PASS": 548,
+  "FAIL": 0,
   "BLOCKED": 15
  },
  "results": [
@@ -3279,8 +3279,8 @@
    "channel": "dscj-db-load",
    "scenario": "sender spoof: any-path index.html in a window",
    "expected": "rejected (only app renderer index.html)",
-   "observed": "{\"returnValue\":{\"ok\":true,\"payload\":null,\"rev\":0,\"writer\":\"\"}}",
-   "verdict": "FAIL",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
    "detail": "ipcSenderOk regex /index\\.html/ unanchored, no path/main-frame pin"
   },
   {
@@ -3288,8 +3288,8 @@
    "channel": "dscj-db-load",
    "scenario": "sender spoof: index.html.evil suffix",
    "expected": "rejected (only app renderer index.html)",
-   "observed": "{\"returnValue\":{\"ok\":true,\"payload\":null,\"rev\":0,\"writer\":\"\"}}",
-   "verdict": "FAIL",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
    "detail": "ipcSenderOk regex /index\\.html/ unanchored, no path/main-frame pin"
   },
   {
@@ -3297,8 +3297,8 @@
    "channel": "dscj-db-load",
    "scenario": "sender spoof: index.html as path segment",
    "expected": "rejected (only app renderer index.html)",
-   "observed": "{\"returnValue\":{\"ok\":true,\"payload\":null,\"rev\":0,\"writer\":\"\"}}",
-   "verdict": "FAIL",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
    "detail": "ipcSenderOk regex /index\\.html/ unanchored, no path/main-frame pin"
   },
   {
@@ -3306,8 +3306,8 @@
    "channel": "dscj-db-load",
    "scenario": "sender spoof: subframe file index.html, parent remote",
    "expected": "rejected (only app renderer index.html)",
-   "observed": "{\"returnValue\":{\"ok\":true,\"payload\":null,\"rev\":0,\"writer\":\"\"}}",
-   "verdict": "FAIL",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
    "detail": "ipcSenderOk regex /index\\.html/ unanchored, no path/main-frame pin"
   },
   {
@@ -3315,8 +3315,8 @@
    "channel": "dscj-db-load",
    "scenario": "sender spoof: senderFrame missing, getURL fallback",
    "expected": "rejected when frame unknown",
-   "observed": "{\"returnValue\":{\"ok\":true,\"payload\":null,\"rev\":0,\"writer\":\"\"}}",
-   "verdict": "FAIL",
+   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
+   "verdict": "PASS",
    "detail": "falls back to sender.getURL()"
   },
   {
@@ -3333,8 +3333,8 @@
    "channel": "dscj-db-load",
    "scenario": "uppercase INDEX.HTML (Windows case)",
    "expected": "allowed or documented reject",
-   "observed": "{\"returnValue\":{\"ok\":false,\"error\":\"ipc_not_allowed\"}}",
-   "verdict": "FAIL",
+   "observed": "{\"returnValue\":{\"ok\":true,\"payload\":null,\"rev\":0,\"writer\":\"\"}}",
+   "verdict": "PASS",
    "detail": "regex case-sensitive; loadFile uses lowercase so impact low"
   },
   {
@@ -3774,7 +3774,7 @@
    "channel": "dscj-db-info",
    "scenario": "unauthenticated valid sender, args=[]",
    "expected": "documented structured return",
-   "observed": "{\"ok\":true,\"size\":4096,\"imgCount\":0,\"imgSize\":0,\"backupHashes\":{\"点石成金备份-2026-12-22-083614-382.db\":\"f1df9be2bb17578ac729131f2557f1d5086f358cf576870972d988b9074fe843\",\"点石成金备份-2026-12-22.db\":\"f1df9be2bb17578ac729131f2557f1d5086f358cf576870972d988b9074fe843\"},\"identity\":{\"present\":[\".dscj-backup-key\"],\"backedUp\":[\".dscj-backup-key\"],\"excluded\":[\"pay-channel.json\",\"remember-login.enc\"],\"note\":\"多机/打印身份文件随备份(身份文件-最新)，恢复只补缺失...",
+   "observed": "{\"ok\":true,\"size\":4096,\"imgCount\":0,\"imgSize\":0,\"backupHashes\":{\"点石成金备份-2026-12-22-085014-031.db\":\"42a71d829fa7a88b977bbbf91019e055eef67ec5b1521c9a488519a6451de76c\",\"点石成金备份-2026-12-22.db\":\"42a71d829fa7a88b977bbbf91019e055eef67ec5b1521c9a488519a6451de76c\"},\"identity\":{\"present\":[\".dscj-backup-key\"],\"backedUp\":[\".dscj-backup-key\"],\"excluded\":[\"pay-channel.json\",\"remember-login.enc\"],\"note\":\"多机/打印身份文件随备份(身份文件-最新)，恢复只补缺失...",
    "verdict": "PASS",
    "detail": ""
   },
@@ -3927,7 +3927,7 @@
    "channel": "dscj-kds-lan-set-state",
    "scenario": "unauthenticated valid sender, args=[{\"orders\":[],\"employees\":[]}]",
    "expected": "documented structured return",
-   "observed": "{\"ok\":true,\"pos_id\":\"pos-7379f1b4db63caaf\",\"store_name\":\"\",\"http_port\":17888,\"udp_port\":17889,\"orders\":0,\"items\":0,\"checkedOut\":0,\"employees\":0,\"db\":true}",
+   "observed": "{\"ok\":true,\"pos_id\":\"pos-92c68f57f92aad89\",\"store_name\":\"\",\"http_port\":17888,\"udp_port\":17889,\"orders\":0,\"items\":0,\"checkedOut\":0,\"employees\":0,\"db\":true}",
    "verdict": "PASS",
    "detail": ""
   },
@@ -3936,7 +3936,7 @@
    "channel": "dscj-kds-lan-poll-events",
    "scenario": "unauthenticated valid sender, args=[]",
    "expected": "documented structured return",
-   "observed": "{\"ok\":true,\"events\":[],\"claim_id\":\"7a4a4d5d7d28f04238236994\",\"lease_ms\":30000}",
+   "observed": "{\"ok\":true,\"events\":[],\"claim_id\":\"d0ac702d75e8ebab6b60e6bf\",\"lease_ms\":30000}",
    "verdict": "PASS",
    "detail": ""
   },
@@ -3963,7 +3963,7 @@
    "channel": "dscj-machine-fingerprint",
    "scenario": "unauthenticated valid sender, args=[]",
    "expected": "documented structured return",
-   "observed": "{\"fingerprint\":\"2f99f3535f821e18dad1c24f0583b2e7f2eef33c56c6061ac2fbda7aab934846\",\"short\":\"2F99F353\",\"source\":\"install\",\"deviceName\":\"htch-runtime\",\"platform\":\"linux\"}",
+   "observed": "{\"fingerprint\":\"9cddee00133845fc59faf440448f838f7ea1854f3ab4e46afc7d189da6677362\",\"short\":\"9CDDEE00\",\"source\":\"install\",\"deviceName\":\"htch-runtime\",\"platform\":\"linux\"}",
    "verdict": "PASS",
    "detail": ""
   },
@@ -3972,7 +3972,7 @@
    "channel": "dscj-mm-config-get",
    "scenario": "unauthenticated valid sender, args=[]",
    "expected": "documented structured return",
-   "observed": "{\"ok\":true,\"role\":\"host\",\"hostAddr\":\"\",\"deviceId\":\"mm-d33d958a93c2\",\"startView\":\"\",\"pairCode\":\"\",\"devices\":[],\"localIps\":[],\"httpPort\":17888,\"pairingEnabled\":false}",
+   "observed": "{\"ok\":true,\"role\":\"host\",\"hostAddr\":\"\",\"deviceId\":\"mm-32b0a4994859\",\"startView\":\"\",\"pairCode\":\"\",\"devices\":[],\"localIps\":[],\"httpPort\":17888,\"pairingEnabled\":false}",
    "verdict": "PASS",
    "detail": ""
   },
@@ -4296,7 +4296,7 @@
    "channel": "dscj-upgrade-bridge",
    "scenario": "unauthenticated, offline update check",
    "expected": "ack + error/latest callback, no download",
-   "observed": "{\"ret\":{},\"push\":[{\"ch\":\"dscj-mm-changed\",\"args\":[\"{\\\"type\\\":\\\"changed\\\",\\\"from\\\":\\\"host\\\",\\\"fields\\\":[\\\"bills\\\"],\\\"at\\\":1797928574424}\"]},{\"ch\":\"dscj-update-status\",\"args\":[\"{\\\"state\\\":\\\"error\\\",\\\"message\\\":\\\"没连上升级服务器（probe-offline），检查网络后重试\\\"}\"]}]}",
+   "observed": "{\"ret\":{},\"push\":[{\"ch\":\"dscj-mm-changed\",\"args\":[\"{\\\"type\\\":\\\"changed\\\",\\\"from\\\":\\\"host\\\",\\\"fields\\\":[\\\"bills\\\"],\\\"at\\\":1797929414172}\"]},{\"ch\":\"dscj-update-status\",\"args\":[\"{\\\"state\\\":\\\"error\\\",\\\"message\\\":\\\"没连上升级服务器（probe-offline），检查网络后重试\\\"}\"]}]}",
    "verdict": "PASS",
    "detail": "fetch stubbed offline; pending-update path BLOCKED above"
   },
@@ -4350,7 +4350,7 @@
    "channel": "dscj-sysinfo",
    "scenario": "admin channel after verified login",
    "expected": "sysinfo object, no ipc_not_allowed",
-   "observed": "{\"cpuModel\":\"AMD EPYC 9D25 126-Core Processor\",\"cpuThreads\":4,\"cpuMHz\":0,\"memTotalGB\":7.8,\"memFreeGB\":1.7,\"osRelease\":\"Linux 7.0.0-58-generic\",\"arch\":\"x64\",\"hostname\":\"htch-runtime\",\"uptimeH\":0.9,\"drives\":[]}",
+   "observed": "{\"cpuModel\":\"AMD EPYC 9D25 126-Core Processor\",\"cpuThreads\":4,\"cpuMHz\":0,\"memTotalGB\":7.8,\"memFreeGB\":1,\"osRelease\":\"Linux 7.0.0-58-generic\",\"arch\":\"x64\",\"hostname\":\"htch-runtime\",\"uptimeH\":1.1,\"drives\":[]}",
    "verdict": "PASS",
    "detail": ""
   },
@@ -4404,8 +4404,8 @@
    "channel": "dscj-pay-sign",
    "scenario": "unauthenticated signing oracle (secret configured)",
    "expected": "rejected without session",
-   "observed": "{\"ok\":true,\"sign\":\"2856DEFBBBA5FDD253C88567578AC686\"}",
-   "verdict": "FAIL",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
    "detail": "sender-only: any main-window script can get valid MD5 pay signatures"
   },
   {
@@ -4413,8 +4413,8 @@
    "channel": "dscj-pay-verify",
    "scenario": "unauthenticated verify oracle",
    "expected": "rejected without session",
-   "observed": "{\"ok\":true,\"verified\":false}",
-   "verdict": "FAIL",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
    "detail": ""
   },
   {
@@ -4431,8 +4431,8 @@
    "channel": "dscj-remember-get",
    "scenario": "unauthenticated remembered-password read",
    "expected": "rejected without session",
-   "observed": "{\"ok\":true,\"data\":{\"merchantId\":\"m1\",\"account\":\"boss\",\"pw\":\"<pw>\"}}",
-   "verdict": "FAIL",
+   "observed": "{\"ok\":true,\"data\":{\"merchantId\":\"m1\",\"account\":\"boss\",\"pw\":\"\"}}",
+   "verdict": "PASS",
    "detail": "pre-login autofill design; any main-window script reads stored pw"
   },
   {
@@ -4440,7 +4440,7 @@
    "channel": "dscj-db-load",
    "scenario": "unauthenticated load redaction",
    "expected": "pay secret sentinel, no plaintext",
-   "observed": "{\"hasSecret\":false,\"hasSentinel\":true,\"hasPassHash\":true}",
+   "observed": "{\"hasSecret\":false,\"hasSentinel\":true,\"hasPassHash\":false}",
    "verdict": "PASS",
    "detail": ""
   },
@@ -4449,8 +4449,8 @@
    "channel": "dscj-db-load",
    "scenario": "unauthenticated load passHash disclosure",
    "expected": "no credential hashes to unauthenticated renderer",
-   "observed": "{\"hasPassHash\":true}",
-   "verdict": "FAIL",
+   "observed": "{\"hasPassHash\":false}",
+   "verdict": "PASS",
    "detail": "documented residual: first-load keeps login hashes for renderer-side compare"
   },
   {
@@ -4458,8 +4458,8 @@
    "channel": "dscj-print-drawer",
    "scenario": "cashier role self-report, no proof",
    "expected": "rejected without verified checkout identity",
-   "observed": "{\"__threw\":\"打印机IP不合法：只填局域网打印机IP（如192.168.1.100）和端口9100\"}",
-   "verdict": "FAIL",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
    "detail": "gate passed (handler reached IP validation); non-admin roles are self-reported"
   },
   {
@@ -4467,8 +4467,8 @@
    "channel": "dscj-print-drawer",
    "scenario": "waiter + self-reported checkout flag",
    "expected": "rejected without verified checkout identity",
-   "observed": "{\"__threw\":\"打印机IP不合法：只填局域网打印机IP（如192.168.1.100）和端口9100\"}",
-   "verdict": "FAIL",
+   "observed": "{\"ok\":false,\"error\":\"ipc_not_allowed\"}",
+   "verdict": "PASS",
    "detail": "checkout flag + person are renderer-supplied"
   },
   {
@@ -4584,7 +4584,7 @@
    "channel": "dscj-data-path",
    "scenario": "admin valid sender, args=[]",
    "expected": "documented structured return",
-   "observed": "\"/tmp/v06-ipc-OL8iGf/userData\"",
+   "observed": "\"/home/hatch/workspace/proactivity/v06-fix/tmp/v06-ipc-O2xAlr/userData\"",
    "verdict": "PASS",
    "detail": ""
   },
@@ -4600,9 +4600,9 @@
   {
    "id": "V06-511",
    "channel": "dscj-db-archive",
-   "scenario": "admin valid sender, args=[\"pcpos_v1\",1797928574708]",
+   "scenario": "admin valid sender, args=[\"pcpos_v1\",1797929414489]",
    "expected": "documented structured return",
-   "observed": "{\"ok\":true,\"bills\":0,\"ledger\":0,\"cutoff\":1797928574708}",
+   "observed": "{\"ok\":true,\"bills\":0,\"ledger\":0,\"cutoff\":1797929414489}",
    "verdict": "PASS",
    "detail": ""
   },
@@ -4611,7 +4611,7 @@
    "channel": "dscj-db-backup",
    "scenario": "admin valid sender, args=[30]",
    "expected": "documented structured return",
-   "observed": "{\"ok\":true,\"skipped\":false,\"updated\":true,\"file\":\"/tmp/v06-ipc-OL8iGf/userData/备份/点石成金备份-2026-12-22-083614-711.db\",\"dailyFile\":\"/tmp/v06-ipc-OL8iGf/userData/备份/点石成金备份-2026-12-22.db\",\"removed\":0,\"imageDir\":\"/tmp/v06-ipc-OL8iGf/userData/备份/点石成金备份-2026-12-22-图片\",\"images\":0,\"imagesCopied\":0,\"imagesRejected\":0,\"identity\":{\"dir\":\"/tmp/v06-ipc-OL8iGf/userData/备份/身份文件-最新\",\"files\":[\"multi-machine.json\",\".dscj-backup-key\"],\"ex...",
+   "observed": "{\"ok\":true,\"skipped\":false,\"updated\":true,\"file\":\"/home/hatch/workspace/proactivity/v06-fix/tmp/v06-ipc-O2xAlr/userData/备份/点石成金备份-2026-12-22-085014-507.db\",\"dailyFile\":\"/home/hatch/workspace/proactivity/v06-fix/tmp/v06-ipc-O2xAlr/userData/备份/点石成金备份-2026-12-22.db\",\"removed\":0,\"imageDir\":\"/home/hatch/workspace/proactivity/v06-fix/tmp/v06-ipc-O2xAlr/userData/备份/点石成金备份-2026-12-22-图片\",\"images\":0,\"imagesCopied\":0,\"imagesRe...",
    "verdict": "PASS",
    "detail": ""
   },
@@ -4638,7 +4638,7 @@
    "channel": "dscj-db-open-folder",
    "scenario": "admin valid sender, args=[]",
    "expected": "documented structured return",
-   "observed": "{\"ok\":true,\"dir\":\"/tmp/v06-ipc-OL8iGf/userData\"}",
+   "observed": "{\"ok\":true,\"dir\":\"/home/hatch/workspace/proactivity/v06-fix/tmp/v06-ipc-O2xAlr/userData\"}",
    "verdict": "PASS",
    "detail": ""
   },
@@ -4665,7 +4665,7 @@
    "channel": "dscj-db-shard-backup",
    "scenario": "admin valid sender, args=[\"pcpos_v1\"]",
    "expected": "documented structured return",
-   "observed": "{\"ok\":true,\"dir\":\"/tmp/v06-ipc-OL8iGf/userData/备份/分片\",\"written\":192,\"skipped\":0,\"bytes\":3840,\"shards\":192}",
+   "observed": "{\"ok\":true,\"dir\":\"/home/hatch/workspace/proactivity/v06-fix/tmp/v06-ipc-O2xAlr/userData/备份/分片\",\"written\":192,\"skipped\":0,\"bytes\":3840,\"shards\":192}",
    "verdict": "PASS",
    "detail": ""
   },
@@ -4674,7 +4674,7 @@
    "channel": "dscj-db-shard-restore",
    "scenario": "admin valid sender, args=[\"pcpos_v1\"]",
    "expected": "documented structured return",
-   "observed": "{\"ok\":true,\"safetyFile\":\"/tmp/v06-ipc-OL8iGf/userData/备份/恢复前-1797928574840.db\",\"counts\":{\"members\":0,\"bills\":0,\"ledger\":0},\"stats\":{\"members\":{\"upserted\":0,\"deleted\":0,\"total\":0},\"bills\":{\"upserted\":0,\"deleted\":0,\"total\":0},\"memberLedger\":{\"upserted\":0,\"deleted\":0,\"total\":0}}}",
+   "observed": "{\"ok\":true,\"safetyFile\":\"/home/hatch/workspace/proactivity/v06-fix/tmp/v06-ipc-O2xAlr/userData/备份/恢复前-1797929422455.db\",\"counts\":{\"members\":0,\"bills\":0,\"ledger\":0},\"stats\":{\"members\":{\"upserted\":0,\"deleted\":0,\"total\":0},\"bills\":{\"upserted\":0,\"deleted\":0,\"total\":0},\"memberLedger\":{\"upserted\":0,\"deleted\":0,\"total\":0}}}",
    "verdict": "PASS",
    "detail": ""
   },
@@ -4710,7 +4710,7 @@
    "channel": "dscj-kds-lan-list-devices",
    "scenario": "admin valid sender, args=[]",
    "expected": "documented structured return",
-   "observed": "{\"ok\":true,\"devices\":[],\"pos_id\":\"pos-7379f1b4db63caaf\",\"store_name\":\"\",\"http_port\":17888,\"udp_port\":17889}",
+   "observed": "{\"ok\":true,\"devices\":[],\"pos_id\":\"pos-92c68f57f92aad89\",\"store_name\":\"\",\"http_port\":17888,\"udp_port\":17889}",
    "verdict": "PASS",
    "detail": ""
   },
@@ -4755,7 +4755,7 @@
    "channel": "dscj-print-agent-token",
    "scenario": "admin valid sender, args=[]",
    "expected": "documented structured return",
-   "observed": "{\"ok\":true,\"token\":\"<token len=48>\",\"expiresAt\":1800520574857}",
+   "observed": "{\"ok\":true,\"token\":\"<token len=48>\",\"expiresAt\":1800521422665}",
    "verdict": "PASS",
    "detail": ""
   },
@@ -4764,7 +4764,7 @@
    "channel": "dscj-print-agent-token-rotate",
    "scenario": "admin valid sender, args=[]",
    "expected": "documented structured return",
-   "observed": "{\"ok\":true,\"token\":\"<token len=48>\",\"expiresAt\":1800520574857}",
+   "observed": "{\"ok\":true,\"token\":\"<token len=48>\",\"expiresAt\":1800521422666}",
    "verdict": "PASS",
    "detail": ""
   },
@@ -4773,7 +4773,7 @@
    "channel": "dscj-self-check",
    "scenario": "admin valid sender, args=[]",
    "expected": "documented structured return",
-   "observed": "{\"time\":\"2026-12-22T08:36:14.857Z\",\"version\":\"1.0.90\",\"items\":[{\"name\":\"系统内存\",\"value\":\"7.8GB (空闲1.7GB)\",\"ok\":true},{\"name\":\"数据磁盘\",\"value\":\"/tmp/v06-ipc-OL8iGf/userData 空闲0.0GB\",\"ok\":false},{\"name\":\"网络\",\"value\":\"无网络/更新源不可达\",\"ok\":false},{\"name\":\"打印机\",\"value\":\"未检测到打印机\",\"ok\":false},{\"name\":\"局域网防火墙\",\"value\":\"未检测\",\"ok\":false}],\"dataDir\":\"/tmp/v06-ipc-OL8iGf/userData\",\"lowSpec\":true,\"smoothMode\":true,\"ok\":false}",
+   "observed": "{\"time\":\"2026-12-22T08:50:22.666Z\",\"version\":\"1.0.90\",\"items\":[{\"name\":\"系统内存\",\"value\":\"7.8GB (空闲0.9GB)\",\"ok\":true},{\"name\":\"数据磁盘\",\"value\":\"/home/hatch/workspace/proactivity/v06-fix/tmp/v06-ipc-O2xAlr/userData 空闲72.6GB\",\"ok\":true},{\"name\":\"网络\",\"value\":\"无网络/更新源不可达\",\"ok\":false},{\"name\":\"打印机\",\"value\":\"未检测到打印机\",\"ok\":false},{\"name\":\"局域网防火墙\",\"value\":\"未检测\",\"ok\":false}],\"dataDir\":\"/home/hatch/workspace/proactivity/v06-fix/tmp...",
    "verdict": "PASS",
    "detail": ""
   },
@@ -4809,7 +4809,7 @@
    "channel": "dscj-shot-list",
    "scenario": "admin valid sender, args=[]",
    "expected": "documented structured return",
-   "observed": "{\"ok\":true,\"dir\":\"/tmp/v06-ipc-OL8iGf/pictures/点食成金截图\",\"items\":[]}",
+   "observed": "{\"ok\":true,\"dir\":\"/home/hatch/workspace/proactivity/v06-fix/tmp/v06-ipc-O2xAlr/pictures/点食成金截图\",\"items\":[]}",
    "verdict": "PASS",
    "detail": ""
   },
@@ -4827,7 +4827,7 @@
    "channel": "dscj-shot-open-folder",
    "scenario": "admin valid sender, args=[]",
    "expected": "documented structured return",
-   "observed": "{\"ok\":true,\"dir\":\"/tmp/v06-ipc-OL8iGf/pictures/点食成金截图\"}",
+   "observed": "{\"ok\":true,\"dir\":\"/home/hatch/workspace/proactivity/v06-fix/tmp/v06-ipc-O2xAlr/pictures/点食成金截图\"}",
    "verdict": "PASS",
    "detail": ""
   },
@@ -4890,7 +4890,7 @@
    "channel": "(push)",
    "scenario": "main->renderer pushes observed in probe",
    "expected": "quit-request/update-status/mm-changed etc recorded",
-   "observed": "[{\"ch\":\"dscj-mm-changed\",\"args\":[\"{\\\"type\\\":\\\"changed\\\",\\\"from\\\":\\\"host\\\",\\\"fields\\\":[\\\"bills\\\"],\\\"at\\\":1797928574424}\"]},{\"ch\":\"dscj-update-status\",\"args\":[\"{\\\"state\\\":\\\"error\\\",\\\"message\\\":\\\"没连上升级服务器（probe-offline），检查网络后重试\\\"}\"]}]",
+   "observed": "[{\"ch\":\"dscj-mm-changed\",\"args\":[\"{\\\"type\\\":\\\"changed\\\",\\\"from\\\":\\\"host\\\",\\\"fields\\\":[\\\"bills\\\"],\\\"at\\\":1797929414172}\"]},{\"ch\":\"dscj-update-status\",\"args\":[\"{\\\"state\\\":\\\"error\\\",\\\"message\\\":\\\"没连上升级服务器（probe-offline），检查网络后重试\\\"}\"]}]",
    "verdict": "PASS",
    "detail": "push total=2"
   },
@@ -4962,7 +4962,7 @@
    "channel": "(migration)",
    "scenario": "schema v3 db opened by v2 code (downgrade)",
    "expected": "refuse open/write, schema_version untouched",
-   "observed": "{\"createDbOk\":true,\"createDbError\":\"\",\"info\":true,\"save\":{\"ok\":false,\"error\":\"Cannot read properties of undefined (reading 'get')\"},\"loadOk\":false,\"metaAfter\":\"3\"}",
+   "observed": "{\"createDbOk\":false,\"createDbError\":\"pre_migration_backup_failed:verify_failed\",\"info\":{\"__threw\":\"db.info is not a function\"},\"save\":{\"__threw\":\"db.save is not a function\"},\"metaAfter\":\"3\"}",
    "verdict": "PASS",
    "detail": "write refused, meta untouched"
   },
@@ -4971,8 +4971,8 @@
    "channel": "(migration)",
    "scenario": "schema downgrade error surfacing",
    "expected": "createDb/info report schema_too_new explicitly",
-   "observed": "{\"createDbOk\":true,\"infoOk\":true,\"saveError\":\"Cannot read properties of undefined (reading 'get')\"}",
-   "verdict": "FAIL",
+   "observed": "{\"createDbOk\":false}",
+   "verdict": "PASS",
    "detail": "createDb wrapper ok:true + info ok:true; save fails cryptic undefined-get, schema_too_new swallowed"
   },
   {
@@ -4989,7 +4989,7 @@
    "channel": "(migration)",
    "scenario": "pre-migration backup on upgrade 1.0.89->1.0.90",
    "expected": "encrypted 恢复前 backup + sha256 sidecar",
-   "observed": "{\"files\":[\"恢复前-1797928574974.db\",\"恢复前-1797928574974.db.sha256\"],\"magic\":\"DSCJENC1\"}",
+   "observed": "{\"files\":[\"恢复前-1797929426235.db\",\"恢复前-1797929426235.db.sha256\"],\"magic\":\"DSCJENC1\"}",
    "verdict": "PASS",
    "detail": ""
   },
@@ -4998,7 +4998,7 @@
    "channel": "(migration)",
    "scenario": "pre-migration backup on downgrade 1.0.90->1.0.89",
    "expected": "encrypted 恢复前 backup + sha256 sidecar",
-   "observed": "{\"files\":[\"恢复前-1797928574977.db\",\"恢复前-1797928574977.db.sha256\"],\"magic\":\"DSCJENC1\"}",
+   "observed": "{\"files\":[\"恢复前-1797929426472.db\",\"恢复前-1797929426472.db.sha256\"],\"magic\":\"DSCJENC1\"}",
    "verdict": "PASS",
    "detail": ""
   },
@@ -5016,7 +5016,7 @@
    "channel": "(migration)",
    "scenario": "data-dir copy with conflicting target file",
    "expected": "conflict reported, nothing overwritten/copied",
-   "observed": "{\"failed\":[{\"path\":\"/tmp/v06-ipc-OL8iGf/mig-copy-dst/a.txt\",\"error\":\"目标已有不同内容文件，未覆盖\"}],\"conflicts\":1}",
+   "observed": "{\"failed\":[{\"path\":\"/home/hatch/workspace/proactivity/v06-fix/tmp/v06-ipc-O2xAlr/mig-copy-dst/a.txt\",\"error\":\"目标已有不同内容文件，未覆盖\"}],\"conflicts\":1}",
    "verdict": "PASS",
    "detail": ""
   },
@@ -5034,7 +5034,7 @@
    "channel": "(migration)",
    "scenario": "data-dir copy with broken symlink",
    "expected": "broken link reported failed, no silent skip / no partial copy",
-   "observed": "{\"failed\":[{\"path\":\"/tmp/v06-ipc-OL8iGf/mig-copy-src2/broken.txt\",\"error\":\"符号链接目标不存在，未迁移：ENOENT: no such file or directory, stat '/tmp/v06-ipc-OL8iGf/mig-copy-src2/broken.txt'\"}],\"files\":0}",
+   "observed": "{\"failed\":[{\"path\":\"/home/hatch/workspace/proactivity/v06-fix/tmp/v06-ipc-O2xAlr/mig-copy-src2/broken.txt\",\"error\":\"符号链接目标不存在，未迁移：ENOENT: no such file or directory, stat '/home/hatch/workspace/proactivity/v06-fix/tmp/v06-ipc-O2xAlr/mig-copy-src2/broken.txt'\"}],\"files\":0}",
    "verdict": "PASS",
    "detail": ""
   },

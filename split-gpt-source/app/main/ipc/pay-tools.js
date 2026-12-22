@@ -41,12 +41,14 @@ ipcMain.handle('dscj-pay-sign', async (event, params) => {
   const cfg = paySecretFromDb();
   if (!cfg) return { ok: false, error: 'pay_not_configured' };
   if (cfg.signType !== 'md5') return { ok: false, error: 'sign_type_not_md5' };
+  if (!(ctx.ipcProofOk && ctx.ipcProofOk())) return { ok: false, error: 'ipc_not_allowed' };
   return { ok: true, sign: paySignMain(params, cfg.secret) };
 });
 ipcMain.handle('dscj-pay-verify', async (event, params) => {
   if (!payParamsOk(params)) return { ok: false, error: 'bad_params' };
   const cfg = paySecretFromDb();
   if (!cfg) return { ok: false, error: 'pay_not_configured' };
+  if (!(ctx.ipcProofOk && ctx.ipcProofOk())) return { ok: false, error: 'ipc_not_allowed' };
   if (cfg.signType !== 'md5' || !params.sign) return { ok: true, verified: false, reason: 'no_sign' };
   const expect = paySignMain(params, cfg.secret);
   const got = String(params.sign).toUpperCase();
