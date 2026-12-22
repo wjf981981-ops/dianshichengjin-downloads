@@ -1,0 +1,244 @@
+[
+ {
+  "target": "renderer/modules/cashier/patch-04-patch-72205.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js",
+   "part-03.js",
+   "part-04.js",
+   "part-05.js"
+  ]
+ },
+ {
+  "target": "renderer/modules/cashier/patch-05-patch-73144.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js",
+   "part-03.js",
+   "part-04.js",
+   "part-05.js"
+  ]
+ },
+ {
+  "target": "renderer/modules/cashier/patch-06-patch-74071.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js",
+   "part-03.js",
+   "part-04.js",
+   "part-05.js"
+  ]
+ },
+ {
+  "target": "renderer/modules/cashier/patch-07-patch-75075.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js",
+   "part-03.js",
+   "part-04.js",
+   "part-05.js"
+  ]
+ },
+ {
+  "target": "renderer/modules/cashier/patch-08-patch-76056.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js",
+   "part-03.js",
+   "part-04.js",
+   "part-05.js"
+  ]
+ },
+ {
+  "target": "renderer/modules/cashier/patch-09-patch-77069.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js",
+   "part-03.js",
+   "part-04.js",
+   "part-05.js"
+  ]
+ },
+ {
+  "target": "renderer/modules/collaboration/patch-12-dscj-multi-machine.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js",
+   "part-03.js",
+   "part-04.js",
+   "part-05.js"
+  ]
+ },
+ {
+  "target": "renderer/modules/finance/11-reports-data/part-06.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js",
+   "part-03.js"
+  ]
+ },
+ {
+  "target": "renderer/modules/inventory/14-stock/part-06.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js",
+   "part-03.js"
+  ]
+ },
+ {
+  "target": "renderer/modules/cashier/21-actions-b/part-07.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js",
+   "part-03.js"
+  ]
+ },
+ {
+  "target": "renderer/modules/finance/11-reports-data/part-02.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js",
+   "part-03.js"
+  ]
+ },
+ {
+  "target": "tools-agent/tools-agent.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js",
+   "part-03.js"
+  ]
+ },
+ {
+  "target": "renderer/modules/finance/11-reports-data/part-03.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js",
+   "part-03.js"
+  ]
+ },
+ {
+  "target": "renderer/modules/tables/10-home-reserve-delivery/part-04.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js",
+   "part-03.js"
+  ]
+ },
+ {
+  "target": "main/network/kds-http.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js"
+  ]
+ },
+ {
+  "target": "renderer/modules/marketing/12-marketing/part-02.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js",
+   "part-03.js"
+  ]
+ },
+ {
+  "target": "renderer/modules/settings/17-store-miniapp-system/part-04.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js"
+  ]
+ },
+ {
+  "target": "renderer/modules/cashier/06-order-checkout/part-04.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js"
+  ]
+ },
+ {
+  "target": "renderer/modules/devices/16-devices-monitor/part-02.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js",
+   "part-03.js"
+  ]
+ },
+ {
+  "target": "renderer/modules/shared/19-actions-a/part-05.js",
+  "parts": [
+   "part-01.js",
+   "part-02.js"
+  ]
+ },
+ {
+  "target": "renderer/shared/css/01-base-tables.css",
+  "parts": [
+   "01-base-tables-part-01.css",
+   "01-base-tables-part-02.css"
+  ]
+ },
+ {
+  "target": "renderer/shared/css/02-nav-home.css",
+  "parts": [
+   "02-nav-home-part-01.css",
+   "02-nav-home-part-02.css"
+  ]
+ },
+ {
+  "target": "renderer/shared/css/03-order-member.css",
+  "parts": [
+   "03-order-member-part-01.css",
+   "03-order-member-part-02.css",
+   "03-order-member-part-03.css"
+  ]
+ },
+ {
+  "target": "renderer/shared/css/04-theme-keyboard-a.css",
+  "parts": [
+   "04-theme-keyboard-a-part-01.css",
+   "04-theme-keyboard-a-part-02.css"
+  ]
+ },
+ {
+  "target": "renderer/shared/css/04-theme-keyboard-b.css",
+  "parts": [
+   "04-theme-keyboard-b-part-01.css",
+   "04-theme-keyboard-b-part-02.css"
+  ]
+ },
+ {
+  "target": "renderer/shared/css/05-miniapp-glass-a.css",
+  "parts": [
+   "05-miniapp-glass-a-part-01.css",
+   "05-miniapp-glass-a-part-02.css"
+  ]
+ },
+ {
+  "target": "renderer/shared/css/05-miniapp-glass-b.css",
+  "parts": [
+   "05-miniapp-glass-b-part-01.css",
+   "05-miniapp-glass-b-part-02.css"
+  ]
+ },
+ {
+  "target": "renderer/shared/css/06-login-reports-fix-a.css",
+  "parts": [
+   "06-login-reports-fix-a-part-01.css",
+   "06-login-reports-fix-a-part-02.css"
+  ]
+ },
+ {
+  "target": "renderer/shared/css/06-login-reports-fix-b.css",
+  "parts": [
+   "06-login-reports-fix-b-part-01.css",
+   "06-login-reports-fix-b-part-02.css"
+  ]
+ },
+ {
+  "target": "renderer/app/loader.js",
+  "parts": [
+   "part-01-idb.js",
+   "part-02-modules.js",
+   "part-03-boot.js"
+  ]
+ }
+]
