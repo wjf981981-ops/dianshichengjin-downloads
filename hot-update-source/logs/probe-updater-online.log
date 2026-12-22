@@ -1,0 +1,24 @@
+$ node /home/hatch/workspace/proactivity/updater-fix/probe.mjs
+exit_code=0
+--- stdout+stderr ---
+cmpVer NaN guard: PASS
+
+源: https://dianshichengjin-downloads.pages.dev/updates/pc/ 最新: 1.0.89
+ 当前 1.0.56: 链断->引导下载安装包(旧逻辑:下全量包404失败)
+ 当前 1.0.57: 链断->引导下载安装包(旧逻辑:下全量包404失败)
+ 当前 1.0.72: 链断->引导下载安装包(旧逻辑:下全量包404失败)
+ 当前 1.0.74: 增量链完整,可在线升
+ 当前 1.0.85: 增量链完整,可在线升
+ 当前 1.0.88: 增量链完整,可在线升
+ 当前 1.0.89: 已最新
+ 全量包 DianshichengjinPC-1.0.89-full.nupkg 142267084 字节 HEAD: 404
+
+源: https://gitee.com/wang-jianming981/diancan-updates/raw/master/updates/pc/ 最新: 1.0.89
+ 当前 1.0.56: 链断->引导下载安装包(旧逻辑:下全量包404失败)
+ 当前 1.0.57: 链断->引导下载安装包(旧逻辑:下全量包404失败)
+ 当前 1.0.72: 链断->引导下载安装包(旧逻辑:下全量包404失败)
+ 当前 1.0.74: 增量链完整,可在线升
+ 当前 1.0.85: 增量链完整,可在线升
+ 当前 1.0.88: 增量链完整,可在线升
+ 当前 1.0.89: 已最新
+ 全量包 DianshichengjinPC-1.0.89-full.nupkg 142267084 字节 HEAD: 404

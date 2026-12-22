@@ -1,0 +1,4 @@
+file,bytes,sha256,b64_file
+hot-circled.png,50622,4a42ecbb6159b8401d8342c03d5c21f5024708f148c061b2eb652ca2ee2fa8ee,hot-circled.png.b64.txt
+hot-raw.png,48651,c12e161430a6bc41fde8c655d8918f2f7b8df3439e34540cccd3992da0c408d4,hot-raw.png.b64.txt
+updater-circled.png,62292,e9d221cea3611164ec170a4b7a4014438234e96d00724fc8c70854c0890c1d62,updater-circled.png.b64.txt

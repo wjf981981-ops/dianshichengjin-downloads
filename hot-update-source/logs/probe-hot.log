@@ -1,0 +1,21 @@
+$ node /home/hatch/workspace/proactivity/hot-update/probe.mjs
+exit_code=0
+--- stdout+stderr ---
+PASS 死镜像自动切活镜像+查到1.0.91
+PASS 下载切换成功
+PASS 启动加载热版index
+PASS 标记好后重复启动仍用热版
+PASS 底包1.0.72<minBase拒绝
+PASS 当前已1.0.91不重复
+PASS 篡改包被拒且无标记
+PASS 白名单外main.js拒
+PASS 路径穿越包名拒
+PASS 降级版拒
+PASS 超大文件拒
+PASS 坏哈希拒
+PASS 升1.0.92切换
+PASS 未确认好启动3次回滚1.0.91
+PASS rollbackHot撤销回1.0.91
+PASS 磁盘篡改启动复验拒绝
+
+16 pass / 0 fail

@@ -1,0 +1,4 @@
+$ node /home/hatch/workspace/proactivity/hot-update/make-hot.mjs 1.0.91 1.0.74 /tmp/hotpkg
+exit_code=0
+--- stdout+stderr ---
+hot 1.0.91 index-1.0.91.html.gz 1725712B waiter-1.0.91.html.gz 20762B

@@ -1,0 +1,5 @@
+$ node /home/hatch/workspace/proactivity/hot-update-push/staging/hot-update-source/index-chunks/decode-index.cjs
+exit_code=0
+--- stdout+stderr ---
+parts 11 bytes 5671310 sha256 c29354804afd6b48982a96a3a73f713903c6c1edcd50b80fefbc1baabb6b93fd
+INDEX RECONSTRUCT PASS
