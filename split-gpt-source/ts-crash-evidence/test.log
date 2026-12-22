@@ -1,0 +1,51 @@
+
+> dianshichengjin-ts@2.0.0-alpha.5 test
+> node scripts/build.mjs && node scripts/run-tests.mjs
+
+build ok
+✔ checkout member price + discount in cents (1.492859ms)
+✔ order state machine rejects illegal transition (0.768332ms)
+✔ payment idempotency + partial refund cap (0.707901ms)
+✔ inventory atomic deduct (0.503285ms)
+✔ print receipt excludes returned lines (0.655944ms)
+✔ IPC handlers + preload whitelist (1.438668ms)
+✔ crash recovery: restart restores money state, retries replay exactly once (11.164056ms)
+✔ disk failure rolls the whole transaction back in memory (59.638287ms)
+✔ corrupt or tampered state file is a hard error, never an empty start (1.723305ms)
+✔ business layer requires idempotency keys for money moves (0.317196ms)
+✔ snapshot import rejects inconsistent money state (0.743736ms)
+✔ inventory duplicate sku cannot go negative; invalid qty rejected (2.894232ms)
+✔ payment key conflict, duplicate id, refund idempotency (1.137206ms)
+✔ money percent exact, negative/invalid rejected, format (1.015914ms)
+✔ checkout member price above unit price rejected (0.59291ms)
+✔ IPC runtime validation, sender pin, persistent table, refund key (4.21346ms)
+✔ table lifecycle (2.021252ms)
+✔ menu soldout + pinyin search (0.403826ms)
+✔ member 6-digit card, recharge bonus, spend points (0.822224ms)
+✔ coupon threshold/expiry/once (0.353781ms)
+✔ reservation conflict window (0.526199ms)
+✔ kds reject clears token to empty string (0.311468ms)
+✔ report turnover vs received口径 (1.689284ms)
+✔ staff permissions, member export boss only (0.401823ms)
+✔ marketing saving + recharge bonus (1.018808ms)
+✔ finance ledger reconcile + deposit (1.045438ms)
+✔ takeout flow + net (0.490595ms)
+✔ backup schema_too_new not masked (0.338487ms)
+✔ refund key mandatory, cross-namespace conflict, member_balance needs member (3.392719ms)
+✔ member negative/float spend cannot inflate balance; idempotent recharge/spend; masked find (2.458367ms)
+✔ report duplicate/invalid rejected, net+avg口径, ranking only paid (2.784787ms)
+✔ finance invalid flow and deposit_out cap (0.920781ms)
+✔ IPC member_balance charge/refund moves balance once; recharge/find channels (42.98668ms)
+✔ P0 refund replay returns current state, not stale snapshot (1.462915ms)
+✔ P0 member refund claws back points, no charge/refund farming (1.934852ms)
+✔ P0 refund to missing member fails before committing refund (1.288773ms)
+✔ P0 over-long idempotency key fails fast on every channel (0.883546ms)
+✔ P0 report refunds cannot exceed received; ranking excludes refunded (1.685819ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 711.47053
