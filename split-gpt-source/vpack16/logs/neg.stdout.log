@@ -1,0 +1,16 @@
+BASELINE copy gate exit=0
+PASS baseline untampered copy gate exit 0
+N1 function renamed in split database (todayStr) gate exit=1 FAIL function-inventory.csv exact recompute rows=3394 {"committedSha":"485aa9f208e8d9ab55b2e06d7fa7973d07a67b9595d72d73f315be36ef235cec","recomputedSha":"5de05d8dbc3b3bfd64eee6f234b537bf6b7d0611b8d58e6596108c92d4dcc1cd"} | FAIL duplicates.csv exact recompute names=53  | FAIL db.js->database missing exactly [] ["todayStr"]
+PASS N1 function renamed in split database (todayStr) rejected
+N2 duplicate top-level renderer function added (md5hex) gate exit=1 FAIL function-inventory.csv exact recompute rows=3395 {"committedSha":"485aa9f208e8d9ab55b2e06d7fa7973d07a67b9595d72d73f315be36ef235cec","recomputedSha":"b81ef174ee782ebb3fa7deac3832c7711ac460e6aedbeb3fc3de7231f23be7d0"} | FAIL duplicates.csv exact recompute names=54 
+PASS N2 duplicate top-level renderer function added (md5hex) rejected
+N3 deleted loader module=modules/products/from-shared-01-core-state-part-01.js
+N3 real loader module deleted gate exit=1 FAIL js files 183 182 | FAIL domain manifest covers all js [183,182] | FAIL loader entries exist 146 ["modules/products/from-shared-01-core-state-part-01.js"] | FAIL function-inventory.csv exact recompute rows=3393 {"committedSha":"485aa9f208e8d9ab55b2e06d7fa7973d07a67b9595d72d73f315be36ef235cec","recomputedSha":"a6a029fda27277153ce84ea68176fd2df17d3891a1255ad6e1af1118b2a2866a"} | FAIL renderer-vs-deep2.csv exact recompute missing=50 extra=33 
+PASS N3 real loader module deleted rejected
+N4 HASHES.csv entry flipped gate exit=1 FAIL hash manifest HASHES.csv rows=11 ["README.md"]
+PASS N4 HASHES.csv entry flipped rejected
+N5 submitted log byte appended gate exit=1 FAIL hash manifest LOG-SHA256.csv rows=7 ["logs/gate.stdout.log"]
+PASS N5 submitted log byte appended rejected
+N6 inventory row deleted gate exit=1 FAIL function-inventory.csv exact recompute rows=3394 {"committedSha":"2195974ab3b357a4e9aab08c6159a8a9f6f806ec4b91f481e1c3528b7704b87c","recomputedSha":"485aa9f208e8d9ab55b2e06d7fa7973d07a67b9595d72d73f315be36ef235cec"} | FAIL hash manifest HASHES.csv rows=11 ["function-inventory.csv"]
+PASS N6 inventory row deleted rejected
+RESULT PASS neg pass=7 fail=0

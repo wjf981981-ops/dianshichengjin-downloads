@@ -1,0 +1,33 @@
+INVENTORY files=183 functions=3394 unique=3270 byDomain={"database":171,"main":196,"preload":1,"renderer":2984,"tools-agent":42}
+PASS js files 183
+PASS domain manifest covers all js
+PASS loader entries exist 146
+PASS function-inventory.csv exact recompute rows=3394
+TOPDUP main=["register x15"] database=["register x14"] renderer=["md5hex x2"]
+PASS top-level dup main only register(module-scoped)
+PASS top-level dup database only register(module-scoped)
+PASS top-level dup renderer only md5hex x2 (global override finding)
+DUPNAMES total=54 (mostly closure-scoped; see duplicates.csv)
+PASS duplicates.csv exact recompute names=54
+CMP db.js->database origUnique=157 splitUnique=158 missing=[] extra=1
+PASS db.js->database missing exactly []
+CMP tools-agent.js->tools-agent origUnique=42 splitUnique=42 missing=[] extra=0
+PASS tools-agent.js->tools-agent missing exactly []
+PASS tools-agent extra 0 (exact)
+CMP devices.js->main origUnique=19 splitUnique=182 missing=[] extra=163
+PASS devices.js->main missing exactly []
+CMP main.js->main origUnique=158 splitUnique=182 missing=["baseVersion","fullFallback","hotRoot","initHotState"] extra=28
+PASS main.js->main missing exactly ["baseVersion","fullFallback","hotRoot","initHotState"]
+CMP hot-update.js->main (known gap: not yet in split tree) origUnique=19 splitUnique=182 missing=["downloadHot","downloadHotOnce","fetchHotManifest","hotDir","isVer","loadHotState","markHotGood","markerFile","readBounded","readMarker","rollbackHot","sha256","stateOf","usablePrev","validFiles","validateManifest","verifyDir","writeMarker"] extra=181
+PASS hot-update.js->main (known gap: not yet in split tree) missing exactly ["downloadHot","downloadHotOnce","fetchHotManifest","hotDir","isVer","loadHotState","markHotGood","markerFile","readBounded","readMarker","rollbackHot","sha256","stateOf","usablePrev","validFiles","validateManifest","verifyDir","writeMarker"]
+CMP setup-fallback.js->main (known gap: not yet in split tree) origUnique=12 splitUnique=182 missing=["downloadSetup","downloadSetupOnce","fetchSetupManifest","isVer","probeAsset","readBounded","safeUrl","sha256","validateSetupManifest","verifyFile","writeAtomic"] extra=181
+PASS setup-fallback.js->main (known gap: not yet in split tree) missing exactly ["downloadSetup","downloadSetupOnce","fetchSetupManifest","isVer","probeAsset","readBounded","safeUrl","sha256","validateSetupManifest","verifyFile","writeAtomic"]
+RENDERER mapUnique=2911 splitUnique=2895 missing=49 extra=33
+RENDERER_MISSING ["addVoiceRecording","analyzeVoicePitch","cxApproveHtml","cxAttendHtml","cxContactsHtml","cxGroupAdminHtml","cxModalApproveNew","cxModalAt","cxModalCGroup","cxModalReadDetail","cxModalShiftAdd","cxMsgBody","cxMsgsHtml","cxPersonCard","cxProfileHtml","cxShiftHtml","cxTasksHtml","decorApplyExtracted","decorCopyFromLink","decorSec","decorSubApply","ensureVoiceCfg","findVoiceRecording","loginUpgradeBtnHtml","lpPreviewRefresh","match","mini2MenuHtml","miniBindHtml","miniDecorHtml","miniDecorSub","miniIconFilter","miniPreviewHtml","miniTextAnimCss","miniTextCfg","miniTextHtml","miniTextStyleCss","miniTutorHtml","playVoiceRecording","readMiniDecor","refreshLoginUpgrade","refreshVoiceRecordingUi","rows","startVoiceRecording","stopVoiceRecording","tpPickHtml","vLogin","voiceRecordingFormMeta","voiceScore","voiceTypeName"]
+RENDERER_EXTRA ["_take","a","b","batchOk","batchReady","checkWaiters","clearOldXorRemember","closeLang","cxSafeUrl","doPut","g","i","idbFlush","idbGet","idbLastError","idbPut","itemCovers","j","k","loadSecureRemember","m","n","openDb","pruneOutcomes","pumpKey","resetSeedLoginOnce","runMain","s","sanitizeImport","scrubDeep","settleCur","slot","walk"]
+PASS renderer-vs-deep2.csv exact recompute missing=49 extra=33
+PASS giant-functions registry all present 19
+PASS hash manifest HASHES.csv rows=11
+PASS hash manifest LOG-SHA256.csv rows=7
+NOTE boundary: function-declaration口径 only; arrow/assignment/method functions not counted; renderer original index.html not in repo, deep2 map used; hot-update/setup-fallback not yet in split tree (known gap above); headless, not real-device
+RESULT PASS pass=19 fail=0

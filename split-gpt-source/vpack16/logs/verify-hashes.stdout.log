@@ -1,0 +1,19 @@
+OK README.md
+OK REPORT-V05.md
+OK SUMMARY.json
+OK build-inventory.cjs
+OK deep2-function-map.csv
+OK duplicates.csv
+OK function-inventory.csv
+OK gate-v05.cjs
+OK neg-test.cjs
+OK renderer-vs-deep2.csv
+OK verify-hashes.py
+OK logs/cleanclone-raw.log
+OK logs/gate.stderr.log
+OK logs/gate.stdout.log
+OK logs/neg.stderr.log
+OK logs/neg.stdout.log
+OK logs/verify-hashes.stderr.log
+OK logs/verify-hashes.stdout.log
+verify total=18 mismatch=0
