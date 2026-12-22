@@ -2,19 +2,24 @@
 /* V09 U04 升级崩溃自动回滚(状态机版, 纯逻辑可单测)。
    升级状态: PREPARED -> MIGRATING -> VERIFIED -> COMMITTED;
    任一未 COMMITTED 阶段崩溃/反复未健康启动 -> ROLLBACK。
-   GPT U04 五项整改:
-   1) 升级前必须有稳定版完整清单+备份并复验, 缺失抛错阻止升级;
-   2) 清单带摘要, 目录校验为完整集合(exact): 额外/新版独有文件
-      算不一致, 恢复时删除新版独有文件, 防混合版本误报成功;
-   3) 禁 PREPARED 直达 COMMITTED; markGood 必须带完整清单且
-      只能从 MIGRATING/VERIFIED 提交, lastGood 与清单版本一致;
-   4) 状态文件严格 Schema 校验, 非法字段不静默丢弃, 一律
-      state_corrupt fail-closed;
-   5) main.js 真实调用链接线(见 main.js rbRecordPending 等)。
+   GPT U04 四项整改(第二轮):
+   1) 完整恢复/复验接入 main.js 真实回滚链(见 rbBootCheck):
+      启动发现回滚先 restoreStableFiles+completeRollback,
+      已回稳定版先完整集合复验才放行, 失败 fail-closed;
+   2) VERIFIED 不可绕过: 只能 markVerified(绑定清单摘要)
+      进入, markGood 只接受 VERIFIED 且摘要一致, MIGRATING
+      直达 COMMITTED 拒绝; markPhase 不许跳 VERIFIED/COMMITTED;
+   3) 稳定清单为程序目录递归完整集合(rollback-manifest.js
+      collectEntries), 不是只挑核心文件;
+   4) 证据 HASHES 校验递归全目录(含 source/)。
+   前轮五项保留: 无清单+备份阻止升级/完整集合校验删独有
+   文件/严格 Schema fail-closed/main.js 产品源接线。
    状态原子写+fsync+目录fsync。 */
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
+const M = require('./rollback-manifest.js');
+const { validName, validManifest, manifestDigest, cleanFiles,
+  walkFiles, isExcluded, buildManifest, verifyManifest } = M;
 const MAX_ATTEMPTS = 3;
 const PHASES = ['PREPARED', 'MIGRATING', 'VERIFIED', 'COMMITTED', 'ROLLBACK'];
 const TRANSITIONS = {
@@ -25,36 +30,10 @@ const TRANSITIONS = {
   ROLLBACK: ['COMMITTED', 'ROLLBACK']
 };
 function isVer(v) { return /^\d+\.\d+\.\d+$/.test(String(v || '')); }
-function sha256(buf) { return crypto.createHash('sha256').update(buf).digest('hex'); }
 function stateFile(root) { return path.join(root, 'version-health.json'); }
 function emptyState() {
   return { schema: 2, phase: 'COMMITTED', lastGood: '', stable: null,
     pending: null, failed: [], rollback: null };
-}
-function validName(n) {
-  if (typeof n !== 'string' || !n || n.length > 512) return false;
-  if (n.includes('\\') || n.includes('\0') || path.isAbsolute(n)) return false;
-  return n.split('/').every(seg => seg && seg !== '.' && seg !== '..');
-}
-function validManifest(files) {
-  if (!Array.isArray(files) || !files.length) return false;
-  const seen = new Set();
-  for (const f of files) {
-    if (!f || typeof f !== 'object' || Array.isArray(f)) return false;
-    if (!validName(f.name) || seen.has(f.name)) return false;
-    seen.add(f.name);
-    if (!/^[0-9a-f]{64}$/.test(String(f.sha256 || ''))) return false;
-    if (!Number.isInteger(f.size) || f.size < 0) return false;
-  }
-  return true;
-}
-function manifestDigest(files) {
-  const canon = files.map(f => [f.name, f.sha256, f.size])
-    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
-  return sha256(Buffer.from(JSON.stringify(canon), 'utf8'));
-}
-function cleanFiles(files) {
-  return files.map(f => ({ name: f.name, sha256: f.sha256, size: f.size }));
 }
 function bad() { throw new Error('state_corrupt'); }
 function isNum(v) { return typeof v === 'number' && Number.isFinite(v) && v >= 0; }
@@ -92,12 +71,18 @@ function parseState(s) {
   if (s.pending !== null) {
     const p = s.pending;
     if (!p || typeof p !== 'object' || Array.isArray(p)) bad();
-    if (!keysOnly(p, ['from', 'to', 'attempts', 'crashes', 'at', 'phase'])) bad();
+    if (!keysOnly(p, ['from', 'to', 'attempts', 'crashes', 'at', 'phase', 'verifiedDigest'])) bad();
     if (!(p.from === '' || isVer(p.from)) || !isVer(p.to)) bad();
     if (!isCount(p.attempts) || !isCount(p.crashes) || !isNum(p.at)) bad();
     if (!['PREPARED', 'MIGRATING', 'VERIFIED', 'ROLLBACK'].includes(p.phase)) bad();
+    if (p.verifiedDigest !== undefined &&
+        !/^[0-9a-f]{64}$/.test(String(p.verifiedDigest))) bad();
+    /* VERIFIED 必须绑过清单摘要; 无摘要的 VERIFIED 是绕过痕迹,
+       只允许旧版遗留状态在 markVerified 时补绑(见 markVerified),
+       故此处不判损坏, 但 markGood 会拒绝无摘要提交。 */
     out.pending = { from: p.from, to: p.to, attempts: p.attempts,
       crashes: p.crashes, at: p.at, phase: p.phase };
+    if (p.verifiedDigest !== undefined) out.pending.verifiedDigest = p.verifiedDigest;
   }
   if (!Array.isArray(s.failed) || s.failed.length > 10 ||
       !s.failed.every(isVer) || new Set(s.failed).size !== s.failed.length) bad();
@@ -169,59 +154,6 @@ function writeState(root, s) {
   try { const dfd = fs.openSync(root, 'r'); try { fs.fsyncSync(dfd); } finally { fs.closeSync(dfd); } } catch (e) {}
   return s;
 }
-/* 稳定版文件清单: entries=[{name,path}] -> [{name,sha256,size}] */
-function buildManifest(entries) {
-  if (!Array.isArray(entries) || !entries.length) throw new Error('invalid_manifest');
-  const files = [];
-  for (const e of entries) {
-    if (!e || !validName(e.name) || typeof e.path !== 'string') {
-      throw new Error('invalid_manifest');
-    }
-    const buf = fs.readFileSync(e.path);
-    files.push({ name: e.name, sha256: sha256(buf), size: buf.length });
-  }
-  if (!validManifest(files)) throw new Error('invalid_manifest');
-  return files;
-}
-function walkFiles(baseDir) {
-  const out = [];
-  const stack = [''];
-  while (stack.length) {
-    const rel = stack.pop();
-    const dir = rel ? path.join(baseDir, rel) : baseDir;
-    for (const name of fs.readdirSync(dir)) {
-      const r = rel ? rel + '/' + name : name;
-      const st = fs.lstatSync(path.join(baseDir, r));
-      if (st.isDirectory() && !st.isSymbolicLink()) stack.push(r);
-      else out.push(r);
-    }
-  }
-  return out;
-}
-/* 完整集合校验: 清单内逐文件哈希 + 目录里不许有清单外文件
-   (新版独有文件残留=混合版本, 不算回滚成功)。
-   opts.allowExtra 仅供校验混杂目录(如程序目录)时显式放宽。 */
-function verifyManifest(files, baseDir, opts) {
-  const mismatches = [];
-  if (!validManifest(files)) return { ok: false, mismatches: ['<invalid-manifest>'] };
-  for (const f of files) {
-    try {
-      const p = path.join(baseDir, f.name);
-      const st = fs.lstatSync(p);
-      if (!st.isFile() || st.isSymbolicLink() || st.size !== f.size) { mismatches.push(f.name); continue; }
-      if (sha256(fs.readFileSync(p)) !== f.sha256) mismatches.push(f.name);
-    } catch (e) { mismatches.push(f.name); }
-  }
-  if (!(opts && opts.allowExtra)) {
-    try {
-      const want = new Set(files.map(f => f.name));
-      for (const rel of walkFiles(baseDir)) {
-        if (!want.has(rel)) mismatches.push('extra:' + rel);
-      }
-    } catch (e) { mismatches.push('<unreadable-dir>'); }
-  }
-  return { ok: mismatches.length === 0, mismatches };
-}
 function verifyStable(root, baseDir, opts) {
   const r = readStateRaw(root);
   if (!r.ok) return { ok: false, error: r.error, mismatches: [] };
@@ -269,7 +201,13 @@ function setPhase(s, phase) {
   if (s.pending) s.pending.phase = phase;
   return s;
 }
+/* markPhase 只许推进 MIGRATING/ROLLBACK。VERIFIED 只能经
+   markVerified 绑清单摘要进入, COMMITTED 只能经 markGood/
+   completeRollback 复验后进入, 不留跳步入口。 */
 function markPhase(root, phase) {
+  if (!['MIGRATING', 'ROLLBACK'].includes(phase)) {
+    throw new Error('invalid_transition:markPhase->' + phase);
+  }
   const r = readStateRaw(root);
   if (!r.ok) throw new Error(r.error);
   return writeState(root, setPhase(r.state, phase));
@@ -374,27 +312,58 @@ function noteCrash(root, current) {
   }
   return s;
 }
-/* 主脚本真跑=健康确认: 必须带当前版完整清单(opts.entries/files),
-   只能从 MIGRATING/VERIFIED 提交(或无 pending 的 COMMITTED 刷新
-   稳定锚点); PREPARED 直达 COMMITTED 拒绝, 无清单拒绝,
-   lastGood 与新稳定清单版本同步更新, 不出现不一致。 */
+function manifestFromOpts(opts) {
+  let files = opts && opts.files;
+  if (!files && opts && opts.entries) files = buildManifest(opts.entries);
+  if (!validManifest(files)) throw new Error('no_manifest');
+  return cleanFiles(files);
+}
+/* 新版健康验证: MIGRATING -> VERIFIED, 绑定当前版完整清单
+   摘要。没有这一步, markGood 一律拒绝(防绕过 VERIFIED)。
+   旧版遗留的无摘要 VERIFIED 可在此补绑。 */
+function markVerified(root, current, opts) {
+  if (!isVer(current)) throw new Error('invalid_version');
+  const r = readStateRaw(root);
+  if (!r.ok) throw new Error(r.error);
+  const s = r.state;
+  const files = manifestFromOpts(opts);
+  if (!s.pending) throw new Error('no_pending');
+  if (s.pending.to !== current) throw new Error('pending_other_version');
+  if (s.phase === 'VERIFIED' && s.pending.verifiedDigest) {
+    if (s.pending.verifiedDigest !== manifestDigest(files)) {
+      throw new Error('verified_digest_mismatch');
+    }
+    return { files, digest: s.pending.verifiedDigest, state: s };
+  }
+  if (!['MIGRATING', 'VERIFIED'].includes(s.phase)) {
+    throw new Error('invalid_transition:' + s.phase + '->VERIFIED');
+  }
+  s.pending.verifiedDigest = manifestDigest(files);
+  setPhase(s, 'VERIFIED');
+  writeState(root, s);
+  return { files, digest: s.pending.verifiedDigest, state: s };
+}
+/* 提交新版为稳定版: 只接受已 VERIFIED 且清单摘要与验证时
+   一致的提交; MIGRATING/PREPARED 直达 COMMITTED 拒绝。
+   无 pending 的 COMMITTED 刷新锚点仍须带完整清单。 */
 function markGood(root, current, opts) {
   if (!isVer(current)) throw new Error('invalid_version');
   const r = readStateRaw(root);
   if (!r.ok) throw new Error(r.error);
   const s = r.state;
-  let files = opts && opts.files;
-  if (!files && opts && opts.entries) files = buildManifest(opts.entries);
-  if (!validManifest(files)) throw new Error('no_manifest');
+  const files = manifestFromOpts(opts);
   if (s.pending) {
     if (s.pending.to !== current) throw new Error('pending_other_version');
-    if (!['MIGRATING', 'VERIFIED'].includes(s.phase)) {
-      throw new Error('invalid_transition:' + s.phase + '->COMMITTED');
+    if (s.phase !== 'VERIFIED' || !s.pending.verifiedDigest) {
+      throw new Error('not_verified:' + s.phase + '->COMMITTED');
+    }
+    if (s.pending.verifiedDigest !== manifestDigest(files)) {
+      throw new Error('verified_digest_mismatch');
     }
   } else if (s.phase !== 'COMMITTED') {
     throw new Error('invalid_transition:' + s.phase + '->COMMITTED');
   }
-  s.stable = { version: current, at: Date.now(), files: cleanFiles(files),
+  s.stable = { version: current, at: Date.now(), files,
     digest: manifestDigest(files) };
   s.lastGood = current;
   s.pending = null;
@@ -411,7 +380,9 @@ function forceRollback(root, current) {
   return enterRollback(root, s, current, previous, 'crash-loop');
 }
 /* 从稳定版备份目录恢复到目标版本目录并完整集合复验:
-   逐文件原子替换 + 删除新版独有文件(清单外文件)。
+   逐文件原子替换 + 删除新版独有文件(清单外非排除文件)。
+   单文件失败(被占用等)收集后整体报失败, 不抛错中断,
+   调用方据此走 Setup 兜底或 fail-closed, 绝不启动混合版。
    目标须是专用版本目录; 拒绝根目录/与备份同目录。 */
 function restoreStableFiles(root, backupDir, targetDir) {
   const r = readStateRaw(root);
@@ -424,35 +395,39 @@ function restoreStableFiles(root, backupDir, targetDir) {
   }
   const pre = verifyManifest(s.stable.files, backupDir);
   if (!pre.ok) return { ok: false, error: 'backup_verify_failed', mismatches: pre.mismatches };
-  fs.mkdirSync(targetDir, { recursive: true });
+  const failures = [];
+  try { fs.mkdirSync(targetDir, { recursive: true }); } catch (e) { failures.push('<mkdir>'); }
   for (const f of s.stable.files) {
     const dst = path.join(targetDir, f.name);
-    fs.mkdirSync(path.dirname(dst), { recursive: true });
     const tmp = dst + '.tmp-' + process.pid;
-    fs.copyFileSync(path.join(backupDir, f.name), tmp);
-    const fd = fs.openSync(tmp, 'r'); try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
-    fs.renameSync(tmp, dst);
+    try {
+      fs.mkdirSync(path.dirname(dst), { recursive: true });
+      fs.copyFileSync(path.join(backupDir, f.name), tmp);
+      const fd = fs.openSync(tmp, 'r'); try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+      fs.renameSync(tmp, dst);
+    } catch (e) {
+      failures.push(f.name);
+      try { fs.rmSync(tmp, { force: true }); } catch (_) {}
+    }
   }
   const want = new Set(s.stable.files.map(f => f.name));
   const removed = [];
-  for (const rel of walkFiles(targetDir)) {
-    if (!want.has(rel)) {
-      fs.rmSync(path.join(targetDir, rel), { force: true });
-      removed.push(rel);
+  try {
+    for (const rel of walkFiles(targetDir)) {
+      if (!want.has(rel) && !isExcluded(rel)) {
+        try { fs.rmSync(path.join(targetDir, rel), { force: true }); removed.push(rel); }
+        catch (e) { failures.push('extra:' + rel); }
+      }
     }
+  } catch (e) { failures.push('<walk>'); }
+  if (failures.length) {
+    return { ok: false, error: 'restore_failed', mismatches: failures, removed };
   }
   const post = verifyManifest(s.stable.files, targetDir);
-  if (!post.ok) return { ok: false, error: 'restore_verify_failed', mismatches: post.mismatches };
+  if (!post.ok) return { ok: false, error: 'restore_verify_failed', mismatches: post.mismatches, removed };
   return { ok: true, version: s.stable.version, files: s.stable.files.length, removed };
 }
-/* 回滚完成确认: 目标目录与稳定清单完整集合一致才 COMMITTED;
-   多一个新版独有文件也算不一致, 保持 ROLLBACK fail-closed。 */
-function completeRollback(root, targetDir) {
-  const r = readStateRaw(root);
-  if (!r.ok) return { ok: false, action: 'fail-closed', reason: r.error };
-  const s = r.state;
-  if (!s.stable) return { ok: false, action: 'fail-closed', reason: 'no_stable_manifest' };
-  const v = verifyManifest(s.stable.files, targetDir);
+function finishRollback(root, s, v) {
   if (!v.ok) {
     if (!s.rollback) {
       /* 无回滚记录却复验不符: 不写坏状态, 直接 fail-closed */
@@ -472,6 +447,24 @@ function completeRollback(root, targetDir) {
   writeState(root, s);
   return { ok: true, action: 'committed', previous, phase: 'COMMITTED', state: s };
 }
+/* 回滚完成确认(目录版): 目标目录与稳定清单完整集合一致
+   才 COMMITTED; 多一个新版独有文件也算不一致。 */
+function completeRollback(root, targetDir) {
+  const r = readStateRaw(root);
+  if (!r.ok) return { ok: false, action: 'fail-closed', reason: r.error };
+  const s = r.state;
+  if (!s.stable) return { ok: false, action: 'fail-closed', reason: 'no_stable_manifest' };
+  return finishRollback(root, s, verifyManifest(s.stable.files, targetDir));
+}
+/* 回滚完成确认(entries 版): 热版文件不在程序目录时按
+   entries 映射做同样的完整集合复验, 标准不降。 */
+function completeRollbackEntries(root, entries) {
+  const r = readStateRaw(root);
+  if (!r.ok) return { ok: false, action: 'fail-closed', reason: r.error };
+  const s = r.state;
+  if (!s.stable) return { ok: false, action: 'fail-closed', reason: 'no_stable_manifest' };
+  return finishRollback(root, s, M.verifyEntries(s.stable.files, entries));
+}
 function isFailed(root, version) { return readState(root).failed.includes(version); }
 function findPreviousSetup(root, previous) {
   if (!isVer(previous)) return null;
@@ -486,8 +479,10 @@ function findPreviousSetup(root, previous) {
   } catch (e) {}
   return null;
 }
-module.exports = { MAX_ATTEMPTS, PHASES, isVer, sha256, readState, readStateRaw,
-  writeState, buildManifest, manifestDigest, verifyManifest, verifyStable,
+module.exports = { MAX_ATTEMPTS, PHASES, REQUIRED_CORE: M.REQUIRED_CORE,
+  isVer, sha256: M.sha256, isExcluded, collectEntries: M.collectEntries,
+  readState, readStateRaw, writeState, buildManifest, manifestDigest,
+  verifyManifest, verifyEntries: M.verifyEntries, verifyStable,
   prepareStableBackup, markPhase, recordPending, checkBoot, noteCrash,
-  markGood, forceRollback, restoreStableFiles, completeRollback,
-  isFailed, findPreviousSetup };
+  markVerified, markGood, forceRollback, restoreStableFiles,
+  completeRollback, completeRollbackEntries, isFailed, findPreviousSetup };

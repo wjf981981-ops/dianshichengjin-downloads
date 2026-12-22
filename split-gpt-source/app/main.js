@@ -893,30 +893,28 @@ function currentVersion() {
   const hs = initHotState();
   return (hs && cmpVer(hs.version, base) > 0) ? hs.version : base;
 }
-/* V09 U04/S06 版本健康守卫: 升级前记 pending, 新版主脚本真跑才 markGood;
-   未健康反复启动/崩溃达阈值自动回退(热版回上一热版/基础版开缓存上一版
-   Setup), 都没有则拉黑失败版+写 rollback-request, 不进崩溃-升级死循环。 */
+/* V09 U04/S06 版本健康守卫: 升级前记 pending, 新版主脚本真跑且
+   完整集合验证(VERIFIED)后才 markGood 提交; 未健康反复启动/崩溃
+   达阈值进真实回滚链: 热版回上一热版并复验/稳定备份整目录恢复
+   并复验/缓存上一版 Setup 覆盖, 都失败则 fail-closed 阻止启动
+   混合版本, 不进崩溃-升级死循环。 */
 let rbGuard = null;
 try { rbGuard = require('./rollback-guard.js'); } catch (e) { rbGuard = null; }
 function rbRoot(){ try { return app.getPath('userData'); } catch(e){ return null; } }
-/* V09 U04 稳定版完整清单: 当前版核心文件(热版界面取热版目录,
-   其余取程序目录); 缺任一必需文件返回 null, 升级随之阻止。 */
+/* V09 U04 稳定版完整清单: 程序目录递归枚举全部文件(界面/主进程/
+   图标/语音/驱动/tools/node_modules), 不是只挑核心文件; 热版
+   界面内容取热版目录。缺必需文件/符号链接返回 null 阻止升级。 */
 function rbStableEntries(){
-  const core = ['index.html', 'waiter.html', 'main.js', 'preload.js', 'db.js',
-    'devices.js', 'hot-update.js', 'rollback-guard.js', 'setup-fallback.js',
-    'tools-agent.js', 'package.json'];
-  const hs = initHotState();
-  const entries = [];
-  for (const name of core) {
-    let p = path.join(__dirname, name);
+  try {
+    if (!rbGuard) return null;
+    const hs = initHotState();
+    const overrides = {};
     if (hs && hs.version === currentVersion()) {
-      if (name === 'index.html' && hs.indexPath) p = hs.indexPath;
-      if (name === 'waiter.html' && hs.waiterPath) p = hs.waiterPath;
+      if (hs.indexPath) overrides['index.html'] = hs.indexPath;
+      if (hs.waiterPath) overrides['waiter.html'] = hs.waiterPath;
     }
-    try { if (!fs.statSync(p).isFile()) return null; } catch(e){ return null; }
-    entries.push({ name, path: p });
-  }
-  return entries;
+    return rbGuard.collectEntries(__dirname, overrides);
+  } catch(e){ return null; }
 }
 /* 升级前必须落稳定清单+备份并复验; 失败返回 false, 调用方
    必须中止本次升级(不许无回滚锚点就替换版本)。 */
@@ -932,27 +930,101 @@ function rbRecordPending(to){
     return false;
   }
 }
-/* 健康确认带当前版完整清单; 无清单 markGood 拒绝提交,
-   lastGood 不会与清单脱节。 */
+/* 健康确认两步: 先 markVerified 绑定完整清单摘要(MIGRATING->
+   VERIFIED), 再 markGood 提交; 跳过验证直接提交会被守卫拒绝。
+   已是稳定版且无 pending 时锚点已在, 不重复全目录哈希。 */
 function rbMarkGood(){
   try {
     if (!rbGuard || !rbRoot()) return;
+    const cur = currentVersion();
+    const st = rbGuard.readState(rbRoot());
+    if (!st.pending && st.phase === 'COMMITTED' && st.stable &&
+        st.stable.version === cur && st.lastGood === cur) return;
     const entries = rbStableEntries();
     if (!entries) return;
-    rbGuard.markGood(rbRoot(), currentVersion(), { entries });
+    if (st.pending && st.pending.to === cur) {
+      const v = rbGuard.markVerified(rbRoot(), cur, { entries });
+      rbGuard.markGood(rbRoot(), cur, { files: v.files });
+    } else {
+      rbGuard.markGood(rbRoot(), cur, { entries });
+    }
   } catch(e){
     try { writeCrashLog('version-mark-good-failed', e); } catch(_){}
   }
 }
 function rbNoteCrash(){ try { if (rbGuard && rbRoot()) rbGuard.noteCrash(rbRoot(), currentVersion()); } catch(e){} }
+function rbFailClosed(message){
+  try { dialog.showMessageBoxSync({ type:'error', title:'软件异常', message }); } catch(e){}
+  app.exit(1); return true;
+}
+/* 真实回滚链。返回 true=已处理(退出/重启/阻止启动),
+   false=已回稳定版且完整集合复验通过, 可正常启动。 */
+function rbExecuteRollback(r){
+  const root = rbRoot();
+  const cur = currentVersion();
+  /* 已回到稳定版(Setup 覆盖/上次恢复后重启): 先完整集合复验,
+     一致才 completeRollback 放行, 不一致 fail-closed。 */
+  if (r.previous && cur === r.previous) {
+    const entries = rbStableEntries();
+    const done = entries && rbGuard.completeRollbackEntries(root, entries);
+    if (done && done.ok) {
+      writeCrashLog('version-rollback-verified', new Error('已回退稳定版 v' + r.previous + '，完整集合复验通过'));
+      return false;
+    }
+    writeCrashLog('version-rollback-verify-failed', new Error('回退后完整集合复验不通过: ' + ((done && done.mismatches) || []).join(',')));
+    return rbFailClosed('版本回退后文件校验不通过，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
+  }
+  /* 热版失败: 回上一热版后按 entries 完整集合复验再重启。 */
+  const hs = initHotState();
+  if (hs && hs.version === r.failed && hot) {
+    try {
+      hot.rollbackHot(hotRoot(), r.failed); hotState = null;
+      const entries = rbStableEntries();
+      const done = entries && rbGuard.completeRollbackEntries(root, entries);
+      if (!done || !done.ok) {
+        writeCrashLog('version-rollback-verify-failed', new Error('热版回退后完整集合复验不通过: ' + ((done && done.mismatches) || []).join(',')));
+        return rbFailClosed('版本回退后文件校验不通过，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
+      }
+      app.relaunch(); app.exit(0); return true;
+    } catch(e){
+      writeCrashLog('version-hot-rollback-failed', e);
+    }
+  }
+  /* 基础版失败: 稳定备份整目录恢复到程序目录 + 完整集合复验。 */
+  const st = rbGuard.readState(root);
+  if (st.stable && st.stable.backup) {
+    const backupDir = path.join(root, st.stable.backup);
+    const rs = rbGuard.restoreStableFiles(root, backupDir, __dirname);
+    if (rs.ok) {
+      const done = rbGuard.completeRollback(root, __dirname);
+      if (done.ok) {
+        try { dialog.showMessageBoxSync({ type:'warning', title:'软件回退',
+          message:'新版 v' + r.failed + ' 反复启动失败，已自动恢复上一版 v' + r.previous + '（数据保留）。' }); } catch(e){}
+        app.relaunch(); app.exit(0); return true;
+      }
+      writeCrashLog('version-rollback-verify-failed', new Error('恢复后完整集合复验不通过: ' + (done.mismatches || []).join(',')));
+    } else {
+      writeCrashLog('version-restore-failed', new Error('稳定备份恢复失败(' + rs.error + '): ' + (rs.mismatches || []).join(',')));
+    }
+  }
+  /* 恢复失败/无备份: 缓存上一版 Setup 覆盖安装兜底;
+     装完重启走上面 cur===previous 复验放行。 */
+  const setup = rbGuard.findPreviousSetup(root, r.previous);
+  if (setup) {
+    try { shell.openPath(setup); } catch(e){}
+    try { dialog.showMessageBoxSync({ type:'warning', title:'软件回退',
+      message:'新版 v' + r.failed + ' 反复启动失败，已打开上一版 v' + r.previous + ' 安装包覆盖安装（数据保留）。' }); } catch(e){}
+    app.exit(0); return true;
+  }
+  /* 无任何恢复路径: fail-closed, 绝不启动失败/混合版本。 */
+  return rbFailClosed('新版 v' + r.failed + ' 反复启动失败且自动恢复未成功，已阻止启动以防数据不一致（数据保存在本机）。请联系售后回退上一版 v' + (r.previous || '') + '。');
+}
 function rbBootCheck(force){
   if (!rbGuard || !rbRoot()) return false;
   let r; try { r = force ? rbGuard.forceRollback(rbRoot(), currentVersion()) : rbGuard.checkBoot(rbRoot(), currentVersion()); } catch(e){ return false; }
   if (r && r.action === 'fail-closed') { // V09 U04 状态损坏禁止启动不一致版本
     writeCrashLog('version-fail-closed', new Error('版本健康状态损坏(' + (r.reason || '') + ')，已阻止启动，请联系售后'));
-    try { dialog.showMessageBoxSync({ type:'error', title:'软件异常',
-      message:'版本状态损坏，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。' }); } catch(e){}
-    app.exit(1); return true;
+    return rbFailClosed('版本状态损坏，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
   }
   if (r && r.action === 'recovered-stable') {
     writeCrashLog('version-recovered-stable', new Error('升级 v' + (r.interrupted || '') + ' 在替换前中断，继续使用稳定版'));
@@ -960,20 +1032,7 @@ function rbBootCheck(force){
   }
   if (!r || r.action !== 'rollback') return false;
   writeCrashLog('version-rollback', new Error('新版 v' + r.failed + ' 未确认健康反复启动，自动回退上一版 v' + (r.previous || '?')));
-  const hs = initHotState();
-  if (hs && hs.version === r.failed && hot) {
-    try { hot.rollbackHot(hotRoot(), r.failed); hotState = null; app.relaunch(); app.exit(0); return true; } catch(e){}
-  }
-  const setup = rbGuard.findPreviousSetup(rbRoot(), r.previous);
-  if (setup) {
-    try { shell.openPath(setup); } catch(e){}
-    try { dialog.showMessageBoxSync({ type:'warning', title:'软件回退',
-      message:'新版 v' + r.failed + ' 反复启动失败，已打开上一版 v' + r.previous + ' 安装包覆盖安装（数据保留）。' }); } catch(e){}
-    app.exit(0); return true;
-  }
-  try { dialog.showMessageBoxSync({ type:'error', title:'软件异常',
-    message:'新版 v' + r.failed + ' 反复启动失败，已停止自动升级同版。请联系售后回退上一版 v' + (r.previous || '') + '（数据保存在本机）。' }); } catch(e){}
-  return false;
+  return rbExecuteRollback(r);
 }
 const DOWNLOAD_PAGE = 'https://dianshichengjin-downloads.pages.dev/';
 function cmpVer(a, b) {

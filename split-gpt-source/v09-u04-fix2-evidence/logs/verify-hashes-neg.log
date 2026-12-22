@@ -1,0 +1,5 @@
+with unlisted source/evil-unlisted.js: exit=1
+EXTRA ./source/evil-unlisted.js
+checked=8 mismatch=1
+after removal: exit=0
+checked=8 mismatch=0

@@ -1,0 +1,10 @@
+./REPORT.md,e9c9b13788e82ecc840389ff159137c6715904d6e0c71ead691afdd275d156ce,4779
+./logs/probe-v09-u04-fix2.log,7fbdc7d0e0e950adbca84d912e5f9f8458421b795db67396b9acf43420952b13,2318
+./logs/source-diff.txt,3df13dbba5f437bb3bf291ee00792c606250b32f0d111776db72c9923cbabcdd,26958
+./logs/verify-hashes-neg.log,12db12c61775f422bd7c8a9b8b17cac6cc9e6eba45372fb6d4ed403bfe8cd0c7,142
+./probes/probe-v09-u04-fix2.cjs,8db5ba56c98a570ade4107b4e2153d3cc73044d81d9d52240c12c5dac6945a5d,15479
+./source/app/main.js,b85091ec3c4ec98cc9184f3de1e767a08edbb370798f948c319ec6acffa846c6,287736
+./source/app/rollback-guard.js,ebd680ff3a8f4b5abeecf68073d2c1c8ca28f2bbf4464dfe4cff938cd45b288d,23060
+./source/app/rollback-manifest.js,9daebf075a7857f59bd8569ea111eabad9c7c48b4520d74afb5fc902c06d9a41,6175
+./verify-hashes.py,4e4bc4c6aa45f4fa02cb2d86e29003a7d8ca6df75b78ecc1c5d6805058615377,2264
+./HASHES.csv,,0

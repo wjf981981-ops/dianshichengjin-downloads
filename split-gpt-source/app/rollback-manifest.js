@@ -1,0 +1,144 @@
+'use strict';
+/* V09 U04 稳定版完整文件清单(纯逻辑可单测)。
+   完整集合 = 程序目录(resources/app)递归枚举的全部文件:
+   界面/主进程/预载/数据层/图标/语音/驱动/tools/node_modules
+   无一遗漏, 不是只挑核心文件。唯一排除:
+   - *.bak* 编辑备份(打包从不带入, 非运行文件);
+   - *.tmp-<pid> 本模块恢复时的瞬时文件。
+   排除规则收集/校验/恢复三处共用同一谓词, 不会出现
+   清单里没有却被当额外文件删除的情况。 */
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+/* 缺任一必需文件说明程序目录不完整, 收集直接抛错阻止升级 */
+const REQUIRED_CORE = ['index.html', 'waiter.html', 'main.js', 'preload.js',
+  'db.js', 'devices.js', 'hot-update.js', 'rollback-guard.js',
+  'rollback-manifest.js', 'setup-fallback.js', 'tools-agent.js',
+  'package.json', 'icon.ico'];
+function sha256(buf) { return crypto.createHash('sha256').update(buf).digest('hex'); }
+function validName(n) {
+  if (typeof n !== 'string' || !n || n.length > 512) return false;
+  if (n.includes('\\') || n.includes('\0') || path.isAbsolute(n)) return false;
+  return n.split('/').every(seg => seg && seg !== '.' && seg !== '..');
+}
+function isExcluded(rel) {
+  return rel.split('/').some(seg =>
+    /(^|\.)bak($|[-.])/.test(seg) || /\.tmp-\d+$/.test(seg));
+}
+function validManifest(files) {
+  if (!Array.isArray(files) || !files.length) return false;
+  const seen = new Set();
+  for (const f of files) {
+    if (!f || typeof f !== 'object' || Array.isArray(f)) return false;
+    if (!validName(f.name) || seen.has(f.name)) return false;
+    seen.add(f.name);
+    if (!/^[0-9a-f]{64}$/.test(String(f.sha256 || ''))) return false;
+    if (!Number.isInteger(f.size) || f.size < 0) return false;
+  }
+  return true;
+}
+function manifestDigest(files) {
+  const canon = files.map(f => [f.name, f.sha256, f.size])
+    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  return sha256(Buffer.from(JSON.stringify(canon), 'utf8'));
+}
+function cleanFiles(files) {
+  return files.map(f => ({ name: f.name, sha256: f.sha256, size: f.size }));
+}
+function walkFiles(baseDir) {
+  const out = [];
+  const stack = [''];
+  while (stack.length) {
+    const rel = stack.pop();
+    const dir = rel ? path.join(baseDir, rel) : baseDir;
+    for (const name of fs.readdirSync(dir)) {
+      const r = rel ? rel + '/' + name : name;
+      const st = fs.lstatSync(path.join(baseDir, r));
+      if (st.isDirectory() && !st.isSymbolicLink()) stack.push(r);
+      else out.push(r);
+    }
+  }
+  return out.sort();
+}
+/* 递归收集程序目录完整集合。overrides={name:absPath} 用于热版
+   界面文件(内容在热版目录, 清单名仍是 index.html/waiter.html)。
+   符号链接/缺必需文件/空目录一律抛错, 不生成残缺清单。 */
+function collectEntries(appDir, overrides) {
+  const names = walkFiles(appDir).filter(n => !isExcluded(n));
+  const entries = [];
+  for (const name of names) {
+    const p = (overrides && overrides[name]) || path.join(appDir, name);
+    const st = fs.lstatSync(p);
+    if (st.isSymbolicLink() || !st.isFile()) {
+      throw new Error('invalid_app_file:' + name);
+    }
+    entries.push({ name, path: p });
+  }
+  const have = new Set(entries.map(e => e.name));
+  for (const core of REQUIRED_CORE) {
+    if (!have.has(core)) throw new Error('missing_core_file:' + core);
+  }
+  return entries;
+}
+/* entries=[{name,path}] -> [{name,sha256,size}] */
+function buildManifest(entries) {
+  if (!Array.isArray(entries) || !entries.length) throw new Error('invalid_manifest');
+  const files = [];
+  for (const e of entries) {
+    if (!e || !validName(e.name) || typeof e.path !== 'string') {
+      throw new Error('invalid_manifest');
+    }
+    const buf = fs.readFileSync(e.path);
+    files.push({ name: e.name, sha256: sha256(buf), size: buf.length });
+  }
+  if (!validManifest(files)) throw new Error('invalid_manifest');
+  return files;
+}
+/* 完整集合校验: 清单内逐文件哈希 + 目录里不许有清单外文件
+   (新版独有文件残留=混合版本, 不算回滚成功; 排除规则内
+   的编辑备份/瞬时文件不计)。opts.allowExtra 仅供校验混杂
+   目录时显式放宽。 */
+function verifyManifest(files, baseDir, opts) {
+  const mismatches = [];
+  if (!validManifest(files)) return { ok: false, mismatches: ['<invalid-manifest>'] };
+  for (const f of files) {
+    try {
+      const p = path.join(baseDir, f.name);
+      const st = fs.lstatSync(p);
+      if (!st.isFile() || st.isSymbolicLink() || st.size !== f.size) { mismatches.push(f.name); continue; }
+      if (sha256(fs.readFileSync(p)) !== f.sha256) mismatches.push(f.name);
+    } catch (e) { mismatches.push(f.name); }
+  }
+  if (!(opts && opts.allowExtra)) {
+    try {
+      const want = new Set(files.map(f => f.name));
+      for (const rel of walkFiles(baseDir)) {
+        if (!want.has(rel) && !isExcluded(rel)) mismatches.push('extra:' + rel);
+      }
+    } catch (e) { mismatches.push('<unreadable-dir>'); }
+  }
+  return { ok: mismatches.length === 0, mismatches };
+}
+/* entries 集合与清单是否逐文件一致(热版回滚后目录不在一处,
+   按 entries 映射校验完整集合, 不降标准)。 */
+function verifyEntries(files, entries) {
+  if (!validManifest(files)) return { ok: false, mismatches: ['<invalid-manifest>'] };
+  let actual;
+  try { actual = buildManifest(entries); } catch (e) {
+    return { ok: false, mismatches: ['<unreadable-entries>'] };
+  }
+  const mismatches = [];
+  const want = new Map(files.map(f => [f.name, f]));
+  const got = new Map(actual.map(f => [f.name, f]));
+  for (const [name, f] of want) {
+    const g = got.get(name);
+    if (!g || g.sha256 !== f.sha256 || g.size !== f.size) mismatches.push(name);
+  }
+  for (const name of got.keys()) {
+    if (!want.has(name)) mismatches.push('extra:' + name);
+  }
+  return { ok: mismatches.length === 0, mismatches };
+}
+module.exports = { REQUIRED_CORE, sha256, validName, isExcluded,
+  validManifest, manifestDigest, cleanFiles, walkFiles, collectEntries,
+  buildManifest, verifyManifest, verifyEntries };
