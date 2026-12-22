@@ -1,0 +1,40 @@
+BASELINE copy gate exit=0
+PASS baseline untampered copy gate exit 0
+N1 channel renamed in split main ipc gate exit=1 FAIL main channels equal 68 {"origOnly":["dscj-db-info"],"splitOnly":["dscj-db-info-TAMPERED"]}
+PASS N1 channel renamed in split main ipc rejected
+N2 db todayStr shifted in split database gate exit=1 FAIL db double-run identical (seed/ops/final state/reopen) {"origKeys":["today","keys","save","loadRev","loadState","saveFields","getField","bigStats","mmHashesKeys","kdsSet","kdsOrders","nonce1","nonce2","waiterSnap","crossQuery","backupOk","info","finalRev","finalState","reopenState","reopenRev"],"splitKeys":["today","keys","save","loadRev","loadState","saveFields","getField","bigStats","mmHashesKeys","kdsSet","kdsOrders","nonce1","nonce2","waiterSnap",
+PASS N2 db todayStr shifted in split database rejected
+N3 deleted loader module=modules/products/from-shared-01-core-state-part-01.js
+N3 real loader module deleted gate exit=1 FAIL loader entries exist 146 ["modules/products/from-shared-01-core-state-part-01.js"] | FAIL domain manifest covers all js [183,182]
+PASS N3 real loader module deleted rejected
+N4 HASHES.csv entry flipped gate exit=1 FAIL hash manifest HASHES.csv rows=6 ["content-mismatch:README.md"]
+PASS N4 HASHES.csv entry flipped rejected
+N5 submitted log byte appended gate exit=1 FAIL hash manifest LOG-SHA256.csv rows=7 ["content-mismatch:logs/gate.stdout.log"]
+PASS N5 submitted log byte appended rejected
+N6 HASHES.csv deleted gate exit=1 FAIL hash manifest HASHES.csv rows=6 ["missing"]
+PASS N6 HASHES.csv deleted rejected
+N7 LOG-SHA256.csv deleted gate exit=1 FAIL hash manifest LOG-SHA256.csv rows=7 ["missing"]
+PASS N7 LOG-SHA256.csv deleted rejected
+N8 HASHES.csv emptied gate exit=1 FAIL hash manifest HASHES.csv rows=6 ["empty","bad-header","row-count=0 expected=6","missing-record:README.md","missing-record:REPORT-V04.md","missing-record:SUMMARY.json","missing-record:gate-v04.cjs","missing-record:neg-test.cjs","missing-record:verify-hashes.py"]
+PASS N8 HASHES.csv emptied rejected
+N9 LOG-SHA256.csv emptied gate exit=1 FAIL hash manifest LOG-SHA256.csv rows=7 ["empty","bad-header","row-count=0 expected=7","missing-record:logs/cleanclone-raw.log","missing-record:logs/gate.stderr.log","missing-record:logs/gate.stdout.log","missing-record:logs/neg.stderr.log","missing-record:logs/neg.stdout.log","missing-record:logs/verify-hashes.stderr.log","missing-record:logs/verify-hashes.stdout.log"]
+PASS N9 LOG-SHA256.csv emptied rejected
+N10 HASHES.csv header only gate exit=1 FAIL hash manifest HASHES.csv rows=6 ["row-count=0 expected=6","missing-record:README.md","missing-record:REPORT-V04.md","missing-record:SUMMARY.json","missing-record:gate-v04.cjs","missing-record:neg-test.cjs","missing-record:verify-hashes.py"]
+PASS N10 HASHES.csv header only rejected
+N11 LOG-SHA256.csv header only gate exit=1 FAIL hash manifest LOG-SHA256.csv rows=7 ["row-count=0 expected=7","missing-record:logs/cleanclone-raw.log","missing-record:logs/gate.stderr.log","missing-record:logs/gate.stdout.log","missing-record:logs/neg.stderr.log","missing-record:logs/neg.stdout.log","missing-record:logs/verify-hashes.stderr.log","missing-record:logs/verify-hashes.stdout.log"]
+PASS N11 LOG-SHA256.csv header only rejected
+N12 HASHES.csv one record deleted gate exit=1 FAIL hash manifest HASHES.csv rows=6 ["row-count=5 expected=6","missing-record:verify-hashes.py"]
+PASS N12 HASHES.csv one record deleted rejected
+N13 LOG-SHA256.csv one record deleted gate exit=1 FAIL hash manifest LOG-SHA256.csv rows=7 ["row-count=6 expected=7","missing-record:logs/verify-hashes.stdout.log"]
+PASS N13 LOG-SHA256.csv one record deleted rejected
+N14 HASHES.csv duplicate record appended gate exit=1 FAIL hash manifest HASHES.csv rows=6 ["row-count=7 expected=6","duplicate:README.md"]
+PASS N14 HASHES.csv duplicate record appended rejected
+N15 LOG-SHA256.csv duplicate record appended gate exit=1 FAIL hash manifest LOG-SHA256.csv rows=7 ["row-count=8 expected=7","duplicate:logs/cleanclone-raw.log"]
+PASS N15 LOG-SHA256.csv duplicate record appended rejected
+N16 HASHES.csv malformed sha gate exit=1 FAIL hash manifest HASHES.csv rows=6 ["bad-sha256:README.md"]
+PASS N16 HASHES.csv malformed sha rejected
+N17 LOG-SHA256.csv malformed bytes gate exit=1 FAIL hash manifest LOG-SHA256.csv rows=7 ["bad-bytes:logs/cleanclone-raw.log"]
+PASS N17 LOG-SHA256.csv malformed bytes rejected
+N18 HASHES.csv extra record appended gate exit=1 FAIL hash manifest HASHES.csv rows=6 ["row-count=7 expected=6","unexpected-path:extra.txt","missing-file:extra.txt"]
+PASS N18 HASHES.csv extra record appended rejected
+RESULT PASS neg pass=19 fail=0

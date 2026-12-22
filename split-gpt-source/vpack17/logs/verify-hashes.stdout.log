@@ -1,0 +1,14 @@
+OK README.md
+OK REPORT-V04.md
+OK SUMMARY.json
+OK gate-v04.cjs
+OK neg-test.cjs
+OK verify-hashes.py
+OK logs/cleanclone-raw.log
+OK logs/gate.stderr.log
+OK logs/gate.stdout.log
+OK logs/neg.stderr.log
+OK logs/neg.stdout.log
+OK logs/verify-hashes.stderr.log
+OK logs/verify-hashes.stdout.log
+verify total=13 mismatch=0

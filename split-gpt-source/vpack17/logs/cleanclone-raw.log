@@ -1,0 +1,42 @@
+$ git clone --filter=blob:none --sparse https://github.com/wjf981981-ops/dianshichengjin-downloads.git clone
+$ git -C clone sparse-checkout set split-gpt-source
+$ git -C clone checkout e62064271d54197f594c481c47b8e64d38c2e39d
+Cloning into 'clone'...
+Updating files: 100% (2/2)Updating files: 100% (2/2), done.
+Note: switching to 'e62064271d54197f594c481c47b8e64d38c2e39d'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at e620642 vpack16 V05 function omission/duplication mapping
+HEAD=e62064271d54197f594c481c47b8e64d38c2e39d
+status_before_lines=0
+copied_untracked=vpack17 only (new pack under test)
+status_after_copy:
+?? split-gpt-source/vpack17/README.md
+?? split-gpt-source/vpack17/REPORT-V04.md
+?? split-gpt-source/vpack17/SUMMARY.json
+?? split-gpt-source/vpack17/gate-v04.cjs
+?? split-gpt-source/vpack17/logs/cleanclone-raw.log
+?? split-gpt-source/vpack17/logs/gate.stderr.log
+?? split-gpt-source/vpack17/logs/gate.stdout.log
+?? split-gpt-source/vpack17/logs/neg.stderr.log
+?? split-gpt-source/vpack17/logs/neg.stdout.log
+?? split-gpt-source/vpack17/logs/verify-hashes.stderr.log
+?? split-gpt-source/vpack17/logs/verify-hashes.stdout.log
+?? split-gpt-source/vpack17/neg-test.cjs
+?? split-gpt-source/vpack17/verify-hashes.py
+tracked_diff_lines=0
+node=v24.22.1 platform=Linux-x86_64
