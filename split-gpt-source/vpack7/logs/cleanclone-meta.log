@@ -1,0 +1,14 @@
+clean_clone=true sparse=true filter=blob:none
+repo=wjf981981-ops/dianshichengjin-downloads
+fixed_sha=c225ab8895c54d9115c43dd622d92ece0f11981d
+command=node split-gpt-source/vpack6/gate-v03.cjs --require-git --log-dir <vpack7/logs>
+cwd=<clone-root>
+node=v24.22.1 platform=Linux-x86_64
+started_at=2026-12-22T01:01:47Z
+head=c225ab8895c54d9115c43dd622d92ece0f11981d
+status_porcelain_lines_before=0
+mm_tmp=<workspace-tmp> reason=/tmp-full-ENOSPC
+sparse_paths=split-deep2-source split-gpt-source 
+gate_exit=0
+status_porcelain_lines_after=0
+neg_extra_exit=0
