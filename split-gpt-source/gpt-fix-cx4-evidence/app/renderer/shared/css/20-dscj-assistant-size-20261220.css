@@ -1,0 +1,9 @@
+/* 点食成金样式 20-dscj-assistant-size-20261220.css（原 index.html 79386 行 style#dscj-assistant-size-20261220，顺序即层叠顺序） */
+/* 小助手恢复醒目尺寸（老公2026-12-20：变这么小）：猫回66px原量级、去掉zoom.62叠加缩小；
+   状态小字仍隐藏、主区底部净空保留、可拖动停靠、游走默认关不变 */
+#aiFab{zoom:var(--font-scale,1)!important;padding:9px 18px 9px 11px!important;gap:9px!important;font-size:17px!important;height:max-content!important}
+#aiFab svg.cat-body{width:66px!important;height:66px!important;flex:0 0 66px!important}
+#aiFab .cat-label #catName{font-size:17px!important;font-weight:800!important;line-height:1.15}
+@media(max-width:760px){
+ #aiFab{zoom:calc(var(--font-scale,1)*.82)!important}
+}

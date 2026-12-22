@@ -1,0 +1,89 @@
+/* 点食成金样式 19-dscj-ui-fullcheck-20261220-css.css（原 index.html 78245 行 style#dscj-ui-fullcheck-20261220-css，顺序即层叠顺序） */
+/* 界面全查修复层 2026-12-20：顶栏截断/小助手遮挡/空白/小程序压字/假关闭 */
+#top #storeName{max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#top .gsearch{flex:1 1 220px;min-width:180px;max-width:420px}
+#top .gsearch input{min-width:0;width:100%}
+#bellBtn,#termTopBtn{position:relative;overflow:visible!important}
+#bellDot,#termTopDot{position:absolute!important;top:-6px!important;right:-6px!important}
+@media(max-width:1500px){
+ #top{gap:7px!important;padding-left:10px!important;padding-right:10px!important}
+ #top #clock{padding:5px 9px!important;white-space:nowrap}
+ #top #clock .ck-sec{display:none!important}
+ #top #storeName{max-width:190px;font-size:17px!important}
+ #top .sys-brand b{font-size:19px!important;white-space:nowrap}
+ #top .gsearch{flex-basis:200px;min-width:175px}
+ #top .btn{padding:7px 10px!important}
+}
+@media(max-width:1100px){
+ #top #clock .ck-date{display:none!important}
+ #top #storeName{max-width:130px}
+}
+@media(max-width:760px){
+ #top{flex-wrap:wrap!important;height:auto!important;row-gap:6px!important}
+ #top .gsearch{order:5;flex:1 1 180px;max-width:none;min-width:160px}
+ #top #storeName{max-width:110px}
+ #top #clock{display:none!important}
+ #top .sp{display:none!important}
+ #top{gap:6px!important;padding:8px!important;align-items:center}
+ #top .sys-brand b{font-size:17px!important}
+ #top .btn{padding:6px 8px!important;font-size:14px!important}
+ #loginChip{padding:6px 10px!important;font-size:17px!important;order:1}
+ #backBtn{order:2}
+ #topSetWrap{order:3}
+ #top .sb-seal{width:36px!important;height:36px!important;flex-basis:36px!important}
+}
+/* 小助手：只留猫+名字，状态小字去掉；气泡限宽换行；主区底部留滚动净空 */
+#aiFab{padding:6px 14px 6px 8px!important;gap:6px!important}
+#aiFab .cat-label small{display:none!important}
+.cat-bubble{white-space:normal!important;max-width:min(170px,72vw);right:0!important;width:max-content;line-height:1.35;text-align:center}
+#view{padding-bottom:104px!important}
+body.bizmode #view{padding-bottom:170px!important}
+#toast{max-width:min(92vw,560px);white-space:normal;line-height:1.45;text-align:center}
+/* 左栏：细滚动条可见（知道还能滚）；大分类展开/收起箭头明确；栏高贴合内容不留大空白 */
+.cat-rail,.fold-rail,.res-menu-tabs,.mini2-menu,.nop-rail,.miniapp-rail{scrollbar-width:thin!important;scrollbar-color:#b98a45 transparent}
+.cat-rail::-webkit-scrollbar,.fold-rail::-webkit-scrollbar,.res-menu-tabs::-webkit-scrollbar,.nop-rail::-webkit-scrollbar{width:6px;height:6px}
+.cat-rail::-webkit-scrollbar-thumb,.fold-rail::-webkit-scrollbar-thumb,.res-menu-tabs::-webkit-scrollbar-thumb,.nop-rail::-webkit-scrollbar-thumb{background:#b98a45;border-radius:3px}
+.cat-rail .cat-btn,.fold-rail .fold-cat-btn{position:relative;padding-right:34px!important}
+.cat-rail .cat-btn[aria-expanded]::after,.fold-rail .fold-cat-btn[aria-expanded]::after{content:"▸";position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:15px;font-weight:900;opacity:.85}
+.cat-rail .cat-btn[aria-expanded="true"]::after,.fold-rail .fold-cat-btn[aria-expanded="true"]::after{content:"▾"}
+@media(min-width:761px){
+ #view .mod-layout>.cat-rail,#view .mod-layout>.fold-rail,#view>.fold-rail,#view>.cat-rail{align-self:start;height:auto!important;max-height:calc((100dvh - 14px)/var(--font-scale,1) - var(--railTop,190px))!important}
+ #view .card[id^="repSec-"] .mod-layout>.cat-rail{align-self:stretch}
+}
+@media(max-width:760px){
+ .cat-rail .cat-sub,.fold-rail .cat-sub,.res-menu-tabs .cat-sub{padding-left:14px!important}
+}
+/* 小程序预览：编辑浮层只在选中/悬停时露，不压正文；领券浮钮标签竖排不横压；正文底部留净空 */
+.phone-preview .gp-comp .gp-cname,.phone-preview .gp-comp .gp-grip,.phone-preview .gp-comp .gp-resize{opacity:0;pointer-events:none;transition:opacity .15s}
+.phone-preview .gp-comp.sel .gp-cname,.phone-preview .gp-comp.sel .gp-grip,.phone-preview .gp-comp.sel .gp-resize,
+.phone-preview .gp-comp:hover .gp-cname,.phone-preview .gp-comp:hover .gp-grip,.phone-preview .gp-comp:hover .gp-resize,
+.phone-preview .gp-comp:focus-within .gp-cname,.phone-preview .gp-comp:focus-within .gp-grip,.phone-preview .gp-comp:focus-within .gp-resize{opacity:1;pointer-events:auto}
+.phone-preview .gp-comp.sel .gp-cname{opacity:0!important}
+.phone-preview .gp-comp:hover .gp-cname{opacity:1!important}
+.gp-float-wrap{flex-direction:column!important;align-items:flex-end!important;gap:6px!important;max-width:120px}
+.gp-float-wrap.left{align-items:flex-start!important}
+.gp-float-tag{white-space:normal!important;text-align:center;line-height:1.3;max-width:116px}
+.phone-preview .pp-body{padding-bottom:216px!important}
+.phone-preview .gp-member{margin-bottom:14px!important;padding-right:122px!important;gap:6px!important}
+.phone-preview .gp-member>span{min-width:0}
+.phone-preview .gp-member b,.phone-preview .gp-member span{white-space:normal!important}
+.phone-preview .gp-member .gp-ava{width:30px!important;height:30px!important;flex-basis:30px!important}
+.phone-preview .gp-member b{font-size:12.5px!important}
+.phone-preview .gp-member span{font-size:10.5px!important}
+.phone-preview .gp-member button{padding:7px 8px!important;font-size:11.5px!important;flex:none;margin-left:8px!important}
+.phone-preview .gp-member>span:not(.gp-ava){flex:0 0 60px}
+body.bizmode #aiFab{bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+.gp-float-wrap.right{right:20px!important}
+.gp-float-wrap.left{left:20px!important}
+.modal{position:relative}
+.mem-scroll{scrollbar-width:thin!important;scrollbar-color:#b98a45 #eee2c8}
+@media(max-width:760px){
+ .cat-rail .cat-subs,.fold-rail .fold-cat-subs{width:auto!important;flex:none!important}
+ #top #sysBrandName{display:none!important}
+ #top #storeName{display:block!important;font-size:14px!important;max-width:128px}
+ #top #bellBtn{display:inline-flex!important;order:4}
+ #top .btn{padding:5px 6px!important;font-size:13px!important}
+ #loginChip{padding:5px 8px!important;font-size:15px!important}
+ #top .sys-brand b{font-size:16px!important}
+ #top .sb-seal{width:28px!important;height:28px!important;flex-basis:28px!important;font-size:15px!important}
+}

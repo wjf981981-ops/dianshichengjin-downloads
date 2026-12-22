@@ -1,0 +1,11 @@
+PASS baseline exit=0 expect=0 ['checked=2 mismatch=0']
+PASS tamper-content exit=1 expect=1 ['checked=2 mismatch=1']
+PASS same-size-tamper exit=1 expect=1 ['checked=2 mismatch=1']
+PASS delete-file exit=1 expect=1 ['checked=2 mismatch=1']
+PASS extra-file exit=1 expect=1 ['checked=2 mismatch=1']
+PASS duplicate-row exit=1 expect=1 ['checked=2 mismatch=1']
+PASS malformed-row exit=1 expect=1 ['checked=2 mismatch=1']
+PASS bad-sha-field exit=1 expect=1 ['checked=1 mismatch=2']
+PASS traversal-row exit=1 expect=1 ['checked=2 mismatch=1']
+PASS missing-manifest exit=1 expect=1 ['MISMATCH HASHES.csv missing']
+neg-test 10/10 PASS
