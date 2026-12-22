@@ -1,0 +1,399 @@
+{
+ "at": "2026-12-22T04:37:55.065Z",
+ "items": {
+  "T708": {
+   "payloadMB": 24.55,
+   "fullSaveMs": 469,
+   "saveOk": false,
+   "incrSave": {
+    "n": 10,
+    "avg": 2460.3,
+    "p50": 1295.1,
+    "p95": 7582.7,
+    "max": 7582.7,
+    "min": 944.8,
+    "samples": [
+     7583,
+     1295,
+     3227,
+     3139,
+     1173,
+     2480,
+     2750,
+     981,
+     1029,
+     945
+    ]
+   },
+   "incrOk": true,
+   "bigUpserted": {
+    "upserted": 2,
+    "deleted": 0,
+    "total": 100010
+   },
+   "load": {
+    "n": 3,
+    "avg": 1083.8,
+    "p50": 129.8,
+    "p95": 2997.4,
+    "max": 2997.4,
+    "min": 124,
+    "samples": [
+     2997,
+     124,
+     130
+    ]
+   },
+   "loadedBills": 20000,
+   "bigData": {
+    "truncated": true,
+    "totals": {
+     "members": 0,
+     "bills": 100010,
+     "memberLedger": 0
+    },
+    "archiveBills": 0,
+    "archiveLedger": 0,
+    "cached": {
+     "members": 0,
+     "bills": 20000,
+     "memberLedger": 0
+    }
+   },
+   "bigTotal": 100010,
+   "pageTop": [
+    "b200009:88.5",
+    "b200008:99",
+    "b200007:98",
+    "b200006:97",
+    "b200005:96"
+   ]
+  },
+  "T709": {
+   "payloadMB": 14.8,
+   "fullSaveMs": 3888,
+   "saveOk": true,
+   "incrSave": {
+    "n": 10,
+    "avg": 579.3,
+    "p50": 546,
+    "p95": 759.5,
+    "max": 759.5,
+    "min": 522.3,
+    "samples": [
+     583,
+     533,
+     546,
+     522,
+     760,
+     583,
+     644,
+     523,
+     563,
+     536
+    ]
+   },
+   "incrOk": true,
+   "bigUpserted": {
+    "upserted": 2,
+    "deleted": 0,
+    "total": 100000
+   },
+   "load": {
+    "n": 3,
+    "avg": 16.5,
+    "p50": 16.3,
+    "p95": 17.3,
+    "max": 17.3,
+    "min": 16,
+    "samples": [
+     17,
+     16,
+     16
+    ]
+   },
+   "loadedMembers": 2000,
+   "bigTotal": 100000,
+   "reopenMs": 170,
+   "coldIncrSave": {
+    "n": 5,
+    "avg": 650,
+    "p50": 607.9,
+    "p95": 889.1,
+    "max": 889.1,
+    "min": 540.3,
+    "samples": [
+     889,
+     540,
+     625,
+     608,
+     588
+    ]
+   }
+  },
+  "T739": {
+   "prefix": {
+    "n": 30,
+    "avg": 0.3,
+    "p50": 0.2,
+    "p95": 0.3,
+    "max": 1.1,
+    "min": 0.2,
+    "samples": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "tailLike": {
+    "n": 30,
+    "avg": 0.1,
+    "p50": 0.1,
+    "p95": 0.2,
+    "max": 0.3,
+    "min": 0.1,
+    "samples": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "suffix": {
+    "n": 30,
+    "avg": 0.1,
+    "p50": 0.1,
+    "p95": 0.2,
+    "max": 0.2,
+    "min": 0.1,
+    "samples": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "tailRows": 1,
+   "tailSample": [
+    "13810099997"
+   ],
+   "suffixRows": 1,
+   "suffixSample": [
+    "13810009999"
+   ],
+   "coldTailLike": {
+    "n": 30,
+    "avg": 0.2,
+    "p50": 0.1,
+    "p95": 0.2,
+    "max": 0.6,
+    "min": 0.1,
+    "samples": [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "T718": {
+   "before": {
+    "ok": true,
+    "dbPath": "/home/hatch/workspace/proactivity/vpack19-834-item/work/.fgtmp/fg-YCNssw/点石成金.db",
+    "tables": [
+     "kds_local_devices",
+     "kds_local_employees",
+     "kds_local_events",
+     "kds_local_items",
+     "kds_local_orders"
+    ],
+    "orders": 0,
+    "items": 0,
+    "events": 300,
+    "unreadEvents": 300,
+    "devices": 0,
+    "employees": 0
+   },
+   "prune": {
+    "ok": true,
+    "events": 0,
+    "ops": 0,
+    "payOrders": 0,
+    "kdsOrders": 0,
+    "at": 1797914325142,
+    "unreadExpired": 50,
+    "unreadCapped": 150,
+    "unreadLeft": 100,
+    "unreadCap": 100
+   },
+   "after": {
+    "ok": true,
+    "dbPath": "/home/hatch/workspace/proactivity/vpack19-834-item/work/.fgtmp/fg-YCNssw/点石成金.db",
+    "tables": [
+     "kds_local_devices",
+     "kds_local_employees",
+     "kds_local_events",
+     "kds_local_items",
+     "kds_local_orders"
+    ],
+    "orders": 0,
+    "items": 0,
+    "events": 100,
+    "unreadEvents": 100,
+    "devices": 0,
+    "employees": 0
+   },
+   "unreadAfterPoll": 100,
+   "oldestKept": "o150",
+   "hasOldUnread": false
+  },
+  "T757": {
+   "goodOk": true,
+   "cases": {
+    "membersObj": {
+     "ok": false,
+     "error": "field_type_invalid: members 应为数组, 实为object，已拒绝保存，数据未改动"
+    },
+    "billsStr": {
+     "ok": false,
+     "error": "field_type_invalid: bills 应为数组, 实为string，已拒绝保存，数据未改动"
+    },
+    "tablesNum": {
+     "ok": false,
+     "error": "field_type_invalid: tables 应为数组, 实为number，已拒绝保存，数据未改动"
+    },
+    "storeArr": {
+     "ok": false,
+     "error": "field_type_invalid: store 应为对象, 实为array，已拒绝保存，数据未改动"
+    },
+    "settingsStr": {
+     "ok": false,
+     "error": "field_type_invalid: settings 应为对象, 实为string，已拒绝保存，数据未改动"
+    },
+    "memberLedgerObj": {
+     "ok": false,
+     "error": "field_type_invalid: memberLedger 应为数组, 实为object，已拒绝保存，数据未改动"
+    },
+    "dishesNull": {
+     "ok": false,
+     "error": "field_type_invalid: dishes 应为数组, 实为null，已拒绝保存，数据未改动"
+    },
+    "unknownField": {
+     "ok": true,
+     "error": null
+    },
+    "nullMembers": {
+     "ok": false,
+     "error": "field_type_invalid: members 应为数组, 实为null，已拒绝保存，数据未改动"
+    }
+   },
+   "afterMembers": 0,
+   "afterStore": "x"
+  }
+ }
+}

@@ -1,0 +1,14 @@
+PASS items834 rows=834
+PASS ids_unique 
+PASS verdict_counts_match_summary {"BLOCKED_no_executable_probe":611,"FAIL_item":15,"PASS_item":86,"BLOCKED_suite_no_item_verdict":122}
+PASS historical_749_75_5_5 {"通过":749,"阻塞":75,"未测试":5,"失败（局域网明文，商家已接受风险）":3,"失败（性能P95未达标，FG部分通过）":2}
+PASS probes38 rows=38
+PASS probe_logs_sha38 ok=38
+PASS pass_items_have_evidence n=86
+PASS blocked_not_counted_pass 
+PASS manifest_exact_set_HASHES.csv rows=48 expect=48
+PASS manifest_HASHES.csv ok=48/48
+PASS manifest_exact_set_LOG-SHA256.csv rows=105 expect=105
+PASS manifest_LOG-SHA256.csv ok=105/105
+PASS baseline_sha 
+RESULT PASS pass=13 fail=0

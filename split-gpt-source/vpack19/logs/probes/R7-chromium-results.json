@@ -1,0 +1,77 @@
+{
+ "page": {
+  "title": "点食成金收银点餐系统",
+  "hasImp": "function",
+  "hasApply": "function",
+  "hasPass": "function",
+  "hasBackup": "function",
+  "bodyLen": 94
+ },
+ "T672web": {
+  "stored": "{\"merchantId\":\"100001\",\"account\":\"boss\",\"pref\":false,\"at\":1797914570637}",
+  "prefOn": false,
+  "fill": {
+   "merchantId": "100001",
+   "account": "boss",
+   "pw": "",
+   "byKey": false
+  }
+ },
+ "T666": {
+  "format": "p2$6000",
+  "iter": 120000,
+  "saltDiff": true,
+  "verifyOk": true,
+  "verifyWrong": false,
+  "hashMs": 63,
+  "legacyWrap": {
+   "fmt": "p2w",
+   "verify": false
+  }
+ },
+ "T665web": {
+  "exportHasPhone": false,
+  "exportHasSecret": false,
+  "localLogStillPlain": true,
+  "checksumState": "ok",
+  "missingImages": 0
+ },
+ "T685_T682web": {
+  "first": true,
+  "secondSameBackupAgain": true,
+  "storeAfter": "导入店二",
+  "svgImgKept": false,
+  "jsImgAfter": "",
+  "snapshotExists": true,
+  "lastImportReport": {
+   "membersKept": 12,
+   "membersRestored": 0,
+   "ledgerKept": 45,
+   "imagesApplied": 0,
+   "imagesInBackup": 0,
+   "missingImages": 0,
+   "dishes": 1,
+   "tables": 1,
+   "bills": 0,
+   "checksum": "missing"
+  }
+ },
+ "T691": {
+  "twoSheetRows": [
+   [
+    "第一表菜名"
+   ],
+   [
+    "第二表菜名"
+   ]
+  ],
+  "twoSheetErr": "",
+  "garbageErr": "不是有效的 Excel 文件",
+  "deflateCompressedBytes": 30637,
+  "rawBytes": 31457328,
+  "bigStoreZipBytes": 31457696,
+  "bigParsedCellLen": null,
+  "bigErr": "Excel 内容太大了（单表超限），请拆分后再导入",
+  "bigMs": 6
+ }
+}

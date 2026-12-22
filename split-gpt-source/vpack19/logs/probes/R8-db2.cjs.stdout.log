@@ -1,0 +1,38 @@
+{
+ "T718": {
+  "before": {
+   "events": 100,
+   "unread": 50
+  },
+  "prune": {
+   "ok": true,
+   "events": 50,
+   "ops": 0,
+   "payOrders": 0,
+   "kdsOrders": 0,
+   "at": 1797914761118,
+   "unreadExpired": 0,
+   "unreadCapped": 0,
+   "unreadLeft": 50,
+   "unreadCap": 10000
+  },
+  "after": {
+   "events": 50,
+   "unread": 50
+  }
+ },
+ "T713": {
+  "event500Ms": 8604,
+  "eventPerSec": 58,
+  "status200Ms": 2559,
+  "statusOk": 200,
+  "pollEvents": 750,
+  "pollMs": 20
+ },
+ "T747": {
+  "ok": false,
+  "error": "schema_too_new: 数据库版本 99 高于本程序支持的 2，请升级软件后再打开，不要用旧版营业",
+  "dbKept": true,
+  "quarantined": []
+ }
+}

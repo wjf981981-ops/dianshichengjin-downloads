@@ -1,0 +1,132 @@
+{
+ "save25k": {
+  "ok": true,
+  "rev": 1,
+  "changed": 7,
+  "big": {
+   "members": {
+    "upserted": 25000,
+    "deleted": 0,
+    "total": 25000
+   },
+   "bills": {
+    "upserted": 0,
+    "deleted": 0,
+    "total": 0
+   }
+  },
+  "imagesRejected": 0,
+  "warnings": []
+ },
+ "loadedMembers": 2000,
+ "bigData": {
+  "truncated": true,
+  "totals": {
+   "members": 25000,
+   "bills": 0,
+   "memberLedger": 0
+  },
+  "archiveBills": 0,
+  "archiveLedger": 0,
+  "cached": {
+   "members": 2000,
+   "bills": 0,
+   "memberLedger": 0
+  }
+ },
+ "suffix": [
+  "13810024999"
+ ],
+ "contains": 1,
+ "incr": {
+  "ok": true,
+  "rev": 2,
+  "changed": 1,
+  "big": {
+   "members": {
+    "upserted": 1,
+    "deleted": 0,
+    "total": 25000
+   },
+   "bills": {
+    "upserted": 0,
+    "deleted": 0,
+    "total": 0
+   }
+  },
+  "imagesRejected": 0,
+  "warnings": []
+ },
+ "m0": [
+  [
+   "m0",
+   999
+  ]
+ ],
+ "shrink": {
+  "ok": true,
+  "rev": 3,
+  "changed": 2,
+  "big": {
+   "members": {
+    "upserted": 0,
+    "deleted": 24900,
+    "total": 100
+   },
+   "bills": {
+    "upserted": 0,
+    "deleted": 0,
+    "total": 0
+   }
+  },
+  "imagesRejected": 0,
+  "warnings": []
+ },
+ "afterShrink": {
+  "members": 100,
+  "big": 100
+ },
+ "saveBills": true,
+ "archive": {
+  "ok": true,
+  "bills": 31000,
+  "ledger": 0,
+  "cutoff": 1798000749031
+ },
+ "afterArchive": {
+  "bills": 0,
+  "big": {
+   "ok": true,
+   "members": 0,
+   "memberBalance": 0,
+   "memberPoints": 0,
+   "bills": 0,
+   "ledger": 0,
+   "archiveBills": 31000,
+   "archiveLedger": 0,
+   "archiveCutoff": 1798000749031
+  }
+ },
+ "typeBad": {
+  "ok": false,
+  "error": "field_type_invalid: members 应为数组, 实为object；bills 应为数组, 实为string，已拒绝保存，数据未改动",
+  "issues": [
+   "members 应为数组, 实为object",
+   "bills 应为数组, 实为string"
+  ]
+ },
+ "typeGood": true,
+ "prune": {
+  "ok": true,
+  "events": 0,
+  "ops": 0,
+  "payOrders": 0,
+  "kdsOrders": 0,
+  "at": 1797914352216,
+  "unreadExpired": 20,
+  "unreadCapped": 50,
+  "unreadLeft": 100,
+  "unreadCap": 100
+ },
+ "poll": 100
+}

@@ -1,0 +1,13 @@
+/home/hatch/workspace/proactivity/vpack19-834-item/work/R6-probe2.cjs:12
+  prepare(s){const st=this.db.prepare(s);return{get:(...a)=>st.get(...a),all:(...a)=>st.all(...a),
+                              ^
+
+Error: file is not a database
+    at Database.prepare (/home/hatch/workspace/proactivity/vpack19-834-item/work/R6-probe2.cjs:12:31)
+    at /home/hatch/workspace/proactivity/vpack19-834-item/work/R6-probe2.cjs:30:40 {
+  code: 'ERR_SQLITE_ERROR',
+  errcode: 26,
+  errstr: 'file is not a database'
+}
+
+Node.js v24.22.1

@@ -1,0 +1,40 @@
+$ git clone --filter=blob:none --sparse https://github.com/wjf981981-ops/dianshichengjin-downloads.git /home/hatch/workspace/proactivity/vpack19-834-item/clone
+exit=0
+Cloning into '/home/hatch/workspace/proactivity/vpack19-834-item/clone'...
+Updating files: 100% (2/2)
+Updating files: 100% (2/2), done.
+
+$ git sparse-checkout set split-gpt-source
+exit=0
+
+$ git checkout ab90c313ecec21326f624339605fb098163f876a
+exit=0
+Note: switching to 'ab90c313ecec21326f624339605fb098163f876a'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at ab90c31 vpack18 834 suite rerun registry + domain exact path set
+
+$ git rev-parse HEAD
+exit=0
+ab90c313ecec21326f624339605fb098163f876a
+
+$ git status --porcelain --untracked-files=all
+exit=0
+
+status_before_lines=0
+copied_untracked=only vpack19 staging, tracked diff empty checked after copy
+status_after_copy_lines=146

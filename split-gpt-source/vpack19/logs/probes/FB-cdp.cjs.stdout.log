@@ -1,0 +1,31 @@
+PASS T319 零应付付款拦截不变已付有提示 | payStatus=未付 payAmt=undefined msg=FB-ZERO 还没到货或没有应付（应付 0.00），不能付款
+PASS T319 应付60付0拦截提示填金额 | 未付 msg=填这次付多少（大于0）
+PASS T319 应付60付60已付(回归) | 已付/60
+PASS T319 付清再付拦截不重复记账 | payments=1 msg=FB-319 已付清，应付 60.00 已付 60.00，不用再付
+PASS T310 前置部分到货收4拒1库存+4 | 部分到货/qty10
+PASS T310 部分到货关闭剩余=已到货closedQty5不记拒收有提示 | 已到货/closed5/rej1/应付40 msg=FB-310 已关闭剩余（FB肉 5斤不再补送），已到货，应付按实收 40.00
+PASS T310 已到货再取消有提示不静默 | FB-310 状态是「已到货」，不能取消；要冲账走采购退货
+PASS T310 待到货取消仍可(回归) | 已取消
+PASS T360 调拨页待确认有取消调拨入口 | 
+PASS T360 待确认调拨取消不动库存 | 已取消/central20 msg=调拨单 FB-TR1 已取消
+PASS T360 前置已调出扣5 | 已调出/central15
+PASS T360 已调出撤销退回原仓 | 已取消/central20 msg=调拨已撤销，已退回 腌制牛肉片 5斤
+PASS T360 已取消调拨再撤销拦截提示 | 调拨单状态是「已取消」，不能撤销
+PASS T360 订货页配送中有异常终止入口 | 
+PASS T360 物流页配送中有异常终止入口 | 
+PASS T360 配送中异常终止退回中央仓留痕 | 已取消/central20 tl=[{"t":"2026-12-22 04:36","text":"配送异常终止，货物退回中央仓：腌制牛肉片 4斤"}] msg=配送已终止，货物已退回中央仓
+PASS T360 已签收禁撤销有提示 | 已签收 msg=取消订单：当前状态「已签收」，不能撤销
+PASS T360 已确认可取消 | 已取消
+SNAP {"invQty":10,"po310":"已到货/5","poZero":"未付","central":20}
+SHOT FB-T310-close-rest.png
+T310-SHOT-AFTER 已到货/6 toast=FB-SHOT310 已关闭剩余（FB肉 6斤不再补送），已到货，应付按实收 40.00
+SHOT FB-T310-closed-toast.png
+SHOT FB-T319-zero-pay-modal.png
+T319-SHOT-AFTER 未付 toast=FB-SHOTZERO 还没到货或没有应付（应付 0.00），不能付款
+SHOT FB-T319-zero-pay-blocked.png
+SHOT FB-T360-transfer-cancel.png
+SHOT FB-T360-delivery-terminate.png
+RELOAD {"po310":"已到货/5","poZero":"未付","po319":"已付/60","tr2":"已取消","od1":"已取消"}
+PASS RELOAD 刷新后一致
+pageerrors=0 []
+TOTAL 19 PASS / 0 FAIL

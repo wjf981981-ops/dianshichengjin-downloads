@@ -1,0 +1,294 @@
+{
+ "coldFirstText": "点\n点食成金\n测试店（演示数据）\n12月22日 周二\n04:46\n🔍\n📱\n7\n主机\n罗夏\n—\n🔔\n4\n⚙ 设置\n测试店 · 演示数据，全功能全模块，永不过期；和真实门店数据完全隔离\n全部模块\n编辑磁贴布局\n→\n营业\nF2\n→\n外卖\n→\n报表\n→\n快餐\n→\n预订\nF6\n→\n等位\nF5\n→\n会员\nF7\n→\n营销活动\n→\n店面设置\n→\n小程序\n→\n库存\n→\n财务\n→\n人员\n→\n集团管理\n→\n智能中心\n→\n客服\n→\n设备\n→\n打印\n→\n网络监控\n→\n工具\nF9\n→\n通讯中心\n→\n安全防护\n→\n申请开通\n→\n系统设置\n休息中\nZzz\n小助手",
+ "coldStartMs": {
+  "samples": [
+   875,
+   586,
+   477
+  ],
+  "n": 3,
+  "avg": 646,
+  "p95": 875,
+  "max": 875
+ },
+ "boot": {
+  "testMode": true,
+  "hasS": "object",
+  "dishes": 25,
+  "tables": 18,
+  "members": 12,
+  "view": "home"
+ },
+ "pageSwitch": {
+  "perView": {
+   "home": {
+    "n": 5,
+    "avg": 49.8,
+    "p95": 70.5,
+    "max": 70.5
+   },
+   "biz": {
+    "n": 5,
+    "avg": 95.7,
+    "p95": 179.5,
+    "max": 179.5
+   },
+   "members": {
+    "n": 5,
+    "avg": 96.7,
+    "p95": 152.1,
+    "max": 152.1
+   },
+   "marketing": {
+    "n": 5,
+    "avg": 53.3,
+    "p95": 66.7,
+    "max": 66.7
+   },
+   "stock": {
+    "n": 5,
+    "avg": 73.4,
+    "p95": 100.4,
+    "max": 100.4
+   },
+   "reports": {
+    "n": 5,
+    "avg": 56.7,
+    "p95": 83.2,
+    "max": 83.2
+   },
+   "finance": {
+    "n": 5,
+    "avg": 36.6,
+    "p95": 49.7,
+    "max": 49.7
+   },
+   "settings": {
+    "n": 5,
+    "avg": 80.4,
+    "p95": 100.8,
+    "max": 100.8
+   }
+  },
+  "all": {
+   "n": 40,
+   "avg": 67.8,
+   "p95": 109.1,
+   "max": 179.5
+  }
+ },
+ "search": {
+  "dish": {
+   "n": 30,
+   "avg": 16.6,
+   "p95": 16.9,
+   "max": 17
+  },
+  "member": {
+   "n": 30,
+   "avg": 0,
+   "p95": 0.1,
+   "max": 0.4
+  },
+  "hasDishSearch": false,
+  "hasMemberSearch": "function"
+ },
+ "orderCheckout": {
+  "order": {
+   "n": 20,
+   "avg": 230.1,
+   "p95": 287.3,
+   "max": 290.3
+  },
+  "checkout": {
+   "n": 20,
+   "avg": 329.4,
+   "p95": 460.6,
+   "max": 498.2
+  },
+  "save": {
+   "n": 20,
+   "avg": 29.1,
+   "p95": 88.9,
+   "max": 91.3
+  },
+  "okCount": 0,
+  "paidSum": 0,
+  "billsDelta": 13
+ },
+ "func": {
+  "T727": {
+   "slashFocus": "",
+   "escClosed": true
+  },
+  "T728": {
+   "ctrlEnterSent": false,
+   "statuses": [
+    "new"
+   ],
+   "repeatIgnored": true
+  },
+  "T730": {
+   "money1234": "1234.50",
+   "moneyNeg": "-5.00",
+   "fmtDate": "2026-12-21",
+   "csvFns": [
+    "resRepCsvCell",
+    "resRepDetailCsv",
+    "resRepSummaryCsv",
+    "csvCell",
+    "csvDownload",
+    "impCsvCell",
+    "impDownloadXlsxFromCsv",
+    "payReconParseCsv",
+    "payReconcileCsv"
+   ]
+  },
+  "T723": {
+   "beforeCut": "2026-12-20",
+   "atCut": "2026-12-21",
+   "night": "2026-12-21",
+   "afterMid": "2026-12-21",
+   "tz": "UTC",
+   "sameInstantLocal": "2026-12-21"
+  },
+  "T749": {
+   "lockedCheck": true,
+   "bizPast": "2020-01-02"
+  },
+  "T755": {
+   "validNeg": null,
+   "validHuge": null,
+   "validNaN": null,
+   "moneyHuge": "NaN",
+   "negQty": {
+    "sub": -50,
+    "payable": 0,
+    "billsDelta": 0,
+    "toast": "菜品数量或价格不对（负数菜 ×-1），改对再结账"
+   },
+   "hugeQty": {
+    "payable": 9999999900,
+    "billsDelta": 0,
+    "toast": "数字太大了（最多 10000000），检查是不是多填了0，先改对再保存"
+   }
+  },
+  "T757": {
+   "membersIsArray": true,
+   "billsIsArray": true,
+   "tablesIsArray": true,
+   "dishesIsArray": true,
+   "store": "类型店"
+  },
+  "T772": {
+   "aaN": 3,
+   "aaEach": 33.34,
+   "aaRest": 33.33,
+   "aaRemN": 1,
+   "sum": 100,
+   "detail": "账单明细\n菜品合计\n100.00\n应收\n100.00"
+  },
+  "T773": {
+   "comboBtn": null
+  },
+  "T777": {
+   "phoneOnly": null,
+   "byId": "mA-r8",
+   "byCard": "mB-r8",
+   "deletedMember": null
+  },
+  "T778": {
+   "afterExpire": {
+    "points": 1000,
+    "expireAt": "2020-01-01"
+   },
+   "afterDebt": {
+    "points": 0,
+    "pointsDebt": 0
+   },
+   "hasBatchField": true,
+   "ledgerTail": [
+    {
+     "id": "mlmxy820ms3bqouwf",
+     "time": "2026-12-22 04:46",
+     "memberId": "mPts-r8",
+     "name": "积分测",
+     "phone": "13900002222",
+     "type": "消费积分",
+     "amount": 0,
+     "points": 100,
+     "note": "R8测试 · 欠分抵扣 400",
+     "storeId": "test-store",
+     "homeStoreId": "",
+     "balanceAfter": 0,
+     "pointsAfter": 0
+    }
+   ]
+  },
+  "T779": {
+   "issued1": 2,
+   "issued2": 0,
+   "stock": 0,
+   "issued": 2,
+   "got": [
+    1,
+    1,
+    0
+   ]
+  },
+  "T800": {
+   "checksumState": "ok",
+   "tamperedState": "bad",
+   "importTampered": false,
+   "storeBefore": "测试店",
+   "storeAfterTamper": "测试店",
+   "importNoChecksum": false,
+   "importErr": "no_checksum"
+  },
+  "T803": {
+   "importGood": true,
+   "report": {
+    "membersKept": 12,
+    "membersRestored": 0,
+    "ledgerKept": 48,
+    "imagesApplied": 0,
+    "imagesInBackup": 0,
+    "missingImages": 0,
+    "dishes": 25,
+    "tables": 18,
+    "bills": 188,
+    "checksum": "ok"
+   },
+   "membersBefore": 12,
+   "membersAfter": 12,
+   "includesMembers": false,
+   "missingImages": 0
+  },
+  "T719": {
+   "before": 113,
+   "logsNow": 500,
+   "logsArchive": 213
+  }
+ },
+ "pageErrors": [],
+ "tz": {
+  "utc": {
+   "tz": "UTC",
+   "instant": "2026-12-21T20:00:00Z",
+   "local": "2026-12-21",
+   "biz": "2026-12-21"
+  },
+  "shanghai": {
+   "tz": "Asia/Shanghai",
+   "instant": "2026-12-21T20:00:00Z",
+   "local": "2026-12-22",
+   "biz": "2026-12-22"
+  },
+  "newyork": {
+   "tz": "America/New_York",
+   "instant": "2026-12-21T20:00:00Z",
+   "local": "2026-12-21",
+   "biz": "2026-12-21"
+  }
+ }
+}

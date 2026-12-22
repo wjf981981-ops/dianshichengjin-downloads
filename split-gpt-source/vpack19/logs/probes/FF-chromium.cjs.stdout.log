@@ -1,0 +1,8 @@
+boot {"hasS":"object","PW_ITER":120000}
+PASS T666-pbkdf2 {"PW_ITER":120000,"iterNow":6000,"hashMs":62,"fmt":"p2$6000","verifyOk":true,"verifyBad":false,"saltDiff":true,"legacyFmt":"p2w$6000","legacyVerify":true,"hVerify":true,"lowVerify":true,"lowNeedsUpgrade":true}
+PASS T665-log {"id":"logmxy7qh7qesvy8jf","t":"2026/12/22 04:37:49","act":"储值","detail":"会员138****1111 ****** token***"} exportHasPhone=false exportHasSecret=false
+PASS T682-import-sanitize ok=true ["","","","data:image/png;base64,iVBORw0KGgo="]
+PASS T685-duplicate {"first":true,"nameAfterFirst":"重复店","second":false,"dupErr":"duplicate","nameAfterSecond":"导入后改名","third":true,"nameAfterThird":"重复店"}
+PASS T691-xlsx {"sheetCount":2,"rowCount":3,"notice":"这个 Excel 有 2 个工作表，已全部读取","bigErr":"Excel 内容太大了（单表超限），请拆分后再导入","junkErr":"不是有效的 Excel 文件"}
+PASS T679-T670-ui pairToggle=true missingImagesCode=true
+DONE 6 / 6

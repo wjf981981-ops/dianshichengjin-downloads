@@ -1,0 +1,11 @@
+[kds-lan] UDP广播失败 255.255.255.255: send EPERM 255.255.255.255:17889
+[kds-lan] UDP广播失败 198.19.0.3: send EPERM 198.19.0.3:17889
+Error: EISDIR: illegal operation on a directory, unlink '/tmp/dscj-r7-e7RBv6/db3/图片'
+    at Object.unlinkSync (node:fs:2000:11)
+    at /home/hatch/workspace/proactivity/vpack19-834-item/work/R7-probe.cjs:241:5
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  errno: -21,
+  code: 'EISDIR',
+  syscall: 'unlink',
+  path: '/tmp/dscj-r7-e7RBv6/db3/图片'
+}

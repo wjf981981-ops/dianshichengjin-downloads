@@ -1,0 +1,122 @@
+[
+ {
+  "id": "BOOT",
+  "pass": true,
+  "info": "{\"ok\":true,\"dbPath\":\"/tmp/r1-db-b1DtM7/点石成金.db\",\"imgDir\":\"/tmp/r1-db-b1DtM7/图片\",\"backupDir\":\"/tmp/r1-db-b1DtM7/备份\",\"recoveredFromCorrupt\":\"\",\"recoveredFromBackup\":\"\",\"kds\":{},\"MM_EXCLUDE\":{\"_rev\":1,\"_ tmp=/tmp/r1-db-b1DtM7"
+ },
+ {
+  "id": "SAVE",
+  "pass": true,
+  "info": "{\"ok\":true,\"rev\":1,\"changed\":7,\"big\":{\"members\":{\"upserted\":1,\"deleted\":0,\"total\":1},\"bills\":{\"upserted\":0,\"deleted\":0,\"total\":0},\"memberLedger\":{\"upserted\":1,\"deleted\":0,\"total\":1}},\"imagesRejected\":1,\"warnings\":[]}"
+ },
+ {
+  "id": "LOAD-IMG",
+  "pass": false,
+  "info": "rev=1 imgRef=false"
+ },
+ {
+  "id": "R010-nonobj",
+  "pass": true,
+  "info": "payload_not_object,payload_not_object,payload_not_object,payload_not_object,payload not json,payload not json rev=1"
+ },
+ {
+  "id": "T012",
+  "pass": true,
+  "info": "4275ms locked={\"ok\":false,\"error\":\"big_index_failed:database is locked\",\"rev\":1,\"changed\":0,\"big\":null} after={\"ok\":true,\"rev\":2,\"changed\":3,\"big\":{\"members\":{\"upserted\":1,\"deleted\":0,\"total\":1},\"bills\":{\"upserted\":0,\"deleted\":0,\"total\":0},\"memberLedger\":{\"upserted\":0,\"deleted\":0,\"total\":1}},\"imagesRejected\":1,\"warnings\":[]}"
+ },
+ {
+  "id": "R009-backup",
+  "pass": true,
+  "info": "{\"ok\":true,\"skipped\":false,\"updated\":true,\"file\":\"/tmp/r1-db-b1DtM7/备份/点石成金备份-2026-12-22-043928-951.db\",\"dailyFile\":\"/tmp/r1-db-b1DtM7/备份/点石成金备份-2026-12-22.db\",\"removed\":0,\"imageDir\":\"/tmp/r1-db-b1DtM7/备份/点石成金备份-2026-12-22-图片\",\"images\":0,\"imagesCopied\":0,\"imagesRejected\":0,\"identity\":{\"dir\":\"/tmp/r1"
+ },
+ {
+  "id": "R009-imgdir",
+  "pass": false,
+  "info": "imgFiles="
+ },
+ {
+  "id": "R009-restore",
+  "pass": false,
+  "info": "{\"ok\":true,\"file\":\"/tmp/r1-db-b1DtM7/备份/点石成金备份-2026-12-22-043928-951.db\",\"safetyFile\":\"/tmp/r1-db-b1DtM7/备份/恢复前-1797914368970.db\",\"images\":0,\"imagesCopied\":0,\"imageError\":\"\",\"identity\":{\"restored\":[],\"skippedExisting\":[\".dscj-backup-key\"],\"rejected\":[],\"excluded\":[\"pay-channel.json\",\"remember-login. imgAfter=0"
+ },
+ {
+  "id": "R009-missing-dir",
+  "pass": true,
+  "info": "{\"ok\":false,\"error\":\"backup_image_dir_missing:/tmp/r1-db-b1DtM7/点石成金备份-2020-01-01-图片\"}"
+ },
+ {
+  "id": "R009-daily-missing",
+  "pass": true,
+  "info": "imageData不存在图=null"
+ },
+ {
+  "id": "R010-bad-restore",
+  "pass": true,
+  "info": "{\"ok\":false,\"error\":\"backup_checksum_mismatch:点石成金备份-2020-01-02.db\"}"
+ },
+ {
+  "id": "R012-CAS",
+  "pass": true,
+  "info": "Aapplied=members Bconflict=true balance停=80(非60未静默覆盖)"
+ },
+ {
+  "id": "R012-dupBatch",
+  "pass": true,
+  "info": "{\"ok\":true,\"rev\":3,\"applied\":[\"members\"],\"conflicts\":{},\"hashes\":{\"members\":\"014dd4e147d6e03e4d80e5de8b85e5f9d4b14327f27bdb3eb48b5940f4da187b\"},\"duplicateBatch\":true,\"rejected\":[]}"
+ },
+ {
+  "id": "R019-op",
+  "pass": false,
+  "info": "{\"op1\":{\"ok\":false,\"error\":\"bad_type\"},\"op2\":{\"ok\":false,\"error\":\"bad_type\"},\"opOther\":{\"ok\":false,\"error\":\"bad_type\"}}"
+ },
+ {
+  "id": "R019-pay-reuse",
+  "pass": true,
+  "info": "{\"pay1\":{\"ok\":true,\"duplicate\":false,\"out_trade_no\":\"R1PAY1\",\"status\":\"pending\",\"amount_fen\":33000,\"table_id\":\"T1\",\"emp_no\":\"001\"},\"pay2\":{\"ok\":true,\"duplicate\":true,\"reused_pending\":true,\"out_trade_no\":\"R1PAY1\",\"status\":\"pending\",\"amount_fen\":33000,\"table_id\":\"T1\",\"emp_no\":\"001\"},\"pay3\":{\"ok\":true,\"duplicate\":false,\"out_trade_no\":\"R1PAY3\",\"status\":\"pending\",\"amount_fen\":5000,\"table_id\":\"T2\",\"emp_no\":\"002\"}}"
+ },
+ {
+  "id": "R005-paydup",
+  "pass": true,
+  "info": "{\"mp1\":{\"ok\":true,\"changed\":true,\"amount_fen\":33000},\"mp2\":{\"ok\":true,\"changed\":false,\"already_paid\":true,\"amount_fen\":33000},\"mp3\":{\"ok\":true,\"changed\":false,\"already_paid\":true,\"amount_fen\":33000}}"
+ },
+ {
+  "id": "R020-kds",
+  "pass": true,
+  "info": "{\"k1\":{\"ok\":true,\"event_id\":2},\"k2\":{\"ok\":true,\"duplicate\":true,\"status\":\"done\"},\"k3\":{\"ok\":false,\"error\":\"status_regression\",\"status\":\"done\"},\"k4\":{\"ok\":true,\"event_id\":3},\"k5\":{\"ok\":false,\"error\":\"status_regression\",\"status\":\"served\"}}"
+ },
+ {
+  "id": "T041-pinchg",
+  "pass": false,
+  "info": "同PIN不踢=tok1 改PIN后token={\"token\":\"tok1\",\"status\":\"approved\"} revoked=0"
+ },
+ {
+  "id": "T029-disable",
+  "pass": false,
+  "info": "disabled=0 tok={\"token\":\"tok2\",\"status\":\"approved\"} reenabled=0"
+ },
+ {
+  "id": "R018-roster-remove",
+  "pass": false,
+  "info": "移除后employee={\"emp_no\":\"001\",\"name\":\"收银甲\",\"title\":\"收银员\",\"dept\":\"前厅\",\"pin_hash\":\"haaaa\",\"salt\":\"saaaa\",\"login_salt\":\"lsaaaa\",\"login_key\":\"aaaa\",\"disabled\":0,\"updated_at\":1797914368989} token={\"token\":\"tok3\",\"status\":\"approved\"} up={\"ok\":false,\"error\":\"NOT NULL constraint failed: kds_local_devices.token\"}"
+ },
+ {
+  "id": "R018-mmCfg",
+  "pass": true,
+  "info": "{\"ok\":true,\"pairingEnabled\":false,\"pairCode\":\"\",\"pairCodeExpiresAt\":0,\"devices\":[]}"
+ },
+ {
+  "id": "R022-batchcap",
+  "pass": true,
+  "info": "batches保留=200 lastApplied=[\"cats\"]"
+ },
+ {
+  "id": "T009-unwritable",
+  "pass": true,
+  "info": "{\"ok\":false,\"error\":\"ENOTDIR: not a directory, mkdir '/tmp/r1-db-b1DtM7/blocker/sub'\",\"dbPath\":\"/tmp/r1-db-b1DtM7/blocker/sub/点石成金.db\"}"
+ },
+ {
+  "id": "T010-devfull",
+  "pass": false,
+  "info": "{\"ok\":true,\"dbPath\":\"/tmp/r1-db-b1DtM7/full/点石成金.db\",\"imgDir\":\"/tmp/r1-db-b1DtM7/full/图片\",\"backupDir\":\"/tmp/r1-db-b1DtM7/full/备份\",\"recoveredFromCorrupt\":\"/tmp/r1-db-b1DtM7/full/点石成金.db (零字节)\",\"recoveredFromBackup\":\"\",\"kds\":{},\"MM_EXCLUDE\":{\"_rev\":1,\""
+ }
+]

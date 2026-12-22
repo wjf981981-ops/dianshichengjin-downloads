@@ -1,0 +1,27 @@
+{
+ "pack": "vpack19",
+ "baseline_sha": "ab90c313ecec21326f624339605fb098163f876a",
+ "approved_by_user": true,
+ "probes_run": 38,
+ "probe_exit_counts": {
+  "0": 29,
+  "2": 2,
+  "1": 6,
+  "-9": 1
+ },
+ "historical": {
+  "通过": 749,
+  "阻塞": 75,
+  "未测试": 5,
+  "失败（局域网明文，商家已接受风险）": 3,
+  "失败（性能P95未达标，FG部分通过）": 2
+ },
+ "item_verdicts": {
+  "BLOCKED_no_executable_probe": 611,
+  "FAIL_item": 15,
+  "PASS_item": 86,
+  "BLOCKED_suite_no_item_verdict": 122
+ },
+ "method": "all 38 existing executable probes rerun 2026-12-22 against usable source ~/workspace/.dscj-build/app (1.0.90 unpackaged); per-item PASS/FAIL only where probe stdout/result json explicitly names the id; suite-only and no-probe items BLOCKED, never counted pass",
+ "boundaries": "headless node:sqlite/Chromium; not real device/production better-sqlite3/real payment/real dual-machine; R8-db timed out 180s; NO-GO maintained; no pack/deploy/overwrite"
+}

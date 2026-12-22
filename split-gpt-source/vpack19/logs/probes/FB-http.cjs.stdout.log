@@ -1,0 +1,32 @@
+ping {"ok":true,"app":"dianshichengjin-pos","pos_id":"pos-7da58093daf92f0b","store_name":""}
+seed {"ok":true,"pos_id":"FBPOS","store_name":"FB测试店","http_port":19512,"udp_port":19514,"orders":3,"items":7,"checkedOut":0,"employees":3,"db":true}
+PASS T379 乙(有结账权)登录 | 200
+PASS T379 mock付款码付清30 | 200 {"ok":true,"duplicate":false,"reused_pending":false,"out_trade_no":"DSCJW065FB74F449824823688A118","amount_fen":3000,"discount_pct":100,"table_name":"3号桌","status":"paid","qr_image_url":"","code_url":"MOCK-PAY:DSCJW065FB74F449824823688A118","mock":true}
+PASS T379 paid后同键duplicate=paid(回归) | 200 {"ok":true,"duplicate":true,"out_trade_no":"DSCJW065FB74F449824823688A118","amount_fen":3000,"discount_pct":100,"table_name":"3号桌","status":"paid"}
+PASS T379 paid后换新键同桌同额409 already_paid不新建pending | 409 {"ok":false,"error":"already_paid","out_trade_no":"DSCJW065FB74F449824823688A118","amount_fen":3000,"table_name":"3号桌","status":"paid"}
+PASS T379 paid后无键同桌同额409 already_paid | 409 {"ok":false,"error":"already_paid","out_trade_no":"DSCJW065FB74F449824823688A118","amount_fen":3000,"table_name":"3号桌","status":"paid"}
+PASS T379 已记账桌建支付单409 already_paid | 409 {"ok":false,"error":"already_paid","amount_fen":5000,"table_name":"2号桌","status":"paid"}
+PASS T379 新开台同额可再收款paid | 200 {"ok":true,"duplicate":false,"reused_pending":false,"out_trade_no":"DSCJWDB0181F9700EDB650086CC10","amount_fen":3000,"discount_pct":100,"table_name":"3号桌","status":"paid","qr_image_url":"","code_url":"MOCK-PAY:DSCJWDB0181F9700EDB650086CC10","mock":true}
+PASS T415 KDS双屏登录 | 200/200
+PASS T415 无鉴权history401 | 401 {"ok":false,"error":"unauthorized"}
+PASS T415 结账后orders不含o2(回归) | o1
+PASS T415 history含已结o2+菜品+checked_out_at | 200 total=1 o2={"client_order_id":"o2","table_name":"A2","status":"checked_out","total":40,"items":[{"client_item_id":"j1","name":"地三鲜","qty":1,"price":20,"station":"热菜","status":"pending","client_order_id":"o2"},{"client_item_id":"j2"
+PASS T415 history分页limit/offset/total | total=2 p1=o1 p2=o2
+PASS T415 history since未来窗为空 | 200 total=0
+PASS T415 凉菜屏history按档口过滤(不见纯热菜o2/热菜品) | coldIds=o3,o1 items=拍黄瓜,凉拌菜,无档口菜
+PASS T369 waiter真登录进桌台 | 
+PASS T369 菜名搜宫保命中 | "宫保鸡丁\n38.00\n口味\n+"
+PASS T369 拼音首字母gbjd命中宫保鸡丁 | "宫保鸡丁\n38.00\n口味\n+"
+PASS T369 全拼gongbao命中宫保鸡丁 | "宫保鸡丁\n38.00\n口味\n+"
+PASS T369 首字母mpdf命中麻婆豆腐 | "麻婆豆腐\n28.00\n口味\n+"
+SHOT FB-T369-pinyin-search.png
+PASS T381 甲购物车2份76且按工号存键 | bar="1号桌 · 待下单 2 份 · 76.00\n结账\n选好了（2）" cart={"001|T1":{"lines":[{"key":"wimxy7pjq68amh9c","dishId":"d1","name":"宫保鸡丁","price":38,"qty":2,"spec":"","note":"","waitCall":false}],"orderNote":"","people":0}}
+SHOT FB-T381-cart-owner.png
+PASS T381 乙登录 | 
+PASS T381 乙看不到甲未下单购物车 | 乙bar="1号桌 · 待下单 0 份 · 0.00\n结账\n选好了（0）" 乙菜="宫保鸡丁\n38.00\n口味\n+"
+SHOT FB-T381-cart-isolated.png
+PASS T381 甲重新登录 | 
+PASS T381 甲本人购物车仍在2份76 | "1号桌 · 待下单 2 份 · 76.00\n结账\n选好了（2）"
+PASS T385 唤醒visibilitychange 1.2s内刷新到99 | before含82idx=15 after含99idx=15 elapsed=1206ms
+SHOT FB-T385-wake-refresh.png
+TOTAL 25 PASS / 0 FAIL

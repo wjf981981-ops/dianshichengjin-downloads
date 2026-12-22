@@ -1,0 +1,2 @@
+EVAL ERROR {"exceptionId":1,"text":"Uncaught (in promise) TypeError: Cannot read properties of undefined (reading '1')","lineNumber":341,"columnNumber":34,"scriptId":"28","stackTrace":{"callFrames":[{"functionName":"","scriptId":"28","url":"","lineNumber":340,"columnNumber":33}]},"exception":{"type":"object","subtype":"error","className":"TypeError","description":"TypeError: Cannot read properties of undefined (reading '1')\n    at <anonymous>:341:34","objectId":"-4451455362148449788.2.1"}}
+shot saved shots/R5-unsettled-circled.png

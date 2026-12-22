@@ -1,0 +1,64 @@
+{
+ "T463": {
+  "jobStatus": "failed",
+  "err": "打印机状态：缺纸",
+  "faultAfterHeartbeat": "缺纸",
+  "lastPatrol": "04:43:31",
+  "reconnectNote": null
+ },
+ "T464": {
+  "jobStatus": "done",
+  "record": "已补打成功"
+ },
+ "T466": {
+  "jam": {
+   "status": "failed",
+   "err": "这台打印机已断开（打印页点连接）"
+  },
+  "afterClear": "failed"
+ },
+ "T467": {
+  "on": false,
+  "fault": "离线",
+  "reconnectNote": "自动重连探测失败：连不上，下轮心跳再探"
+ },
+ "T469": {
+  "emoji": [
+   63,
+   63
+  ],
+  "rare": [
+   253,
+   147
+  ],
+  "hasCtrl01": true,
+  "hasCtrl02": false,
+  "injectedEscP": false
+ },
+ "T472": {
+  "ean13": true,
+  "code128": true,
+  "gsH": true
+ },
+ "T476": {
+  "permKey": "op_checkout",
+  "waiterRole": "服务员",
+  "waiterCanCheckout": false,
+  "waiterToast": "当前职务没有开钱箱权限（需结账权限）",
+  "manualOffToast": "设备设置不允许手动开箱",
+  "drawerOffToast": "钱箱已在设备设置里停用",
+  "allowedToast": "钱箱已弹开（前台A）"
+ },
+ "T484": {
+  "cmds": [
+   "scale:tare"
+  ],
+  "inputAfter": "1.25",
+  "note": "命令发出即置0,无读数回读确认"
+ },
+ "T485": {
+  "toast": "先称重或填重量"
+ },
+ "ERR": "TypeError: window.__devCb is not a function\n    at <anonymous>:83:11"
+}
+AGENT_RECEIVED [{"url":"/status?ip=127.0.0.1&port=19435","bytes":0,"head":[]},{"url":"/print","bytes":0,"head":[]},{"url":"/print","title":"结账单","bytes":70,"head":[27,64,28,38,27,116,0,27]},{"url":"/status?ip=127.0.0.1&port=19435","bytes":0,"head":[]},{"url":"/print","bytes":0,"head":[]},{"url":"/print","title":"开钱箱","bytes":5,"head":[27,112,0,25,250]}]

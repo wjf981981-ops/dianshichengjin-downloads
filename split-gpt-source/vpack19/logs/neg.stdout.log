@@ -1,0 +1,7 @@
+PASS baseline exit=0
+PASS N1_flip_verdict exit=1
+PASS N2_delete_row exit=1
+PASS N3_append_probe_log exit=1
+PASS N4_flip_hash exit=1
+PASS N5_delete_log_manifest_row exit=1
+RESULT PASS neg pass=6 fail=0

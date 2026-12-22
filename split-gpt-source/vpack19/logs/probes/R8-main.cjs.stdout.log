@@ -1,0 +1,136 @@
+[kds-lan] HTTP listening 17888 pos_id=pos-57fd9c4d83be3da7
+{
+ "handlers": [
+  "dscj-autostart-get",
+  "dscj-autostart-set",
+  "dscj-update-check",
+  "dscj-update-apply",
+  "dscj-update-auto-get",
+  "dscj-update-auto-set"
+ ],
+ "T809": {
+  "get": {
+   "ok": true,
+   "enabled": false,
+   "lastExitAbnormal": true
+  },
+  "deniedNoLogin": {
+   "ok": false,
+   "error": "ipc_not_allowed"
+  },
+  "setOn": {
+   "ok": false,
+   "error": "ipc_not_allowed"
+  },
+  "loginItem": {
+   "openAtLogin": false,
+   "path": "/usr/bin/node",
+   "args": []
+  },
+  "setOff": {
+   "ok": false,
+   "error": "ipc_not_allowed"
+  },
+  "loginItemOff": {
+   "openAtLogin": false,
+   "path": "/usr/bin/node",
+   "args": []
+  },
+  "configFile": [
+   ".dscj-running",
+   "print-agent.json",
+   "tool-agent.json",
+   "图片",
+   "备份",
+   "崩溃日志.log"
+  ]
+ },
+ "T734": {
+  "dscj-update-check": {
+   "current": "1.0.86",
+   "latest": "1.0.89",
+   "hasUpdate": true,
+   "needsFull": false,
+   "source": "https://dianshichengjin-downloads.pages.dev/updates/pc/"
+  },
+  "dscj-update-apply": {
+   "ok": false,
+   "error": "ipc_not_allowed"
+  },
+  "dscj-update-auto-get": true,
+  "dscj-update-auto-set": {
+   "ok": false,
+   "error": "ipc_not_allowed"
+  },
+  "retryBridge": true,
+  "manualOnly": true
+ },
+ "T799": {
+  "printHealth": {
+   "code": 200,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "access-control-allow-headers": "Content-Type,X-Print-Token",
+    "access-control-allow-methods": "GET,POST,OPTIONS",
+    "vary": "Origin",
+    "date": "Tue, 22 Dec 2026 04:46:23 GMT",
+    "connection": "keep-alive",
+    "keep-alive": "timeout=5",
+    "transfer-encoding": "chunked"
+   },
+   "body": "{\"ok\":true,\"app\":\"点食成金打印助手\",\"version\":\"1.0.86\"}"
+  },
+  "printHealthEvilOrigin": {
+   "code": 403,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "access-control-allow-headers": "Content-Type,X-Print-Token",
+    "access-control-allow-methods": "GET,POST,OPTIONS",
+    "vary": "Origin",
+    "date": "Tue, 22 Dec 2026 04:46:23 GMT",
+    "connection": "keep-alive",
+    "keep-alive": "timeout=5",
+    "transfer-encoding": "chunked"
+   },
+   "body": "{\"ok\":false,\"error\":\"forbidden_origin\"}"
+  },
+  "kdsPing": {
+   "code": 200,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "access-control-allow-headers": "Content-Type, Authorization, X-Device-Id, X-Ts, X-Nonce, X-Sign",
+    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-max-age": "86400",
+    "cache-control": "no-store",
+    "vary": "Origin",
+    "date": "Tue, 22 Dec 2026 04:46:23 GMT",
+    "connection": "keep-alive",
+    "keep-alive": "timeout=5",
+    "transfer-encoding": "chunked"
+   },
+   "body": "{\"ok\":true,\"app\":\"dianshichengjin-pos\",\"pos_id\":\"pos-57fd9c4d83be3da7\",\"store_name\":\"\"}"
+  },
+  "mmPing": {
+   "code": 503,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "access-control-allow-headers": "Content-Type, Authorization, X-Device-Id, X-Ts, X-Nonce, X-Sign",
+    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-max-age": "86400",
+    "cache-control": "no-store",
+    "vary": "Origin",
+    "access-control-allow-origin": "null",
+    "date": "Tue, 22 Dec 2026 04:46:23 GMT",
+    "connection": "keep-alive",
+    "keep-alive": "timeout=5",
+    "transfer-encoding": "chunked"
+   },
+   "body": "{\"ok\":false,\"error\":\"db_unavailable\"}"
+  },
+  "plaintextCapture": "HTTP/1.1 200 OK\r\nContent-Type: application/json; charset=utf-8\r\nAccess-Control-Allow-Headers: Content-Type,X-Print-Token\r\nAccess-Control-Allow-Methods: GET,POST,OPTIONS\r\nVary: Origin\r\nDate: Tue, 22 De",
+  "listenAddrs": [
+   ".listen(18080, '0.0.0.0', ()",
+   ".listen(KDS_HTTP_PORT, '0.0.0.0', ()"
+  ]
+ }
+}

@@ -1,0 +1,3 @@
+start {"ok":true,"msg":"点菜宝监听已开，端口 19421：安卓/WiFi点菜宝把服务器填本机IP:19421，基站网口模式连这个端口。未配认证：请填基站IP白名单/令牌，或确认首帧信任后再让基站发消息，未认证消息一律拒绝。","state":{"tcp":true,"serial":false,"orders":[],"lastErr":"","auth":{"pinnedIp":""
+orders received= 0 []
+state orders= 0

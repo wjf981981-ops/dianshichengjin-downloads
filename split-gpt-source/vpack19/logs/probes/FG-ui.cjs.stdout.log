@@ -1,0 +1,263 @@
+{
+ "errors": [],
+ "boot": {
+  "members": 12,
+  "dishes": 25,
+  "tz": "UTC",
+  "bizToday": "2026-12-22",
+  "today": "2026-12-22",
+  "guard": {
+   "maxBizDate": "2026-12-22",
+   "bizToday": "2026-12-22",
+   "tz": "UTC",
+   "offsetMin": 0,
+   "rollback": false,
+   "tzChanged": false,
+   "tzWrong": false,
+   "offsetSuspect": false,
+   "issues": []
+  }
+ },
+ "stateTypes": {
+  "store": "object",
+  "areas": "array",
+  "types": "array",
+  "tables": "array",
+  "cats": "array",
+  "dishes": "array",
+  "bills": "array",
+  "holds": "array",
+  "queue": "array",
+  "fastCart": "array",
+  "members": "array",
+  "memberLevels": "array",
+  "memberPromos": "array",
+  "memberLedger": "array",
+  "memberRules": "object",
+  "smsAccount": "object",
+  "smsQueue": "array",
+  "smsRecharges": "array",
+  "coupons": "array",
+  "promos": "array",
+  "inventory": "array",
+  "printers": "array",
+  "account": "object",
+  "applications": "array",
+  "terminals": "array",
+  "accountOps": "array",
+  "groups": "array",
+  "storeAccounts": "array",
+  "wechat": "object",
+  "bossAI": "object",
+  "logs": "array",
+  "seq": "object",
+  "reservations": "array",
+  "theme": "object",
+  "settings": "object",
+  "currentStoreId": "string",
+  "rechargePacks": "array",
+  "memberTags": "array",
+  "memberCardSchemes": "array",
+  "memberLedgerArchive": "array",
+  "pointsGifts": "array",
+  "modeAudit": "array",
+  "toolNotes": "array",
+  "toolLinks": "array",
+  "brand": "object",
+  "sysBrand": "object",
+  "douyin": "object",
+  "douyinQueue": "array",
+  "waiterSync": "array",
+  "reservePay": "object",
+  "custFiles": "array",
+  "reserveTasks": "array",
+  "callLogs": "array",
+  "inviteLogs": "array",
+  "reclaimLogs": "array",
+  "riskLogs": "array",
+  "salesTargets": "array",
+  "reserveCfg": "object",
+  "reserveV2Seeded": "boolean",
+  "clockGuard": "object",
+  "_seedLoginResetV1": "number",
+  "couponLog": "array",
+  "groupBuyLog": "array",
+  "couponVerifyLog": "array",
+  "mktPlans": "object",
+  "mktRules": "object",
+  "mktChannels": "object",
+  "groupChannels": "array",
+  "_mktSeeded": "number",
+  "_seedPromoOffV1": "number",
+  "suppliers": "array",
+  "stockLedger": "array",
+  "purchaseOrders": "array",
+  "recipes": "array",
+  "countSheets": "array",
+  "transfers": "array",
+  "issueSheets": "array",
+  "stockCloses": "array",
+  "semiJobs": "array",
+  "inboundDocs": "array",
+  "stockDepts": "array",
+  "stockPeriod": "object",
+  "warehouses": "array",
+  "stockRules": "object",
+  "_stockSeeded": "number",
+  "printQueue": "array",
+  "printFaults": "array",
+  "printRecords": "array",
+  "demoFillV1": "boolean",
+  "waitCall": "array",
+  "dayCloses": "array",
+  "dayLockedDates": "array",
+  "handovers": "array",
+  "sec": "object",
+  "customLabels": "object",
+  "comm": "object",
+  "printCfg": "object",
+  "expiryCfg": "object",
+  "topLayout": "object",
+  "menuHidden": "object",
+  "menuHiddenLabels": "object",
+  "menuItemStyles": "object",
+  "staffRoles": "array",
+  "_permJialeifu": "number",
+  "_permR3": "number",
+  "_permRound1": "number",
+  "_permMiniapp": "number",
+  "moduleLayout": "object",
+  "shiftReserves": "array",
+  "menuOrders": "object",
+  "_tileSize88Restored": "boolean",
+  "_rev": "number",
+  "_writer": "string",
+  "_updatedAt": "number",
+  "brandArchives": "array",
+  "brandArchiveMeta": "object"
+ },
+ "T778": {
+  "afterEarn": {
+   "points": 1500,
+   "batches": [
+    {
+     "remain": 1000,
+     "expireAt": "2025-12-31",
+     "source": "消费积分"
+    },
+    {
+     "remain": 500,
+     "expireAt": "2027-12-22",
+     "source": "消费积分"
+    }
+   ]
+  },
+  "afterSpend": {
+   "points": 1200,
+   "batches": [
+    {
+     "remain": 700,
+     "expireAt": "2025-12-31"
+    },
+    {
+     "remain": 500,
+     "expireAt": "2027-12-22"
+    }
+   ]
+  },
+  "afterExpire": {
+   "points": 500,
+   "expiredMembers": 1,
+   "batches": [
+    {
+     "remain": 500,
+     "expireAt": "2027-12-22"
+    }
+   ],
+   "expireLedger": [
+    {
+     "points": -700,
+     "note": "积分到期清零（1个批次）"
+    }
+   ]
+  },
+  "afterDebt": {
+   "points": 600,
+   "pointsDebt": 0,
+   "batches": [
+    {
+     "remain": 500,
+     "expireAt": "2027-12-22"
+    },
+    {
+     "remain": 100,
+     "expireAt": "2027-12-22"
+    }
+   ],
+   "batchSum": 600,
+   "pointsExpireAt": "2027-12-22"
+  },
+  "detailHasBatches": true
+ },
+ "T723": {
+  "tz": "UTC",
+  "tzChanged": true,
+  "offsetSuspect": false,
+  "issues": [
+   "电脑时区变了：原来 America/New_York，现在 UTC。营业日按新时区算可能跨日错归，请核对时区设置。"
+  ],
+  "banner": true
+ },
+ "T750ack": {
+  "clicked": true,
+  "bannerAfter": false,
+  "guard": {
+   "maxBizDate": "2026-12-22",
+   "tz": "UTC",
+   "ackedTz": "UTC",
+   "offsetMin": 0
+  },
+  "expectedTz": "UTC"
+ },
+ "T749": {
+  "bizToday": "2026-12-22",
+  "maxBizDate": "2026-12-24",
+  "today": "2026-12-24",
+  "rollback": true,
+  "issues": [
+   "系统日期被调回：电脑营业日 2026-12-22 早于已记账营业日 2026-12-24，新账单按 2026-12-24 记账，不能回溯到过去日期做账。请把电脑日期改回正确日期。"
+  ],
+  "banner": true,
+  "logHit": true
+ },
+ "T803": {
+  "membersBefore": 13,
+  "includesMembers": false,
+  "note": "本备份不含会员数据：会员名单、手机号、余额、积分、储值流水、优惠券持有记录均已剔除，导入不恢复会员。",
+  "modalText": "导入备份恢复全部信息？\n\n备份里的店：测试店\n\n菜品 25 道 · 桌台 18 桌 · 账单 175 单\n门店账号 1 个（商户ID、账号恢复，密码不进备份）\n会员不支持恢复：JSON备份不含会员名单、手机号、余额、积分和储值流水，导入恢复 0 人；这台电脑现有会员 13 人原样保留，余额积分不动。新电脑导入后会员为空，必须另行导入会员。\n图片：备份带 0 张\n文件校验：完整性校验通过\n\n确认后覆盖这台电脑现在的其他信息（会员除外）。新电脑导入后会员为空，要在会员模块另行导入。备份不含登录密码，导入后沿用本机现有账号密码；新电脑首次导入后首次登录自设密码。再到打印和设备里逐个测试打印机、电子秤、扫码枪。\n\n我知道这份JSON备份不恢复会员（恢复0人），本机会员保留、新电脑需另行导入会员\n我确认用这份备份覆盖本机数据\n取消\n确认导入恢复",
+  "warn": true,
+  "nomemberBox": true,
+  "blocked": {
+   "stillModal": true,
+   "toast": "先勾选确认：JSON备份不恢复会员，恢复0人"
+  },
+  "imported": {
+   "hasPw": false,
+   "report": {
+    "membersKept": 13,
+    "membersRestored": 0,
+    "ledgerKept": 50,
+    "imagesApplied": 0,
+    "imagesInBackup": 0,
+    "missingImages": 0,
+    "dishes": 25,
+    "tables": 18,
+    "bills": 175,
+    "checksum": "ok"
+   },
+   "reportModal": true,
+   "reportText": "备份导入成功\n会员恢复 0 人（JSON备份不支持恢复会员），本机保留 13 人，余额积分不动\n菜品 25 道 · 桌台 18 桌 · 账单 175 单\n图片带入 0 张\n新电脑会员为空时，请在会员模块另行导入会员。",
+   "membersAfter": 13
+  }
+ }
+}

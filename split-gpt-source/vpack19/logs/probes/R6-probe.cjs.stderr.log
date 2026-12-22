@@ -1,0 +1,10 @@
+PROBE FATAL TypeError: Cannot read properties of null (reading 'members')
+    at /home/hatch/workspace/proactivity/vpack19-834-item/work/R6-probe.cjs:70:47
+    at Object.<anonymous> (/home/hatch/workspace/proactivity/vpack19-834-item/work/R6-probe.cjs:432:3)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47

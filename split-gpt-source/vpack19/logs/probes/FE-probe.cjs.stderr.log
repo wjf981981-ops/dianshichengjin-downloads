@@ -1,0 +1,3 @@
+TypeError: Cannot read properties of undefined (reading 'payCfg')
+    at /home/hatch/workspace/proactivity/vpack19-834-item/work/FE-probe.cjs:73:23
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)

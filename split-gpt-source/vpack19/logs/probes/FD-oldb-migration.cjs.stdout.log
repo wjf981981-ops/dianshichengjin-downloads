@@ -1,0 +1,74 @@
+open true 
+load { ok: true, payload: '{"store":{"name":"旧店"}}', rev: 3, writer: 'w' }
+members [
+  [Object: null prototype] {
+    store_key: 'pcpos_v1',
+    id: 'm1',
+    balance: 12.5,
+    tb: 'real',
+    points: 0
+  },
+  [Object: null prototype] {
+    store_key: 'pcpos_v1',
+    id: '',
+    balance: 0,
+    tb: 'real',
+    points: 0
+  }
+]
+bills [
+  [Object: null prototype] {
+    id: 'b1',
+    member_id: '',
+    ts: 1766334600000,
+    tt: 'integer',
+    total: 9.9
+  },
+  [Object: null prototype] {
+    id: 'b2',
+    member_id: 'm1',
+    ts: 1766334600000,
+    tt: 'integer',
+    total: 5
+  }
+]
+quarantine [
+  [Object: null prototype] {
+    tbl: 'kds_local_items',
+    reason: 'orphan_order',
+    row_json: '{"client_order_id":"no-order","client_item_id":"i1","name":"锅包肉","qty":null,"status":null,"present":1,"json":null,"updated_at":null}'
+  },
+  [Object: null prototype] {
+    tbl: 'meta',
+    reason: 'null_pk',
+    row_json: '{"k":null,"v":"junk"}'
+  },
+  [Object: null prototype] {
+    tbl: 'state_fields',
+    reason: 'null_pk',
+    row_json: '{"store_key":"pcpos_v1","field":null,"json":"{}","hash":null}'
+  },
+  [Object: null prototype] {
+    tbl: 'big_members',
+    reason: 'invalid_numeric:points',
+    row_json: '{"store_key":"pcpos_v1","id":"m1","phone":null,"card_no":null,"name":"张三","level":null,"balance":12.5,"points":"abc","total_spent":null,"joined_at":null,"hash":null,"json":"{\\"id\\":\\"m1\\"}","phone_rev":""}'
+  }
+]
+fk_check []
+tries {
+  meta_null: '拒:NOT NULL constraint failed: meta.k',
+  field_null: '拒:NOT NULL constraint failed: state_fields.field',
+  all_null: '拒:NOT NULL constraint failed: state_fields.store_key',
+  bal_text: "拒:CHECK constraint failed: typeof(balance) IN ('integer','real')",
+  orphan_item: '拒:FOREIGN KEY constraint failed',
+  orphan_bill: '拒:FOREIGN KEY constraint failed',
+  guest_bill: 'OK',
+  del_member: 'OK'
+}
+bills_after_del [
+  [Object: null prototype] { id: 'b1', member_id: '' },
+  [Object: null prototype] { id: 'b2', member_id: '' },
+  [Object: null prototype] { id: 'gb', member_id: '' }
+]
+tables 22 cols 150 notnull 137 fk 9
+reopen true { store: { name: '旧店' } }
