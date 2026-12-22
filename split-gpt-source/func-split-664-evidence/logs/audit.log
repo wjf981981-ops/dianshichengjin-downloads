@@ -1,0 +1,118 @@
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/main/network/kds-http.parts/part-01.js Unexpected token (317:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/main/network/kds-http.parts/part-02.js 'return' outside of function (4:18)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/app/loader.parts/part-01-idb.js Unexpected token (133:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/app/loader.parts/part-03-boot.js 'return' outside of function (15:29)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/cashier/06-order-checkout/part-04.parts/part-01.js Unexpected token (300:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/cashier/06-order-checkout/part-04.parts/part-02.js Unexpected token (170:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/cashier/21-actions-b/part-07.parts/part-01.js Unexpected token (247:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/cashier/21-actions-b/part-07.parts/part-02.js Unexpected token (1:1)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/cashier/21-actions-b/part-07.parts/part-03.js Unexpected token (1:1)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/cashier/patch-04-patch-72205.parts/part-01.js Unexpected token (152:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/cashier/patch-04-patch-72205.parts/part-05.js Unexpected token (241:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/cashier/patch-05-patch-73144.parts/part-01.js Unexpected token (139:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/cashier/patch-05-patch-73144.parts/part-05.js Unexpected token (220:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/cashier/patch-06-patch-74071.parts/part-01.js Unexpected token (148:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/cashier/patch-06-patch-74071.parts/part-05.js Unexpected token (233:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/cashier/patch-07-patch-75075.parts/part-01.js Unexpected token (160:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/cashier/patch-07-patch-75075.parts/part-05.js Unexpected token (202:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/cashier/patch-08-patch-76056.parts/part-01.js Unexpected token (190:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/cashier/patch-08-patch-76056.parts/part-05.js Unexpected token (167:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/cashier/patch-09-patch-77069.parts/part-01.js Unexpected token (189:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/cashier/patch-09-patch-77069.parts/part-05.js Unexpected token (201:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-01.js Unexpected token (240:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-05.js Unexpected token (112:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/devices/16-devices-monitor/part-02.parts/part-01.js Unexpected token (283:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/devices/16-devices-monitor/part-02.parts/part-03.js 'return' outside of function (138:1)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/finance/11-reports-data/part-02.parts/part-01.js Unexpected token (284:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/finance/11-reports-data/part-02.parts/part-02.js 'return' outside of function (13:3)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/finance/11-reports-data/part-02.parts/part-03.js 'return' outside of function (9:3)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/finance/11-reports-data/part-03.parts/part-01.js Unexpected token (258:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/finance/11-reports-data/part-03.parts/part-02.js 'return' outside of function (10:3)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/finance/11-reports-data/part-03.parts/part-03.js 'return' outside of function (19:3)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/finance/11-reports-data/part-06.parts/part-01.js Unexpected token (275:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/finance/11-reports-data/part-06.parts/part-03.js 'return' outside of function (263:1)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/inventory/14-stock/part-06.parts/part-01.js Unexpected token (261:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/inventory/14-stock/part-06.parts/part-03.js 'return' outside of function (264:1)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/marketing/12-marketing/part-02.parts/part-01.js Unexpected token (289:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/marketing/12-marketing/part-02.parts/part-03.js 'return' outside of function (261:1)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/settings/17-store-miniapp-system/part-04.parts/part-01.js Unexpected token (277:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/settings/17-store-miniapp-system/part-04.parts/part-02.js 'return' outside of function (284:1)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/shared/19-actions-a/part-05.parts/part-01.js Unexpected token (262:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/shared/19-actions-a/part-05.parts/part-02.js 'return' outside of function (193:1)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/tables/10-home-reserve-delivery/part-04.parts/part-01.js Unexpected token (247:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/renderer/modules/tables/10-home-reserve-delivery/part-04.parts/part-03.js 'return' outside of function (169:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/tools-agent/tools-agent.parts/part-01.js Unexpected token (266:0)
+PARSEFAIL /home/hatch/workspace/proactivity/func-split-664/app/tools-agent/tools-agent.parts/part-03.js 'return' outside of function (255:2)
+handle*Act total 45 with switch 45
+{"name":"handleDecorAct","file":"renderer/modules/assistant/20-assistant-input/part-01.js","switch":true,"cases":24,"def":0,"fallWithCode":19,"returns":5,"pre":0,"post":0,"maxCase":15,"bigCases":0,"params":["act","el","id"]}
+{"name":"handleMonitorAct","file":"renderer/modules/cashier/21-actions-b/part-01.js","switch":true,"cases":16,"def":0,"fallWithCode":9,"returns":7,"pre":0,"post":0,"maxCase":29,"bigCases":0,"params":["act","el","id"]}
+{"name":"handleBrandAct","file":"renderer/modules/cashier/21-actions-b/part-01.js","switch":true,"cases":12,"def":0,"fallWithCode":8,"returns":1,"pre":0,"post":0,"maxCase":6,"bigCases":0,"params":["act","el","id"]}
+{"name":"handleVoiceAct","file":"renderer/modules/cashier/21-actions-b/part-01.js","switch":true,"cases":21,"def":0,"fallWithCode":9,"returns":3,"pre":0,"post":0,"maxCase":14,"bigCases":0,"params":["act","el","id","ctx"]}
+{"name":"handlePrintAct","file":"renderer/modules/cashier/21-actions-b/part-01.js","switch":true,"cases":23,"def":0,"fallWithCode":16,"returns":12,"pre":0,"post":0,"maxCase":24,"bigCases":0,"params":["act","el","id","t"]}
+{"name":"handleTqAct","file":"renderer/modules/cashier/21-actions-b/part-01.js","switch":true,"cases":20,"def":0,"fallWithCode":6,"returns":0,"pre":0,"post":0,"maxCase":19,"bigCases":0,"params":["act","el","id"]}
+{"name":"handleFastAct","file":"renderer/modules/cashier/21-actions-b/part-01.js","switch":true,"cases":14,"def":0,"fallWithCode":3,"returns":4,"pre":0,"post":0,"maxCase":14,"bigCases":0,"params":["act","el","id"]}
+{"name":"handleDbAct","file":"renderer/modules/cashier/21-actions-b/part-02.js","switch":true,"cases":14,"def":0,"fallWithCode":11,"returns":8,"pre":0,"post":0,"maxCase":21,"bigCases":0,"params":["act","el","id"]}
+{"name":"handleCntAct","file":"renderer/modules/cashier/21-actions-b/part-02.js","switch":true,"cases":19,"def":0,"fallWithCode":13,"returns":5,"pre":0,"post":0,"maxCase":20,"bigCases":0,"params":["act","el","id"]}
+{"name":"handleStkAct","file":"renderer/modules/cashier/21-actions-b/part-02.js","switch":true,"cases":26,"def":0,"fallWithCode":20,"returns":15,"pre":0,"post":0,"maxCase":27,"bigCases":0,"params":["act","el","id"]}
+{"name":"handleStockAct","file":"renderer/modules/cashier/21-actions-b/part-03.js","switch":true,"cases":23,"def":0,"fallWithCode":15,"returns":16,"pre":0,"post":0,"maxCase":43,"bigCases":0,"params":["act","el","id"]}
+{"name":"handlePoAct","file":"renderer/modules/cashier/21-actions-b/part-03.js","switch":true,"cases":21,"def":0,"fallWithCode":15,"returns":23,"pre":0,"post":0,"maxCase":61,"bigCases":0,"params":["act","el","id"]}
+{"name":"handleGrpAct","file":"renderer/modules/cashier/21-actions-b/part-04.js","switch":true,"cases":24,"def":0,"fallWithCode":23,"returns":35,"pre":0,"post":0,"maxCase":31,"bigCases":0,"params":["act","el","id"]}
+{"name":"handleDlAct","file":"renderer/modules/cashier/21-actions-b/part-04.js","switch":true,"cases":33,"def":0,"fallWithCode":26,"returns":4,"pre":0,"post":0,"maxCase":33,"bigCases":0,"params":["act","el","id"]}
+{"name":"handleReserveAct","file":"renderer/modules/cashier/21-actions-b/part-05.js","switch":true,"cases":26,"def":0,"fallWithCode":19,"returns":30,"pre":0,"post":0,"maxCase":83,"bigCases":0,"params":["act","el","id"]}
+{"name":"handleResAct","file":"renderer/modules/cashier/21-actions-b/part-05.js","switch":true,"cases":47,"def":0,"fallWithCode":38,"returns":43,"pre":0,"post":0,"maxCase":21,"bigCases":0,"params":["act","el","id"]}
+{"name":"handleTableAct","file":"renderer/modules/cashier/21-actions-b/part-06.js","switch":true,"cases":22,"def":0,"fallWithCode":17,"returns":15,"pre":0,"post":0,"maxCase":35,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleMpAct","file":"renderer/modules/cashier/21-actions-b/part-06.js","switch":true,"cases":17,"def":0,"fallWithCode":16,"returns":29,"pre":0,"post":0,"maxCase":75,"bigCases":0,"params":["act","el","id"]}
+{"name":"handleBillAct","file":"renderer/modules/cashier/21-actions-b/part-06.js","switch":true,"cases":20,"def":0,"fallWithCode":13,"returns":22,"pre":0,"post":0,"maxCase":73,"bigCases":0,"params":["act","el","id"]}
+{"name":"handlePayAct","file":"renderer/modules/cashier/21-actions-b/part-06.js","switch":true,"cases":19,"def":0,"fallWithCode":13,"returns":5,"pre":0,"post":0,"maxCase":23,"bigCases":0,"params":["act","el","id"]}
+{"name":"handleDecorUiAct","file":"renderer/modules/cashier/22-actions-c/part-01.js","switch":true,"cases":48,"def":0,"fallWithCode":37,"returns":15,"pre":0,"post":0,"maxCase":32,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleThemeUiAct","file":"renderer/modules/cashier/22-actions-c/part-01.js","switch":true,"cases":51,"def":0,"fallWithCode":28,"returns":15,"pre":0,"post":0,"maxCase":16,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleMktDecorAct","file":"renderer/modules/cashier/22-actions-c/part-01.js","switch":true,"cases":50,"def":0,"fallWithCode":27,"returns":11,"pre":0,"post":0,"maxCase":30,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleCallWaitAct","file":"renderer/modules/cashier/22-actions-c/part-02.js","switch":true,"cases":44,"def":0,"fallWithCode":26,"returns":11,"pre":0,"post":0,"maxCase":24,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleMonitorNetAct","file":"renderer/modules/cashier/22-actions-c/part-02.js","switch":true,"cases":36,"def":0,"fallWithCode":17,"returns":29,"pre":0,"post":0,"maxCase":51,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleDeviceAct","file":"renderer/modules/cashier/22-actions-c/part-03.js","switch":true,"cases":24,"def":0,"fallWithCode":15,"returns":24,"pre":0,"post":0,"maxCase":62,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleReceiptDevAct","file":"renderer/modules/cashier/22-actions-c/part-03.js","switch":true,"cases":21,"def":0,"fallWithCode":12,"returns":4,"pre":0,"post":0,"maxCase":75,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleSystemAct","file":"renderer/modules/cashier/22-actions-c/part-04.js","switch":true,"cases":49,"def":0,"fallWithCode":30,"returns":8,"pre":0,"post":0,"maxCase":41,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleReportDataAct","file":"renderer/modules/cashier/22-actions-c/part-04.js","switch":true,"cases":48,"def":0,"fallWithCode":30,"returns":18,"pre":0,"post":0,"maxCase":73,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleBakeryCcAct","file":"renderer/modules/cashier/22-actions-c/part-05.js","switch":true,"cases":29,"def":0,"fallWithCode":19,"returns":23,"pre":0,"post":0,"maxCase":55,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleCatStockAct","file":"renderer/modules/cashier/23-actions-d/part-01.js","switch":true,"cases":37,"def":0,"fallWithCode":31,"returns":42,"pre":0,"post":0,"maxCase":62,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleTableBizAct","file":"renderer/modules/cashier/23-actions-d/part-02.js","switch":true,"cases":47,"def":0,"fallWithCode":27,"returns":32,"pre":0,"post":0,"maxCase":43,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleStaffOpsAct","file":"renderer/modules/cashier/23-actions-d/part-02.js","switch":true,"cases":60,"def":0,"fallWithCode":28,"returns":20,"pre":0,"post":0,"maxCase":43,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleCustSmsAct","file":"renderer/modules/cashier/23-actions-d/part-03.js","switch":true,"cases":39,"def":0,"fallWithCode":31,"returns":23,"pre":0,"post":0,"maxCase":20,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleCloudGroupAct","file":"renderer/modules/cashier/23-actions-d/part-03.js","switch":true,"cases":28,"def":0,"fallWithCode":23,"returns":23,"pre":0,"post":0,"maxCase":39,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleMiscOpsAct","file":"renderer/modules/cashier/23-actions-d/part-04.js","switch":true,"cases":35,"def":0,"fallWithCode":21,"returns":19,"pre":0,"post":0,"maxCase":67,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleCardLevelAct","file":"renderer/modules/cashier/23-actions-d/part-04.js","switch":true,"cases":34,"def":0,"fallWithCode":30,"returns":22,"pre":0,"post":0,"maxCase":26,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleRcMemAct","file":"renderer/modules/cashier/23-actions-d/part-05.js","switch":true,"cases":24,"def":0,"fallWithCode":21,"returns":14,"pre":0,"post":0,"maxCase":39,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleCheckoutAct","file":"renderer/modules/collaboration/24-comm-supply/part-01.js","switch":true,"cases":23,"def":0,"fallWithCode":15,"returns":18,"pre":0,"post":0,"maxCase":18,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handleDishAct","file":"renderer/modules/products/from-cashier-21-actions-b-part-01.js","switch":true,"cases":15,"def":0,"fallWithCode":9,"returns":8,"pre":0,"post":0,"maxCase":76,"bigCases":0,"params":["act","el","id"]}
+{"name":"handleOrderDishAct","file":"renderer/modules/products/from-cashier-23-actions-d-part-01.js","switch":true,"cases":32,"def":0,"fallWithCode":21,"returns":27,"pre":0,"post":0,"maxCase":67,"bigCases":0,"params":["act","el","id","ctx","t","e"]}
+{"name":"handlePromoAct","file":"renderer/modules/shared/19-actions-a/part-01.js","switch":true,"cases":17,"def":0,"fallWithCode":13,"returns":18,"pre":0,"post":0,"maxCase":40,"bigCases":0,"params":["act","el","id"]}
+{"name":"handleCouponAct","file":"renderer/modules/shared/19-actions-a/part-01.js","switch":true,"cases":35,"def":0,"fallWithCode":25,"returns":42,"pre":0,"post":0,"maxCase":49,"bigCases":0,"params":["act","el","id"]}
+{"name":"handlePrinterAct","file":"renderer/modules/shared/19-actions-a/part-01.js","switch":true,"cases":20,"def":0,"fallWithCode":16,"returns":23,"pre":0,"post":0,"maxCase":48,"bigCases":0,"params":["act","el","id"]}
+{"name":"handleToolAct","file":"renderer/modules/shared/19-actions-a/part-02.js","switch":true,"cases":44,"def":0,"fallWithCode":26,"returns":17,"pre":0,"post":0,"maxCase":25,"bigCases":0,"params":["act","el","id"]}
+--- biggest cases
+83 handleReserveAct "reserve-add" renderer/modules/cashier/21-actions-b/part-05.js
+76 handleDishAct "dish-save" renderer/modules/products/from-cashier-21-actions-b-part-01.js
+75 handleMpAct "mp-add" renderer/modules/cashier/21-actions-b/part-06.js
+75 handleReceiptDevAct "receipt-preview" renderer/modules/cashier/22-actions-c/part-03.js
+73 handleBillAct "bill-refund" renderer/modules/cashier/21-actions-b/part-06.js
+73 handleReportDataAct "data-report-export" renderer/modules/cashier/22-actions-c/part-04.js
+67 handleMiscOpsAct "asset-sell" renderer/modules/cashier/23-actions-d/part-04.js
+67 handleOrderDishAct "temp-add" renderer/modules/products/from-cashier-23-actions-d-part-01.js
+62 handleDeviceAct "dev-test" renderer/modules/cashier/22-actions-c/part-03.js
+62 handleCatStockAct "market-save" renderer/modules/cashier/23-actions-d/part-01.js
+61 handlePoAct "po-return-do" renderer/modules/cashier/21-actions-b/part-03.js
+59 handlePoAct "po-receive-do" renderer/modules/cashier/21-actions-b/part-03.js
+55 handleMpAct "mp-issue" renderer/modules/cashier/21-actions-b/part-06.js
+55 handleBakeryCcAct "semi-save" renderer/modules/cashier/22-actions-c/part-05.js
+51 handleMonitorNetAct "ip-conflict-fix" renderer/modules/cashier/22-actions-c/part-02.js
+49 handleCouponAct "coupon-add" renderer/modules/shared/19-actions-a/part-01.js
+48 handlePrinterAct "printer-edit-save" renderer/modules/shared/19-actions-a/part-01.js
+45 handleDeviceAct "dev-save" renderer/modules/cashier/22-actions-c/part-03.js
+43 handleStockAct "stock-move-do" renderer/modules/cashier/21-actions-b/part-03.js
+43 handleTableBizAct "transfer-save" renderer/modules/cashier/23-actions-d/part-02.js
+43 handleStaffOpsAct "waiter-submit" renderer/modules/cashier/23-actions-d/part-02.js
+42 handleStockAct "stock-edit-do" renderer/modules/cashier/21-actions-b/part-03.js
+42 handleTableBizAct "transfer-dish-do" renderer/modules/cashier/23-actions-d/part-02.js
+41 handleSystemAct "backup-import-do" renderer/modules/cashier/22-actions-c/part-04.js
+40 handleReserveAct "reserve-arrive" renderer/modules/cashier/21-actions-b/part-05.js
+cases total 1331 >90 lines 0 >60 11
