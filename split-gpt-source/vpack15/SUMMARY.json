@@ -1,0 +1,1 @@
+{"pack":"vpack15","baseline":"773ee778dfa383e979f2fc4df6d723463a10741e","gate":"gate-v04.cjs hash-manifests inside","neg":"neg-test.cjs real-file tamper + gate subprocess rerun N1-N5 + baseline","boundary":"headless node:sqlite, not real device/production, NO-GO"}

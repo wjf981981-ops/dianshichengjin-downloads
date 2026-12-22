@@ -1,0 +1,14 @@
+BASELINE copy gate exit=0
+PASS baseline untampered copy gate exit 0
+N1 channel renamed in split main ipc gate exit=1 FAIL main channels equal 68 {"origOnly":["dscj-db-info"],"splitOnly":["dscj-db-info-TAMPERED"]}
+PASS N1 channel renamed in split main ipc rejected
+N2 db todayStr shifted in split database gate exit=1 FAIL db double-run identical (seed/ops/final state/reopen) {"origKeys":["today","keys","save","loadRev","loadState","saveFields","getField","bigStats","mmHashesKeys","kdsSet","kdsOrders","nonce1","nonce2","waiterSnap","crossQuery","backupOk","info","finalRev","finalState","reopenState","reopenRev"],"splitKeys":["today","keys","save","loadRev","loadState","saveFields","getField","bigStats","mmHashesKeys","kdsSet","kdsOrders","nonce1","nonce2","waiterSnap",
+PASS N2 db todayStr shifted in split database rejected
+N3 deleted loader module=modules/products/from-shared-01-core-state-part-01.js
+N3 real loader module deleted gate exit=1 FAIL loader entries exist 146 ["modules/products/from-shared-01-core-state-part-01.js"] | FAIL domain manifest covers all js [183,182]
+PASS N3 real loader module deleted rejected
+N4 HASHES.csv entry flipped gate exit=1 FAIL hash manifest HASHES.csv rows=6 ["README.md"]
+PASS N4 HASHES.csv entry flipped rejected
+N5 submitted log byte appended gate exit=1 FAIL hash manifest LOG-SHA256.csv rows=7 ["logs/gate.stdout.log"]
+PASS N5 submitted log byte appended rejected
+RESULT PASS neg pass=6 fail=0

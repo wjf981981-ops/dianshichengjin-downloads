@@ -1,0 +1,11 @@
+$ git clone --filter=blob:none --sparse https://github.com/wjf981981-ops/dianshichengjin-downloads.git clone
+$ git sparse-checkout set split-gpt-source
+$ git checkout 773ee778dfa383e979f2fc4df6d723463a10741e
+HEAD=773ee778dfa383e979f2fc4df6d723463a10741e
+status_before_lines=0
+copied_untracked=vpack15 gate/neg/verify only (new pack under test)
+?? split-gpt-source/vpack15/gate-v04.cjs
+?? split-gpt-source/vpack15/logs/cleanclone-raw.log
+?? split-gpt-source/vpack15/neg-test.cjs
+?? split-gpt-source/vpack15/verify-hashes.py
+node=v24.22.1 platform=Linux-x86_64
