@@ -1,0 +1,7 @@
+$ python3 /home/hatch/workspace/proactivity/v06-closure/staging/split-gpt-source/v06-closure-evidence/neg-test.py --clone /home/hatch/workspace/proactivity/v06-closure/clone2\nexit=0\nPASS neg-delete-row exit=1
+PASS neg-rename-channel exit=1
+PASS neg-type-flip exit=1
+PASS neg-summary-count exit=1
+PASS neg-empty-csv exit=1
+PASS neg-extra-row exit=1
+neg total=6 pass=6 fail=0

@@ -1,0 +1,11 @@
+$ python3 /home/hatch/workspace/proactivity/v06-closure/staging/split-gpt-source/v06-closure-evidence/gate-v06.py --clone /home/hatch/workspace/proactivity/v06-closure/clone2\nexit=0\nPASS csv_rows_exact
+PASS main_regs_90_90
+PASS main_channels_equal
+PASS main_types_equal
+PASS preload_refs_106_106
+PASS preload_channels_equal
+PASS preload_types_equal
+PASS no_dup_main
+PASS invoke_has_handle
+PASS summary_counts
+gate total=10 pass=10 fail=0

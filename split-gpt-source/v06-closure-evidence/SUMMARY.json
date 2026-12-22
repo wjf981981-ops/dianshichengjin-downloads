@@ -1,0 +1,28 @@
+{
+ "orig_main_regs": 90,
+ "orig_main_channels": 90,
+ "split_main_regs": 90,
+ "split_main_channels": 90,
+ "orig_preload_refs": 106,
+ "orig_preload_channels": 95,
+ "split_preload_refs": 106,
+ "split_preload_channels": 95,
+ "main_only_orig": [],
+ "main_only_split": [],
+ "preload_only_orig": [],
+ "preload_only_split": [],
+ "type_diff": [],
+ "preload_type_diff": [],
+ "dup_orig_main": [],
+ "dup_split_main": [],
+ "invoke_no_handle_orig": [],
+ "invoke_no_handle_split": [],
+ "send_no_on_orig": [],
+ "send_no_on_split": [],
+ "dynamic": {
+  "orig_main": 0,
+  "orig_preload": 0,
+  "split_main": 0,
+  "split_preload": 0
+ }
+}

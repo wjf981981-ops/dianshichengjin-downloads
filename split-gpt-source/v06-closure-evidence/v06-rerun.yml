@@ -1,0 +1,16 @@
+name: v06-independent-rerun
+on: workflow_dispatch
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: 8e831bf9387c0915377b1dc1798beefd52ab0761}
+      - name: gate+neg+verify
+        run: |
+          P=split-gpt-source/v06-closure-evidence
+          python3 $P/gate-v06.py --clone . | tee gate.log
+          python3 $P/neg-test.py --clone . | tee neg.log
+          python3 $P/verify-hashes.py | tee verify.log
+      - uses: actions/upload-artifact@v4
+        with: {name: v06-rerun-logs, path: "*.log"}

@@ -1,0 +1,1 @@
+git clone --filter=blob:none --sparse https://github.com/wjf981981-ops/dianshichengjin-downloads.git clone2\ngit sparse-checkout set split-gpt-source\ngit checkout --detach 8e831bf9387c0915377b1dc1798beefd52ab0761\nHEAD=8e831bf9387c0915377b1dc1798beefd52ab0761 status_porcelain_lines=0\n
