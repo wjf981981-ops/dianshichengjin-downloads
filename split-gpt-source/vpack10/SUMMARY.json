@@ -1,0 +1,52 @@
+{
+ "vpack": "vpack10",
+ "fixed_sha": "ec169a277361d707562b40f92020d5c41c1b2713",
+ "repo": "wjf981981-ops/dianshichengjin-downloads",
+ "approved_by_owner": true,
+ "clean_clone": {
+  "sparse": true,
+  "filter": "blob:none",
+  "head": "ec169a277361d707562b40f92020d5c41c1b2713",
+  "status_before": 0,
+  "status_after": 0,
+  "copied_untracked_files": 0
+ },
+ "gate": {
+  "exit_code": 0,
+  "git_live": "8/8",
+  "double_run": "34/34",
+  "stdout_sha256": "6f3e75ef6dc20cd9f3c2a6a4a2ef3fab9f1f3f2c980387a2249e84c75241601c",
+  "negative_tests": "8/8",
+  "result": "PASS"
+ },
+ "param_test": {
+  "exit_code": 0,
+  "tests": "P1-P13 13/13",
+  "result": "PASS"
+ },
+ "neg_extra": {
+  "exit_code": 0,
+  "tests": "N9/N10/N11-no-logdir/N11-with-logdir 4/4",
+  "result": "PASS"
+ },
+ "hash_recalc": {
+  "exit_code": 0,
+  "vpack9_manifests_mismatch": 0,
+  "result": "PASS"
+ },
+ "log_sha256": {
+  "logs/cleanclone-meta.log": "7735f128b75568631a76d9af477881c24774526652a9cca90cd272755b9cdeb1",
+  "logs/gate.log": "010039c5349050828ccc26e133514bfcb14fd16f1ff93875dfe87e74415be09f",
+  "logs/gate.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "logs/gate.stdout.log": "010039c5349050828ccc26e133514bfcb14fd16f1ff93875dfe87e74415be09f",
+  "logs/hash-recalc.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "logs/hash-recalc.stdout.log": "5caeb3d39e7a16aaebc90df4a3e1ee72b27231d8f85ed191b69773848227bffb",
+  "logs/neg-extra.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "logs/neg-extra.stdout.log": "a7464bbfb29928500bc7f4691924160188c0d580ba44f0c8260124fd183dabbc",
+  "logs/param-test.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "logs/param-test.stdout.log": "416b34116d7b287bcb9a2dcb04d34be005fd5c4def514154b7b14e04dfeaf6be",
+  "logs/probe-run1.log": "c31d36b6e7b70ab03832d3e256b812785814ac0720d4ce63ce8050358c7984a9",
+  "logs/probe-run2.log": "5652fdae7e825988f30f35fe49ada65e126f22e8ee0fd43fa45e79185b2eda4e"
+ },
+ "boundary": "headless node:sqlite, not real device/production better-sqlite3; big-data/HTTP/true dual-machine uncovered; NO-GO maintained pending GPT re-review; not packaged/deployed/overwritten"
+}

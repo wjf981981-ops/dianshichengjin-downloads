@@ -1,0 +1,32 @@
+HASH OK BINDING.json bytes=2769 sha256=e172398aa0456e63b968d08c64e691b118adba0971a2e8f889913bd9c01976c3
+HASH OK LOG-SHA256.csv bytes=941 sha256=80d3f85bae576ff5c895f78af36e0fec4d327c32aeef96f72f3d5e7c803b5317
+HASH OK README.md bytes=106 sha256=ed90d8a1e9a096c3818b79e1246283a4f91f701871e71c7e765b9e4395f42a66
+HASH OK REPORT-V03-CLEANCLOSE.md bytes=1766 sha256=510ef118a979e42b320b5eafff66f370de6f9ce56a7b7279926975b579459280
+HASH OK SUMMARY.json bytes=395 sha256=10afff18d0a88cdb509575638de858abb193d42035fa41ef95df1fa486e2beae
+HASH OK gate-v03.cjs bytes=12513 sha256=b20b72767e443442e16951fb583ab67a2f8cd9c12093658522c7b01bb0d443f0
+HASH OK logs/cleanclone-meta.log bytes=575 sha256=223cabc58df9f41622cead756253850eafc746dcb5ea33f5df7321882766ee34
+HASH OK logs/gate-tracked-v8.log bytes=11738 sha256=7371357f2b78e70ef9ed07f7409c80f9fa695d222b1ecff73a54d85a39752c7d
+HASH OK logs/gate.log bytes=11738 sha256=4fd4f7658ea7986014868e35d0152580f4ac25f88bdfcc7bdd7d9413f176c422
+HASH OK logs/neg-extra.log bytes=3103 sha256=a7464bbfb29928500bc7f4691924160188c0d580ba44f0c8260124fd183dabbc
+HASH OK logs/param-test.log bytes=1030 sha256=416b34116d7b287bcb9a2dcb04d34be005fd5c4def514154b7b14e04dfeaf6be
+HASH OK logs/probe-run1.log bytes=4153 sha256=ca75396750f2f0077600ea383dd423510e65595bc1157642c16713dc1f321a21
+HASH OK logs/probe-run2.log bytes=4153 sha256=37874f6048d463e2f4d553401cc50a521cd258affe4a7a55d4f9bec5dfd79496
+HASH OK logs/tracked-gate.log bytes=11738 sha256=7371357f2b78e70ef9ed07f7409c80f9fa695d222b1ecff73a54d85a39752c7d
+HASH OK logs/tracked-probe-run1.log bytes=4153 sha256=66a7ed20bf98ac02c7282abb0773d7abd58b158b99d9f064b1f5cc0e80294b42
+HASH OK logs/tracked-probe-run2.log bytes=4153 sha256=e8050bde18a61d84041972206b1c3f53ce9211c4fedadf8768e89b10c2a6d8b3
+HASH OK neg-extra.cjs bytes=6228 sha256=f2370dd3e57455935b96b4f6189d5afd46f548033344d5297347a2f4d99d9c0f
+HASH OK param-test.cjs bytes=3167 sha256=c58a383227b6bc6971692554bcae6695dbb902250f94950305ba6ebc66fd72fb
+HASH OK probe-mm-truecall.cjs bytes=10635 sha256=74f0b433690f14181ea854727583879fee5adf94efccad30482f8fb1106a4a66
+manifest=HASHES.csv ok=19/19 mismatch=0
+HASH OK logs/cleanclone-meta.log bytes=575 sha256=223cabc58df9f41622cead756253850eafc746dcb5ea33f5df7321882766ee34
+HASH OK logs/gate-tracked-v8.log bytes=11738 sha256=7371357f2b78e70ef9ed07f7409c80f9fa695d222b1ecff73a54d85a39752c7d
+HASH OK logs/gate.log bytes=11738 sha256=4fd4f7658ea7986014868e35d0152580f4ac25f88bdfcc7bdd7d9413f176c422
+HASH OK logs/neg-extra.log bytes=3103 sha256=a7464bbfb29928500bc7f4691924160188c0d580ba44f0c8260124fd183dabbc
+HASH OK logs/param-test.log bytes=1030 sha256=416b34116d7b287bcb9a2dcb04d34be005fd5c4def514154b7b14e04dfeaf6be
+HASH OK logs/probe-run1.log bytes=4153 sha256=ca75396750f2f0077600ea383dd423510e65595bc1157642c16713dc1f321a21
+HASH OK logs/probe-run2.log bytes=4153 sha256=37874f6048d463e2f4d553401cc50a521cd258affe4a7a55d4f9bec5dfd79496
+HASH OK logs/tracked-gate.log bytes=11738 sha256=7371357f2b78e70ef9ed07f7409c80f9fa695d222b1ecff73a54d85a39752c7d
+HASH OK logs/tracked-probe-run1.log bytes=4153 sha256=66a7ed20bf98ac02c7282abb0773d7abd58b158b99d9f064b1f5cc0e80294b42
+HASH OK logs/tracked-probe-run2.log bytes=4153 sha256=e8050bde18a61d84041972206b1c3f53ce9211c4fedadf8768e89b10c2a6d8b3
+manifest=LOG-SHA256.csv ok=10/10 mismatch=0
+RESULT PASS

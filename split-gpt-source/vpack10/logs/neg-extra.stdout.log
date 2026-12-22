@@ -1,0 +1,56 @@
+neg_extra_repo_root=<clean-clone> node=v24.22.1 platform=linux-x64
+orig_repo_rel=split-deep2-source/app/database/db.js
+split_repo_rel=split-gpt-source/app/database/db.js
+N9 patched repositories/mm-cross-member.js binding_recomputed=true
+N9-output-diff | FAIL cross-query-phone out=DIFF state=same
+N9-output-diff | RESULT FAIL fail=1
+NEGATIVE N9-output-diff exit=1 rejected=true expect=/FAIL cross-query-phone out=DIFF state=same/
+N10 patched repositories/mm-cross-member.js binding_recomputed=true
+N10 patched repositories/mm-cross-member.js binding_recomputed=true
+N10 patched repositories/mm-cross-member.js binding_recomputed=true
+N10-state-diff | FAIL redeem-ok out=same state=DIFF
+N10-state-diff | FAIL redeem-idempotent out=same state=DIFF
+N10-state-diff | FAIL redeem-insufficient out=DIFF state=DIFF
+N10-state-diff | FAIL inv-summary out=same state=DIFF
+N10-state-diff | FAIL transfer-ok out=same state=DIFF
+N10-state-diff | FAIL transfer-idempotent out=same state=DIFF
+N10-state-diff | FAIL transfer-insufficient out=same state=DIFF
+N10-state-diff | FAIL transfer-bad-qty out=same state=DIFF
+N10-state-diff | FAIL transfer-bad-key out=same state=DIFF
+N10-state-diff | FAIL transfer-no-id out=same state=DIFF
+N10-state-diff | FAIL rotate-token out=same state=DIFF
+N10-state-diff | FAIL auth-old-token-after-rotate out=same state=DIFF
+N10-state-diff | FAIL revoke out=same state=DIFF
+N10-state-diff | FAIL deviceValid-after-revoke out=same state=DIFF
+N10-state-diff | FAIL setPairing-off out=same state=DIFF
+N10-state-diff | FAIL pair-when-disabled out=same state=DIFF
+N10-state-diff | RESULT FAIL fail=16
+NEGATIVE N10-state-diff exit=1 rejected=true expect=/FAIL redeem-ok out=same state=DIFF/
+N11-no-logdir | FAIL probe run1 exit=1
+N11-no-logdir | FAIL probe run1 no PASS
+N11-no-logdir | FAIL probe run1 no true-call
+N11-no-logdir | FAIL probe run2 exit=1
+N11-no-logdir | FAIL probe run2 no PASS
+N11-no-logdir | FAIL probe run2 no true-call
+N11-no-logdir | FAIL default no-args probe from foreign cwd failed
+N11-no-logdir | RESULT FAIL fail=7
+N11-no-logdir | throw new Error('injected subprocess crash N11');
+N11-no-logdir | Error: injected subprocess crash N11
+N11-no-logdir | throw new Error('injected subprocess crash N11');
+N11-no-logdir | Error: injected subprocess crash N11
+NEGATIVE N11-no-logdir exit=1 rejected=true
+N11-with-logdir | FAIL probe run1 exit=1
+N11-with-logdir | FAIL probe run1 no PASS
+N11-with-logdir | FAIL probe run1 no true-call
+N11-with-logdir | FAIL probe run2 exit=1
+N11-with-logdir | FAIL probe run2 no PASS
+N11-with-logdir | FAIL probe run2 no true-call
+N11-with-logdir | FAIL default no-args probe from foreign cwd failed
+N11-with-logdir | RESULT FAIL fail=7
+N11-with-logdir | throw new Error('injected subprocess crash N11');
+N11-with-logdir | Error: injected subprocess crash N11
+N11-with-logdir | throw new Error('injected subprocess crash N11');
+N11-with-logdir | Error: injected subprocess crash N11
+NEGATIVE N11-with-logdir exit=1 rejected=true
+negative_extra_tests=4/4 rejected (N9 output-diff, N10 state-diff, N11 no-logdir, N11 with-logdir)
+RESULT PASS
