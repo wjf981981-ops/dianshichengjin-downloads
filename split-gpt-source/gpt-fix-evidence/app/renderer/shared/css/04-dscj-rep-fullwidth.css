@@ -1,0 +1,22 @@
+/* 点食成金样式 04-dscj-rep-fullwidth.css（原 index.html 4910 行 style#dscj-rep-fullwidth，顺序即层叠顺序） */
+.mod-layout{min-width:0!important}
+.mod-main{min-width:0!important;overflow:hidden}
+[id^="repSec-"]{min-width:0!important;max-width:100%!important;box-sizing:border-box}
+.rep-wrap,.rep-big{overflow-x:auto!important;overflow-y:auto!important;max-width:100%!important;max-height:320px;min-height:160px;box-sizing:border-box;scrollbar-width:auto}
+.rep-wrap::-webkit-scrollbar,.rep-big::-webkit-scrollbar{width:14px;height:14px}
+.rep-wrap::-webkit-scrollbar-thumb,.rep-big::-webkit-scrollbar-thumb{background:#b98a45;border-radius:7px}
+.rep-wrap::-webkit-scrollbar-track,.rep-big::-webkit-scrollbar-track{background:rgba(185,138,69,.15)}
+#view .rep-table,#view .rep-big table,#view #resReport table,#view #dlReport table,#view #mktReport table,#view #memberReport table,#view #stkReport2 table{table-layout:auto!important;width:100%!important;min-width:980px!important;max-width:none!important}
+#view .rep-table.rep-mid{min-width:1180px!important}
+#view .rep-table.rep-many{min-width:1380px!important}
+#view .rep-table th,#view .rep-table td,#view .rep-big th,#view .rep-big td{white-space:nowrap!important;padding:7px 10px!important}
+#view .rep-table thead th,#view .rep-table tr:first-child th{position:sticky!important;top:0;z-index:5;background:linear-gradient(180deg,#f0d9a0,#d9b96f)!important}
+#view .rep-table .rep-th{white-space:nowrap!important;text-align:left}
+#view .rep-table.rep-mid th,#view .rep-table.rep-mid td{font-size:13.5px!important}
+#view .rep-table.rep-many th,#view .rep-table.rep-many td{font-size:13px!important}
+#view [id^="repSec-"] .mod-layout{display:flex!important;align-items:stretch;flex:none!important;height:calc(100dvh - 620px)!important;min-height:220px;overflow:hidden}
+[id^="repSec-"] .mod-layout>.cat-rail{flex:0 0 224px;height:100%!important;max-height:100%!important;overflow-y:auto!important;overscroll-behavior:contain;position:relative!important;top:auto!important;padding-top:10px!important;padding-bottom:10px!important}
+#view [id^="repSec-"] .mod-main{flex:1 1 auto;min-width:0;height:100%!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;padding-right:4px}
+[id^="repSec-"] .mod-main::-webkit-scrollbar{width:14px}
+[id^="repSec-"] .mod-main::-webkit-scrollbar-thumb{background:#b98a45;border-radius:7px}
+[id^="repSec-"] .mod-main::-webkit-scrollbar-track{background:rgba(185,138,69,.15)}

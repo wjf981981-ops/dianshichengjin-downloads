@@ -1,0 +1,3 @@
+/* 点食成金样式 16-dscj-leftrail-topgold.css（原 index.html 78191 行 style#dscj-leftrail-topgold，顺序即层叠顺序） */
+/* 左栏选中深色=右上角字体金色（老公2026-12-20）：同 goldglow 渐变 #fff3cf/#e3c98f/#b98a45 */
+.cat-rail .cat-btn.on,.fold-rail .fold-cat-btn.on,.fold-rail button.on,.res-menu-tabs>button.on,.mini2-menu .cat-btn.on,.nop-rail .cat-btn.on,.miniapp-rail .cat-btn.on,.cat-rail .cat-sub.on,.fold-rail .cat-sub.on,.res-menu-tabs .cat-sub.on,.mini2-menu .cat-sub.on,.nop-rail .cat-sub.on,.cats button.on,.fast-cats button.on{background:linear-gradient(180deg,#fff3cf,#e3c98f 55%,#b98a45)!important;color:#2a1f08!important;-webkit-text-fill-color:#2a1f08!important;border-color:#b98a45!important;box-shadow:0 4px 14px rgba(185,138,69,.45)!important}
