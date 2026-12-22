@@ -1,0 +1,34 @@
+
+> dianshichengjin-ts@2.0.0-alpha.2 test
+> npm run build && node --test dist/tests/core.test.js dist/tests/migration.test.js
+
+
+> dianshichengjin-ts@2.0.0-alpha.2 build
+> tsc -p tsconfig.json && mkdir -p dist/src/renderer && cp src/renderer/index.html dist/src/renderer/index.html
+
+✔ checkout member price + discount in cents (1.303926ms)
+✔ order state machine rejects illegal transition (0.642343ms)
+✔ payment idempotency + partial refund cap (0.387432ms)
+✔ inventory atomic deduct (0.405969ms)
+✔ print receipt excludes returned lines (0.451017ms)
+✔ IPC handlers + preload whitelist (1.281022ms)
+✔ table lifecycle (1.900611ms)
+✔ menu soldout + pinyin search (0.418017ms)
+✔ member 6-digit card, recharge bonus, spend points (0.524177ms)
+✔ coupon threshold/expiry/once (0.335714ms)
+✔ reservation conflict window (0.394601ms)
+✔ kds reject clears token to empty string (0.295453ms)
+✔ report turnover vs received口径 (1.461933ms)
+✔ staff permissions, member export boss only (0.310896ms)
+✔ marketing saving + recharge bonus (0.420901ms)
+✔ finance ledger reconcile + deposit (0.737616ms)
+✔ takeout flow + net (0.393581ms)
+✔ backup schema_too_new not masked (0.358337ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 266.555832

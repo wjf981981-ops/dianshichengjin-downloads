@@ -1,0 +1,19 @@
+export type TableStatus = "free" | "occupied" | "prebill" | "reserved" | "paid";
+export interface Table { readonly id: string; readonly name: string; readonly area: string; readonly seats: number; readonly status: TableStatus; readonly orderId?: string; }
+const NEXT: Readonly<Record<TableStatus, readonly TableStatus[]>> = {
+  free: ["occupied", "reserved"], occupied: ["prebill", "free"], prebill: ["paid", "occupied"],
+  reserved: ["occupied", "free"], paid: ["free"],
+};
+export function transitionTable(t: Table, next: TableStatus, orderId?: string): Table {
+  if (!NEXT[t.status].includes(next)) throw new Error(`illegal_table_transition:${t.status}->${next}`);
+  const base: Table = { id: t.id, name: t.name, area: t.area, seats: t.seats, status: next };
+  return orderId !== undefined ? { ...base, orderId } : next === "occupied" && t.orderId ? { ...base, orderId: t.orderId } : base;
+}
+export class TableBoard {
+  private readonly tables = new Map<string, Table>();
+  upsert(t: Table): void { if (t.seats <= 0) throw new Error("invalid_seats"); this.tables.set(t.id, t); }
+  open(id: string, orderId: string): Table { const t = this.must(id); const n = transitionTable(t, "occupied", orderId); this.tables.set(id, n); return n; }
+  close(id: string): Table { const t = this.must(id); const n = transitionTable(transitionTable(t, "prebill"), "paid"); const f = transitionTable(n, "free"); this.tables.set(id, f); return f; }
+  byStatus(s: TableStatus): Table[] { return [...this.tables.values()].filter((t) => t.status === s); }
+  private must(id: string): Table { const t = this.tables.get(id); if (!t) throw new Error(`table_not_found:${id}`); return t; }
+}

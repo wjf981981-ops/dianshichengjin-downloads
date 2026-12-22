@@ -1,0 +1,22 @@
+{
+  "name": "dianshichengjin-ts",
+  "version": "2.0.0-alpha.2",
+  "description": "点食成金 Electron+TypeScript 重写（旧版保留）",
+  "main": "dist/src/main/index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && mkdir -p dist/src/renderer && cp src/renderer/index.html dist/src/renderer/index.html",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "npm run build && node --test dist/tests/core.test.js dist/tests/migration.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.7.2",
+    "electron": "^33.2.1"
+  }
+}
