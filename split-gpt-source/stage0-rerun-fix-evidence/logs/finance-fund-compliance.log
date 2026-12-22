@@ -1,0 +1,30 @@
+PASS 对账正常已支付匹配
+PASS 对账状态不符(平台已退款/本地已支付)报差异
+PASS 对账状态不符(平台已支付/本地已退款)报差异
+PASS 对账平台重复行报差异且只匹配1笔
+PASS 对账收款+退款两行各匹配一条流水
+PASS 对账平台失败/本地已支付报差异
+PASS 对账金额符号不符报差异
+PASS payCfgValidate 存在
+PASS 配置 http 接口拒绝
+PASS 配置开通无商户号拒绝
+PASS 配置 MD5 无密钥拒绝
+PASS 配置 MD5 已保存密钥(哨兵)通过
+PASS 配置费率负数拒绝
+PASS 配置费率超100拒绝
+PASS 配置不签名通过但带风险警告
+PASS 配置云端模式不要求接口地址
+PASS payCfgCandidate 存在
+PASS 候选配置带新商户号
+PASS 候选配置不改正式配置
+PASS 候选配置密钥留空保留已保存
+PASS 保存先校验后改配置
+PASS 测试接口不直接改正式配置字段
+PASS 云端响应签名不对拦下
+PASS 云端响应签名正确放行
+PASS refundSupGate 存在
+PASS 退款未超限直接放行
+PASS 退款超限先拦下等授权
+PASS 主管授权后重试且标记已授权
+PASS 整单退款入口走超限授权gate
+RESULT 29/29

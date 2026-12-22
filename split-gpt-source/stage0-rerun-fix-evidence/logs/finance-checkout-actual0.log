@@ -1,0 +1,21 @@
+PASS open-default-received=payable {"method":"微信","payable":"160.00","received":"160.00","change":"0.00","bills":175,"last":{"method":"微信","paid":209},"modal":true,"toast":"开班登记先放首页，点横幅补登记"}
+PASS cash-switch-received=160 {"method":"现金","payable":"160.00","received":"160.00","change":"0.00","bills":175,"last":{"method":"微信","paid":209},"modal":true,"toast":"开班登记先放首页，点横幅补登记"}
+PASS cash-exact-bill {"method":"现金","received":null,"bills":176,"last":{"method":"现金","paid":160,"received":160,"change":0},"modal":false,"toast":"结账成功 160.00（现金），结账单未打印（打印开关已关）"}
+PASS wechat-bill-received=160 {"method":"微信","received":null,"bills":177,"last":{"method":"微信","paid":160,"received":160,"change":0},"modal":false,"toast":"结账成功 160.00（微信），结账单未打印（打印开关已关）"}
+PASS cash-200-change40 {"method":"现金","payable":"160.00","received":"200","change":"40.00","bills":177,"last":{"method":"微信","paid":160,"received":160,"change":0},"modal":true,"toast":"结账成功 160.00（微信），结账单未打印（打印开关已关）"}
+PASS cash-200-bill {"method":"现金","received":null,"bills":178,"last":{"method":"现金","paid":160,"received":200,"change":40},"modal":false,"toast":"结账成功 160.00（现金），找零 40.00，结账单未打印（打印开关已关）"}
+PASS cash-100-blocked {"method":"现金","payable":"160.00","received":"100","change":"0.00","bills":178,"last":{"method":"现金","paid":160,"received":200,"change":40},"modal":true,"toast":"现金实收不够现金应收 160.00，先收够再确认"}
+PASS discount-autosync-150 {"method":"现金","payable":"150.00","received":"150.00","change":"0.00","bills":178,"last":{"method":"现金","paid":160,"received":200,"change":40},"modal":true,"toast":"现金实收不够现金应收 160.00，先收够再确认"}
+PASS manual-kept-200-change50 {"method":"现金","payable":"150.00","received":"200","change":"50.00","bills":178,"last":{"method":"现金","paid":160,"received":200,"change":40},"modal":true,"toast":"现金实收不够现金应收 160.00，先收够再确认"}
+PASS switch-wechat-reset {"method":"微信","payable":"150.00","received":"150.00","change":"0.00","bills":178,"last":{"method":"现金","paid":160,"received":200,"change":40},"modal":true,"toast":"现金实收不够现金应收 160.00，先收够再确认"}
+PASS switch-credit-0 {"method":"挂账","payable":"150.00","received":"0.00","change":"0.00","bills":178,"last":{"method":"现金","paid":160,"received":200,"change":40},"modal":true,"toast":"现金实收不够现金应收 160.00，先收够再确认"}
+PASS switch-cash-back-150 {"method":"现金","payable":"150.00","received":"150.00","change":"0.00","bills":178,"last":{"method":"现金","paid":160,"received":200,"change":40},"modal":true,"toast":"现金实收不够现金应收 160.00，先收够再确认"}
+PASS require-empty-blocked {"method":"现金","payable":"160.00","received":"","change":"0.00","bills":178,"last":{"method":"现金","paid":160,"received":200,"change":40},"modal":true,"toast":"现金应收 160.00，实收还没填，先填实收金额再确认"}
+PASS require-exact-ok {"method":"现金","received":null,"bills":179,"last":{"method":"现金","paid":160,"received":160,"change":0},"modal":false,"toast":"结账成功 160.00（现金），结账单未打印（打印开关已关）"}
+PASS empty-exact-normalized {"method":"现金","received":null,"bills":180,"last":{"method":"现金","paid":160,"received":160,"change":0},"modal":false,"toast":"结账成功 160.00（现金），结账单未打印（打印开关已关）"}
+PASS combo-received=cash60 {"method":"微信","payable":"160.00","received":"60.00","change":"0.00","bills":180,"last":{"method":"现金","paid":160,"received":160,"change":0},"modal":true,"toast":"结账成功 160.00（现金），结账单未打印（打印开关已关）"}
+PASS combo-manual100-change40 {"method":"微信","payable":"160.00","received":"100","change":"40.00","bills":180,"last":{"method":"现金","paid":160,"received":160,"change":0},"modal":true,"toast":"结账成功 160.00（现金），结账单未打印（打印开关已关）"}
+PASS combo-bill {"method":"微信","received":null,"bills":181,"last":{"method":"组合支付","paid":160,"received":100,"change":40},"modal":false,"toast":"结账成功 160.00（组合支付），找零 40.00，结账单未打印（打印开关已关）"}
+PASS free-received0 {"method":"免单","payable":"0.00","received":"0.00","change":"0.00","bills":181,"last":{"method":"组合支付","paid":160,"received":100,"change":40},"modal":true,"toast":"结账成功 160.00（组合支付），找零 40.00，结账单未打印（打印开关已关）"}
+pageerrors=0 
+TOTAL pass=19 fail=0

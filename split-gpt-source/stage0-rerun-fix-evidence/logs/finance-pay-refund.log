@@ -1,0 +1,22 @@
+PASS refundStatus=refund_success 落账
+PASS status=refunded 落账
+PASS refundStatus=success(退款字段) 落账
+PASS 查单 status=success(原支付成功) 不当退款成功
+PASS 假成功不记已退款流水
+PASS 退款 status=success+查单pending 不落账
+PASS 退款金额分不符(退1元/应100元) 不落账
+PASS 退款金额分相符 落账
+PASS 退款金额(元)不符 不落账
+PASS 退款单号不符 不落账
+PASS 商户单号不符 不落账
+PASS 单号相符 落账
+PASS refund_failed 不落账且非pending
+PASS 业务失败 code 不落账
+PASS 退款超可退金额拦下
+PASS 同单号重试只记一笔已退款
+PASS 成功后不留待确认流水
+PASS 退单入口发通道前 flushSave 落幂等键
+PASS 整单退款入口发通道前 flushSave 落幂等键
+PASS 启动清理 _voiding/_refunding 卡死标记
+
+20/20
