@@ -1,0 +1,13 @@
+{
+ "total": 834,
+ "by_status": {
+  "通过": 749,
+  "阻塞": 75,
+  "未测试": 5,
+  "失败（局域网明文，商家已接受风险）": 3,
+  "失败（性能P95未达标，FG部分通过）": 2
+ },
+ "base_sha": "8900cf2b2d3e65c940568ef460294514aa0f8bd2",
+ "rerun_on_split_sha": 0,
+ "note": "registration mapping only; historical statuses not re-graded"
+}

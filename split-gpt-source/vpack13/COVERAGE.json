@@ -1,0 +1,205 @@
+{
+ "method": "NODE_V8_COVERAGE over probe-boundaries+probe-db+probe-main(split)+gate-v04; function= V8 function count>0; range= V8 range count>0 (branch approx, NOT istanbul statement/branch); byte=covered offset estimate sampled 16B",
+ "scope": "split-gpt/app/*.js files loaded by those probes only; renderer modules not executed headless here except syntax/loader checks",
+ "files": 34,
+ "functions": "535/2241",
+ "function_pct": 23.87,
+ "ranges": "1017/3571",
+ "range_pct": 28.48,
+ "bytes_est": "583392/632776",
+ "byte_pct": 92.2,
+ "probe_runs": [
+  {
+   "cmd": "node /home/hatch/workspace/proactivity/split-gpt/tests/probe-boundaries.cjs",
+   "exit": 0,
+   "tail": "RESULT 8/8"
+  },
+  {
+   "cmd": "node /home/hatch/workspace/proactivity/split-gpt/tests/probe-db.cjs",
+   "exit": 0,
+   "tail": "TOTAL pass=67 fail=0"
+  },
+  {
+   "cmd": "node /home/hatch/workspace/proactivity/split-gpt/tests/probe-main.cjs /home/hatch/workspace/proactivity/split-gpt/app/main/app.js",
+   "exit": 0,
+   "tail": "}"
+  },
+  {
+   "cmd": "node /home/hatch/workspace/proactivity/v04-vpack13/staging/split-gpt-source/vpack13/gate-v04.cjs",
+   "exit": 0,
+   "tail": "RESULT PASS pass=17 fail=0"
+  }
+ ],
+ "per_file": {
+  "database/backup/backup-files.js": {
+   "functions": "41/64",
+   "ranges": "59/137",
+   "bytes_est": "11776/13178"
+  },
+  "database/backup/backup-restore.js": {
+   "functions": "55/94",
+   "ranges": "95/215",
+   "bytes_est": "20576/22870"
+  },
+  "database/db.js": {
+   "functions": "8/8",
+   "ranges": "11/15",
+   "bytes_est": "5472/5923"
+  },
+  "database/migrations/migrate-constraints.js": {
+   "functions": "28/34",
+   "ranges": "83/131",
+   "bytes_est": "6752/7023"
+  },
+  "database/repositories/images-big.js": {
+   "functions": "64/150",
+   "ranges": "168/386",
+   "bytes_est": "35552/38298"
+  },
+  "database/repositories/kds.js": {
+   "functions": "53/174",
+   "ranges": "91/314",
+   "bytes_est": "41248/43284"
+  },
+  "database/repositories/mm-cross-inventory.js": {
+   "functions": "38/60",
+   "ranges": "69/139",
+   "bytes_est": "10016/10588"
+  },
+  "database/repositories/mm-cross-member.js": {
+   "functions": "43/62",
+   "ranges": "125/214",
+   "bytes_est": "10784/11406"
+  },
+  "database/repositories/mm-sync-apply.js": {
+   "functions": "6/58",
+   "ranges": "10/68",
+   "bytes_est": "14336/15315"
+  },
+  "database/repositories/mm-sync-core.js": {
+   "functions": "10/71",
+   "ranges": "14/81",
+   "bytes_est": "16528/17829"
+  },
+  "database/repositories/multi-machine.js": {
+   "functions": "4/4",
+   "ranges": "4/4",
+   "bytes_est": "416/544"
+  },
+  "database/repositories/waiter.js": {
+   "functions": "9/56",
+   "ranges": "12/75",
+   "bytes_est": "22608/23990"
+  },
+  "database/schema/schema-open.js": {
+   "functions": "34/52",
+   "ranges": "55/129",
+   "bytes_est": "20784/22387"
+  },
+  "database/shared/image-validate.js": {
+   "functions": "8/10",
+   "ranges": "10/12",
+   "bytes_est": "2112/2350"
+  },
+  "database/transactions/busy-close.js": {
+   "functions": "8/8",
+   "ranges": "10/18",
+   "bytes_est": "784/863"
+  },
+  "database/transactions/state-save.js": {
+   "functions": "34/84",
+   "ranges": "83/269",
+   "bytes_est": "36720/39862"
+  },
+  "main/app.js": {
+   "functions": "2/2",
+   "ranges": "2/16",
+   "bytes_est": "2400/2650"
+  },
+  "main/devices/control-drivers.js": {
+   "functions": "4/16",
+   "ranges": "4/16",
+   "bytes_est": "11024/12124"
+  },
+  "main/devices/device-ipc.js": {
+   "functions": "4/24",
+   "ranges": "4/30",
+   "bytes_est": "5280/5770"
+  },
+  "main/devices/devices.js": {
+   "functions": "2/40",
+   "ranges": "2/40",
+   "bytes_est": "17936/20012"
+  },
+  "main/ipc/db-ipc.js": {
+   "functions": "6/74",
+   "ranges": "10/80",
+   "bytes_est": "24256/26369"
+  },
+  "main/ipc/db-open.js": {
+   "functions": "4/50",
+   "ranges": "4/50",
+   "bytes_est": "14768/16617"
+  },
+  "main/ipc/pay-tools.js": {
+   "functions": "4/94",
+   "ranges": "4/102",
+   "bytes_est": "20368/21842"
+  },
+  "main/network/kds-http.js": {
+   "functions": "4/70",
+   "ranges": "4/70",
+   "bytes_est": "38016/39456"
+  },
+  "main/network/kds-ipc.js": {
+   "functions": "4/38",
+   "ranges": "4/40",
+   "bytes_est": "12992/13981"
+  },
+  "main/network/kds-lan.js": {
+   "functions": "4/166",
+   "ranges": "4/166",
+   "bytes_est": "28800/30676"
+  },
+  "main/network/multi-machine.js": {
+   "functions": "4/68",
+   "ranges": "4/70",
+   "bytes_est": "14976/15943"
+  },
+  "main/network/print-agent.js": {
+   "functions": "4/60",
+   "ranges": "4/66",
+   "bytes_est": "9696/10244"
+  },
+  "main/print/print-raw.js": {
+   "functions": "6/48",
+   "ranges": "16/58",
+   "bytes_est": "13808/15849"
+  },
+  "main/security/ipc-session.js": {
+   "functions": "10/70",
+   "ranges": "10/74",
+   "bytes_est": "13072/14788"
+  },
+  "main/update/update.js": {
+   "functions": "12/114",
+   "ranges": "22/140",
+   "bytes_est": "25840/28223"
+  },
+  "main/window/data-dir.js": {
+   "functions": "10/90",
+   "ranges": "12/116",
+   "bytes_est": "11456/13036"
+  },
+  "main/window/window.js": {
+   "functions": "4/112",
+   "ranges": "4/114",
+   "bytes_est": "23264/26504"
+  },
+  "tools-agent/tools-agent.js": {
+   "functions": "4/116",
+   "ranges": "4/116",
+   "bytes_est": "38976/42982"
+  }
+ }
+}

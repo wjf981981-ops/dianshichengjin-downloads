@@ -1,0 +1,86 @@
+{
+ "vpack": "vpack13",
+ "gate": "V04",
+ "base_sha": "8900cf2b2d3e65c940568ef460294514aa0f8bd2",
+ "repo": "wjf981981-ops/dianshichengjin-downloads",
+ "approved_by_owner": true,
+ "generated_at_utc": "2026-12-22T03:07:27.687940+00:00",
+ "environment": "Linux x64, Node v24.22.1, headless; node:sqlite adapter, NOT production better-sqlite3/Windows real device",
+ "gate_v04": {
+  "script": "gate-v04.cjs",
+  "local_exit": 0,
+  "result": "PASS pass=17 fail=0",
+  "syntax_js": 183,
+  "loader": 146,
+  "main_channels": "68=68",
+  "main_ons": "15=15",
+  "main_appOns": "6=6",
+  "db_double_run": "identical seed/ops/final-state/reopen",
+  "negative": "N1-N3 3/3 detected"
+ },
+ "probes": {
+  "boundaries": "8/8 exit0",
+  "db": "67/67 exit0",
+  "renderer": "21/21 exit0 (headless Chromium via HOME playwright-core; clean-env dependency is V10 gap)",
+  "main_orig_exit": 0,
+  "main_split_exit": 0
+ },
+ "coverage": {
+  "method": "NODE_V8_COVERAGE over probe-boundaries+probe-db+probe-main(split)+gate-v04; function= V8 function count>0; range= V8 range count>0 (branch approx, NOT istanbul statement/branch); byte=covered offset estimate sampled 16B",
+  "scope": "split-gpt/app/*.js files loaded by those probes only; renderer modules not executed headless here except syntax/loader checks",
+  "files": 34,
+  "functions": "535/2241",
+  "function_pct": 23.87,
+  "ranges": "1017/3571",
+  "range_pct": 28.48,
+  "bytes_est": "583392/632776",
+  "byte_pct": 92.2
+ },
+ "mapping834": {
+  "total": 834,
+  "by_status": {
+   "通过": 749,
+   "阻塞": 75,
+   "未测试": 5,
+   "失败（局域网明文，商家已接受风险）": 3,
+   "失败（性能P95未达标，FG部分通过）": 2
+  },
+  "base_sha": "8900cf2b2d3e65c940568ef460294514aa0f8bd2",
+  "rerun_on_split_sha": 0,
+  "note": "registration mapping only; historical statuses not re-graded"
+ },
+ "original_included": {
+  "db.js": {
+   "bytes": 253246,
+   "sha256": "4c7ce7576faa7af942f1290bf2fe5cdd44c46b1ab69c6d98e561316c32f953be"
+  },
+  "devices.js": {
+   "bytes": 20012,
+   "sha256": "6680988d57732738eed626ae12abe501865ce5b8f797a8214f325ac318de1afd"
+  },
+  "hot-update.js": {
+   "bytes": 11877,
+   "sha256": "f7b4eaca93cdc2524c6283815f5be2dc63fdbaf9cf3efc7cc2edac8c526b77b6"
+  },
+  "main.js": {
+   "bytes": 276565,
+   "sha256": "93f8a139f6b59e4082ab32ad2786c8c4f265d2bc1a768d305b17238b6a987ceb"
+  },
+  "setup-fallback.js": {
+   "bytes": 8987,
+   "sha256": "eaa0a529a41d78046dfe3729ceb5824a3d4ac246059f304a94c9b887369c3c91"
+  },
+  "tools-agent.js": {
+   "bytes": 42976,
+   "sha256": "e8ae2b2860c60a2e96fabcb7f43297d1eaf920e00cd82fd0170784a76eecdaec"
+  }
+ },
+ "uncovered": [
+  "renderer original-vs-split full double-run (only split renderer 21/21 + syntax/loader)",
+  "istanbul statement/branch coverage (V8 function/range approx only)",
+  "834 historical items NOT rerun on split SHA (registration mapping only)",
+  "production better-sqlite3 / Windows / Android / classic real device",
+  "big-data row-level, HTTP layer, true dual-machine, reconnect/concurrency"
+ ],
+ "boundary": "NO-GO maintained pending GPT V04 re-review; not packaged/deployed/overwritten; V03 PASS scope only, complete source still NO-GO"
+}

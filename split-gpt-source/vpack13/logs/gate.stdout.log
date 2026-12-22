@@ -1,0 +1,22 @@
+PASS syntax all js 183
+PASS loader entries exist 146
+PASS domain manifest covers all js
+PASS main original loads
+PASS main split loads
+PASS main channels equal 68
+PASS main ons equal 15
+PASS main appOns equal 6
+PASS main behavior strip/cmpVer/dbKey/ipcErr equal
+NOTE ctxKeys orig=0 split=165 (split exports ctx for tests; not counted as diff)
+PASS db original runs
+PASS db split runs
+PASS db double-run identical (seed/ops/final state/reopen)
+DB_DOUBLE_RUN steps=seed,save,load,saveFields,getField,bigStats,mmHashes,kds,nonce,waiter,crossQuery,backup,info,reopen
+DB_FINAL members=2 bills=2 balance_m1=100 points_m1=500 inventory_i1_qty=9
+PASS coverage report present files=34
+COVERAGE method=NODE_V8_COVERAGE over probe-boundaries+probe-db+probe-main(split)+gate-v04; function= V8 function count>0; range= V8 range count>0 (branch approx, NOT istanbul statement/branch); byte=covered offset estimate sampled 16B function_pct=23.87 range_pct=28.48 byte_pct=92.2
+PASS 834 mapping rows=834
+PASS N1 channel tamper detected
+PASS N2 db state tamper detected
+PASS N3 missing loader file detected
+RESULT PASS pass=17 fail=0
