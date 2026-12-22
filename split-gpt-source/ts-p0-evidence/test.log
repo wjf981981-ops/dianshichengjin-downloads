@@ -1,0 +1,46 @@
+
+> dianshichengjin-ts@2.0.0-alpha.4 test
+> node scripts/build.mjs && node scripts/run-tests.mjs
+
+build ok
+✔ checkout member price + discount in cents (1.44656ms)
+✔ order state machine rejects illegal transition (0.653901ms)
+✔ payment idempotency + partial refund cap (0.534001ms)
+✔ inventory atomic deduct (0.496284ms)
+✔ print receipt excludes returned lines (0.535554ms)
+✔ IPC handlers + preload whitelist (1.382794ms)
+✔ inventory duplicate sku cannot go negative; invalid qty rejected (2.597366ms)
+✔ payment key conflict, duplicate id, refund idempotency (0.783916ms)
+✔ money percent exact, negative/invalid rejected, format (2.747922ms)
+✔ checkout member price above unit price rejected (0.588713ms)
+✔ IPC runtime validation, sender pin, persistent table, refund key (3.219229ms)
+✔ table lifecycle (2.470716ms)
+✔ menu soldout + pinyin search (0.595834ms)
+✔ member 6-digit card, recharge bonus, spend points (0.746189ms)
+✔ coupon threshold/expiry/once (0.496085ms)
+✔ reservation conflict window (0.53384ms)
+✔ kds reject clears token to empty string (0.309674ms)
+✔ report turnover vs received口径 (54.280761ms)
+✔ staff permissions, member export boss only (0.388623ms)
+✔ marketing saving + recharge bonus (1.18006ms)
+✔ finance ledger reconcile + deposit (1.082173ms)
+✔ takeout flow + net (0.388273ms)
+✔ backup schema_too_new not masked (0.370916ms)
+✔ refund key mandatory, cross-namespace conflict, member_balance needs member (2.771547ms)
+✔ member negative/float spend cannot inflate balance; idempotent recharge/spend; masked find (1.568183ms)
+✔ report duplicate/invalid rejected, net+avg口径, ranking only paid (2.025799ms)
+✔ finance invalid flow and deposit_out cap (0.578367ms)
+✔ IPC member_balance charge/refund moves balance once; recharge/find channels (1.667521ms)
+✔ P0 refund replay returns current state, not stale snapshot (1.467742ms)
+✔ P0 member refund claws back points, no charge/refund farming (1.746169ms)
+✔ P0 refund to missing member fails before committing refund (0.782093ms)
+✔ P0 over-long idempotency key fails fast on every channel (0.643184ms)
+✔ P0 report refunds cannot exceed received; ranking excludes refunded (1.692849ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 647.324011
