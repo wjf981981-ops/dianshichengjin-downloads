@@ -1,0 +1,15 @@
+PASS items_total_834 n=834
+PASS verdict_total_834 n=834
+PASS items_unique_ids
+PASS verdict_same_id_order
+PASS stdout_logs_present n=38
+PASS t747_expected_rejection_json
+PASS derived_matches_items_834 mismatch=0
+PASS derived_matches_verdict_csv_834 mismatch=0
+PASS verdict_counts_exact {"BLOCKED_no_executable_probe":611,"FAIL_item":14,"PASS_item":86,"BLOCKED_suite_no_item_verdict":122,"EXPECTED_REJECTION":1}
+PASS historical_unchanged_749_75_5_5 {"通过":749,"阻塞":75,"未测试":5,"失败（局域网明文，商家已接受风险）":3,"失败（性能P95未达标，FG部分通过）":2}
+PASS decided_101_evidence_bound decided=101 bad=0
+PASS command_exit_matches_probe_runs bad=0 probes=38
+PASS source_bound_true
+PASS source_files_hash_recomputed files=10 bad=0
+RESULT PASS gate=14/14 derived_834 mismatch_items=0 mismatch_verdict=0

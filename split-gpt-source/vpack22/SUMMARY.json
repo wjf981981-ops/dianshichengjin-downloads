@@ -1,0 +1,13 @@
+{
+ "pack": "vpack22",
+ "baseline_sha": "e5c8f7ab0bce004e133635e571e3eac41675f814",
+ "method": "gate-v22.cjs independently re-derives all 834 verdicts from vpack21 raw probe stdout logs (PASS/FAIL lines naming the item id) + T747 result JSON; compares item-by-item vs 834-ITEM-BOUND.csv and 834-GATE-VERDICT.csv; validates evidence path/bytes/sha256 vs evidence-manifest, command/exit vs probe-runs, historical counts unchanged; fail-closed negative tests",
+ "verdicts": {
+  "PASS_item": 86,
+  "FAIL_item": 14,
+  "EXPECTED_REJECTION": 1,
+  "BLOCKED_no_executable_probe": 611,
+  "BLOCKED_suite_no_item_verdict": 122
+ },
+ "boundaries": "733 blocked remain blocked, 834 not closed; headless, not real device/production better-sqlite3/real payment/real dual-machine; NO-GO maintained; no pack/deploy/overwrite"
+}

@@ -1,0 +1,8 @@
+PASS neg_baseline exit=0
+PASS neg_flip_verdict_pass_to_blocked rejected exit=1
+PASS neg_flip_verdict_fail_to_pass rejected exit=1
+PASS neg_delete_verdict_row rejected exit=1
+PASS neg_tamper_fail_lines_count rejected exit=1
+PASS neg_flip_items_verdict rejected exit=1
+PASS neg_delete_items_row rejected exit=1
+RESULT PASS neg=7/7
