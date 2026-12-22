@@ -1,0 +1,62 @@
+name: stage0-dd5240c-independent-rerun
+on:
+  push:
+    branches:
+      - audit/stage0-dd5240c-independent-rerun
+permissions:
+  contents: read
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fixed candidate
+        uses: actions/checkout@v4
+        with:
+          ref: dd5240c80ffc71e1a94698afa6351ad5c0a4b02e
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify evidence manifest
+        working-directory: split-gpt-source/stage0-next-evidence
+        run: |
+          set -euo pipefail
+          mkdir -p independent-rerun
+          python3 verify-hashes.py . | tee independent-rerun/hash-verify.log
+      - name: Syntax-check changed product source
+        run: |
+          set -euo pipefail
+          node --check split-gpt-source/app/database/schema/schema-open.js
+          node --check split-gpt-source/app/main/ipc/pay-tools.js
+          echo "node --check: 2 changed product files PASS" | tee split-gpt-source/stage0-next-evidence/independent-rerun/syntax.log
+      - name: Re-execute AST helper behavior tests against product source
+        working-directory: split-gpt-source/stage0-next-evidence
+        env:
+          DSCJ_APP: ${{ github.workspace }}/split-gpt-source/app
+        run: |
+          set -euo pipefail
+          node probes/ast-helpers-behavior.cjs | tee independent-rerun/ast-helpers.log
+          grep -q '^TOTAL pass=38 fail=0$' independent-rerun/ast-helpers.log
+      - name: Enforce AST residual gate
+        working-directory: split-gpt-source/stage0-next-evidence
+        run: |
+          set -euo pipefail
+          cp logs/ast-gate.log independent-rerun/ast-gate-source.log
+          own=$(grep -oE 'over_limit_own=[0-9]+' logs/ast-gate.log | head -1 | cut -d= -f2)
+          test -n "$own"
+          echo "over_limit_own=$own" | tee independent-rerun/ast-residual-gate.log
+          test "$own" = "0"
+      - name: Preserve scope declaration and source evidence
+        if: always()
+        working-directory: split-gpt-source/stage0-next-evidence
+        run: |
+          {
+            echo "This workflow independently executes hash verification, Node syntax checks, and AST helper behavior tests."
+            echo "It does NOT execute the V06 IPC probe or DB probe; those logs are maintainer-supplied evidence only."
+            echo "It does NOT establish Windows, Electron, better-sqlite3, packaging, or hardware validation."
+          } > independent-rerun/scope.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage0-dd5240c-independent-rerun
+          path: split-gpt-source/stage0-next-evidence/independent-rerun/
+          if-no-files-found: warn
