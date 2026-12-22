@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   rerun:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - name: Checkout exact reviewed commit
@@ -55,15 +55,13 @@ jobs:
         id: probe
         continue-on-error: true
         working-directory: ${{ runner.temp }}/stage0-probes-evidence
-        env:
-          CHROMIUM_CACHE: ${{ runner.temp }}/../.cache/ms-playwright
         run: |
-          set -uo pipefail
-          # The runner's actual HOME cache is passed explicitly; rerun.cjs mounts it into fake HOME.
+          set +e
           export CHROMIUM_CACHE="$HOME/.cache/ms-playwright"
           node rerun.cjs 2>&1 | tee rerun-logs/actions-rerun.log
-          echo "rerun_exit=${PIPESTATUS[0]}" | tee rerun-logs/actions-exit.txt
-          exit "${PIPESTATUS[0]}"
+          rc=${PIPESTATUS[0]}
+          echo "rerun_exit=$rc" | tee rerun-logs/actions-exit.txt
+          exit "$rc"
       - name: Record independent gate decision
         if: always()
         run: |
