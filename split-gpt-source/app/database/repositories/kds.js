@@ -592,7 +592,7 @@ const writeTx = (...a) => ctx.writeTx(...a);
           Array.from(finalHasPin.entries()).filter(([, has]) => !has).map(([n]) => n).concat(Array.from(kick))));
         if (cleared.length) {
           const cph = cleared.map(() => '?').join(',');
-          revokedTokens = ctx.db.prepare('UPDATE kds_local_devices SET token=NULL, updated_at=?'
+          revokedTokens = ctx.db.prepare('UPDATE kds_local_devices SET token=\'\', updated_at=?'
             + " WHERE emp_no IN (" + cph + ") AND token IS NOT NULL AND token<>''")
             .run(now, ...cleared).changes || 0;
         }
@@ -600,11 +600,11 @@ const writeTx = (...a) => ctx.writeTx(...a);
         if (seen.length) {
           const ph = seen.map(() => '?').join(',');
           removed = ctx.db.prepare('DELETE FROM kds_local_employees WHERE emp_no NOT IN (' + ph + ')').run(...seen).changes || 0;
-          ctx.db.prepare("UPDATE kds_local_devices SET status='rejected', token=NULL, updated_at=? WHERE emp_no<>'' AND emp_no NOT IN (" + ph + ')')
+          ctx.db.prepare("UPDATE kds_local_devices SET status='rejected', token='', updated_at=? WHERE emp_no<>'' AND emp_no NOT IN (" + ph + ')')
             .run(now, ...seen);
         } else {
           removed = ctx.db.prepare('DELETE FROM kds_local_employees').run().changes || 0;
-          ctx.db.prepare("UPDATE kds_local_devices SET status='rejected', token=NULL, updated_at=? WHERE emp_no<>''").run(now);
+          ctx.db.prepare("UPDATE kds_local_devices SET status='rejected', token='', updated_at=? WHERE emp_no<>''").run(now);
         }
         return { removed, revokedTokens };
       });
@@ -627,9 +627,9 @@ const writeTx = (...a) => ctx.writeTx(...a);
       if (!id) return { ok: false, error: 'missing device_id' };
       const now = Date.now();
       ctx.db.prepare(`INSERT INTO kds_local_devices(device_id,name,token,status,approved_at,created_at,updated_at)
-        VALUES(?,?,NULL,'rejected',NULL,?,?) ON CONFLICT(device_id) DO UPDATE SET
+        VALUES(?,?,'','rejected',NULL,?,?) ON CONFLICT(device_id) DO UPDATE SET
         name=CASE WHEN excluded.name<>'' THEN excluded.name ELSE kds_local_devices.name END,
-        token=NULL, status='rejected', approved_at=NULL, updated_at=excluded.updated_at`)
+        token='', status='rejected', approved_at=NULL, updated_at=excluded.updated_at`)
         .run(id, String(name || ''), now, now);
       return { ok: true, device: kdsGetDevice(id).device };
     } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
@@ -639,7 +639,7 @@ const writeTx = (...a) => ctx.writeTx(...a);
     try {
       const id = String(deviceId || '');
       if (!id) return { ok: false, error: 'missing device_id' };
-      const r = ctx.db.prepare('UPDATE kds_local_devices SET token=NULL, updated_at=? WHERE device_id=?')
+      const r = ctx.db.prepare('UPDATE kds_local_devices SET token=\'\', updated_at=? WHERE device_id=?')
         .run(Date.now(), id);
       return { ok: true, revoked: r.changes || 0 };
     } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
