@@ -1,0 +1,341 @@
+ closeSheet();toast(t.name+' 开台 · 已录本机');setTimeout(function(){load(true)},800)}
+function openAndOrder(){closeSheet();openMenu()}
+
+/* ---------- 已点菜 / 桌台操作 ---------- */
+function openDetail(id){selTableId=id;$('tablesView').classList.add('hide');
+ $('menuView').classList.add('hide');$('detailView').classList.remove('hide');$('bar').classList.remove('hide');
+ renderDetail();renderBar()}
+function itemBadge(i){
+if(i.status==='returned')return el('span','badge red','已退'+(i.returnReason?' '+String(i.returnReason):''));
+if(i.status==='gift')return el('span','badge','赠菜');
+if(i.status==='new')return el('span','badge blue','未落单');
+var kids=[el('span','badge '+(i.waitCall?'blue':'green'),i.waitCall?'等叫':i.called?'已叫起':'已送厨')];
+if(i.kdsCooking){kids.push(' ');kids.push(el('span','badge','制作中'))}
+if(i.kdsDone){kids.push(' ');kids.push(el('span','badge green','已出品'))}
+if(i.urged){kids.push(' ');kids.push(el('span','badge red','已催'))}
+return frag(kids)}
+function renderDetail(){var t=selTable();if(!t){showTables();return}
+var items=t.items||[];
+var head=el('div','row');
+setKids(head,[btn('plain small','← 桌台',function(){showTables()}),
+el('b','grow',String(t.name)+' · '+num(t.people)+'人'+(t.waiter?' · '+String(t.waiter):'')),
+el('b','',money(t.amount))]);
+var kids=[head];
+if(t.waiterPaid){var paid=el('div','');paid.style.marginTop='8px';
+setKids(paid,[el('span','badge green','已记账 '+(t.waiterPaid.method==='scan'?'扫码':'现金')+' '+money(t.waiterPaid.payable)+' · 待收银确认结账')]);
+kids.push(paid)}
+var payBtn=btn('','结账'+(can('checkout')?'':'（无权限）'),function(){openPay()});
+if(!can('checkout')){payBtn.disabled=true;payBtn.title='无结账权限'}
+var chips=el('div','chips');
+setKids(chips,[btn('','加菜',function(){openMenu()}),
+btn('','催全桌',function(){urgeItem('')}),
+btn('','全单等叫',function(){waitItem('',true)}),
+btn('','全单叫起',function(){callItem('')}),
+btn('','换台',function(){openMove()}),payBtn]);
+kids.push(chips);
+if(!items.length)kids.push(el('div','card muted','还没有点菜'));
+items.forEach(function(i){
+var ops=null;
+if(i.status==='sent'&&!i.fee){
+var ret=btn('red small','退菜'+(can('returnDish')?'':'（无权限）'),(function(k){return function(){openReturn(k)}})(i.key));
+if(!can('returnDish'))ret.disabled=true;
+ops=el('div','row');ops.style.cssText='margin-top:6px;flex-wrap:wrap';
+setKids(ops,[btn('plain small','催菜',(function(k){return function(){urgeItem(k)}})(i.key)),
+i.waitCall?btn('plain small','叫起',(function(k){return function(){callItem(k)}})(i.key))
+:btn('plain small','等叫',(function(k){return function(){waitItem(k,true)}})(i.key)),ret])}
+else if(i.status==='new'&&!i.fee){
+ops=el('div','row');ops.style.marginTop='6px';
+setKids(ops,[btn('red small','删除未落单',(function(k){return function(){deleteNew(k)}})(i.key))])}
+var grow=el('div','grow');
+var gk=[el('b','',String(i.name==null?'':i.name)),' ',itemBadge(i)];
+if(i.note)gk.push(el('div','muted',String(i.note)));
+if(ops)gk.push(ops);
+setKids(grow,gk);
+var right=el('div','');right.style.textAlign='right';
+setKids(right,['×'+num(i.qty),el('br'),money(num(i.price)*num(i.qty))]);
+var line=el('div','line');setKids(line,[grow,right]);kids.push(line)});
+setKids($('detailView'),kids)}
+function findItem(key){var t=selTable();return t&&(t.items||[]).find(function(i){return i.key===key})}
+function urgeItem(key){var t=selTable();var i=key?findItem(key):null;
+ enqueue('urge',{table_id:t.id,item_key:key||''},t.name+' 催菜'+(i?' '+i.name:''));
+ toast('催菜 · 已录本机');setTimeout(function(){load(true)},800)}
+function waitItem(key,on){var t=selTable();var i=key?findItem(key):null;
+ enqueue('wait',{table_id:t.id,item_key:key||'',on:!!on},t.name+' 等叫'+(i?' '+i.name:''));
+ toast('等叫 · 已录本机');setTimeout(function(){load(true)},800)}
+function callItem(key){var t=selTable();var i=key?findItem(key):null;
+ enqueue('call',{table_id:t.id,item_key:key||''},t.name+' 叫起'+(i?' '+i.name:''));
+ toast('叫起 · 已录本机');setTimeout(function(){load(true)},800)}
+function deleteNew(key){var t=selTable();var i=findItem(key);
+ if(!confirm('删除未落单 '+(i?i.name:'')+'？'))return;
+ enqueue('delete-new',{table_id:t.id,item_key:key},t.name+' 删未落单');
+ setTimeout(function(){load(true)},800)}
+var returnKey='',returnReason='',returnQty=0;
+function openReturn(key){var i=findItem(key);if(!i)return;returnKey=key;returnReason='';returnQty=num(i.qty);
+var reasons=['客人不要了','点错菜','上错菜','菜品质量问题','等太久','重复下单','其他'];
+var qty=el('span','qty');var rq=el('b','',String(returnQty));rq.id='rq';
+setKids(qty,[btn('','−',function(){stepReturnQty(-1)}),rq,btn('','＋',function(){stepReturnQty(1)})]);
+var row=el('div','row');setKids(row,[el('span','grow','退菜数量'),qty]);
+var chips=el('div','chips');chips.style.cssText='flex-wrap:wrap;overflow:visible';
+setKids(chips,reasons.map(function(r){var b=btn('',r,function(){pickReason(b)});b.setAttribute('data-reason',r);return b}));
+var note=el('input');note.id='returnNote';note.placeholder='其他原因（选填）';
+var ok=btn('red','确认退菜',function(){doReturn()});ok.style.width='100%';
+var cancel=btn('plain','取消',function(){closeSheet()});cancel.style.cssText='width:100%;margin-top:10px';
+openSheet(frag([el('h3','','退菜 · '+String(i.name)),row,el('h3','','退菜原因'),chips,note,ok,cancel]))}
+function stepReturnQty(d){var i=findItem(returnKey);returnQty=Math.max(1,Math.min(i?num(i.qty):1,returnQty+d));$('rq').textContent=returnQty}
+function pickReason(el){returnReason=el.getAttribute('data-reason');
+ document.querySelectorAll('[data-reason]').forEach(function(b){b.className=b===el?'sel':''})}
+function doReturn(){var t=selTable();var i=findItem(returnKey);
+ var reason=($('returnNote').value.trim()||returnReason);
+ if(!reason)return toast('先选退菜原因');
+ enqueue('return',{table_id:t.id,item_key:returnKey,reason:reason,qty:returnQty},
+  t.name+' 退菜 '+(i?i.name:''));
+ closeSheet();toast('退菜 · 已录本机');setTimeout(function(){load(true)},800)}
+function openMove(){var t=selTable();
+var free=tables.filter(function(x){return String(x.id)!==String(t.id)&&x.status!=='busy'});
+var grid=el('div','grid');
+setKids(grid,free.map(function(x){
+var small=el('small','',String(x.area||'')+' 空闲');
+var b=btn('tbl',null,(function(id){return function(){doMove(id)}})(x.id));
+setKids(b,[String(x.name==null?'':x.name),el('br'),small]);return b}));
+var cancel=btn('plain','取消',function(){closeSheet()});cancel.style.cssText='width:100%;margin-top:12px';
+var kids=[el('h3','',String(t.name)+' 换到'),grid];
+if(!free.length)kids.push(el('div','muted','没有空闲桌台'));
+kids.push(cancel);openSheet(frag(kids))}
+function doMove(destId){var t=selTable();var d=tables.find(function(x){return String(x.id)===String(destId)});
+ enqueue('move',{table_id:t.id,to_table_id:destId},t.name+' 换台到 '+(d?d.name:''));
+ closeSheet();toast('换台 · 已录本机');showTables();setTimeout(function(){load(true)},800)}
+
+/* ---------- 点菜 ---------- */
+function openMenu(){var t=selTable();if(!t)return;
+ $('tablesView').classList.add('hide');$('detailView').classList.add('hide');
+ $('menuView').classList.remove('hide');$('bar').classList.remove('hide');
+ $('menuTable').textContent=t.name+(t.status==='busy'?' · 加菜':' · '+(cart().people||t.seats||2)+'人');
+ renderCats();renderDishes();renderBar()}
+function renderCats(){
+setKids($('cats'),cats.map(function(c){
+return btn(c===selCat?'sel':'',String(c)+(c===selCat?' ▾':' ▸'),(function(x){return function(){pickCat(x)}})(c))}))}
+function pickCat(c){selCat=(selCat===c?'':c);renderCats();renderDishes()}
+function dishSpecs(d){return [['小份',d.specSmall],['中份',d.specMid],['大份',d.specLarge]].filter(function(x){return +x[1]>0})}
+function renderDishes(){
+if(!selCat&&!dishQ){setKids($('dishes'),[el('div','card muted','点分类展开选菜')]);return}
+var list=dishes.filter(function(d){return dishQ?dishMatch(d,dishQ):d.cat===selCat});
+if(!list.length){setKids($('dishes'),[el('div','card muted','暂无菜品')]);return}
+setKids($('dishes'),list.map(function(d){
+var inCart=cart().lines.filter(function(l){return l.dishId===d.id}).reduce(function(a,l){return a+num(l.qty)},0);
+var specs=dishSpecs(d);
+var grow=el('div','grow');
+var gk=[el('b','',String(d.name==null?'':d.name))];
+if(inCart){gk.push(' ');gk.push(el('span','badge gold','已选×'+inCart))}
+var muted=el('div','muted');
+var mk=[specs.length?specs.map(function(x){return x[0]+money(x[1])}).join(' '):money(d.price)+(d.weighed?'/'+String(d.unit||'斤'):'')];
+if(d.taste||d.method)mk.push(' · '+[d.taste,d.method].filter(Boolean).join(' '));
+if(d.soldout){mk.push(' · ');mk.push(el('span','badge red','已沽清'))}
+else if(d.stock!=null&&num(d.stock)<=10){mk.push(' · ');mk.push(el('span','badge red','仅剩'+num(d.stock)))}
+setKids(muted,mk);gk.push(muted);setKids(grow,gk);
+var taste=btn('plain small','口味',(function(id){return function(){openNoteForDish(id)}})(d.id));
+if(d.soldout)taste.disabled=true;
+var add=btn('','+',(function(id){return function(){addDish(id)}})(d.id));
+if(d.soldout)add.disabled=true;
+var qty=el('span','qty');setKids(qty,[add]);
+var dish=el('div','dish'+(d.soldout?' soldout':''));setKids(dish,[grow,taste,qty]);return dish}))}
+function addLine(d,spec,note){var price=spec?spec[1]:+d.price||0;
+ var name=d.name+(spec?'（'+spec[0]+'）':'');
+ var ex=cart().lines.find(function(l){return l.dishId===d.id&&l.spec===(spec?spec[0]:'')&&(l.note||'')===(note||'')&&!l.waitCall});
+ if(ex)ex.qty++;
+ else cart().lines.push({key:'wi'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+  dishId:d.id,name:name,price:price,qty:1,spec:spec?spec[0]:'',note:note||'',waitCall:false});
+ saveCarts();renderDishes();toast(name+' 已加入待下单')}
+function addDish(id){var d=dishes.find(function(x){return x.id===id});if(!d||d.soldout)return;
+ var specs=dishSpecs(d);
+ if(specs.length)openSpec(d,'',function(spec){addLine(d,spec,'')});
+ else addLine(d,null,'')}
+var specCb=null;
+function openSpec(d,note,cb){specCb=cb;
+var kids=[el('h3','',String(d.name)+' 选规格')];
+dishSpecs(d).forEach(function(x){
+var b=btn('plain',x[0]+' '+money(x[1]),(function(label,price){return function(){pickSpec(label,price)}})(x[0],num(x[1])));
+b.style.cssText='width:100%;margin:6px 0';kids.push(b)});
+var cancel=btn('plain','取消',function(){closeSheet()});cancel.style.cssText='width:100%;margin-top:10px';
+kids.push(cancel);openSheet(frag(kids))}
+function pickSpec(label,price){closeSheet();if(specCb)specCb([label,price])}
+var noteCtx=null,notePicked=Object.create(null);
+function openNoteForDish(id){var d=dishes.find(function(x){return x.id===id});if(!d)return;
+ noteCtx={dish:d};notePicked=Object.create(null);renderNoteSheet(d.name)}
+function openNoteForLine(idx){var l=cart().lines[idx];if(!l)return;
+ noteCtx={line:idx};notePicked=Object.create(null);
+ (l.note||'').split(/\s+/).filter(Boolean).forEach(function(w){notePicked[w]=1});
+ renderNoteSheet(l.name)}
+function renderNoteSheet(title){
+var groups=noteGroups.length?noteGroups:[['辣度',['不辣','微辣','少辣','中辣','特辣']],
+['忌口',['不要香菜','不要葱','不要姜','不要蒜']],['口味',['清淡','少盐','少油']],
+['上菜',['打包','先上','后上','一起上','加急']]];
+var kids=[el('h3','',String(title)+' 口味备注')];
+groups.forEach(function(g){
+kids.push(el('h3','',String(g[0])));
+var chips=el('div','chips');chips.style.cssText='flex-wrap:wrap;overflow:visible';
+setKids(chips,(g[1]||[]).map(function(n){
+return btn(notePicked[n]?'sel':'',String(n),(function(x){return function(){toggleNote(x,title)}})(n))}));
+kids.push(chips)});
+var custom=el('input');custom.id='noteCustom';custom.placeholder='其他备注';kids.push(custom);
+var ok=btn('gold','确定',function(){saveNote()});ok.style.width='100%';kids.push(ok);
+var cancel=btn('plain','取消',function(){closeSheet()});cancel.style.cssText='width:100%;margin-top:10px';kids.push(cancel);
+openSheet(frag(kids))}
+function toggleNote(n,title){if(notePicked[n])delete notePicked[n];else notePicked[n]=1;
+ var custom=$('noteCustom')?$('noteCustom').value:'';
+ renderNoteSheet(title);if($('noteCustom'))$('noteCustom').value=custom}
+function saveNote(){var note=Object.keys(notePicked).concat($('noteCustom').value.trim()?[$('noteCustom').value.trim()]:[]).join(' ');
+ closeSheet();
+ if(noteCtx&&noteCtx.line!=null){cart().lines[noteCtx.line].note=note;saveCarts();openCart(true)}
+ else if(noteCtx&&noteCtx.dish){var d=noteCtx.dish;var specs=dishSpecs(d);
+  if(specs.length)openSpec(d,note,function(spec){addLine(d,spec,note)});
+  else addLine(d,null,note)}
+ noteCtx=null}
+
+/* ---------- 待下单核对 / 送单 ---------- */
+function renderBar(){var t=selTable();if(!t)return;
+ $('sum').textContent=t.name+' · 待下单 '+cartCount()+' 份 · '+money(cartSum());
+ $('barCart').textContent='选好了（'+cartCount()+'）';
+ $('barPay').style.display=(t.status==='busy')?'':'none'}
+function openCart(keep){var t=selTable();var c=cart();
+if(!c.lines.length&&!keep){toast('先选菜');return}
+var kids=[el('h3','',String(t.name)+' 待下单核对')];
+if(t.status!=='busy'){
+var qty=el('span','qty');
+setKids(qty,[btn('','−',function(){stepPeople(-1);openCart(true)}),
+el('b','',String(num(c.people)||num(t.seats)||2)),
+btn('','＋',function(){stepPeople(1);openCart(true)})]);
+var row=el('div','row');setKids(row,[el('span','grow','就餐人数'),qty]);kids.push(row)}
+c.lines.forEach(function(l,idx){
+var ops=el('div','row');ops.style.cssText='margin-top:6px;flex-wrap:wrap';
+setKids(ops,[btn('plain small','口味备注',(function(i){return function(){openNoteForLine(i)}})(idx)),
+btn('plain small',l.waitCall?'取消等叫':'等叫',(function(i){return function(){toggleWaitLine(i)}})(idx)),
+btn('red small','删除',(function(i){return function(){delLine(i)}})(idx))]);
+var grow=el('div','grow');var gk=[el('b','',String(l.name==null?'':l.name))];
+if(l.waitCall){gk.push(' ');gk.push(el('span','badge blue','等叫'))}
+if(l.note)gk.push(el('div','muted',String(l.note)));
+gk.push(ops);setKids(grow,gk);
+var qty2=el('span','qty');
+setKids(qty2,[btn('','−',(function(i){return function(){chgLine(i,-1)}})(idx)),
+el('b','',String(num(l.qty))),
+btn('','＋',(function(i){return function(){chgLine(i,1)}})(idx))]);
+var amt=el('div','',money(num(l.price)*num(l.qty)));amt.style.cssText='width:70px;text-align:right';
+var line=el('div','line');setKids(line,[grow,qty2,amt]);kids.push(line)});
+var label=el('label','','整单备注');
+var note=el('input');note.id='orderNote';note.value=String(c.orderNote||'');note.placeholder='如 一起上 / 打包';
+label.appendChild(note);kids.push(label);
+var total=el('div','row');setKids(total,[el('b','grow','合计'),el('b','',money(cartSum()))]);kids.push(total);
+var ok=btn('gold','确认送单',function(){sendOrder()});ok.style.cssText='width:100%;margin-top:14px';kids.push(ok);
+var cancel=btn('plain','继续点菜',function(){closeSheet()});cancel.style.cssText='width:100%;margin-top:10px';kids.push(cancel);
+openSheet(frag(kids))}
+function chgLine(idx,d){var l=cart().lines[idx];if(!l)return;l.qty+=d;
+ if(l.qty<=0)cart().lines.splice(idx,1);saveCarts();openCart(true);renderDishes()}
+function delLine(idx){cart().lines.splice(idx,1);saveCarts();openCart(true);renderDishes()}
+function toggleWaitLine(idx){var l=cart().lines[idx];l.waitCall=!l.waitCall;saveCarts();openCart(true)}
+function sendOrder(){var t=selTable();var c=cart();
+ if(!c.lines.length)return toast('先选菜');
+ c.orderNote=$('orderNote')?$('orderNote').value.trim():c.orderNote;
+ var items=c.lines.map(function(l){return{key:l.key,dishId:l.dishId,name:l.name,price:l.price,
+  qty:l.qty,spec:l.spec||'',note:l.note||'',waitCall:!!l.waitCall}});
+ enqueue('order',{table_id:t.id,items:items,people:c.people||t.people||0,order_note:c.orderNote||''},
+  t.name+' 送单 '+items.length+' 道');
+ carts[cartKey()]={lines:[],orderNote:'',people:c.people};saveCarts();
+ closeSheet();toast(t.name+' 送单 · 已录本机');openDetail(t.id);
+ setTimeout(function(){load(true)},900)}
+
+/* ---------- 结账: 现金/扫码记账 + 支付通道(未接通如实标) ---------- */
+var payDisc=100,payTimer=null,payBusy=false,payIdemKey='';
+function openPay(){var t=selTable();if(!t)return;
+ if(t.status!=='busy')return toast('先开台点菜');
+ if(!can('checkout'))return toast('无结账权限，请收银结账');
+ payDisc=100;payBusy=false;payIdemKey='';renderPay()}
+function payable(){var t=selTable();return Math.round((+t.amount||0)*payDisc)/100}
+function renderPay(){var t=selTable();
+var discs=can('discount')?[100,95,90,85,80]:[100];
+var kids=[el('h3','',String(t.name)+' 结账')];
+var r1=el('div','row');setKids(r1,[el('span','grow','应收'),el('b','',money(t.amount))]);kids.push(r1);
+if(can('discount')){
+kids.push(el('h3','','折扣'));
+var chips=el('div','chips');chips.style.cssText='flex-wrap:wrap;overflow:visible';
+setKids(chips,discs.map(function(d){
+return btn(d===payDisc?'sel':'',d===100?'不打折':(d/10)+'折',(function(x){return function(){payDisc=x;payIdemKey='';renderPay()}})(d))}));
+kids.push(chips)}
+else kids.push(el('div','muted','无折扣权限'));
+var r2=el('div','row');var real=el('b','',money(payable()));real.style.fontSize='24px';
+setKids(r2,[el('span','grow','实收'),real]);kids.push(r2);
+var cashLabel=el('label','','现金收款');
+var cash=el('input');cash.id='cashIn';cash.type='number';cash.inputMode='decimal';cash.placeholder='客人给的现金';
+cash.addEventListener('input',function(){cashChange()});cashLabel.appendChild(cash);kids.push(cashLabel);
+var r3=el('div','row');var ch=el('b','','—');ch.id='changeOut';
+setKids(r3,[el('span','grow','找零'),ch]);kids.push(r3);
+var b1=btn('gold','现金记账',function(){checkoutRecord('cash')});b1.style.cssText='width:100%;margin-top:12px';kids.push(b1);
+var b2=btn('plain','扫码记账（客人已扫码付）',function(){checkoutRecord('scan')});b2.style.cssText='width:100%;margin-top:10px';kids.push(b2);
+var payBody=el('div');payBody.id='payBody';payBody.style.cssText='text-align:center;margin-top:12px';kids.push(payBody);
+var b3=btn('plain','客人扫码付款（支付通道）',function(){payCreate('')});b3.style.cssText='width:100%;margin-top:10px';kids.push(b3);
+var authLabel=el('label','','扫客人付款码');
+var auth=el('input');auth.id='authCode';auth.inputMode='numeric';auth.placeholder='扫码枪扫入或手动输入付款码';
+authLabel.appendChild(auth);kids.push(authLabel);
+var b4=btn('','确认收款（支付通道）',function(){payCreate(document.getElementById('authCode').value.trim())});
+b4.style.width='100%';kids.push(b4);
+var err=el('div','err');err.id='payErr';kids.push(err);
+var back=btn('plain','← 返回',function(){closePay()});back.style.cssText='width:100%;margin-top:10px';kids.push(back);
+openSheet(frag(kids))}
+function cashChange(){var v=parseFloat($('cashIn').value)||0;
+ $('changeOut').textContent=v?money(Math.max(0,v-payable())):'—'}
+function checkoutRecord(method){var t=selTable();
+ var received=method==='cash'?parseFloat($('cashIn').value):payable();
+ if(method==='cash'&&!(received>0))return toast('请输入客人给的现金');
+ if(method==='cash'&&received<payable()-0.001)return toast('现金不够');
+ enqueue('checkout-record',{table_id:t.id,method:method,discount_pct:payDisc,received:received},
+  t.name+' '+(method==='scan'?'扫码':'现金')+'记账 '+money(payable()));
+ closeSheet();toast('记账 · 已录本机，待收银确认结账');setTimeout(function(){load(true)},900)}
+function closePay(){if(payTimer)clearInterval(payTimer);payBusy=false;payIdemKey='';closeSheet()}
+function payCreate(auth){var t=selTable();if(!t)return;
+ /* 97防重: 连点不发多笔; 同一笔待支付单复用幂等键, 服务端同键只建一单 */
+ if(payBusy)return toast('支付单处理中，别重复点');
+ payBusy=true;
+ if(!payIdemKey)payIdemKey=t.id+'-'+payDisc+'-'+payable()+'-'
+  +Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+ api('/waiter/pay/create',{method:'POST',body:JSON.stringify(
+  {table_id:t.id,auth_code:auth||'',discount_pct:payDisc,
+   idem_key:payIdemKey})})
+ .then(function(d){payBusy=false;
+   if(d.duplicate)toast('已有待支付单，别重复收款');
+   if(d.status==='paid')return payDone(d);
+   var qr=safeImgUrl(d.qr_image_url);var pk=[];
+   if(qr){var img=el('img');img.alt='收款二维码';img.style.cssText='width:220px;height:220px';img.src=qr;pk.push(img)}
+   pk.push(el('div','','请客人扫码付款'+(d.mock?'（模拟通道）':'')));setKids($('payBody'),pk);
+   if(payTimer)clearInterval(payTimer);
+   payTimer=setInterval(function(){api('/waiter/pay/query?out_trade_no='+encodeURIComponent(d.out_trade_no))
+     .then(function(q){if(q.status==='paid'){clearInterval(payTimer);payDone(q)}}).catch(function(){})},2500);
+ }).catch(function(e){payBusy=false;$('payErr').textContent=e.message==='pay_not_configured'
+   ?'支付通道未接通：请用现金/扫码记账，收银确认结账':errText(e)})}
+function payDone(d){var ok=el('div','','收款成功 '+money((num(d.amount_fen))/100));
+ok.style.cssText='font-size:20px;font-weight:800;color:#146c2e';
+setKids($('payBody'),[ok,el('div','','请在收银确认结账')]);load(true)}
+/* ---------- 队列 / 弹层 ---------- */
+var sheetKind='';
+function openSheet(node){sheetKind='';setKids($('sheetBox'),[node]);$('sheet').classList.remove('hide')}
+function closeSheet(){$('sheet').classList.add('hide');sheetKind='';
+if(payTimer){clearInterval(payTimer);payTimer=null}}
+$('sheet').addEventListener('click',function(e){if(e.target===$('sheet'))closeSheet()});
+function openQueue(keep){sheetKind='queue';
+var list=queue.slice(-30).reverse();
+var kids=[el('h3','','发送队列'),
+el('div','muted',(online?'局域网直连':'未连收银')+' · 云中继未接通')];
+if(!list.length)kids.push(el('div','card muted','暂无'));
+list.forEach(function(q){
+var grow=el('div','grow');
+setKids(grow,[el('b','',String(q.label==null?'':q.label)),
+el('div','muted',new Date(q.ts).toLocaleTimeString()+(q.emp_no&&!queueMine(q)?' · 工号'+String(q.emp_no)+'的单，等本人登录补传':''))]);
+var lk=[grow,el('span','badge '+(q.error?'red':num(q.stage)>=2?'green':num(q.stage)===1?'blue':''),stageLabel(q))];
+if(q.error)lk.push(btn('red small','删',(function(id){return function(){delQueue(id)}})(q.op_id)));
+var line=el('div','line');setKids(line,lk);kids.push(line)});
+var flush=btn('gold','立即补传',function(){flushQueue();pollStages();toast('正在补传')});
+flush.style.cssText='width:100%;margin-top:12px';kids.push(flush);
+var close=btn('plain','关闭',function(){closeSheet()});close.style.cssText='width:100%;margin-top:10px';kids.push(close);
+setKids($('sheetBox'),kids);$('sheet').classList.remove('hide')}
+function delQueue(id){queue=queue.filter(function(q){return q.op_id!==id});saveQueue();openQueue(true)}
+
+renderChan();renderQueueBtn();
+if(token)enter();
+</script></body></html>

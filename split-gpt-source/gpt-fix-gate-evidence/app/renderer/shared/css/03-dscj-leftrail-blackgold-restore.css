@@ -1,0 +1,8 @@
+/* 点食成金样式 03-dscj-leftrail-blackgold-restore.css（原 index.html 4901 行 style#dscj-leftrail-blackgold-restore，顺序即层叠顺序） */
+/* 左栏恢复最初黑金（老公2026-12-20）：黑底金边，未选深底米字，选中金底黑字；只动左栏配色 */
+.cat-rail,.fold-rail,.res-menu-tabs,.mini2-menu,.nop-rail,.miniapp-rail{background:linear-gradient(180deg,#1c1a16,#14120e)!important;border:1.5px solid #b98a45!important;color:#f3e7cf!important;box-shadow:0 10px 28px rgba(0,0,0,.28)!important}
+.cat-rail .cat-btn,.fold-rail .fold-cat-btn,.fold-rail>button,.res-menu-tabs>button,.mini2-menu .cat-btn,.nop-rail .cat-btn,.miniapp-rail .cat-btn{background:rgba(255,255,255,.06)!important;color:#f3e7cf!important;-webkit-text-fill-color:#f3e7cf!important;border:1.5px solid rgba(185,138,69,.55)!important;box-shadow:none!important}
+.cat-rail .cat-btn:hover,.fold-rail .fold-cat-btn:hover,.res-menu-tabs>button:hover,.mini2-menu .cat-btn:hover,.nop-rail .cat-btn:hover,.miniapp-rail .cat-btn:hover{background:rgba(185,138,69,.22)!important}
+.cat-rail .cat-sub,.fold-rail .cat-sub,.res-menu-tabs .cat-sub,.mini2-menu .cat-sub,.nop-rail .cat-sub{background:rgba(255,255,255,.04)!important;color:#e8dcc2!important;-webkit-text-fill-color:#e8dcc2!important;border:1.5px solid rgba(185,138,69,.4)!important;box-shadow:none!important}
+.cat-rail .cat-btn.on,.fold-rail .fold-cat-btn.on,.fold-rail>button.on,.res-menu-tabs>button.on,.mini2-menu .cat-btn.on,.nop-rail .cat-btn.on,.miniapp-rail .cat-btn.on,
+.cat-rail .cat-sub.on,.fold-rail .cat-sub.on,.res-menu-tabs .cat-sub.on,.mini2-menu .cat-sub.on,.nop-rail .cat-sub.on{background:linear-gradient(135deg,#c9a45c,#a97c3f)!important;color:#141519!important;-webkit-text-fill-color:#141519!important;border-color:#e3c98f!important;box-shadow:inset 5px 0 0 #ffe9b0,0 4px 14px rgba(169,124,63,.45)!important}

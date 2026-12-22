@@ -1,0 +1,6 @@
+/* 点食成金样式 21-dscj-assistant-stretch-20261220.css（原 index.html 79396 行 style#dscj-assistant-stretch-20261220，顺序即层叠顺序） */
+/* 小助手防拉长（老公2026-12-20实机竖长黑条）：宽高只随内容，硬上限兜底，
+   top/bottom/left/right 任何组合同时生效都不变形 */
+#aiFab{width:max-content!important;height:max-content!important;
+ max-width:300px!important;max-height:150px!important;min-height:0!important;
+ align-self:flex-start!important;flex:none!important}

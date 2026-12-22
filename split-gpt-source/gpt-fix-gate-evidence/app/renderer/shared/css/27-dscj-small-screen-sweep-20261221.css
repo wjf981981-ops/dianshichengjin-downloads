@@ -1,0 +1,30 @@
+/* 点食成金样式 27-dscj-small-screen-sweep-20261221.css（原 index.html 79740 行 style#dscj-small-screen-sweep-20261221，顺序即层叠顺序） */
+/* 小屏左栏同类横扫（老公2026-12-21报表左栏盖表格后查全部同类）：所有左栏模块≤1400左栏224→180、主区让位对齐，≤1100再收160；只动宽度让位，不改功能配色版式 */
+@media(max-width:1400px) and (min-width:761px){
+ #view .mod-layout{grid-template-columns:180px minmax(0,1fr)!important}
+ #view:has(>.fold-rail),#view:has(>.res-menu-tabs){grid-template-columns:180px minmax(0,1fr)!important}
+ #view>.fold-rail,#view>.res-menu-tabs,#view .mod-layout>.cat-rail,#view .miniapp-layout>.miniapp-rail,#view .miniapp-layout>.cat-rail{width:180px!important;flex-basis:180px!important}
+ .miniapp-layout{grid-template-columns:180px minmax(0,1fr) 330px!important}
+ #view:has(>.mod-layout)>*:not(.mod-layout){margin-left:196px!important}
+ #view:has(>.miniapp-layout)>.fold-bar{margin-left:196px!important}
+ #view .res-sec,#view #repSec-reserve{margin-left:196px!important}
+ .nop-rail{width:180px!important}
+ #view.nop-has-rail>*:not(.nop-rail){margin-left:196px!important}
+ .nop-custom-top{margin-left:196px!important}
+ #view>[id^="gapPanel-"],#view>[id^="gap2Panel-"],#view>[id^="gap3Panel-"],#view>[id^="opsPanel-"]{margin-left:196px!important}
+ #view .cat-rail button,#view .fold-rail button,#view .res-menu-tabs>button,#view .miniapp-rail button,#view .nop-rail button{font-size:14px!important;padding-left:10px!important;padding-right:10px!important}
+}
+@media(max-width:1100px) and (min-width:761px){
+ #view .mod-layout{grid-template-columns:160px minmax(0,1fr)!important}
+ #view:has(>.fold-rail),#view:has(>.res-menu-tabs){grid-template-columns:160px minmax(0,1fr)!important}
+ #view>.fold-rail,#view>.res-menu-tabs,#view .mod-layout>.cat-rail,#view .miniapp-layout>.miniapp-rail,#view .miniapp-layout>.cat-rail{width:160px!important;flex-basis:160px!important}
+ .miniapp-layout{grid-template-columns:160px minmax(0,1fr)!important}
+ #view:has(>.mod-layout)>*:not(.mod-layout){margin-left:176px!important}
+ #view:has(>.miniapp-layout)>.fold-bar{margin-left:176px!important}
+ #view .res-sec,#view #repSec-reserve{margin-left:176px!important}
+ .nop-rail{width:160px!important}
+ #view.nop-has-rail>*:not(.nop-rail){margin-left:176px!important}
+ .nop-custom-top{margin-left:176px!important}
+ #view>[id^="gapPanel-"],#view>[id^="gap2Panel-"],#view>[id^="gap3Panel-"],#view>[id^="opsPanel-"]{margin-left:176px!important}
+ #view .cat-rail button,#view .fold-rail button,#view .res-menu-tabs>button,#view .miniapp-rail button,#view .nop-rail button{font-size:13px!important;padding-left:8px!important;padding-right:8px!important}
+}
