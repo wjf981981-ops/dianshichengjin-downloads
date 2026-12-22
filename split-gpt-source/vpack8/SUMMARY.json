@@ -1,0 +1,55 @@
+{
+ "vpack": "vpack8",
+ "fixed_sha": "7c6a8a83387fc83dafc59b33a66188afc94d8d4e",
+ "repo": "wjf981981-ops/dianshichengjin-downloads",
+ "approved_by_owner": true,
+ "fix": "gate parameter parsing: v6 dropped positional[0] when --log-dir absent (logDirIdx=-1); v8 sequential parse, --log-dir DIR|=DIR, -- separator, unknown/missing/>2 positional exit 2",
+ "clean_clone": {
+  "sparse": true,
+  "filter": "blob:none",
+  "paths": [
+   "split-deep2-source",
+   "split-gpt-source"
+  ],
+  "head": "7c6a8a83387fc83dafc59b33a66188afc94d8d4e",
+  "tracked_status_before": 0,
+  "tracked_status_after": 0,
+  "vpack8_files_untracked_in_clone": 5
+ },
+ "gate": {
+  "command": "node split-gpt-source/vpack8/gate-v03.cjs --require-git --log-dir <vpack8/logs>",
+  "exit_code": 0,
+  "git_verify_mode": "embedded-blob+live-ls-tree 8/8",
+  "git_live_ok": 8,
+  "probe_steps": "34/34",
+  "double_run_stdout_identical": true,
+  "stdout_sha256": "6f3e75ef6dc20cd9f3c2a6a4a2ef3fab9f1f3f2c980387a2249e84c75241601c",
+  "default_noargs_foreign_cwd_exit": 0,
+  "negative_tests": "8/8 rejected",
+  "result": "PASS"
+ },
+ "param_test": {
+  "exit_code": 0,
+  "tests": "P1-P8 8/8",
+  "P1_positional_no_logdir": "exit 0 PASS (original bug path)",
+  "usage_errors": "P5 unknown flag / P6 missing value / P7 too many / P8 empty value all exit 2",
+  "result": "PASS"
+ },
+ "neg_extra": {
+  "exit_code": 0,
+  "N9_output_diff": "rejected",
+  "N10_state_diff": "rejected",
+  "N11_subprocess_exception_no_logdir": "rejected",
+  "result": "PASS"
+ },
+ "mm_tmp": "workspace tmp used because /tmp full (ENOSPC)",
+ "boundary": "headless node:sqlite, not real device, not production better-sqlite3; big-data/HTTP/real dual-machine uncovered; NO-GO maintained pending GPT re-review; not packaged/deployed/overwritten",
+ "log_sha256": {
+  "logs/cleanclone-meta.log": "f14a222ac4e2d40d48aba424084cb3ffa40d0b56e251ae1d7d89695aec20b504",
+  "logs/gate.log": "59a33d0dcedc86ea98b57e662d42bed6b1c10e60c98553535210d1d2ecc07239",
+  "logs/neg-extra.log": "95ff033ae6ebf581389e3750eac5b8758cf1402c6e51b1ad0da868a23facd76b",
+  "logs/param-test.log": "da1c222dfe3bb04a8a955b45c7a3672b1cf3ce19f575ceb5aa88407413577294",
+  "logs/probe-run1.log": "da405fe6208ad44c0d4631771bd76d28d9cda83aa1a222c18087073d7f042aff",
+  "logs/probe-run2.log": "948f514c1b015096d2f037846bd985c724094d2bbf61571bc18463ec9ad95c4b"
+ }
+}

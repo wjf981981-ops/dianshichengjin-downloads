@@ -1,0 +1,62 @@
+{
+ "note": "Gate/probe exit 1 if any bound file bytes/sha256/git_blob differs; git_blob = git hash-object of file content, cross-checked live via git ls-tree at fixed commits when run in a git checkout.",
+ "orig_commit": "add700938906546ca8fbc7160e828f94165c739d",
+ "orig_files": {
+  "db.js": {
+   "bytes": 5923,
+   "git_blob": "b78501060f7b1bae1a747bc8fdbbaf3d95503ef1",
+   "repo_path": "split-deep2-source/app/database/db.js",
+   "sha256": "151f28b3d0b60cb86c0d1fef3da6d9c0f162f871f5f543182555226017ca88f9"
+  },
+  "repositories/multi-machine.js": {
+   "bytes": 53654,
+   "git_blob": "17a5226ac1efc11ab8b9c836d1b25f9bf1b9ef26",
+   "repo_path": "split-deep2-source/app/database/repositories/multi-machine.js",
+   "sha256": "20d41ebc9e90417851c745e495cc80eff57fc0ef66c61bf74ea22fd72fc1279a"
+  }
+ },
+ "repo": "wjf981981-ops/dianshichengjin-downloads",
+ "split_commit": "e46578316a2ebb0284f266695431d40e961e3352",
+ "split_files": {
+  "db.js": {
+   "bytes": 5923,
+   "git_blob": "b78501060f7b1bae1a747bc8fdbbaf3d95503ef1",
+   "repo_path": "split-gpt-source/app/database/db.js",
+   "sha256": "151f28b3d0b60cb86c0d1fef3da6d9c0f162f871f5f543182555226017ca88f9"
+  },
+  "repositories/mm-cross-inventory.js": {
+   "bytes": 10588,
+   "git_blob": "2474c052ce573eadd7c5c78826a8f57066b682e3",
+   "repo_path": "split-gpt-source/app/database/repositories/mm-cross-inventory.js",
+   "sha256": "5a8421960ef428e16e478bc027369144ee734f3994a5ac552e236fe25d865d6b"
+  },
+  "repositories/mm-cross-member.js": {
+   "bytes": 11406,
+   "git_blob": "04434e2697edc67a3dd07410e8e6ad0f768bc46f",
+   "repo_path": "split-gpt-source/app/database/repositories/mm-cross-member.js",
+   "sha256": "61d114134a1f49943405fff6f3d6c72ee37ef2a1927121eb1183d17fb6a0961f"
+  },
+  "repositories/mm-sync-apply.js": {
+   "bytes": 15315,
+   "git_blob": "d16d7d365fe920fa41b5de76ee05e1ba5aa3737a",
+   "repo_path": "split-gpt-source/app/database/repositories/mm-sync-apply.js",
+   "sha256": "fe5b52839a939155dd933dd4de53501730f574d1f5df382f1cfdd36e636b6e62"
+  },
+  "repositories/mm-sync-core.js": {
+   "bytes": 17829,
+   "git_blob": "29089caf587403c84c0167a97ecc9eb992599f31",
+   "repo_path": "split-gpt-source/app/database/repositories/mm-sync-core.js",
+   "sha256": "77254cac9dfec876c6b7e987b2b706db4642ddba4ec79ea381d300654c4aeb1e"
+  },
+  "repositories/multi-machine.js": {
+   "bytes": 544,
+   "git_blob": "6c003032200ec65b9b23a3900bb5b30a8f795440",
+   "repo_path": "split-gpt-source/app/database/repositories/multi-machine.js",
+   "sha256": "2089610daa1a5d7712950b91e735af14d17d12cfd3d90b1263565468885c4a3e"
+  }
+ },
+ "version": 2,
+ "vpack3_commit": "cc26dec35703d46c9ae9bb7233be1e057ca4f86d",
+ "vpack4_commit": "4d423ff962e6dc8987e679ab0e5da2a4856b9e86",
+ "vpack5_commit": "cae735e02e4f290e551dc361991b73bb7383796e"
+}

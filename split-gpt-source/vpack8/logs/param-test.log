@@ -1,0 +1,12 @@
+param_test node=v24.22.1 platform=linux-x64
+gate_repo_rel=split-gpt-source/vpack8/gate-v03.cjs
+PARAM P1-positional-no-logdir exit=0 expect_exit=0 match=true ok=true
+PARAM P2-positional-before-flags exit=0 expect_exit=0 match=true ok=true
+PARAM P3-logdir-equals exit=0 expect_exit=0 match=true ok=true
+PARAM P4-double-dash exit=0 expect_exit=0 match=true ok=true
+PARAM P5-unknown-flag exit=2 expect_exit=2 match=true ok=true
+PARAM P6-logdir-missing-value exit=2 expect_exit=2 match=true ok=true
+PARAM P7-too-many-positional exit=2 expect_exit=2 match=true ok=true
+PARAM P8-logdir-empty exit=2 expect_exit=2 match=true ok=true
+param_tests=8/8 ok (P1-P8)
+RESULT PASS
