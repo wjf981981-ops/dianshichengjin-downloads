@@ -1,0 +1,53 @@
+clone exit 0
+Cloning into '/home/hatch/workspace/proactivity/v08-closure/rerun-out/repo'...
+Updating files: 100% (2/2)
+Updating files: 100% (2/2), done.
+
+sparse-checkout exit 0
+
+checkout exit 0
+HEAD is now at 8e831bf V05 closure function inventory lexer missing0 gate10 neg6
+
+head exit 0
+8e831bf9387c0915377b1dc1798beefd52ab0761
+
+status exit 0
+
+gate exit 0
+PASS mapping-286 rows=286
+PASS mapping-sha-vs-clone bad=[]
+PASS lock-baseline 
+PASS deep2-tree-lock 36034d2fa1cd6620
+PASS rebuild-generated-281-zero-mismatch 
+PASS rebuild-manual-probe-recorded 
+PASS known-fail-blocked-not-hidden {'V08-01 clone baseline HEAD+clean': 'PASS', 'V08-02a input lock record created (per-file SHA, tree SHA)': 'PASS', 'V08-02b build inputs pinned to commit in baseline repo': 'FAIL', 'V08-02c acorn dependency pinned': 'FAIL', 'V08-03 original->split per-file SHA mapping': 'PASS', 'V08-03b monolith original locked to commit': 'FAIL', 'V08-04a rebuild from baseline clone alone': 'BLOCKED', 'V08-04b rebuild with deep2 renamed, no audit input': 'BLOCKED', 'V08-04c independent rebuild (build-generated scope) vs clone': 'PASS', 'V08-04d full tree reproducible by build alone': 'FAIL', 'V08-05 gate+neg-test rerun': 'PASS'}
+PASS summary-baseline 
+PASS summary-counts {'PASS': 5, 'FAIL': 4, 'BLOCKED': 2}
+PASS summary-mapping-286 
+PASS summary-inputs-258 
+PASS summary-rebuild 
+PASS results-11-rows rows=11
+PASS results-counts-match-summary Counter({'PASS': 5, 'FAIL': 4, 'BLOCKED': 2})
+PASS input-files-258 rows=258
+PASS input-files-sha-format 
+PASS lock-inputs 
+PASS lock-build-script-sha 
+PASS monolith-drift-recorded 
+PASS report-complete 
+PASS rerun-entry-present 
+GATE PASS 21/21 (evidence consistent; V08 itself still has FAIL/BLOCKED items, NO-GO)
+
+neg exit 0
+tamper-mapping-sha exit 1 PASS
+drop-mapping-row exit 1 PASS
+hide-known-fail exit 1 PASS
+fake-rebuild-probe exit 1 PASS
+tamper-summary-counts exit 1 PASS
+tamper-input-lock exit 1 PASS
+hide-known-blocked exit 1 PASS
+NEG 7/7
+
+verify exit 0
+total=27 mismatch=0
+
+RERUN PASS gate21 neg7 verify; V08 FAIL/BLOCKED remain NO-GO

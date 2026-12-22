@@ -1,0 +1,24 @@
+# independent rebuild, isolated dir, deep2 from clone + audit 6 files local + acorn local fallback
+command: node split-gpt/build-gpt.cjs
+cwd: /tmp/v08-work/rebuild-C-full
+acorn=8.19.2 node=v24.22.1
+exit_code: 0
+duration_sec: 6.646
+--- stdout ---
+{
+ "loader": 146,
+ "defer": 125,
+ "extracted": 42,
+ "remaining": 6,
+ "domains": {
+  "shared": 71,
+  "fulfillment": 76,
+  "security": 9,
+  "funds": 27
+ },
+ "totalJs": 183,
+ "giants": 19
+}
+--- stderr ---
+
+--- end ---

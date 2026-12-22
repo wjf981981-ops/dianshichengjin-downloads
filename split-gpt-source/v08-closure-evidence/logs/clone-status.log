@@ -3,7 +3,7 @@ command: git -C clone status --porcelain=v1
 cwd: /tmp/v08-work
 porcelain_lines: 0
 exit_code: 0
-duration_sec: 0.203
+duration_sec: 0.168
 --- stdout ---
 
 --- stderr ---

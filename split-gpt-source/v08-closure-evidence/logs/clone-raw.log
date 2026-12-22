@@ -1,0 +1,5 @@
+$ git clone --filter=blob:none --sparse https://github.com/wjf981981-ops/dianshichengjin-downloads.git /home/hatch/workspace/proactivity/v08-closure/rerun-out/repo
+exit=0
+Cloning into '/home/hatch/workspace/proactivity/v08-closure/rerun-out/repo'...
+Updating files: 100% (2/2)
+Updating files: 100% (2/2), done.

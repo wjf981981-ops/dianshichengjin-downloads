@@ -1,0 +1,10 @@
+# last commit at/before baseline touching split20-source
+command: git log -1 --format=%H %cI %s 8e831bf9387c0915377b1dc1798beefd52ab0761 -- split20-source
+cwd: /tmp/v08-work/clone
+exit_code: 0
+duration_sec: 0.113
+--- stdout ---
+18284d64cae80ea4f03f2542b9871c66c6759ca9 2026-12-22T06:46:41+08:00 Rename REPORT.md to split20-source/split-deep-REPORT.md
+--- stderr ---
+
+--- end ---

@@ -1,0 +1,10 @@
+$ /usr/bin/python3 /home/hatch/workspace/proactivity/v08-closure/staging/split-gpt-source/v08-closure-evidence/neg-test.py --clone /home/hatch/workspace/proactivity/v08-closure/rerun-out/repo
+exit=0
+tamper-mapping-sha exit 1 PASS
+drop-mapping-row exit 1 PASS
+hide-known-fail exit 1 PASS
+fake-rebuild-probe exit 1 PASS
+tamper-summary-counts exit 1 PASS
+tamper-input-lock exit 1 PASS
+hide-known-blocked exit 1 PASS
+NEG 7/7

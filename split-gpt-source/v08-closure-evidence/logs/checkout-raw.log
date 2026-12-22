@@ -1,0 +1,3 @@
+$ git -C /home/hatch/workspace/proactivity/v08-closure/rerun-out/repo checkout --detach 8e831bf9387c0915377b1dc1798beefd52ab0761
+exit=0
+HEAD is now at 8e831bf V05 closure function inventory lexer missing0 gate10 neg6

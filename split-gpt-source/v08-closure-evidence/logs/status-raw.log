@@ -1,0 +1,2 @@
+$ git -C /home/hatch/workspace/proactivity/v08-closure/rerun-out/repo status --porcelain
+exit=0

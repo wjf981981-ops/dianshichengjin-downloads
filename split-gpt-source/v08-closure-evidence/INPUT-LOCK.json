@@ -1,0 +1,43 @@
+{
+  "baseline_sha": "8e831bf9387c0915377b1dc1798beefd52ab0761",
+  "repo": "wjf981981-ops/dianshichengjin-downloads",
+  "build_script": {
+    "path": "split-gpt-source/build-gpt.cjs",
+    "sha256": "5f935590685bcb3683e9fe0b81e9010e76e73df7900b6d3542eb3293d902c237"
+  },
+  "inputs": [
+    {
+      "name": "split-deep2/app",
+      "repo_path": "split-deep2-source/app",
+      "pinned_commit": "8e831bf9387c0915377b1dc1798beefd52ab0761",
+      "last_touch_commit": "c9aed1a1140dd2a9aa74d338cc57c1703e0aadc5 2026-12-22T07:48:48+08:00 Add V02-V10 evidence pack for split-deep2",
+      "files": 247,
+      "tree_sha256": "36034d2fa1cd66209effce20d3c21a66c1e683eac6ae01708192724996dae91a"
+    },
+    {
+      "name": "split-deep2/tests",
+      "repo_path": "split-deep2-source/tests",
+      "pinned_commit": "8e831bf9387c0915377b1dc1798beefd52ab0761",
+      "files": 5,
+      "tree_sha256": "dc576a3bb76457b6892739025381795b2c56356c9ed9ee1e043c79de855c1227"
+    },
+    {
+      "name": "audit-fail-fix/database (6 files)",
+      "repo_path": null,
+      "pinned_commit": null,
+      "files": 6,
+      "tree_sha256": "9a812477d84f30455335d0e97200430310f329c23be5a39b94977884ee175e33",
+      "note": "LOCAL ONLY ~/workspace/proactivity/audit-fail-fix; absent from baseline repo tree; contents identical to split-gpt-source/app copies (circular if reconstructed from output)"
+    },
+    {
+      "name": "acorn",
+      "version": "8.19.2",
+      "package_json_sha256": "53c5d64b9fdfbe0bcdd94b121b45503aea6e92344f206c7ddfd26960743cf1b0",
+      "note": "resolved via absolute fallback ~/workspace/proactivity/code-scan-20261221/node_modules/acorn; no package.json/lockfile in split-gpt-source"
+    }
+  ],
+  "node": "v24.22.1",
+  "python": "3.12.3",
+  "manifest_base_field": "split-deep2",
+  "gap": "build-gpt.cjs hardcodes ../split-deep2 + ../audit-fail-fix; repo names it split-deep2-source and lacks audit-fail-fix; manifest.json base='split-deep2' carries no SHA; no lockfile at baseline. This INPUT-LOCK.json is the lock record, not yet committed."
+}

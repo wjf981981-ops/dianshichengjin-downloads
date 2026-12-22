@@ -1,0 +1,13 @@
+name: v08-independent-rerun
+on: [workflow_dispatch]
+jobs:
+  rerun-v08:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python3 split-gpt-source/v08-closure-evidence/rerun_v08.py --out rerun-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: v08-rerun-out, path: rerun-out}

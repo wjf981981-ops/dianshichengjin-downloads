@@ -8,7 +8,7 @@ clone_stderr_recorded: Cloning into 'clone'... Updating files 100% (2/2) done, e
 sparse_paths: split-gpt-source split-deep2-source split-deep-source split20-source
 checkout: git checkout --detach 8e831bf9387c0915377b1dc1798beefd52ab0761 -> HEAD is now at 8e831bf V05 closure
 exit_code: 0
-duration_sec: 0.096
+duration_sec: 0.125
 --- stdout ---
 8e831bf9387c0915377b1dc1798beefd52ab0761
 --- stderr ---

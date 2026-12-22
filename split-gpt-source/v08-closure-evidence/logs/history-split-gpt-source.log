@@ -1,0 +1,10 @@
+# last commit at/before baseline touching split-gpt-source
+command: git log -1 --format=%H %cI %s 8e831bf9387c0915377b1dc1798beefd52ab0761 -- split-gpt-source
+cwd: /tmp/v08-work/clone
+exit_code: 0
+duration_sec: 0.273
+--- stdout ---
+8e831bf9387c0915377b1dc1798beefd52ab0761 2026-12-22T16:31:16+08:00 V05 closure function inventory lexer missing0 gate10 neg6
+--- stderr ---
+
+--- end ---

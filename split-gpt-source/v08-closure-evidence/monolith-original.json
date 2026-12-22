@@ -1,0 +1,20 @@
+{
+  "note": "monolith original not in baseline repo; report prefixes from split-gpt REPORT.md; current local ~/workspace/.dscj-build/app (not in repo, no commit)",
+  "files": {
+    "index.html": {
+      "report_prefix": "c2935480",
+      "current_local_sha256": "bcc433aaf56a9a8d558c8e178c12feb28bfc7383d5ab7d6a61fa49ee90f936d6",
+      "match_report": false
+    },
+    "main.js": {
+      "report_prefix": "281c87c7",
+      "current_local_sha256": "93f8a139f6b59e4082ab32ad2786c8c4f265d2bc1a768d305b17238b6a987ceb",
+      "match_report": false
+    },
+    "db.js": {
+      "report_prefix": "4c7ce757",
+      "current_local_sha256": "4c7ce7576faa7af942f1290bf2fe5cdd44c46b1ab69c6d98e561316c32f953be",
+      "match_report": true
+    }
+  }
+}

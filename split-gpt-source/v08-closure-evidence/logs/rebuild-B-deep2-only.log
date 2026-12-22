@@ -1,0 +1,32 @@
+# rebuild with split-deep2-source renamed to split-deep2, audit-fail-fix still absent
+command: node split-gpt/build-gpt.cjs
+cwd: /tmp/v08-work/rebuild-B-deep2-only
+expected: FAIL missing ../audit-fail-fix/database
+exit_code: 1
+duration_sec: 0.229
+--- stdout ---
+
+--- stderr ---
+node:fs:3210
+  binding.copyFile(
+          ^
+
+Error: ENOENT: no such file or directory, copyfile '/tmp/v08-work/rebuild-B-deep2-only/audit-fail-fix/database/repositories/multi-machine.js' -> '/tmp/v08-work/rebuild-B-deep2-only/split-gpt/app/database/repositories/multi-machine.js'
+    at Object.copyFileSync (node:fs:3210:11)
+    at Object.<anonymous> (/tmp/v08-work/rebuild-B-deep2-only/split-gpt/build-gpt.cjs:20:6)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)
+    at node:internal/main/run_main_module:33:47 {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'copyfile',
+  path: '/tmp/v08-work/rebuild-B-deep2-only/audit-fail-fix/database/repositories/multi-machine.js',
+  dest: '/tmp/v08-work/rebuild-B-deep2-only/split-gpt/app/database/repositories/multi-machine.js'
+}
+
+Node.js v24.22.1
+--- end ---

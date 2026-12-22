@@ -1,0 +1,91 @@
+{
+  "baseline_sha": "8e831bf9387c0915377b1dc1798beefd52ab0761",
+  "head": "8e831bf9387c0915377b1dc1798beefd52ab0761",
+  "mapping_rows": 286,
+  "relation_counts": {
+    "identical-to-deep2": 227,
+    "identical-to-audit-fail-fix": 5,
+    "modified-from-deep2 (products extraction/loader/INDEX/mm/CTX)": 22,
+    "generated/extracted by build-gpt.cjs (products from-*)": 19,
+    "new probe": 1,
+    "modified-from-deep2 (probe path rewrite)": 3,
+    "build-generated": 5,
+    "push artifact (not build output)": 3,
+    "build script": 1
+  },
+  "input_files": 258,
+  "rebuild_compared": 282,
+  "rebuild_mismatch": 1,
+  "results": [
+    {
+      "item": "V08-01 clone baseline HEAD+clean",
+      "status": "PASS",
+      "detail": "HEAD=8e831bf9387c0915377b1dc1798beefd52ab0761 porcelain=0"
+    },
+    {
+      "item": "V08-02a input lock record created (per-file SHA, tree SHA)",
+      "status": "PASS",
+      "detail": "inputs=258 files deep2app_tree=36034d2fa1cd6620 audit_tree=9a812477d84f3045 acorn=8.19.2"
+    },
+    {
+      "item": "V08-02b build inputs pinned to commit in baseline repo",
+      "status": "FAIL",
+      "detail": "split-deep2-source present at baseline but build expects ../split-deep2; audit-fail-fix absent; no lockfile; manifest base has no SHA"
+    },
+    {
+      "item": "V08-02c acorn dependency pinned",
+      "status": "FAIL",
+      "detail": "actual acorn 8.19.2 via absolute local fallback; no package.json/lockfile in split-gpt-source"
+    },
+    {
+      "item": "V08-03 original->split per-file SHA mapping",
+      "status": "PASS",
+      "detail": "286 rows (app271+tests6+root9); build script=1; build-generated=5; generated/extracted by build-gpt.cjs (products from-*)=19; identical-to-audit-fail-fix=5; identical-to-deep2=227; modified-from-deep2 (probe path rewrite)=3; modified-from-deep2 (products extraction/loader/INDEX/mm/CTX)=22; new probe=1; push artifact (not build output)=3"
+    },
+    {
+      "item": "V08-03b monolith original locked to commit",
+      "status": "FAIL",
+      "detail": "not in repo; index match=False main match=False db match=True (local original drifted since split)"
+    },
+    {
+      "item": "V08-04a rebuild from baseline clone alone",
+      "status": "BLOCKED",
+      "detail": "exit=1 missing ../split-deep2 (and audit-fail-fix); see logs/rebuild-A-repo-only.log"
+    },
+    {
+      "item": "V08-04b rebuild with deep2 renamed, no audit input",
+      "status": "BLOCKED",
+      "detail": "exit=1 missing ../audit-fail-fix; see logs/rebuild-B-deep2-only.log"
+    },
+    {
+      "item": "V08-04c independent rebuild (build-generated scope) vs clone",
+      "status": "PASS",
+      "detail": "exit=0 compared=281 mismatch=0 (app271+tests5+root-generated5)"
+    },
+    {
+      "item": "V08-04d full tree reproducible by build alone",
+      "status": "FAIL",
+      "detail": "tests/probe-boundaries.cjs present in clone, absent after rebuild, 0 references in build-gpt.cjs: manual post-build addition, not generated"
+    },
+    {
+      "item": "V08-05 gate+neg-test rerun",
+      "status": "PASS",
+      "detail": "gate-v08.py 21/21 exit0; neg-test 7/7 tamper rejected; rerun_v08.py fresh sparse clone direct checkout baseline; logs/gate-v08.log logs/neg-test.log logs/rerun-entry-raw.log"
+    }
+  ],
+  "verdict": "NO-GO maintained; not packaged; evidence uploaded for GPT review",
+  "blockers": [
+    "audit-fail-fix input not in repo (6 files, local only)",
+    "build expects ../split-deep2 vs repo split-deep2-source; no committed INPUT-LOCK",
+    "acorn unpinned absolute fallback",
+    "monolith original not in repo and local index/main drifted from split-time hashes"
+  ],
+  "counts": {
+    "PASS": 5,
+    "FAIL": 4,
+    "BLOCKED": 2
+  },
+  "gate": "21/21",
+  "negative_tests": "7/7",
+  "rerun_entry": "rerun_v08.py --out rerun-out"
+}

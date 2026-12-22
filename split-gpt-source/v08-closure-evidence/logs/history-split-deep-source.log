@@ -1,0 +1,10 @@
+# last commit at/before baseline touching split-deep-source
+command: git log -1 --format=%H %cI %s 8e831bf9387c0915377b1dc1798beefd52ab0761 -- split-deep-source
+cwd: /tmp/v08-work/clone
+exit_code: 0
+duration_sec: 0.107
+--- stdout ---
+21625b73a2af00ee3ef95e4de7f6f47561ba6bf1 2026-12-22T07:36:41+08:00 Add split-deep extracted source 6/6
+--- stderr ---
+
+--- end ---

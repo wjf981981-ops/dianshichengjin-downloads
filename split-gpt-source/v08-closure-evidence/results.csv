@@ -1,0 +1,12 @@
+item,status,detail
+V08-01 clone baseline HEAD+clean,PASS,HEAD=8e831bf9387c0915377b1dc1798beefd52ab0761 porcelain=0
+"V08-02a input lock record created (per-file SHA, tree SHA)",PASS,inputs=258 files deep2app_tree=36034d2fa1cd6620 audit_tree=9a812477d84f3045 acorn=8.19.2
+V08-02b build inputs pinned to commit in baseline repo,FAIL,split-deep2-source present at baseline but build expects ../split-deep2; audit-fail-fix absent; no lockfile; manifest base has no SHA
+V08-02c acorn dependency pinned,FAIL,actual acorn 8.19.2 via absolute local fallback; no package.json/lockfile in split-gpt-source
+V08-03 original->split per-file SHA mapping,PASS,286 rows (app271+tests6+root9); build script=1; build-generated=5; generated/extracted by build-gpt.cjs (products from-*)=19; identical-to-audit-fail-fix=5; identical-to-deep2=227; modified-from-deep2 (probe path rewrite)=3; modified-from-deep2 (products extraction/loader/INDEX/mm/CTX)=22; new probe=1; push artifact (not build output)=3
+V08-03b monolith original locked to commit,FAIL,not in repo; index match=False main match=False db match=True (local original drifted since split)
+V08-04a rebuild from baseline clone alone,BLOCKED,exit=1 missing ../split-deep2 (and audit-fail-fix); see logs/rebuild-A-repo-only.log
+"V08-04b rebuild with deep2 renamed, no audit input",BLOCKED,exit=1 missing ../audit-fail-fix; see logs/rebuild-B-deep2-only.log
+V08-04c independent rebuild (build-generated scope) vs clone,PASS,exit=0 compared=281 mismatch=0 (app271+tests5+root-generated5)
+V08-04d full tree reproducible by build alone,FAIL,"tests/probe-boundaries.cjs present in clone, absent after rebuild, 0 references in build-gpt.cjs: manual post-build addition, not generated"
+V08-05 gate+neg-test rerun,PASS,gate-v08.py 21/21 exit0; neg-test 7/7; rerun_v08.py fresh clone; logs/gate-v08.log logs/neg-test.log logs/rerun-entry-raw.log
