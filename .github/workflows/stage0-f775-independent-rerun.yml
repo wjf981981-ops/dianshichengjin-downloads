@@ -73,11 +73,11 @@ jobs:
           const ipc=s.results.find(x=>x.probe==='ipc-v06');
           const log=fs.readFileSync('rerun-logs/ipc-v06.log','utf8');
           const blocked=[...log.matchAll(/^(V06-\\d+) \\[BLOCKED\\]/gm)].map(x=>x[1]);
-          const expected=['V06-462','V06-463','V06-464','V06-465','V06-466','V06-467','V06-468','V06-469','V06-470','V06-471','V06-472','V06-473','V06-560','V06-561'];
+          const expected=['V06-462','V06-463','V06-464','V06-465','V06-466','V06-467','V06-468','V06-469','V06-470','V06-471','V06-472','V06-473','V06-474','V06-560','V06-561'];
           const tally=ipc&&ipc.tally;
           console.log(JSON.stringify({chromium:s.chromium,probeCount:s.results.length,failed:bad,ipcTally:tally,blocked,expectedBlocked:expected},null,2));
           if(!s.chromium||bad.length||!tally||!tally.includes('"PASS":548')||!tally.includes('"FAIL":0')||!tally.includes('"BLOCKED":15')||blocked.length!==15||expected.some(x=>!blocked.includes(x))) process.exit(1);
-          console.log('GATE PASS: 797 PASS / 0 FAIL / 15 BLOCKED; 15 BLOCKED are enumerated hardware/network/Windows cases.');
+          console.log('GATE PASS: all runnable probes pass; IPC tally 548 PASS / 0 FAIL / 15 BLOCKED, with all 15 blocked cases enumerated.');
           NODE
       - name: Upload all independent evidence
         if: always()
