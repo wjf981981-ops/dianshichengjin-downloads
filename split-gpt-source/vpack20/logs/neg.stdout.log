@@ -1,0 +1,11 @@
+PASS baseline exit=0
+PASS delete_fail_evidence exit=1
+PASS forge_pass_evidence exit=1
+PASS change_exit exit=1
+PASS t747_back_to_fail_no_evidence exit=1
+PASS py_delete_hashes exit=1
+PASS py_delete_log_manifest exit=1
+PASS py_empty_manifest exit=1
+PASS py_header_only exit=1
+PASS py_tamper_file exit=1
+RESULT PASS neg pass=10 fail=0

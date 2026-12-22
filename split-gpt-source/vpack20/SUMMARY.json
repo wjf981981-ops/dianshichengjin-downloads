@@ -1,0 +1,19 @@
+{
+ "pack": "vpack20",
+ "baseline_sha": "9fbf707af927463148f3cee6b741e625e0a905c1",
+ "approved_by_user": true,
+ "verdicts": {
+  "BLOCKED_no_executable_probe": 611,
+  "FAIL_item": 14,
+  "PASS_item_unbound_source": 86,
+  "BLOCKED_suite_no_item_verdict": 122,
+  "EXPECTED_REJECTION": 1
+ },
+ "fixes": [
+  "T747 FAIL->EXPECTED_REJECTION with command/exit/evidence",
+  "PASS_item->PASS_item_unbound_source (no formal claim)",
+  "gate verifies PASS/FAIL/EXPECTED evidence hash in evidence-manifest and command/exit vs probe-runs",
+  "python verify-hashes fail-closed with destructive negatives"
+ ],
+ "boundaries": "headless, not real device/production; 733 blocked; NO-GO; no pack/deploy/overwrite"
+}

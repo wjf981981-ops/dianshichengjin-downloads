@@ -1,0 +1,58 @@
+{
+ "baseline_sha": "9fbf707af927463148f3cee6b741e625e0a905c1",
+ "tested_source": "~/workspace/.dscj-build/app (1.0.90 unpackaged)",
+ "bound_to_fixed_sha": false,
+ "reason": "tested dir is not in repo at fixed SHA; hashes below record current dir only, cannot retro-bind vpack19 probe run",
+ "files": [
+  {
+   "path": "index.html",
+   "bytes": 5671310,
+   "sha256": "c29354804afd6b48982a96a3a73f713903c6c1edcd50b80fefbc1baabb6b93fd"
+  },
+  {
+   "path": "main.js",
+   "bytes": 276565,
+   "sha256": "93f8a139f6b59e4082ab32ad2786c8c4f265d2bc1a768d305b17238b6a987ceb"
+  },
+  {
+   "path": "db.js",
+   "bytes": 253246,
+   "sha256": "4c7ce7576faa7af942f1290bf2fe5cdd44c46b1ab69c6d98e561316c32f953be"
+  },
+  {
+   "path": "preload.js",
+   "bytes": 13848,
+   "sha256": "1d3539b4afa39cb4c833f6816caa1c9e5fa36485c7a4460658a1b749fcfddfed"
+  },
+  {
+   "path": "waiter.html",
+   "bytes": 53909,
+   "sha256": "696636853012bc53369d9cec3dfe52b29ac15b3aade3c60a0773bd8c4fba4157"
+  },
+  {
+   "path": "devices.js",
+   "bytes": 20012,
+   "sha256": "6680988d57732738eed626ae12abe501865ce5b8f797a8214f325ac318de1afd"
+  },
+  {
+   "path": "tools-agent.js",
+   "bytes": 42976,
+   "sha256": "e8ae2b2860c60a2e96fabcb7f43297d1eaf920e00cd82fd0170784a76eecdaec"
+  },
+  {
+   "path": "hot-update.js",
+   "bytes": 11877,
+   "sha256": "f7b4eaca93cdc2524c6283815f5be2dc63fdbaf9cf3efc7cc2edac8c526b77b6"
+  },
+  {
+   "path": "setup-fallback.js",
+   "bytes": 8987,
+   "sha256": "eaa0a529a41d78046dfe3729ceb5824a3d4ac246059f304a94c9b887369c3c91"
+  },
+  {
+   "path": "package.json",
+   "bytes": 196,
+   "sha256": "9a012f64eafe7255d2ef04faab57ea80397b8e70f343c92c6d01e44f9b253f85"
+  }
+ ]
+}
