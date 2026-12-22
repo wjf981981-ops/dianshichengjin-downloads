@@ -1,0 +1,8 @@
+normal-pass PASS
+oversize-js-fails PASS
+oversize-css-fails PASS
+long-function-fails PASS
+complexity-fails PASS
+baseline-frozen-pass PASS
+baseline-growth-fails PASS
+neg 7/7

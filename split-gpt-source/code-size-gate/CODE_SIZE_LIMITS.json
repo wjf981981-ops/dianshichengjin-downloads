@@ -1,0 +1,1 @@
+{"baselineFreeze":true,"complexity":{"max":15,"target":10},"css":{"max":600,"target":350},"exceptionsRequireApproval":true,"function":{"max":100,"target":60},"html":{"max":500,"target":350},"js":{"max":500,"target":350}}

@@ -1,0 +1,16 @@
+name: code-quality-gate
+on: [push, pull_request]
+jobs:
+  code-size:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Code size gate (hard fail blocks merge)
+        run: python3 split-gpt-source/code-size-gate/scripts/check-code-size.py --root split-gpt-source/split-integrated-evidence/app
+      - name: Negative tests
+        run: python3 split-gpt-source/code-size-gate/neg-test.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: code-size-gate-logs, path: split-gpt-source/code-size-gate/logs}

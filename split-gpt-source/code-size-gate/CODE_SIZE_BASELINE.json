@@ -1,0 +1,2744 @@
+{
+ "files": {
+  "database/repositories/images-big.js": 623,
+  "database/repositories/kds.js": 709,
+  "database/transactions/state-save.js": 639,
+  "main/network/kds-lan.js": 562,
+  "renderer/modules/assistant/20-assistant-input/part-01.js": 786,
+  "renderer/modules/assistant/20-assistant-input/part-02.js": 782,
+  "renderer/modules/assistant/20-assistant-input/part-03.js": 695,
+  "renderer/modules/cashier/06-order-checkout/part-01.js": 689,
+  "renderer/modules/cashier/06-order-checkout/part-02.js": 760,
+  "renderer/modules/cashier/08-fastfood-scan/part-01.js": 792,
+  "renderer/modules/cashier/08-fastfood-scan/part-02.js": 794,
+  "renderer/modules/cashier/08-fastfood-scan/part-03.js": 522,
+  "renderer/modules/cashier/21-actions-b/part-01.js": 589,
+  "renderer/modules/cashier/21-actions-b/part-03.js": 680,
+  "renderer/modules/cashier/21-actions-b/part-04.js": 501,
+  "renderer/modules/cashier/21-actions-b/part-05.js": 686,
+  "renderer/modules/cashier/21-actions-b/part-06.js": 771,
+  "renderer/modules/cashier/22-actions-c/part-01.js": 769,
+  "renderer/modules/cashier/22-actions-c/part-02.js": 514,
+  "renderer/modules/cashier/22-actions-c/part-04.js": 689,
+  "renderer/modules/cashier/23-actions-d/part-02.js": 690,
+  "renderer/modules/cashier/23-actions-d/part-03.js": 671,
+  "renderer/modules/cashier/23-actions-d/part-04.js": 616,
+  "renderer/modules/collaboration/24-comm-supply/part-01.js": 774,
+  "renderer/modules/collaboration/24-comm-supply/part-02.js": 777,
+  "renderer/modules/collaboration/24-comm-supply/part-03.js": 797,
+  "renderer/modules/devices/16-devices-monitor/part-01.js": 797,
+  "renderer/modules/finance/09-bills-license-brand/part-01.js": 794,
+  "renderer/modules/finance/09-bills-license-brand/part-02.js": 794,
+  "renderer/modules/finance/09-bills-license-brand/part-03.js": 503,
+  "renderer/modules/finance/11-reports-data/part-01.js": 576,
+  "renderer/modules/finance/11-reports-data/part-04.js": 788,
+  "renderer/modules/inventory/14-stock/part-01.js": 784,
+  "renderer/modules/inventory/14-stock/part-02.js": 785,
+  "renderer/modules/inventory/14-stock/part-03.js": 728,
+  "renderer/modules/inventory/14-stock/part-04.js": 749,
+  "renderer/modules/marketing/12-marketing/part-01.js": 801,
+  "renderer/modules/members/13-members/part-01.js": 697,
+  "renderer/modules/members/13-members/part-02.js": 783,
+  "renderer/modules/members/13-members/part-03.js": 702,
+  "renderer/modules/members/13-members/part-04.js": 621,
+  "renderer/modules/print/07-params-receipt/part-01.js": 754,
+  "renderer/modules/print/15-print-pay-tools/part-01.js": 780,
+  "renderer/modules/print/15-print-pay-tools/part-02.js": 736,
+  "renderer/modules/print/15-print-pay-tools/part-03.js": 794,
+  "renderer/modules/print/15-print-pay-tools/part-04.js": 754,
+  "renderer/modules/settings/17-store-miniapp-system/part-01.js": 776,
+  "renderer/modules/settings/17-store-miniapp-system/part-02.js": 795,
+  "renderer/modules/settings/17-store-miniapp-system/part-03.js": 727,
+  "renderer/modules/shared/01-core-state/part-01.js": 787,
+  "renderer/modules/shared/01-core-state/part-02.js": 785,
+  "renderer/modules/shared/01-core-state/part-03.js": 656,
+  "renderer/modules/shared/03-topbar-search/part-01.js": 802,
+  "renderer/modules/shared/03-topbar-search/part-02.js": 762,
+  "renderer/modules/shared/03-topbar-search/part-03.js": 694,
+  "renderer/modules/shared/03-topbar-search/part-04.js": 620,
+  "renderer/modules/shared/05-i18n/part-02.js": 803,
+  "renderer/modules/shared/05-i18n/part-03.js": 803,
+  "renderer/modules/shared/05-i18n/part-04.js": 803,
+  "renderer/modules/shared/05-i18n/part-05.js": 803,
+  "renderer/modules/shared/05-i18n/part-06.js": 516,
+  "renderer/modules/shared/05-i18n/part-07.js": 797,
+  "renderer/modules/shared/19-actions-a/part-01.js": 688,
+  "renderer/modules/shared/19-actions-a/part-02.js": 799,
+  "renderer/modules/shared/19-actions-a/part-03.js": 703,
+  "renderer/modules/shared/26-format-nop/part-01.js": 776,
+  "renderer/modules/shared/26-format-nop/part-02.js": 719,
+  "renderer/modules/staff/02-login-cloud-kds/part-01.js": 597,
+  "renderer/modules/staff/02-login-cloud-kds/part-03.js": 795,
+  "renderer/modules/staff/18-group-staff/part-01.js": 709,
+  "renderer/modules/staff/18-group-staff/part-02.js": 522,
+  "renderer/modules/staff/25-supply-security/part-02.js": 548,
+  "renderer/modules/staff/25-supply-security/part-03.js": 799,
+  "renderer/modules/supply/supply.js": 762,
+  "renderer/modules/tables/04-biz-tables/part-01.js": 802,
+  "renderer/modules/tables/04-biz-tables/part-02.js": 780,
+  "renderer/modules/tables/10-home-reserve-delivery/part-01.js": 742,
+  "renderer/modules/tables/10-home-reserve-delivery/part-02.js": 801,
+  "renderer/modules/tables/10-home-reserve-delivery/part-03.js": 729,
+  "renderer/modules/waiter/waiter.html": 682
+ },
+ "functions": {
+  "database/backup/backup-files.js:register": {
+   "complexity": 83,
+   "lines": 230
+  },
+  "database/backup/backup-files.js:restoreLatestBackupToMain": {
+   "complexity": 16,
+   "lines": 23
+  },
+  "database/backup/backup-files.js:validateDbFile": {
+   "complexity": 19,
+   "lines": 30
+  },
+  "database/backup/backup-restore.js:backupNow": {
+   "complexity": 35,
+   "lines": 68
+  },
+  "database/backup/backup-restore.js:info": {
+   "complexity": 19,
+   "lines": 61
+  },
+  "database/backup/backup-restore.js:pruneBackups": {
+   "complexity": 16,
+   "lines": 30
+  },
+  "database/backup/backup-restore.js:register": {
+   "complexity": 160,
+   "lines": 374
+  },
+  "database/backup/backup-restore.js:restoreBackup": {
+   "complexity": 46,
+   "lines": 65
+  },
+  "database/backup/backup-restore.js:restoreBackupImages": {
+   "complexity": 16,
+   "lines": 27
+  },
+  "database/migrations/migrate-constraints.js:migrateConstraints": {
+   "complexity": 37,
+   "lines": 91
+  },
+  "database/migrations/migrate-constraints.js:register": {
+   "complexity": 43,
+   "lines": 106
+  },
+  "database/repositories/images-big.js:applyDeletedMembers": {
+   "complexity": 16,
+   "lines": 23
+  },
+  "database/repositories/images-big.js:bigDeleteMember": {
+   "complexity": 19,
+   "lines": 41
+  },
+  "database/repositories/images-big.js:bigPage": {
+   "complexity": 25,
+   "lines": 33
+  },
+  "database/repositories/images-big.js:bigSearch": {
+   "complexity": 22,
+   "lines": 39
+  },
+  "database/repositories/images-big.js:cleanupOrphanImages": {
+   "complexity": 26,
+   "lines": 32
+  },
+  "database/repositories/images-big.js:extractImages": {
+   "complexity": 20,
+   "lines": 32
+  },
+  "database/repositories/images-big.js:indexBig": {
+   "complexity": 67,
+   "lines": 85
+  },
+  "database/repositories/images-big.js:mmPreserveSecrets": {
+   "complexity": 27,
+   "lines": 18
+  },
+  "database/repositories/images-big.js:parseDateStr": {
+   "complexity": 19,
+   "lines": 18
+  },
+  "database/repositories/images-big.js:register": {
+   "complexity": 367,
+   "lines": 593
+  },
+  "database/repositories/images-big.js:validateBigArrays": {
+   "complexity": 21,
+   "lines": 34
+  },
+  "database/repositories/kds.js:kdsAddEvent": {
+   "complexity": 17,
+   "lines": 22
+  },
+  "database/repositories/kds.js:kdsApproveDevice": {
+   "complexity": 18,
+   "lines": 23
+  },
+  "database/repositories/kds.js:kdsGetHistory": {
+   "complexity": 18,
+   "lines": 49
+  },
+  "database/repositories/kds.js:kdsItemStatus": {
+   "complexity": 24,
+   "lines": 32
+  },
+  "database/repositories/kds.js:kdsSetState": {
+   "complexity": 61,
+   "lines": 106
+  },
+  "database/repositories/kds.js:kdsUpsertEmployees": {
+   "complexity": 41,
+   "lines": 60
+  },
+  "database/repositories/kds.js:register": {
+   "complexity": 332,
+   "lines": 662
+  },
+  "database/repositories/mm-cross-inventory.js:mmCrossInventoryTransfer": {
+   "complexity": 81,
+   "lines": 130
+  },
+  "database/repositories/mm-cross-inventory.js:register": {
+   "complexity": 115,
+   "lines": 202
+  },
+  "database/repositories/mm-cross-member.js:mmCrossMemberRedeem": {
+   "complexity": 70,
+   "lines": 112
+  },
+  "database/repositories/mm-cross-member.js:register": {
+   "complexity": 111,
+   "lines": 187
+  },
+  "database/repositories/mm-sync-apply.js:mmApply": {
+   "complexity": 106,
+   "lines": 141
+  },
+  "database/repositories/mm-sync-apply.js:mmMemberGuard": {
+   "complexity": 37,
+   "lines": 28
+  },
+  "database/repositories/mm-sync-apply.js:register": {
+   "complexity": 171,
+   "lines": 252
+  },
+  "database/repositories/mm-sync-core.js:mmAuth": {
+   "complexity": 20,
+   "lines": 27
+  },
+  "database/repositories/mm-sync-core.js:mmPair": {
+   "complexity": 45,
+   "lines": 61
+  },
+  "database/repositories/mm-sync-core.js:register": {
+   "complexity": 114,
+   "lines": 235
+  },
+  "database/repositories/waiter.js:pruneEventTables": {
+   "complexity": 17,
+   "lines": 28
+  },
+  "database/repositories/waiter.js:register": {
+   "complexity": 217,
+   "lines": 266
+  },
+  "database/repositories/waiter.js:waiterAddOrder": {
+   "complexity": 29,
+   "lines": 22
+  },
+  "database/repositories/waiter.js:waiterKitchenReturn": {
+   "complexity": 17,
+   "lines": 38
+  },
+  "database/repositories/waiter.js:waiterOpAdd": {
+   "complexity": 62,
+   "lines": 49
+  },
+  "database/repositories/waiter.js:waiterOpStatus": {
+   "complexity": 23,
+   "lines": 25
+  },
+  "database/repositories/waiter.js:waiterPayCreate": {
+   "complexity": 32,
+   "lines": 39
+  },
+  "database/repositories/waiter.js:waiterPayMarkPaid": {
+   "complexity": 20,
+   "lines": 1
+  },
+  "database/schema/schema-open.js:open": {
+   "complexity": 28,
+   "lines": 61
+  },
+  "database/schema/schema-open.js:register": {
+   "complexity": 78,
+   "lines": 245
+  },
+  "database/shared/image-validate.js:imgMagicOk": {
+   "complexity": 33,
+   "lines": 32
+  },
+  "database/transactions/state-save.js:load": {
+   "complexity": 25,
+   "lines": 57
+  },
+  "database/transactions/state-save.js:register": {
+   "complexity": 349,
+   "lines": 614
+  },
+  "database/transactions/state-save.js:save": {
+   "complexity": 109,
+   "lines": 160
+  },
+  "database/transactions/state-save.js:saveFields": {
+   "complexity": 45,
+   "lines": 78
+  },
+  "database/transactions/state-save.js:saveRows": {
+   "complexity": 104,
+   "lines": 133
+  },
+  "database/transactions/state-save.js:shardRestore": {
+   "complexity": 56,
+   "lines": 94
+  },
+  "main/devices/control-drivers.js:register": {
+   "complexity": 47,
+   "lines": 148
+  },
+  "main/devices/device-ipc.js:register": {
+   "complexity": 56,
+   "lines": 108
+  },
+  "main/devices/devices.js:httpsPostJson": {
+   "complexity": 18,
+   "lines": 41
+  },
+  "main/devices/devices.js:isPublicIp": {
+   "complexity": 28,
+   "lines": 24
+  },
+  "main/devices/devices.js:isPublicIpv4": {
+   "complexity": 39,
+   "lines": 17
+  },
+  "main/devices/devices.js:llmChat": {
+   "complexity": 23,
+   "lines": 20
+  },
+  "main/devices/devices.js:openTcp": {
+   "complexity": 16,
+   "lines": 24
+  },
+  "main/devices/devices.js:parseWeight": {
+   "complexity": 17,
+   "lines": 26
+  },
+  "main/ipc/db-ipc.js:dbSaveGuard": {
+   "complexity": 100,
+   "lines": 134
+  },
+  "main/ipc/db-ipc.js:register": {
+   "complexity": 310,
+   "lines": 452
+  },
+  "main/ipc/db-ipc.js:restoreSentinels": {
+   "complexity": 16,
+   "lines": 18
+  },
+  "main/ipc/db-ipc.js:scrubSecrets": {
+   "complexity": 16,
+   "lines": 13
+  },
+  "main/ipc/db-open.js:copyDirSync": {
+   "complexity": 23,
+   "lines": 57
+  },
+  "main/ipc/db-open.js:planMigration": {
+   "complexity": 35,
+   "lines": 60
+  },
+  "main/ipc/db-open.js:preMigrationBackup": {
+   "complexity": 21,
+   "lines": 55
+  },
+  "main/ipc/db-open.js:register": {
+   "complexity": 121,
+   "lines": 314
+  },
+  "main/ipc/db-open.js:walk": {
+   "complexity": 29,
+   "lines": 45
+  },
+  "main/ipc/pay-tools.js:register": {
+   "complexity": 144,
+   "lines": 371
+  },
+  "main/network/kds-http.parts/part-01.js:kdsHttpHandler": {
+   "complexity": 213,
+   "lines": 283
+  },
+  "main/network/kds-http.parts/part-01.js:register": {
+   "complexity": 213,
+   "lines": 311
+  },
+  "main/network/kds-ipc.js:register": {
+   "complexity": 171,
+   "lines": 227
+  },
+  "main/network/kds-lan.js:kdsAuthDevice": {
+   "complexity": 26,
+   "lines": 27
+  },
+  "main/network/kds-lan.js:kdsBroadcastAddrs": {
+   "complexity": 18,
+   "lines": 16
+  },
+  "main/network/kds-lan.js:kdsEnsureIdentity": {
+   "complexity": 20,
+   "lines": 20
+  },
+  "main/network/kds-lan.js:kdsFilterOrdersByStation": {
+   "complexity": 16,
+   "lines": 16
+  },
+  "main/network/kds-lan.js:kdsLoginVerify": {
+   "complexity": 42,
+   "lines": 44
+  },
+  "main/network/kds-lan.js:kdsMemSetOrders": {
+   "complexity": 33,
+   "lines": 38
+  },
+  "main/network/kds-lan.js:kdsStartUdp": {
+   "complexity": 17,
+   "lines": 28
+  },
+  "main/network/kds-lan.js:payChannelCall": {
+   "complexity": 21,
+   "lines": 17
+  },
+  "main/network/kds-lan.js:register": {
+   "complexity": 334,
+   "lines": 553
+  },
+  "main/network/kds-lan.js:waiterPermsFor": {
+   "complexity": 23,
+   "lines": 15
+  },
+  "main/network/kds-lan.js:waiterSanitizeItems": {
+   "complexity": 19,
+   "lines": 22
+  },
+  "main/network/multi-machine.js:mmHttpHandler": {
+   "complexity": 78,
+   "lines": 113
+  },
+  "main/network/multi-machine.js:register": {
+   "complexity": 161,
+   "lines": 275
+  },
+  "main/network/print-agent.js:printAgentAuthOk": {
+   "complexity": 23,
+   "lines": 20
+  },
+  "main/network/print-agent.js:printAgentToken": {
+   "complexity": 18,
+   "lines": 22
+  },
+  "main/network/print-agent.js:register": {
+   "complexity": 109,
+   "lines": 183
+  },
+  "main/network/print-agent.js:startPrintAgent": {
+   "complexity": 26,
+   "lines": 65
+  },
+  "main/print/print-raw.js:register": {
+   "complexity": 17,
+   "lines": 70
+  },
+  "main/update/update.js:checkForUpdateOnce": {
+   "complexity": 22,
+   "lines": 37
+  },
+  "main/update/update.js:downloadPending": {
+   "complexity": 25,
+   "lines": 63
+  },
+  "main/update/update.js:notifyUpgradeStatus": {
+   "complexity": 21,
+   "lines": 23
+  },
+  "main/update/update.js:register": {
+   "complexity": 156,
+   "lines": 359
+  },
+  "main/window/data-dir.js:register": {
+   "complexity": 101,
+   "lines": 234
+  },
+  "main/window/data-dir.js:resolveDataDir": {
+   "complexity": 17,
+   "lines": 22
+  },
+  "main/window/window.js:createWindow": {
+   "complexity": 39,
+   "lines": 118
+  },
+  "main/window/window.js:register": {
+   "complexity": 139,
+   "lines": 466
+  },
+  "renderer/app/loader.parts/part-01-idb.js:<anon>": {
+   "complexity": 64,
+   "lines": 118
+  },
+  "renderer/app/loader.parts/part-01-idb.js:pumpKey": {
+   "complexity": 20,
+   "lines": 25
+  },
+  "renderer/modules/assistant/20-assistant-input/part-01.js:guideShowStep": {
+   "complexity": 21,
+   "lines": 48
+  },
+  "renderer/modules/assistant/20-assistant-input/part-01.js:handleDecorAct": {
+   "complexity": 61,
+   "lines": 156
+  },
+  "renderer/modules/assistant/20-assistant-input/part-02.js:<anon>": {
+   "complexity": 36,
+   "lines": 47
+  },
+  "renderer/modules/assistant/20-assistant-input/part-02.js:aiDoAction": {
+   "complexity": 22,
+   "lines": 28
+  },
+  "renderer/modules/assistant/20-assistant-input/part-02.js:aiStats": {
+   "complexity": 22,
+   "lines": 19
+  },
+  "renderer/modules/assistant/20-assistant-input/part-02.js:devBridgeInit": {
+   "complexity": 28,
+   "lines": 28
+  },
+  "renderer/modules/assistant/20-assistant-input/part-02.js:kbCandidates": {
+   "complexity": 25,
+   "lines": 32
+  },
+  "renderer/modules/assistant/20-assistant-input/part-02.js:kbInsert": {
+   "complexity": 17,
+   "lines": 19
+  },
+  "renderer/modules/assistant/20-assistant-input/part-02.js:kbIsSearch": {
+   "complexity": 31,
+   "lines": 19
+  },
+  "renderer/modules/assistant/20-assistant-input/part-02.js:kbPlace": {
+   "complexity": 20,
+   "lines": 39
+  },
+  "renderer/modules/assistant/20-assistant-input/part-02.js:kbRender": {
+   "complexity": 27,
+   "lines": 75
+  },
+  "renderer/modules/assistant/20-assistant-input/part-02.js:scanRoute": {
+   "complexity": 19,
+   "lines": 14
+  },
+  "renderer/modules/assistant/20-assistant-input/part-02.js:spDecode": {
+   "complexity": 30,
+   "lines": 13
+  },
+  "renderer/modules/assistant/20-assistant-input/part-03.js:<anon>": {
+   "complexity": 21,
+   "lines": 38
+  },
+  "renderer/modules/assistant/20-assistant-input/part-03.js:_applyBackupImages": {
+   "complexity": 16,
+   "lines": 13
+  },
+  "renderer/modules/assistant/20-assistant-input/part-03.js:applyImportedBackup": {
+   "complexity": 63,
+   "lines": 76
+  },
+  "renderer/modules/assistant/20-assistant-input/part-03.js:applyNote": {
+   "complexity": 19,
+   "lines": 29
+  },
+  "renderer/modules/assistant/20-assistant-input/part-03.js:backupDataNoMembers": {
+   "complexity": 42,
+   "lines": 56
+  },
+  "renderer/modules/assistant/20-assistant-input/part-03.js:parseVoice": {
+   "complexity": 32,
+   "lines": 81
+  },
+  "renderer/modules/assistant/20-assistant-input/part-03.js:voiceConfirm": {
+   "complexity": 17,
+   "lines": 32
+  },
+  "renderer/modules/assistant/20-assistant-input/part-03.js:voiceStart": {
+   "complexity": 25,
+   "lines": 47
+  },
+  "renderer/modules/cashier/06-order-checkout/part-01.js:<anon>": {
+   "complexity": 25,
+   "lines": 53
+  },
+  "renderer/modules/cashier/06-order-checkout/part-01.js:addToOrder": {
+   "complexity": 39,
+   "lines": 31
+  },
+  "renderer/modules/cashier/06-order-checkout/part-01.js:captureRvForm": {
+   "complexity": 17,
+   "lines": 12
+  },
+  "renderer/modules/cashier/06-order-checkout/part-01.js:cartHtml": {
+   "complexity": 27,
+   "lines": 57
+  },
+  "renderer/modules/cashier/06-order-checkout/part-01.js:incomingCallModal": {
+   "complexity": 16,
+   "lines": 35
+  },
+  "renderer/modules/cashier/06-order-checkout/part-01.js:reservedInfoModal": {
+   "complexity": 28,
+   "lines": 81
+  },
+  "renderer/modules/cashier/06-order-checkout/part-01.js:soldoutModal": {
+   "complexity": 16,
+   "lines": 64
+  },
+  "renderer/modules/cashier/06-order-checkout/part-01.js:vOrder": {
+   "complexity": 19,
+   "lines": 70
+  },
+  "renderer/modules/cashier/06-order-checkout/part-02.js:cardCheck": {
+   "complexity": 22,
+   "lines": 16
+  },
+  "renderer/modules/cashier/06-order-checkout/part-02.js:checkoutModal": {
+   "complexity": 98,
+   "lines": 209
+  },
+  "renderer/modules/cashier/06-order-checkout/part-02.js:coCalc": {
+   "complexity": 92,
+   "lines": 169
+  },
+  "renderer/modules/cashier/06-order-checkout/part-02.js:coClaimSplitItems": {
+   "complexity": 18,
+   "lines": 17
+  },
+  "renderer/modules/cashier/06-order-checkout/part-02.js:coJoinRestore": {
+   "complexity": 24,
+   "lines": 36
+  },
+  "renderer/modules/cashier/06-order-checkout/part-02.js:coSyncOrderChange": {
+   "complexity": 30,
+   "lines": 45
+  },
+  "renderer/modules/cashier/06-order-checkout/part-02.js:coSyncSplitClaimMode": {
+   "complexity": 17,
+   "lines": 17
+  },
+  "renderer/modules/cashier/06-order-checkout/part-02.js:couponCheck": {
+   "complexity": 55,
+   "lines": 42
+  },
+  "renderer/modules/cashier/06-order-checkout/part-03.js:<anon>": {
+   "complexity": 40,
+   "lines": 39
+  },
+  "renderer/modules/cashier/06-order-checkout/part-03.js:billMemberRollback": {
+   "complexity": 107,
+   "lines": 122
+  },
+  "renderer/modules/cashier/06-order-checkout/part-03.js:billStockRestore": {
+   "complexity": 24,
+   "lines": 33
+  },
+  "renderer/modules/cashier/06-order-checkout/part-03.js:coCouponHtml": {
+   "complexity": 28,
+   "lines": 29
+  },
+  "renderer/modules/cashier/06-order-checkout/part-03.js:coMemberCoupons": {
+   "complexity": 17,
+   "lines": 14
+  },
+  "renderer/modules/cashier/06-order-checkout/part-03.js:coRecalc": {
+   "complexity": 42,
+   "lines": 73
+  },
+  "renderer/modules/cashier/06-order-checkout/part-03.js:couponReturnOnRefund": {
+   "complexity": 27,
+   "lines": 42
+  },
+  "renderer/modules/cashier/06-order-checkout/part-04.parts/part-01.js:<anon>": {
+   "complexity": 23,
+   "lines": 41
+  },
+  "renderer/modules/cashier/06-order-checkout/part-04.parts/part-01.js:finishCheckoutNow": {
+   "complexity": 312,
+   "lines": 298
+  },
+  "renderer/modules/cashier/06-order-checkout/part-04.parts/part-02.js:<anon>": {
+   "complexity": 19,
+   "lines": 31
+  },
+  "renderer/modules/cashier/08-fastfood-scan/part-01.js:<anon>": {
+   "complexity": 23,
+   "lines": 27
+  },
+  "renderer/modules/cashier/08-fastfood-scan/part-01.js:analyzeVoicePitch": {
+   "complexity": 16,
+   "lines": 25
+  },
+  "renderer/modules/cashier/08-fastfood-scan/part-01.js:ensureVoiceCfg": {
+   "complexity": 19,
+   "lines": 17
+  },
+  "renderer/modules/cashier/08-fastfood-scan/part-01.js:fastScanAdd": {
+   "complexity": 24,
+   "lines": 38
+  },
+  "renderer/modules/cashier/08-fastfood-scan/part-01.js:vFast": {
+   "complexity": 7,
+   "lines": 102
+  },
+  "renderer/modules/cashier/08-fastfood-scan/part-01.js:voiceScore": {
+   "complexity": 20,
+   "lines": 15
+  },
+  "renderer/modules/cashier/08-fastfood-scan/part-02.js:next": {
+   "complexity": 19,
+   "lines": 32
+  },
+  "renderer/modules/cashier/08-fastfood-scan/part-02.js:speakPresetSegments": {
+   "complexity": 19,
+   "lines": 35
+  },
+  "renderer/modules/cashier/08-fastfood-scan/part-02.js:voicePresetSegments": {
+   "complexity": 31,
+   "lines": 50
+  },
+  "renderer/modules/cashier/08-fastfood-scan/part-02.js:vpGenericSegs": {
+   "complexity": 24,
+   "lines": 51
+  },
+  "renderer/modules/cashier/08-fastfood-scan/part-02.js:vpNumSegs": {
+   "complexity": 16,
+   "lines": 16
+  },
+  "renderer/modules/cashier/08-fastfood-scan/part-03.js:callScanModal": {
+   "complexity": 17,
+   "lines": 33
+  },
+  "renderer/modules/cashier/08-fastfood-scan/part-03.js:couponParse": {
+   "complexity": 30,
+   "lines": 22
+  },
+  "renderer/modules/cashier/08-fastfood-scan/part-03.js:handleCallQr": {
+   "complexity": 30,
+   "lines": 43
+  },
+  "renderer/modules/cashier/08-fastfood-scan/part-03.js:pick": {
+   "complexity": 18,
+   "lines": 4
+  },
+  "renderer/modules/cashier/21-actions-b/part-01.js:handleBrandAct": {
+   "complexity": 46,
+   "lines": 51
+  },
+  "renderer/modules/cashier/21-actions-b/part-01.js:handleFastAct": {
+   "complexity": 39,
+   "lines": 56
+  },
+  "renderer/modules/cashier/21-actions-b/part-01.js:handleMonitorAct": {
+   "complexity": 60,
+   "lines": 171
+  },
+  "renderer/modules/cashier/21-actions-b/part-01.js:handlePrintAct": {
+   "complexity": 84,
+   "lines": 155
+  },
+  "renderer/modules/cashier/21-actions-b/part-01.js:handleTqAct": {
+   "complexity": 46,
+   "lines": 76
+  },
+  "renderer/modules/cashier/21-actions-b/part-01.js:handleVoiceAct": {
+   "complexity": 52,
+   "lines": 69
+  },
+  "renderer/modules/cashier/21-actions-b/part-02.js:handleCntAct": {
+   "complexity": 70,
+   "lines": 138
+  },
+  "renderer/modules/cashier/21-actions-b/part-02.js:handleDbAct": {
+   "complexity": 97,
+   "lines": 135
+  },
+  "renderer/modules/cashier/21-actions-b/part-02.js:handleStkAct": {
+   "complexity": 155,
+   "lines": 217
+  },
+  "renderer/modules/cashier/21-actions-b/part-03.js:<anon>": {
+   "complexity": 26,
+   "lines": 30
+  },
+  "renderer/modules/cashier/21-actions-b/part-03.js:handlePoAct": {
+   "complexity": 214,
+   "lines": 361
+  },
+  "renderer/modules/cashier/21-actions-b/part-03.js:handleStockAct": {
+   "complexity": 158,
+   "lines": 314
+  },
+  "renderer/modules/cashier/21-actions-b/part-04.js:handleDlAct": {
+   "complexity": 154,
+   "lines": 244
+  },
+  "renderer/modules/cashier/21-actions-b/part-04.js:handleGrpAct": {
+   "complexity": 176,
+   "lines": 254
+  },
+  "renderer/modules/cashier/21-actions-b/part-05.js:handleResAct": {
+   "complexity": 185,
+   "lines": 356
+  },
+  "renderer/modules/cashier/21-actions-b/part-05.js:handleReserveAct": {
+   "complexity": 195,
+   "lines": 327
+  },
+  "renderer/modules/cashier/21-actions-b/part-06.js:<anon>": {
+   "complexity": 24,
+   "lines": 46
+  },
+  "renderer/modules/cashier/21-actions-b/part-06.js:handleBillAct": {
+   "complexity": 158,
+   "lines": 203
+  },
+  "renderer/modules/cashier/21-actions-b/part-06.js:handleMpAct": {
+   "complexity": 147,
+   "lines": 218
+  },
+  "renderer/modules/cashier/21-actions-b/part-06.js:handlePayAct": {
+   "complexity": 92,
+   "lines": 152
+  },
+  "renderer/modules/cashier/21-actions-b/part-06.js:handleTableAct": {
+   "complexity": 122,
+   "lines": 190
+  },
+  "renderer/modules/cashier/21-actions-b/part-07.parts/part-01.js:handleMemberAct": {
+   "complexity": 151,
+   "lines": 245
+  },
+  "renderer/modules/cashier/22-actions-c/part-01.js:handleDecorUiAct": {
+   "complexity": 180,
+   "lines": 318
+  },
+  "renderer/modules/cashier/22-actions-c/part-01.js:handleMktDecorAct": {
+   "complexity": 147,
+   "lines": 195
+  },
+  "renderer/modules/cashier/22-actions-c/part-01.js:handleThemeUiAct": {
+   "complexity": 149,
+   "lines": 249
+  },
+  "renderer/modules/cashier/22-actions-c/part-02.js:handleCallWaitAct": {
+   "complexity": 154,
+   "lines": 245
+  },
+  "renderer/modules/cashier/22-actions-c/part-02.js:handleMonitorNetAct": {
+   "complexity": 127,
+   "lines": 266
+  },
+  "renderer/modules/cashier/22-actions-c/part-03.js:handleDeviceAct": {
+   "complexity": 188,
+   "lines": 312
+  },
+  "renderer/modules/cashier/22-actions-c/part-03.js:handleReceiptDevAct": {
+   "complexity": 87,
+   "lines": 182
+  },
+  "renderer/modules/cashier/22-actions-c/part-04.js:<anon>": {
+   "complexity": 20,
+   "lines": 11
+  },
+  "renderer/modules/cashier/22-actions-c/part-04.js:handleReportDataAct": {
+   "complexity": 211,
+   "lines": 331
+  },
+  "renderer/modules/cashier/22-actions-c/part-04.js:handleSystemAct": {
+   "complexity": 224,
+   "lines": 355
+  },
+  "renderer/modules/cashier/22-actions-c/part-05.js:handleBakeryCcAct": {
+   "complexity": 131,
+   "lines": 309
+  },
+  "renderer/modules/cashier/23-actions-d/part-01.js:<anon>": {
+   "complexity": 23,
+   "lines": 37
+  },
+  "renderer/modules/cashier/23-actions-d/part-01.js:handleCatStockAct": {
+   "complexity": 226,
+   "lines": 355
+  },
+  "renderer/modules/cashier/23-actions-d/part-02.js:handleStaffOpsAct": {
+   "complexity": 207,
+   "lines": 309
+  },
+  "renderer/modules/cashier/23-actions-d/part-02.js:handleTableBizAct": {
+   "complexity": 253,
+   "lines": 377
+  },
+  "renderer/modules/cashier/23-actions-d/part-03.js:handleCloudGroupAct": {
+   "complexity": 185,
+   "lines": 340
+  },
+  "renderer/modules/cashier/23-actions-d/part-03.js:handleCustSmsAct": {
+   "complexity": 183,
+   "lines": 328
+  },
+  "renderer/modules/cashier/23-actions-d/part-04.js:handleCardLevelAct": {
+   "complexity": 197,
+   "lines": 301
+  },
+  "renderer/modules/cashier/23-actions-d/part-04.js:handleMiscOpsAct": {
+   "complexity": 188,
+   "lines": 312
+  },
+  "renderer/modules/cashier/23-actions-d/part-05.js:handleRcMemAct": {
+   "complexity": 180,
+   "lines": 281
+  },
+  "renderer/modules/cashier/patch-04-patch-72205.parts/part-01.js:<anon>": {
+   "complexity": 88,
+   "lines": 144
+  },
+  "renderer/modules/cashier/patch-04-patch-72205.parts/part-01.js:fc2Boot": {
+   "complexity": 87,
+   "lines": 140
+  },
+  "renderer/modules/cashier/patch-04-patch-72205.parts/part-01.js:fc2EnsureDay": {
+   "complexity": 16,
+   "lines": 21
+  },
+  "renderer/modules/cashier/patch-04-patch-72205.parts/part-02.js:fc2Decorate": {
+   "complexity": 34,
+   "lines": 76
+  },
+  "renderer/modules/cashier/patch-04-patch-72205.parts/part-03.js:fc2VoidSearch": {
+   "complexity": 20,
+   "lines": 36
+  },
+  "renderer/modules/cashier/patch-04-patch-72205.parts/part-04.js:<anon>": {
+   "complexity": 79,
+   "lines": 115
+  },
+  "renderer/modules/cashier/patch-04-patch-72205.parts/part-05.js:<anon>": {
+   "complexity": 31,
+   "lines": 55
+  },
+  "renderer/modules/cashier/patch-05-patch-73144.parts/part-01.js:<anon>": {
+   "complexity": 86,
+   "lines": 129
+  },
+  "renderer/modules/cashier/patch-05-patch-73144.parts/part-01.js:mtBoot": {
+   "complexity": 85,
+   "lines": 125
+  },
+  "renderer/modules/cashier/patch-05-patch-73144.parts/part-01.js:mtEnsureDay": {
+   "complexity": 16,
+   "lines": 21
+  },
+  "renderer/modules/cashier/patch-05-patch-73144.parts/part-03.js:mtDecorate": {
+   "complexity": 41,
+   "lines": 92
+  },
+  "renderer/modules/cashier/patch-05-patch-73144.parts/part-03.js:mtVoidSearch": {
+   "complexity": 19,
+   "lines": 35
+  },
+  "renderer/modules/cashier/patch-05-patch-73144.parts/part-04.js:<anon>": {
+   "complexity": 78,
+   "lines": 115
+  },
+  "renderer/modules/cashier/patch-05-patch-73144.parts/part-05.js:<anon>": {
+   "complexity": 24,
+   "lines": 38
+  },
+  "renderer/modules/cashier/patch-06-patch-74071.parts/part-01.js:<anon>": {
+   "complexity": 88,
+   "lines": 135
+  },
+  "renderer/modules/cashier/patch-06-patch-74071.parts/part-01.js:cfBoot": {
+   "complexity": 87,
+   "lines": 131
+  },
+  "renderer/modules/cashier/patch-06-patch-74071.parts/part-01.js:cfEnsureDay": {
+   "complexity": 16,
+   "lines": 21
+  },
+  "renderer/modules/cashier/patch-06-patch-74071.parts/part-02.js:cfSpecOpen": {
+   "complexity": 17,
+   "lines": 12
+  },
+  "renderer/modules/cashier/patch-06-patch-74071.parts/part-03.js:cfDecorate": {
+   "complexity": 43,
+   "lines": 107
+  },
+  "renderer/modules/cashier/patch-06-patch-74071.parts/part-03.js:cfLabelOpen": {
+   "complexity": 16,
+   "lines": 25
+  },
+  "renderer/modules/cashier/patch-06-patch-74071.parts/part-03.js:cfVoidSearch": {
+   "complexity": 19,
+   "lines": 35
+  },
+  "renderer/modules/cashier/patch-06-patch-74071.parts/part-04.js:<anon>": {
+   "complexity": 83,
+   "lines": 120
+  },
+  "renderer/modules/cashier/patch-06-patch-74071.parts/part-05.js:<anon>": {
+   "complexity": 24,
+   "lines": 41
+  },
+  "renderer/modules/cashier/patch-07-patch-75075.parts/part-01.js:<anon>": {
+   "complexity": 61,
+   "lines": 146
+  },
+  "renderer/modules/cashier/patch-07-patch-75075.parts/part-01.js:rtBoot": {
+   "complexity": 60,
+   "lines": 142
+  },
+  "renderer/modules/cashier/patch-07-patch-75075.parts/part-01.js:rtIsolate": {
+   "complexity": 17,
+   "lines": 22
+  },
+  "renderer/modules/cashier/patch-07-patch-75075.parts/part-02.js:rtScanAdd": {
+   "complexity": 23,
+   "lines": 25
+  },
+  "renderer/modules/cashier/patch-07-patch-75075.parts/part-03.js:rtDecorate": {
+   "complexity": 39,
+   "lines": 109
+  },
+  "renderer/modules/cashier/patch-07-patch-75075.parts/part-03.js:rtSummary": {
+   "complexity": 24,
+   "lines": 28
+  },
+  "renderer/modules/cashier/patch-07-patch-75075.parts/part-04.js:<anon>": {
+   "complexity": 74,
+   "lines": 90
+  },
+  "renderer/modules/cashier/patch-07-patch-75075.parts/part-05.js:<anon>": {
+   "complexity": 24,
+   "lines": 40
+  },
+  "renderer/modules/cashier/patch-08-patch-76056.parts/part-01.js:<anon>": {
+   "complexity": 97,
+   "lines": 172
+  },
+  "renderer/modules/cashier/patch-08-patch-76056.parts/part-01.js:bfBoot": {
+   "complexity": 96,
+   "lines": 168
+  },
+  "renderer/modules/cashier/patch-08-patch-76056.parts/part-01.js:bfSyncBase": {
+   "complexity": 25,
+   "lines": 28
+  },
+  "renderer/modules/cashier/patch-08-patch-76056.parts/part-01.js:bfSyncBilling": {
+   "complexity": 29,
+   "lines": 48
+  },
+  "renderer/modules/cashier/patch-08-patch-76056.parts/part-03.js:<anon>": {
+   "complexity": 17,
+   "lines": 11
+  },
+  "renderer/modules/cashier/patch-08-patch-76056.parts/part-03.js:bfDecorate": {
+   "complexity": 27,
+   "lines": 43
+  },
+  "renderer/modules/cashier/patch-08-patch-76056.parts/part-03.js:bfFindBills": {
+   "complexity": 20,
+   "lines": 16
+  },
+  "renderer/modules/cashier/patch-08-patch-76056.parts/part-03.js:bfPanelHtml": {
+   "complexity": 15,
+   "lines": 143
+  },
+  "renderer/modules/cashier/patch-08-patch-76056.parts/part-03.js:bfSummary": {
+   "complexity": 38,
+   "lines": 35
+  },
+  "renderer/modules/cashier/patch-08-patch-76056.parts/part-04.js:<anon>": {
+   "complexity": 64,
+   "lines": 108
+  },
+  "renderer/modules/cashier/patch-08-patch-76056.parts/part-05.js:<anon>": {
+   "complexity": 19,
+   "lines": 21
+  },
+  "renderer/modules/cashier/patch-09-patch-77069.parts/part-01.js:<anon>": {
+   "complexity": 76,
+   "lines": 172
+  },
+  "renderer/modules/cashier/patch-09-patch-77069.parts/part-01.js:bkBoot": {
+   "complexity": 75,
+   "lines": 168
+  },
+  "renderer/modules/cashier/patch-09-patch-77069.parts/part-01.js:bkIsolate": {
+   "complexity": 17,
+   "lines": 22
+  },
+  "renderer/modules/cashier/patch-09-patch-77069.parts/part-02.js:bkCakeSave": {
+   "complexity": 18,
+   "lines": 34
+  },
+  "renderer/modules/cashier/patch-09-patch-77069.parts/part-03.js:bkDecorate": {
+   "complexity": 32,
+   "lines": 88
+  },
+  "renderer/modules/cashier/patch-09-patch-77069.parts/part-03.js:bkSummary": {
+   "complexity": 22,
+   "lines": 30
+  },
+  "renderer/modules/cashier/patch-09-patch-77069.parts/part-04.js:<anon>": {
+   "complexity": 78,
+   "lines": 99
+  },
+  "renderer/modules/cashier/patch-09-patch-77069.parts/part-05.js:<anon>": {
+   "complexity": 29,
+   "lines": 49
+  },
+  "renderer/modules/cashier/patch-18-dscj-cart-rail-drag-js.js:<anon>": {
+   "complexity": 168,
+   "lines": 304
+  },
+  "renderer/modules/cashier/patch-20-dscj-checkout-dish-dialog-js.js:<anon>": {
+   "complexity": 159,
+   "lines": 253
+  },
+  "renderer/modules/cashier/patch-20-dscj-checkout-dish-dialog-js.js:doDisc": {
+   "complexity": 31,
+   "lines": 29
+  },
+  "renderer/modules/cashier/patch-20-dscj-checkout-dish-dialog-js.js:doGift": {
+   "complexity": 16,
+   "lines": 17
+  },
+  "renderer/modules/cashier/patch-20-dscj-checkout-dish-dialog-js.js:doReturn": {
+   "complexity": 27,
+   "lines": 33
+  },
+  "renderer/modules/collaboration/24-comm-supply/part-01.js:<anon>": {
+   "complexity": 1406,
+   "lines": 282
+  },
+  "renderer/modules/collaboration/24-comm-supply/part-01.js:handleCheckoutAct": {
+   "complexity": 103,
+   "lines": 131
+  },
+  "renderer/modules/collaboration/24-comm-supply/part-02.js:<anon>": {
+   "complexity": 293,
+   "lines": 416
+  },
+  "renderer/modules/collaboration/24-comm-supply/part-03.js:cxMsgBody": {
+   "complexity": 25,
+   "lines": 23
+  },
+  "renderer/modules/collaboration/24-comm-supply/part-04.js:<anon>": {
+   "complexity": 214,
+   "lines": 318
+  },
+  "renderer/modules/collaboration/24-comm-supply/part-04.js:cxBindChatInputs": {
+   "complexity": 16,
+   "lines": 18
+  },
+  "renderer/modules/collaboration/24-comm-supply/part-04.js:cxStartCall": {
+   "complexity": 21,
+   "lines": 35
+  },
+  "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-01.js:<anon>": {
+   "complexity": 34,
+   "lines": 55
+  },
+  "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-01.js:mmLoadPersistedBase": {
+   "complexity": 18,
+   "lines": 12
+  },
+  "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-02.js:<anon>": {
+   "complexity": 28,
+   "lines": 32
+  },
+  "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-02.js:mmApplyRemote": {
+   "complexity": 41,
+   "lines": 50
+  },
+  "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-02.js:mmHandleConflicts": {
+   "complexity": 28,
+   "lines": 32
+  },
+  "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-02.js:mmKeepLocalSecrets": {
+   "complexity": 25,
+   "lines": 13
+  },
+  "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-02.js:mmLedgerAppliedDelta": {
+   "complexity": 19,
+   "lines": 20
+  },
+  "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-02.js:mmPullInner": {
+   "complexity": 36,
+   "lines": 45
+  },
+  "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-02.js:mmPushInner": {
+   "complexity": 27,
+   "lines": 55
+  },
+  "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-03.js:<anon>": {
+   "complexity": 27,
+   "lines": 51
+  },
+  "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-03.js:mmChip": {
+   "complexity": 17,
+   "lines": 52
+  },
+  "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-03.js:mmConnectClient": {
+   "complexity": 27,
+   "lines": 55
+  },
+  "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-03.js:mmSseConnect": {
+   "complexity": 16,
+   "lines": 28
+  },
+  "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-04.js:<anon>": {
+   "complexity": 78,
+   "lines": 119
+  },
+  "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-04.js:mmCardFill": {
+   "complexity": 16,
+   "lines": 22
+  },
+  "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-05.js:mmInit": {
+   "complexity": 31,
+   "lines": 46
+  },
+  "renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-05.js:mmInitHost": {
+   "complexity": 17,
+   "lines": 23
+  },
+  "renderer/modules/devices/16-devices-monitor/part-01.js:<anon>": {
+   "complexity": 38,
+   "lines": 156
+  },
+  "renderer/modules/devices/16-devices-monitor/part-01.js:segRun": {
+   "complexity": 45,
+   "lines": 193
+  },
+  "renderer/modules/devices/16-devices-monitor/part-01.js:verify": {
+   "complexity": 17,
+   "lines": 54
+  },
+  "renderer/modules/devices/16-devices-monitor/part-02.parts/part-01.js:dvrHtml": {
+   "complexity": 27,
+   "lines": 98
+  },
+  "renderer/modules/devices/16-devices-monitor/part-02.parts/part-01.js:vMonitor": {
+   "complexity": 22,
+   "lines": 143
+  },
+  "renderer/modules/devices/16-devices-monitor/part-02.parts/part-03.js:vDevices": {
+   "complexity": 37,
+   "lines": 202
+  },
+  "renderer/modules/finance/09-bills-license-brand/part-01.js:<anon>": {
+   "complexity": 62,
+   "lines": 95
+  },
+  "renderer/modules/finance/09-bills-license-brand/part-01.js:applyBillVoid": {
+   "complexity": 95,
+   "lines": 145
+  },
+  "renderer/modules/finance/09-bills-license-brand/part-01.js:cloudLicCheck": {
+   "complexity": 33,
+   "lines": 49
+  },
+  "renderer/modules/finance/09-bills-license-brand/part-01.js:cloudLicInfo": {
+   "complexity": 20,
+   "lines": 18
+  },
+  "renderer/modules/finance/09-bills-license-brand/part-01.js:ensureInvoiceCfg": {
+   "complexity": 22,
+   "lines": 23
+  },
+  "renderer/modules/finance/09-bills-license-brand/part-01.js:invoiceIssue": {
+   "complexity": 23,
+   "lines": 28
+  },
+  "renderer/modules/finance/09-bills-license-brand/part-01.js:vBills": {
+   "complexity": 31,
+   "lines": 51
+  },
+  "renderer/modules/finance/09-bills-license-brand/part-02.js:<anon>": {
+   "complexity": 16,
+   "lines": 17
+  },
+  "renderer/modules/finance/09-bills-license-brand/part-02.js:applyBrand": {
+   "complexity": 34,
+   "lines": 36
+  },
+  "renderer/modules/finance/09-bills-license-brand/part-02.js:bossAdviceRows": {
+   "complexity": 22,
+   "lines": 37
+  },
+  "renderer/modules/finance/09-bills-license-brand/part-02.js:bossAnalysis": {
+   "complexity": 17,
+   "lines": 46
+  },
+  "renderer/modules/finance/09-bills-license-brand/part-02.js:bossWarnings": {
+   "complexity": 17,
+   "lines": 15
+  },
+  "renderer/modules/finance/09-bills-license-brand/part-02.js:brandArchiveApply": {
+   "complexity": 16,
+   "lines": 15
+  },
+  "renderer/modules/finance/09-bills-license-brand/part-02.js:brandArchiveConflicts": {
+   "complexity": 18,
+   "lines": 30
+  },
+  "renderer/modules/finance/09-bills-license-brand/part-02.js:brandParamsCollect": {
+   "complexity": 16,
+   "lines": 14
+  },
+  "renderer/modules/finance/09-bills-license-brand/part-02.js:checkStoreDisable": {
+   "complexity": 16,
+   "lines": 19
+  },
+  "renderer/modules/finance/09-bills-license-brand/part-02.js:textTemplateHtml": {
+   "complexity": 27,
+   "lines": 46
+  },
+  "renderer/modules/finance/11-reports-data/part-01.js:<anon>": {
+   "complexity": 21,
+   "lines": 30
+  },
+  "renderer/modules/finance/11-reports-data/part-01.js:formatReportTables": {
+   "complexity": 21,
+   "lines": 31
+  },
+  "renderer/modules/finance/11-reports-data/part-01.js:memRepExtra": {
+   "complexity": 68,
+   "lines": 79
+  },
+  "renderer/modules/finance/11-reports-data/part-01.js:repFormal": {
+   "complexity": 24,
+   "lines": 49
+  },
+  "renderer/modules/finance/11-reports-data/part-01.js:repSectionHtml": {
+   "complexity": 27,
+   "lines": 63
+  },
+  "renderer/modules/finance/11-reports-data/part-01.js:repThermalText": {
+   "complexity": 24,
+   "lines": 50
+  },
+  "renderer/modules/finance/11-reports-data/part-02.parts/part-01.js:<anon>": {
+   "complexity": 17,
+   "lines": 12
+  },
+  "renderer/modules/finance/11-reports-data/part-02.parts/part-01.js:bizRepExtra": {
+   "complexity": 186,
+   "lines": 231
+  },
+  "renderer/modules/finance/11-reports-data/part-02.parts/part-01.js:repBizTable": {
+   "complexity": 16,
+   "lines": 51
+  },
+  "renderer/modules/finance/11-reports-data/part-02.parts/part-02.js:<anon>": {
+   "complexity": 19,
+   "lines": 15
+  },
+  "renderer/modules/finance/11-reports-data/part-03.parts/part-01.js:repMemberTable": {
+   "complexity": 132,
+   "lines": 257
+  },
+  "renderer/modules/finance/11-reports-data/part-03.parts/part-02.js:<anon>": {
+   "complexity": 23,
+   "lines": 16
+  },
+  "renderer/modules/finance/11-reports-data/part-03.parts/part-03.js:<anon>": {
+   "complexity": 16,
+   "lines": 10
+  },
+  "renderer/modules/finance/11-reports-data/part-03.parts/part-03.js:repStockTable": {
+   "complexity": 136,
+   "lines": 165
+  },
+  "renderer/modules/finance/11-reports-data/part-04.js:<anon>": {
+   "complexity": 26,
+   "lines": 37
+  },
+  "renderer/modules/finance/11-reports-data/part-04.js:repDeliveryTable": {
+   "complexity": 16,
+   "lines": 48
+  },
+  "renderer/modules/finance/11-reports-data/part-04.js:repFinanceTable": {
+   "complexity": 215,
+   "lines": 292
+  },
+  "renderer/modules/finance/11-reports-data/part-04.js:repGroupTable": {
+   "complexity": 182,
+   "lines": 276
+  },
+  "renderer/modules/finance/11-reports-data/part-04.js:repMarketingTable": {
+   "complexity": 21,
+   "lines": 33
+  },
+  "renderer/modules/finance/11-reports-data/part-04.js:repReserveTable": {
+   "complexity": 18,
+   "lines": 29
+  },
+  "renderer/modules/finance/11-reports-data/part-04.js:repStaffTable": {
+   "complexity": 49,
+   "lines": 104
+  },
+  "renderer/modules/finance/11-reports-data/part-05.js:vReports": {
+   "complexity": 30,
+   "lines": 90
+  },
+  "renderer/modules/finance/11-reports-data/part-06.parts/part-01.js:<anon>": {
+   "complexity": 28,
+   "lines": 28
+  },
+  "renderer/modules/finance/11-reports-data/part-06.parts/part-01.js:vData": {
+   "complexity": 98,
+   "lines": 273
+  },
+  "renderer/modules/finance/patch-02-patch-71769.js:<anon>": {
+   "complexity": 131,
+   "lines": 247
+  },
+  "renderer/modules/finance/patch-02-patch-71769.js:printRows": {
+   "complexity": 27,
+   "lines": 52
+  },
+  "renderer/modules/finance/patch-02-patch-71769.js:scan": {
+   "complexity": 20,
+   "lines": 39
+  },
+  "renderer/modules/finance/patch-02-patch-71769.js:scanDivLists": {
+   "complexity": 27,
+   "lines": 55
+  },
+  "renderer/modules/finance/patch-02-patch-71769.js:tableTitle": {
+   "complexity": 21,
+   "lines": 23
+  },
+  "renderer/modules/finance/patch-03-patch-72076.js:<anon>": {
+   "complexity": 55,
+   "lines": 87
+  },
+  "renderer/modules/finance/patch-03-patch-72076.js:railFix": {
+   "complexity": 43,
+   "lines": 69
+  },
+  "renderer/modules/inventory/14-stock/part-01.js:<anon>": {
+   "complexity": 34,
+   "lines": 34
+  },
+  "renderer/modules/inventory/14-stock/part-01.js:ensureStockCfg": {
+   "complexity": 46,
+   "lines": 103
+  },
+  "renderer/modules/inventory/14-stock/part-01.js:invConsume": {
+   "complexity": 50,
+   "lines": 49
+  },
+  "renderer/modules/inventory/14-stock/part-01.js:invConsumeWh": {
+   "complexity": 40,
+   "lines": 56
+  },
+  "renderer/modules/inventory/14-stock/part-01.js:invMoveWh": {
+   "complexity": 27,
+   "lines": 31
+  },
+  "renderer/modules/inventory/14-stock/part-01.js:invUndoMoveWh": {
+   "complexity": 30,
+   "lines": 31
+  },
+  "renderer/modules/inventory/14-stock/part-01.js:sbiParsePaste": {
+   "complexity": 36,
+   "lines": 42
+  },
+  "renderer/modules/inventory/14-stock/part-01.js:sbiVisible": {
+   "complexity": 30,
+   "lines": 19
+  },
+  "renderer/modules/inventory/14-stock/part-01.js:stockLedgerAdd": {
+   "complexity": 21,
+   "lines": 22
+  },
+  "renderer/modules/inventory/14-stock/part-02.js:<anon>": {
+   "complexity": 16,
+   "lines": 16
+  },
+  "renderer/modules/inventory/14-stock/part-02.js:ccBindItem": {
+   "complexity": 22,
+   "lines": 16
+  },
+  "renderer/modules/inventory/14-stock/part-02.js:ccCollect": {
+   "complexity": 16,
+   "lines": 18
+  },
+  "renderer/modules/inventory/14-stock/part-02.js:cntApplySheet": {
+   "complexity": 30,
+   "lines": 42
+  },
+  "renderer/modules/inventory/14-stock/part-02.js:sbiPost": {
+   "complexity": 36,
+   "lines": 57
+  },
+  "renderer/modules/inventory/14-stock/part-03.js:<anon>": {
+   "complexity": 49,
+   "lines": 48
+  },
+  "renderer/modules/inventory/14-stock/part-03.js:ledgerFiltered": {
+   "complexity": 24,
+   "lines": 16
+  },
+  "renderer/modules/inventory/14-stock/part-03.js:stockCloseCalc": {
+   "complexity": 32,
+   "lines": 44
+  },
+  "renderer/modules/inventory/14-stock/part-03.js:stockTheoAct": {
+   "complexity": 18,
+   "lines": 22
+  },
+  "renderer/modules/inventory/14-stock/part-03.js:transferShortageApply": {
+   "complexity": 24,
+   "lines": 40
+  },
+  "renderer/modules/inventory/14-stock/part-04.js:stk2AcctHtml": {
+   "complexity": 30,
+   "lines": 65
+  },
+  "renderer/modules/inventory/14-stock/part-04.js:stk2Act": {
+   "complexity": 176,
+   "lines": 328
+  },
+  "renderer/modules/inventory/14-stock/part-04.js:stk2ApplyDoc": {
+   "complexity": 19,
+   "lines": 30
+  },
+  "renderer/modules/inventory/14-stock/part-04.js:stk2Html": {
+   "complexity": 36,
+   "lines": 97
+  },
+  "renderer/modules/inventory/14-stock/part-04.js:stk2PurchaseHtml": {
+   "complexity": 33,
+   "lines": 85
+  },
+  "renderer/modules/inventory/14-stock/part-05.js:stkRepExtra": {
+   "complexity": 135,
+   "lines": 166
+  },
+  "renderer/modules/inventory/14-stock/part-06.parts/part-01.js:<anon>": {
+   "complexity": 24,
+   "lines": 14
+  },
+  "renderer/modules/inventory/14-stock/part-06.parts/part-01.js:vStock": {
+   "complexity": 69,
+   "lines": 260
+  },
+  "renderer/modules/inventory/14-stock/part-06.parts/part-02.js:<anon>": {
+   "complexity": 24,
+   "lines": 16
+  },
+  "renderer/modules/kitchen/kds-sync.js:<anon>": {
+   "complexity": 22,
+   "lines": 10
+  },
+  "renderer/modules/kitchen/kds-sync.js:kdsEventSync": {
+   "complexity": 23,
+   "lines": 42
+  },
+  "renderer/modules/kitchen/kds-sync.js:kdsLanHandleEvent": {
+   "complexity": 151,
+   "lines": 150
+  },
+  "renderer/modules/kitchen/kds-sync.js:kdsLanPoll": {
+   "complexity": 16,
+   "lines": 28
+  },
+  "renderer/modules/kitchen/kds-sync.js:kdsLanPush": {
+   "complexity": 76,
+   "lines": 62
+  },
+  "renderer/modules/kitchen/kds-sync.js:kdsSync": {
+   "complexity": 17,
+   "lines": 19
+  },
+  "renderer/modules/marketing/12-marketing/part-01.js:<anon>": {
+   "complexity": 49,
+   "lines": 44
+  },
+  "renderer/modules/marketing/12-marketing/part-01.js:couponRuleText": {
+   "complexity": 24,
+   "lines": 21
+  },
+  "renderer/modules/marketing/12-marketing/part-01.js:ensureMarketingCfg": {
+   "complexity": 95,
+   "lines": 92
+  },
+  "renderer/modules/marketing/12-marketing/part-01.js:mktAfterCheckout": {
+   "complexity": 65,
+   "lines": 68
+  },
+  "renderer/modules/marketing/12-marketing/part-01.js:mktCheckoutCalc": {
+   "complexity": 30,
+   "lines": 27
+  },
+  "renderer/modules/marketing/12-marketing/part-01.js:packCopyText": {
+   "complexity": 20,
+   "lines": 14
+  },
+  "renderer/modules/marketing/12-marketing/part-01.js:promoActiveNow": {
+   "complexity": 19,
+   "lines": 10
+  },
+  "renderer/modules/marketing/12-marketing/part-01.js:promoAudienceOk": {
+   "complexity": 35,
+   "lines": 20
+  },
+  "renderer/modules/marketing/12-marketing/part-01.js:promoFromDef": {
+   "complexity": 24,
+   "lines": 14
+  },
+  "renderer/modules/marketing/12-marketing/part-01.js:promoRuleText": {
+   "complexity": 42,
+   "lines": 41
+  },
+  "renderer/modules/marketing/12-marketing/part-01.js:promoSaving": {
+   "complexity": 108,
+   "lines": 77
+  },
+  "renderer/modules/marketing/12-marketing/part-01.js:tryAdd": {
+   "complexity": 22,
+   "lines": 14
+  },
+  "renderer/modules/marketing/12-marketing/part-02.parts/part-01.js:mktPromoActionDo": {
+   "complexity": 95,
+   "lines": 129
+  },
+  "renderer/modules/marketing/12-marketing/part-02.parts/part-01.js:promoFormHtml": {
+   "complexity": 28,
+   "lines": 84
+  },
+  "renderer/modules/marketing/12-marketing/part-02.parts/part-02.js:<anon>": {
+   "complexity": 16,
+   "lines": 36
+  },
+  "renderer/modules/members/13-members/part-01.js:<anon>": {
+   "complexity": 59,
+   "lines": 117
+  },
+  "renderer/modules/members/13-members/part-01.js:memberPromosHtml": {
+   "complexity": 98,
+   "lines": 230
+  },
+  "renderer/modules/members/13-members/part-01.js:memberReportData": {
+   "complexity": 47,
+   "lines": 88
+  },
+  "renderer/modules/members/13-members/part-01.js:memberReportHtml": {
+   "complexity": 11,
+   "lines": 102
+  },
+  "renderer/modules/members/13-members/part-01.js:mpRuleText": {
+   "complexity": 45,
+   "lines": 48
+  },
+  "renderer/modules/members/13-members/part-02.js:showMemberDetail": {
+   "complexity": 56,
+   "lines": 161
+  },
+  "renderer/modules/members/13-members/part-03.js:<anon>": {
+   "complexity": 60,
+   "lines": 75
+  },
+  "renderer/modules/members/13-members/part-03.js:impApply": {
+   "complexity": 164,
+   "lines": 218
+  },
+  "renderer/modules/members/13-members/part-03.js:impDownloadXlsx": {
+   "complexity": 17,
+   "lines": 93
+  },
+  "renderer/modules/members/13-members/part-03.js:memPointsExpireCheck": {
+   "complexity": 17,
+   "lines": 24
+  },
+  "renderer/modules/members/13-members/part-04.js:<anon>": {
+   "complexity": 38,
+   "lines": 81
+  },
+  "renderer/modules/members/13-members/part-04.js:memberAssetsHtml": {
+   "complexity": 18,
+   "lines": 99
+  },
+  "renderer/modules/members/13-members/part-04.js:memberPacksHtml": {
+   "complexity": 52,
+   "lines": 139
+  },
+  "renderer/modules/members/13-members/part-04.js:smsRecordsHtml": {
+   "complexity": 30,
+   "lines": 48
+  },
+  "renderer/modules/members/13-members/part-04.js:vMembers": {
+   "complexity": 41,
+   "lines": 127
+  },
+  "renderer/modules/members/patch-01-patch-71733.js:<anon>": {
+   "complexity": 22,
+   "lines": 29
+  },
+  "renderer/modules/payment/patch-21-dscj-checkout-mempay-js.js:<anon>": {
+   "complexity": 137,
+   "lines": 209
+  },
+  "renderer/modules/payment/patch-21-dscj-checkout-mempay-js.js:entriesHtml": {
+   "complexity": 28,
+   "lines": 49
+  },
+  "renderer/modules/print/07-params-receipt/part-01.js:<anon>": {
+   "complexity": 37,
+   "lines": 36
+  },
+  "renderer/modules/print/07-params-receipt/part-01.js:applyTicketText": {
+   "complexity": 21,
+   "lines": 24
+  },
+  "renderer/modules/print/07-params-receipt/part-01.js:classifyTicket": {
+   "complexity": 28,
+   "lines": 29
+  },
+  "renderer/modules/print/07-params-receipt/part-01.js:mkRowHtml": {
+   "complexity": 32,
+   "lines": 39
+  },
+  "renderer/modules/print/07-params-receipt/part-01.js:ticketFieldOfLine": {
+   "complexity": 18,
+   "lines": 32
+  },
+  "renderer/modules/print/07-params-receipt/part-01.js:ticketSampleText": {
+   "complexity": 20,
+   "lines": 54
+  },
+  "renderer/modules/print/07-params-receipt/part-01.js:tkHead": {
+   "complexity": 17,
+   "lines": 21
+  },
+  "renderer/modules/print/07-params-receipt/part-01.js:tkItemLines": {
+   "complexity": 44,
+   "lines": 54
+  },
+  "renderer/modules/print/07-params-receipt/part-02.js:guestTicketText": {
+   "complexity": 22,
+   "lines": 34
+  },
+  "renderer/modules/print/07-params-receipt/part-02.js:kitchenTicketText": {
+   "complexity": 20,
+   "lines": 27
+  },
+  "renderer/modules/print/07-params-receipt/part-02.js:printKitchenTickets": {
+   "complexity": 21,
+   "lines": 39
+  },
+  "renderer/modules/print/07-params-receipt/part-02.js:printStationTickets": {
+   "complexity": 16,
+   "lines": 21
+  },
+  "renderer/modules/print/07-params-receipt/part-02.js:receiptHtml": {
+   "complexity": 26,
+   "lines": 44
+  },
+  "renderer/modules/print/07-params-receipt/part-02.js:receiptText": {
+   "complexity": 105,
+   "lines": 138
+  },
+  "renderer/modules/print/07-params-receipt/part-02.js:tkSortItems": {
+   "complexity": 16,
+   "lines": 10
+  },
+  "renderer/modules/print/15-print-pay-tools/part-01.js:<anon>": {
+   "complexity": 26,
+   "lines": 44
+  },
+  "renderer/modules/print/15-print-pay-tools/part-01.js:addDiscoveredPrinter": {
+   "complexity": 24,
+   "lines": 19
+  },
+  "renderer/modules/print/15-print-pay-tools/part-01.js:enqueuePrint": {
+   "complexity": 25,
+   "lines": 35
+  },
+  "renderer/modules/print/15-print-pay-tools/part-01.js:ensurePrintRecords": {
+   "complexity": 26,
+   "lines": 21
+  },
+  "renderer/modules/print/15-print-pay-tools/part-01.js:escposBytes": {
+   "complexity": 58,
+   "lines": 72
+  },
+  "renderer/modules/print/15-print-pay-tools/part-01.js:fillReportsMembers": {
+   "complexity": 31,
+   "lines": 134
+  },
+  "renderer/modules/print/15-print-pay-tools/part-01.js:printerFor": {
+   "complexity": 34,
+   "lines": 26
+  },
+  "renderer/modules/print/15-print-pay-tools/part-01.js:sendAgent": {
+   "complexity": 18,
+   "lines": 31
+  },
+  "renderer/modules/print/15-print-pay-tools/part-01.js:sendNative": {
+   "complexity": 18,
+   "lines": 16
+  },
+  "renderer/modules/print/15-print-pay-tools/part-02.js:<anon>": {
+   "complexity": 25,
+   "lines": 28
+  },
+  "renderer/modules/print/15-print-pay-tools/part-02.js:finishCheckoutInner": {
+   "complexity": 26,
+   "lines": 21
+  },
+  "renderer/modules/print/15-print-pay-tools/part-02.js:payBizFailMsg": {
+   "complexity": 25,
+   "lines": 11
+  },
+  "renderer/modules/print/15-print-pay-tools/part-02.js:payCfgValidate": {
+   "complexity": 21,
+   "lines": 19
+  },
+  "renderer/modules/print/15-print-pay-tools/part-02.js:payCreate": {
+   "complexity": 47,
+   "lines": 84
+  },
+  "renderer/modules/print/15-print-pay-tools/part-02.js:payPanelCancel": {
+   "complexity": 25,
+   "lines": 52
+  },
+  "renderer/modules/print/15-print-pay-tools/part-02.js:payPoll": {
+   "complexity": 26,
+   "lines": 37
+  },
+  "renderer/modules/print/15-print-pay-tools/part-02.js:payReq": {
+   "complexity": 30,
+   "lines": 32
+  },
+  "renderer/modules/print/15-print-pay-tools/part-02.js:payReqSend": {
+   "complexity": 29,
+   "lines": 27
+  },
+  "renderer/modules/print/15-print-pay-tools/part-02.js:payStatusOf": {
+   "complexity": 16,
+   "lines": 7
+  },
+  "renderer/modules/print/15-print-pay-tools/part-02.js:payVerifyResponse": {
+   "complexity": 22,
+   "lines": 15
+  },
+  "renderer/modules/print/15-print-pay-tools/part-02.js:printerEditChannelHtml": {
+   "complexity": 21,
+   "lines": 50
+  },
+  "renderer/modules/print/15-print-pay-tools/part-02.js:processPrintJob": {
+   "complexity": 37,
+   "lines": 52
+  },
+  "renderer/modules/print/15-print-pay-tools/part-02.js:query": {
+   "complexity": 23,
+   "lines": 31
+  },
+  "renderer/modules/print/15-print-pay-tools/part-03.js:<anon>": {
+   "complexity": 35,
+   "lines": 45
+  },
+  "renderer/modules/print/15-print-pay-tools/part-03.js:calcEval": {
+   "complexity": 22,
+   "lines": 25
+  },
+  "renderer/modules/print/15-print-pay-tools/part-03.js:calcPress": {
+   "complexity": 16,
+   "lines": 25
+  },
+  "renderer/modules/print/15-print-pay-tools/part-03.js:payCollect": {
+   "complexity": 39,
+   "lines": 81
+  },
+  "renderer/modules/print/15-print-pay-tools/part-03.js:payReconcileCsv": {
+   "complexity": 46,
+   "lines": 68
+  },
+  "renderer/modules/print/15-print-pay-tools/part-03.js:rechargeApplyPending": {
+   "complexity": 78,
+   "lines": 98
+  },
+  "renderer/modules/print/15-print-pay-tools/part-03.js:rechargeRecoverPending": {
+   "complexity": 24,
+   "lines": 38
+  },
+  "renderer/modules/print/15-print-pay-tools/part-03.js:refundBillReal": {
+   "complexity": 56,
+   "lines": 73
+  },
+  "renderer/modules/print/15-print-pay-tools/part-03.js:toolShot": {
+   "complexity": 19,
+   "lines": 29
+  },
+  "renderer/modules/print/15-print-pay-tools/part-04.js:lanBlocked": {
+   "complexity": 78,
+   "lines": 255
+  },
+  "renderer/modules/print/15-print-pay-tools/part-04.js:qrGenContent": {
+   "complexity": 47,
+   "lines": 146
+  },
+  "renderer/modules/print/15-print-pay-tools/part-04.js:wxQuery": {
+   "complexity": 23,
+   "lines": 36
+  },
+  "renderer/modules/print/15-print-pay-tools/part-05.js:dianbaoHtml": {
+   "complexity": 18,
+   "lines": 96
+  },
+  "renderer/modules/print/15-print-pay-tools/part-05.js:receiptSettingsHtml": {
+   "complexity": 10,
+   "lines": 133
+  },
+  "renderer/modules/print/15-print-pay-tools/part-05.js:vPrinters": {
+   "complexity": 16,
+   "lines": 93
+  },
+  "renderer/modules/products/from-cashier-21-actions-b-part-01.js:handleDishAct": {
+   "complexity": 122,
+   "lines": 150
+  },
+  "renderer/modules/products/from-cashier-23-actions-d-part-01.js:<anon>": {
+   "complexity": 18,
+   "lines": 15
+  },
+  "renderer/modules/products/from-cashier-23-actions-d-part-01.js:handleOrderDishAct": {
+   "complexity": 218,
+   "lines": 272
+  },
+  "renderer/modules/products/from-settings-17-store-miniapp-system-part-04.js:dishEditModal": {
+   "complexity": 41,
+   "lines": 75
+  },
+  "renderer/modules/products/from-shared-03-topbar-search-part-02.js:menuPoolEls": {
+   "complexity": 18,
+   "lines": 20
+  },
+  "renderer/modules/products/from-shared-03-topbar-search-part-03.js:<anon>": {
+   "complexity": 37,
+   "lines": 56
+  },
+  "renderer/modules/products/from-shared-03-topbar-search-part-03.js:applyMenuPools": {
+   "complexity": 42,
+   "lines": 63
+  },
+  "renderer/modules/products/from-shared-05-i18n-part-08.js:transferDishModal": {
+   "complexity": 16,
+   "lines": 33
+  },
+  "renderer/modules/products/from-staff-18-group-staff-part-01.js:doReturnDish": {
+   "complexity": 32,
+   "lines": 36
+  },
+  "renderer/modules/settings/17-store-miniapp-system/part-01.js:<anon>": {
+   "complexity": 18,
+   "lines": 17
+  },
+  "renderer/modules/settings/17-store-miniapp-system/part-01.js:decorCompNorm": {
+   "complexity": 19,
+   "lines": 20
+  },
+  "renderer/modules/settings/17-store-miniapp-system/part-01.js:decorStyleNorm": {
+   "complexity": 18,
+   "lines": 46
+  },
+  "renderer/modules/settings/17-store-miniapp-system/part-01.js:gap8Html": {
+   "complexity": 20,
+   "lines": 100
+  },
+  "renderer/modules/settings/17-store-miniapp-system/part-01.js:gapAct": {
+   "complexity": 32,
+   "lines": 62
+  },
+  "renderer/modules/settings/17-store-miniapp-system/part-01.js:mini2Act": {
+   "complexity": 48,
+   "lines": 102
+  },
+  "renderer/modules/settings/17-store-miniapp-system/part-01.js:mini2PreviewHtml": {
+   "complexity": 22,
+   "lines": 45
+  },
+  "renderer/modules/settings/17-store-miniapp-system/part-01.js:mini2RightHtml": {
+   "complexity": 20,
+   "lines": 112
+  },
+  "renderer/modules/settings/17-store-miniapp-system/part-02.js:decorPagesNorm": {
+   "complexity": 17,
+   "lines": 21
+  },
+  "renderer/modules/settings/17-store-miniapp-system/part-02.js:decorStyleFromDom": {
+   "complexity": 35,
+   "lines": 47
+  },
+  "renderer/modules/settings/17-store-miniapp-system/part-02.js:ensureMiniDecor": {
+   "complexity": 53,
+   "lines": 37
+  },
+  "renderer/modules/settings/17-store-miniapp-system/part-02.js:miniDecorHtml": {
+   "complexity": 26,
+   "lines": 174
+  },
+  "renderer/modules/settings/17-store-miniapp-system/part-02.js:miniPhoneOver": {
+   "complexity": 25,
+   "lines": 32
+  },
+  "renderer/modules/settings/17-store-miniapp-system/part-02.js:miniPreviewHtml": {
+   "complexity": 25,
+   "lines": 75
+  },
+  "renderer/modules/settings/17-store-miniapp-system/part-03.js:<anon>": {
+   "complexity": 32,
+   "lines": 67
+  },
+  "renderer/modules/settings/17-store-miniapp-system/part-03.js:miniGuestPreviewHtml": {
+   "complexity": 71,
+   "lines": 173
+  },
+  "renderer/modules/settings/17-store-miniapp-system/part-03.js:vStore": {
+   "complexity": 5,
+   "lines": 144
+  },
+  "renderer/modules/settings/17-store-miniapp-system/part-04.parts/part-01.js:customSaveAll": {
+   "complexity": 34,
+   "lines": 72
+  },
+  "renderer/modules/settings/17-store-miniapp-system/part-04.parts/part-01.js:vCustom": {
+   "complexity": 21,
+   "lines": 200
+  },
+  "renderer/modules/shared/01-core-state/part-02.js:<anon>": {
+   "complexity": 125,
+   "lines": 101
+  },
+  "renderer/modules/shared/01-core-state/part-02.js:_pickNewerState": {
+   "complexity": 19,
+   "lines": 11
+  },
+  "renderer/modules/shared/01-core-state/part-02.js:_raiseSeq": {
+   "complexity": 26,
+   "lines": 21
+  },
+  "renderer/modules/shared/01-core-state/part-02.js:billDbQuery": {
+   "complexity": 25,
+   "lines": 23
+  },
+  "renderer/modules/shared/01-core-state/part-02.js:ensureTerminals": {
+   "complexity": 20,
+   "lines": 14
+  },
+  "renderer/modules/shared/01-core-state/part-02.js:memberCrossBlocked": {
+   "complexity": 19,
+   "lines": 13
+  },
+  "renderer/modules/shared/01-core-state/part-02.js:memberPromoActive": {
+   "complexity": 23,
+   "lines": 14
+  },
+  "renderer/modules/shared/01-core-state/part-02.js:memberPromoAudienceOk": {
+   "complexity": 32,
+   "lines": 12
+  },
+  "renderer/modules/shared/01-core-state/part-02.js:memberPromoOffFor": {
+   "complexity": 126,
+   "lines": 107
+  },
+  "renderer/modules/shared/01-core-state/part-02.js:mpApplyOpenGift": {
+   "complexity": 18,
+   "lines": 16
+  },
+  "renderer/modules/shared/01-core-state/part-02.js:mpCheckoutGrants": {
+   "complexity": 30,
+   "lines": 30
+  },
+  "renderer/modules/shared/01-core-state/part-02.js:mpGrantCombo": {
+   "complexity": 35,
+   "lines": 29
+  },
+  "renderer/modules/shared/01-core-state/part-02.js:mpLimitOk": {
+   "complexity": 18,
+   "lines": 7
+  },
+  "renderer/modules/shared/01-core-state/part-02.js:packOk": {
+   "complexity": 35,
+   "lines": 15
+  },
+  "renderer/modules/shared/01-core-state/part-02.js:repairState": {
+   "complexity": 21,
+   "lines": 13
+  },
+  "renderer/modules/shared/01-core-state/part-03.js:<anon>": {
+   "complexity": 26,
+   "lines": 33
+  },
+  "renderer/modules/shared/01-core-state/part-03.js:_mergeConflictState": {
+   "complexity": 41,
+   "lines": 34
+  },
+  "renderer/modules/shared/01-core-state/part-03.js:_tryIncrementalSave": {
+   "complexity": 42,
+   "lines": 59
+  },
+  "renderer/modules/shared/01-core-state/part-03.js:flushSave": {
+   "complexity": 105,
+   "lines": 103
+  },
+  "renderer/modules/shared/03-topbar-search/part-01.js:checkUpgrade": {
+   "complexity": 33,
+   "lines": 75
+  },
+  "renderer/modules/shared/03-topbar-search/part-01.js:checkUpgradeHost": {
+   "complexity": 22,
+   "lines": 24
+  },
+  "renderer/modules/shared/03-topbar-search/part-01.js:downloadLatest": {
+   "complexity": 21,
+   "lines": 57
+  },
+  "renderer/modules/shared/03-topbar-search/part-01.js:globalSearchIndex": {
+   "complexity": 47,
+   "lines": 39
+  },
+  "renderer/modules/shared/03-topbar-search/part-01.js:renderNav": {
+   "complexity": 56,
+   "lines": 64
+  },
+  "renderer/modules/shared/03-topbar-search/part-01.js:upgradeHtml": {
+   "complexity": 24,
+   "lines": 75
+  },
+  "renderer/modules/shared/03-topbar-search/part-02.js:<anon>": {
+   "complexity": 21,
+   "lines": 29
+  },
+  "renderer/modules/shared/03-topbar-search/part-02.js:applyCat": {
+   "complexity": 19,
+   "lines": 37
+  },
+  "renderer/modules/shared/03-topbar-search/part-02.js:applyTheme": {
+   "complexity": 104,
+   "lines": 155
+  },
+  "renderer/modules/shared/03-topbar-search/part-02.js:assistantAnimalSvg": {
+   "complexity": 25,
+   "lines": 66
+  },
+  "renderer/modules/shared/03-topbar-search/part-02.js:catWanderTick": {
+   "complexity": 18,
+   "lines": 30
+  },
+  "renderer/modules/shared/03-topbar-search/part-03.js:<anon>": {
+   "complexity": 18,
+   "lines": 29
+  },
+  "renderer/modules/shared/03-topbar-search/part-03.js:fitTableCards": {
+   "complexity": 28,
+   "lines": 47
+  },
+  "renderer/modules/shared/03-topbar-search/part-03.js:winTabGo": {
+   "complexity": 27,
+   "lines": 23
+  },
+  "renderer/modules/shared/03-topbar-search/part-04.js:<anon>": {
+   "complexity": 29,
+   "lines": 31
+  },
+  "renderer/modules/shared/03-topbar-search/part-04.js:collapseSettingCards": {
+   "complexity": 182,
+   "lines": 309
+  },
+  "renderer/modules/shared/03-topbar-search/part-04.js:fitBoxText": {
+   "complexity": 44,
+   "lines": 50
+  },
+  "renderer/modules/shared/03-topbar-search/part-04.js:renderInner": {
+   "complexity": 66,
+   "lines": 70
+  },
+  "renderer/modules/shared/05-i18n/part-07.js:<anon>": {
+   "complexity": 201,
+   "lines": 373
+  },
+  "renderer/modules/shared/05-i18n/part-07.js:applyUiLang": {
+   "complexity": 39,
+   "lines": 47
+  },
+  "renderer/modules/shared/05-i18n/part-07.js:findHit": {
+   "complexity": 22,
+   "lines": 14
+  },
+  "renderer/modules/shared/05-i18n/part-07.js:i18nProtectedNames": {
+   "complexity": 23,
+   "lines": 22
+  },
+  "renderer/modules/shared/05-i18n/part-07.js:resolve": {
+   "complexity": 67,
+   "lines": 52
+  },
+  "renderer/modules/shared/05-i18n/part-07.js:vBakery": {
+   "complexity": 14,
+   "lines": 128
+  },
+  "renderer/modules/shared/05-i18n/part-08.js:<anon>": {
+   "complexity": 24,
+   "lines": 27
+  },
+  "renderer/modules/shared/05-i18n/part-08.js:openTableModal": {
+   "complexity": 18,
+   "lines": 33
+  },
+  "renderer/modules/shared/05-i18n/part-08.js:syncPerPersonFees": {
+   "complexity": 25,
+   "lines": 33
+  },
+  "renderer/modules/shared/05-i18n/part-08.js:tablePickAction": {
+   "complexity": 22,
+   "lines": 55
+  },
+  "renderer/modules/shared/05-i18n/part-08.js:tblCardHtml": {
+   "complexity": 19,
+   "lines": 19
+  },
+  "renderer/modules/shared/05-i18n/part-08.js:vBiz": {
+   "complexity": 32,
+   "lines": 83
+  },
+  "renderer/modules/shared/19-actions-a/part-01.js:handleCouponAct": {
+   "complexity": 220,
+   "lines": 311
+  },
+  "renderer/modules/shared/19-actions-a/part-01.js:handlePrinterAct": {
+   "complexity": 112,
+   "lines": 242
+  },
+  "renderer/modules/shared/19-actions-a/part-01.js:handlePromoAct": {
+   "complexity": 60,
+   "lines": 129
+  },
+  "renderer/modules/shared/19-actions-a/part-02.js:<anon>": {
+   "complexity": 18,
+   "lines": 51
+  },
+  "renderer/modules/shared/19-actions-a/part-02.js:grpAnomalies": {
+   "complexity": 19,
+   "lines": 15
+  },
+  "renderer/modules/shared/19-actions-a/part-02.js:grpCrossClear": {
+   "complexity": 17,
+   "lines": 19
+  },
+  "renderer/modules/shared/19-actions-a/part-02.js:grpLockBlocked": {
+   "complexity": 17,
+   "lines": 15
+  },
+  "renderer/modules/shared/19-actions-a/part-02.js:grpMeta": {
+   "complexity": 18,
+   "lines": 13
+  },
+  "renderer/modules/shared/19-actions-a/part-02.js:grpPeopleHtml": {
+   "complexity": 31,
+   "lines": 111
+  },
+  "renderer/modules/shared/19-actions-a/part-02.js:handleToolAct": {
+   "complexity": 386,
+   "lines": 797
+  },
+  "renderer/modules/shared/19-actions-a/part-03.js:<anon>": {
+   "complexity": 17,
+   "lines": 12
+  },
+  "renderer/modules/shared/19-actions-a/part-03.js:cleanCommRefs": {
+   "complexity": 24,
+   "lines": 25
+  },
+  "renderer/modules/shared/19-actions-a/part-03.js:resetDemoSystemSettings": {
+   "complexity": 44,
+   "lines": 68
+  },
+  "renderer/modules/shared/19-actions-a/part-03.js:terminalHtml": {
+   "complexity": 36,
+   "lines": 101
+  },
+  "renderer/modules/shared/19-actions-a/part-03.js:vGroup": {
+   "complexity": 18,
+   "lines": 41
+  },
+  "renderer/modules/shared/19-actions-a/part-04.js:dbInfoFill": {
+   "complexity": 17,
+   "lines": 22
+  },
+  "renderer/modules/shared/19-actions-a/part-04.js:executeClearDemo": {
+   "complexity": 61,
+   "lines": 121
+  },
+  "renderer/modules/shared/19-actions-a/part-04.js:executeRestoreDemo": {
+   "complexity": 17,
+   "lines": 22
+  },
+  "renderer/modules/shared/19-actions-a/part-05.parts/part-01.js:vSystem": {
+   "complexity": 57,
+   "lines": 261
+  },
+  "renderer/modules/shared/26-format-nop/part-01.js:<anon>": {
+   "complexity": 130,
+   "lines": 168
+  },
+  "renderer/modules/shared/26-format-nop/part-01.js:execStockMoves": {
+   "complexity": 17,
+   "lines": 26
+  },
+  "renderer/modules/shared/26-format-nop/part-01.js:modeOpsHtml": {
+   "complexity": 43,
+   "lines": 191
+  },
+  "renderer/modules/shared/26-format-nop/part-01.js:planStockMoves": {
+   "complexity": 24,
+   "lines": 37
+  },
+  "renderer/modules/shared/26-format-nop/part-01.js:railShort": {
+   "complexity": 23,
+   "lines": 23
+  },
+  "renderer/modules/shared/26-format-nop/part-01.js:sendDeductScan": {
+   "complexity": 20,
+   "lines": 31
+  },
+  "renderer/modules/shared/26-format-nop/part-02.js:<anon>": {
+   "complexity": 52,
+   "lines": 55
+  },
+  "renderer/modules/shared/26-format-nop/part-02.js:nopPost": {
+   "complexity": 20,
+   "lines": 30
+  },
+  "renderer/modules/shared/26-format-nop/part-02.js:nopRailShorten": {
+   "complexity": 50,
+   "lines": 93
+  },
+  "renderer/modules/shared/26-format-nop/part-02.js:nopSingle": {
+   "complexity": 139,
+   "lines": 211
+  },
+  "renderer/modules/shared/26-format-nop/part-02.js:nopStockPost": {
+   "complexity": 24,
+   "lines": 50
+  },
+  "renderer/modules/shared/26-format-nop/part-02.js:nopTitleOf": {
+   "complexity": 16,
+   "lines": 16
+  },
+  "renderer/modules/shared/26-format-nop/part-02.js:railAnchorFix": {
+   "complexity": 22,
+   "lines": 38
+  },
+  "renderer/modules/shared/26-format-nop/part-03.js:<anon>": {
+   "complexity": 65,
+   "lines": 115
+  },
+  "renderer/modules/shared/patch-13-dscj-gap-scroll-js.js:<anon>": {
+   "complexity": 32,
+   "lines": 53
+  },
+  "renderer/modules/shared/patch-14-dscj-table-hscroll-js.js:<anon>": {
+   "complexity": 23,
+   "lines": 64
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-01.js:<anon>": {
+   "complexity": 27,
+   "lines": 26
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-01.js:buildKdsDoc": {
+   "complexity": 21,
+   "lines": 13
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-01.js:kdsApplyStatus": {
+   "complexity": 21,
+   "lines": 19
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-01.js:loginPersonName": {
+   "complexity": 17,
+   "lines": 9
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-01.js:merchantLogin": {
+   "complexity": 46,
+   "lines": 75
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-01.js:relayPoll": {
+   "complexity": 34,
+   "lines": 30
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-01.js:relayPublishMenu": {
+   "complexity": 35,
+   "lines": 18
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-01.js:vLogin": {
+   "complexity": 16,
+   "lines": 54
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-03.js:<anon>": {
+   "complexity": 99,
+   "lines": 67
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-03.js:applyRetailTerms": {
+   "complexity": 21,
+   "lines": 23
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-03.js:closeModal": {
+   "complexity": 23,
+   "lines": 10
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-03.js:flagDupCouponBills": {
+   "complexity": 24,
+   "lines": 23
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-03.js:guestReqPoll": {
+   "complexity": 27,
+   "lines": 32
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-03.js:memberJoinPoll": {
+   "complexity": 29,
+   "lines": 32
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-03.js:mergeMemberCouponsCards": {
+   "complexity": 57,
+   "lines": 66
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-03.js:numGuardBad": {
+   "complexity": 23,
+   "lines": 17
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-03.js:safeLink": {
+   "complexity": 38,
+   "lines": 28
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-03.js:syncCollect": {
+   "complexity": 23,
+   "lines": 29
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-03.js:syncMemberBase": {
+   "complexity": 17,
+   "lines": 9
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-03.js:syncMergeLocal": {
+   "complexity": 116,
+   "lines": 87
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-03.js:syncPull": {
+   "complexity": 40,
+   "lines": 50
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-03.js:syncPush": {
+   "complexity": 28,
+   "lines": 36
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-03.js:syncReassembleChunks": {
+   "complexity": 21,
+   "lines": 35
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-03.js:syncStampRecords": {
+   "complexity": 27,
+   "lines": 24
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-04.js:<anon>": {
+   "complexity": 25,
+   "lines": 26
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-04.js:hostBridge": {
+   "complexity": 25,
+   "lines": 20
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-04.js:printerHeartbeat": {
+   "complexity": 36,
+   "lines": 35
+  },
+  "renderer/modules/staff/02-login-cloud-kds/part-04.js:printerProbe": {
+   "complexity": 19,
+   "lines": 13
+  },
+  "renderer/modules/staff/18-group-staff/part-01.js:discRoundLimits": {
+   "complexity": 20,
+   "lines": 21
+  },
+  "renderer/modules/staff/18-group-staff/part-01.js:doReturnAll": {
+   "complexity": 29,
+   "lines": 34
+  },
+  "renderer/modules/staff/18-group-staff/part-01.js:grpStats": {
+   "complexity": 33,
+   "lines": 26
+  },
+  "renderer/modules/staff/18-group-staff/part-01.js:staffRolesEnsure": {
+   "complexity": 28,
+   "lines": 60
+  },
+  "renderer/modules/staff/18-group-staff/part-02.js:<anon>": {
+   "complexity": 207,
+   "lines": 173
+  },
+  "renderer/modules/staff/18-group-staff/part-02.js:bulkCfg": {
+   "complexity": 108,
+   "lines": 177
+  },
+  "renderer/modules/staff/18-group-staff/part-02.js:bulkDo": {
+   "complexity": 250,
+   "lines": 224
+  },
+  "renderer/modules/staff/25-supply-security/part-02.js:<anon>": {
+   "complexity": 272,
+   "lines": 534
+  },
+  "renderer/modules/staff/25-supply-security/part-03.js:<anon>": {
+   "complexity": 129,
+   "lines": 184
+  },
+  "renderer/modules/staff/25-supply-security/part-03.js:gapHtml": {
+   "complexity": 70,
+   "lines": 130
+  },
+  "renderer/modules/staff/25-supply-security/part-03.js:html2": {
+   "complexity": 25,
+   "lines": 81
+  },
+  "renderer/modules/staff/25-supply-security/part-03.js:secCan": {
+   "complexity": 18,
+   "lines": 13
+  },
+  "renderer/modules/staff/25-supply-security/part-04.js:<anon>": {
+   "complexity": 97,
+   "lines": 187
+  },
+  "renderer/modules/staff/25-supply-security/part-04.js:html3": {
+   "complexity": 29,
+   "lines": 85
+  },
+  "renderer/modules/staff/25-supply-security/part-04.js:opsHtml": {
+   "complexity": 47,
+   "lines": 127
+  },
+  "renderer/modules/supply/supply.js:spAddAllocBatches": {
+   "complexity": 16,
+   "lines": 17
+  },
+  "renderer/modules/supply/supply.js:spConsume": {
+   "complexity": 17,
+   "lines": 17
+  },
+  "renderer/modules/supply/supply.js:spEnsure": {
+   "complexity": 5,
+   "lines": 108
+  },
+  "renderer/modules/tables/04-biz-tables/part-01.js:<anon>": {
+   "complexity": 41,
+   "lines": 32
+  },
+  "renderer/modules/tables/04-biz-tables/part-01.js:checkAutoDayClose": {
+   "complexity": 36,
+   "lines": 54
+  },
+  "renderer/modules/tables/04-biz-tables/part-01.js:creditNormalizeBills": {
+   "complexity": 42,
+   "lines": 35
+  },
+  "renderer/modules/tables/04-biz-tables/part-01.js:dayCloseDiff": {
+   "complexity": 19,
+   "lines": 12
+  },
+  "renderer/modules/tables/04-biz-tables/part-01.js:handoverExtra": {
+   "complexity": 17,
+   "lines": 9
+  },
+  "renderer/modules/tables/04-biz-tables/part-01.js:handoverText": {
+   "complexity": 22,
+   "lines": 48
+  },
+  "renderer/modules/tables/04-biz-tables/part-01.js:repayCredit": {
+   "complexity": 17,
+   "lines": 28
+  },
+  "renderer/modules/tables/04-biz-tables/part-01.js:shiftStats": {
+   "complexity": 36,
+   "lines": 46
+  },
+  "renderer/modules/tables/04-biz-tables/part-01.js:statsOfBills": {
+   "complexity": 72,
+   "lines": 83
+  },
+  "renderer/modules/tables/04-biz-tables/part-01.js:todayPrintText": {
+   "complexity": 63,
+   "lines": 52
+  },
+  "renderer/modules/tables/04-biz-tables/part-02.js:autoBackupOnHandover": {
+   "complexity": 27,
+   "lines": 26
+  },
+  "renderer/modules/tables/04-biz-tables/part-02.js:memBarInner": {
+   "complexity": 19,
+   "lines": 45
+  },
+  "renderer/modules/tables/04-biz-tables/part-02.js:memberCouponsHtml": {
+   "complexity": 16,
+   "lines": 11
+  },
+  "renderer/modules/tables/04-biz-tables/part-02.js:memberSearch": {
+   "complexity": 17,
+   "lines": 15
+  },
+  "renderer/modules/tables/04-biz-tables/part-02.js:mergeGuardReason": {
+   "complexity": 18,
+   "lines": 17
+  },
+  "renderer/modules/tables/04-biz-tables/part-02.js:reserveTableCfg": {
+   "complexity": 30,
+   "lines": 41
+  },
+  "renderer/modules/tables/04-biz-tables/part-02.js:saveHandover": {
+   "complexity": 19,
+   "lines": 35
+  },
+  "renderer/modules/tables/04-biz-tables/part-03.js:tableFieldValue": {
+   "complexity": 50,
+   "lines": 53
+  },
+  "renderer/modules/tables/10-home-reserve-delivery/part-01.js:festivalOf": {
+   "complexity": 39,
+   "lines": 56
+  },
+  "renderer/modules/tables/10-home-reserve-delivery/part-01.js:reserveCalendar": {
+   "complexity": 20,
+   "lines": 123
+  },
+  "renderer/modules/tables/10-home-reserve-delivery/part-01.js:reserveTableSettingsHtml": {
+   "complexity": 11,
+   "lines": 155
+  },
+  "renderer/modules/tables/10-home-reserve-delivery/part-01.js:vHome": {
+   "complexity": 51,
+   "lines": 135
+  },
+  "renderer/modules/tables/10-home-reserve-delivery/part-02.js:<anon>": {
+   "complexity": 36,
+   "lines": 54
+  },
+  "renderer/modules/tables/10-home-reserve-delivery/part-02.js:_fv": {
+   "complexity": 21,
+   "lines": 19
+  },
+  "renderer/modules/tables/10-home-reserve-delivery/part-02.js:ensureReserveCfg": {
+   "complexity": 78,
+   "lines": 110
+  },
+  "renderer/modules/tables/10-home-reserve-delivery/part-02.js:resRepData": {
+   "complexity": 22,
+   "lines": 48
+  },
+  "renderer/modules/tables/10-home-reserve-delivery/part-02.js:resRepGroup": {
+   "complexity": 18,
+   "lines": 15
+  },
+  "renderer/modules/tables/10-home-reserve-delivery/part-02.js:resRepStats": {
+   "complexity": 27,
+   "lines": 28
+  },
+  "renderer/modules/tables/10-home-reserve-delivery/part-02.js:reserveTableMap": {
+   "complexity": 43,
+   "lines": 85
+  },
+  "renderer/modules/tables/10-home-reserve-delivery/part-03.js:<anon>": {
+   "complexity": 16,
+   "lines": 32
+  },
+  "renderer/modules/tables/10-home-reserve-delivery/part-03.js:fdBoardHtml": {
+   "complexity": 25,
+   "lines": 65
+  },
+  "renderer/modules/tables/10-home-reserve-delivery/part-03.js:resDeepParts": {
+   "complexity": 16,
+   "lines": 81
+  },
+  "renderer/modules/tables/10-home-reserve-delivery/part-04.parts/part-01.js:frontDeskHtml": {
+   "complexity": 24,
+   "lines": 93
+  },
+  "renderer/modules/tables/10-home-reserve-delivery/part-04.parts/part-01.js:vReserve": {
+   "complexity": 35,
+   "lines": 153
+  },
+  "renderer/shared/00-qrcode.js:<anon>": {
+   "complexity": 222,
+   "lines": 1
+  },
+  "tools-agent/tools-agent.parts/part-01.js:createToolsAgent": {
+   "complexity": 50,
+   "lines": 119
+  },
+  "tools-agent/tools-agent.parts/part-01.js:parseDianbaoJson": {
+   "complexity": 17,
+   "lines": 14
+  },
+  "tools-agent/tools-agent.parts/part-02.js:dianbaoAuthOk": {
+   "complexity": 25,
+   "lines": 32
+  },
+  "tools-agent/tools-agent.parts/part-02.js:printerSetIp": {
+   "complexity": 24,
+   "lines": 33
+  },
+  "tools-agent/tools-agent.parts/part-02.js:zip": {
+   "complexity": 20,
+   "lines": 42
+  },
+  "tools-agent/tools-agent.parts/part-03.js:dianbaoStart": {
+   "complexity": 16,
+   "lines": 68
+  },
+  "tools-agent/tools-agent.parts/part-03.js:feedDbBuffer": {
+   "complexity": 16,
+   "lines": 32
+  },
+  "tools-agent/tools-agent.parts/part-03.js:pushDbOrder": {
+   "complexity": 16,
+   "lines": 29
+  },
+  "tools-agent/tools-agent.parts/part-03.js:startHttp": {
+   "complexity": 18,
+   "lines": 40
+  }
+ },
+ "generatedFrom": "split-integrated/app",
+ "rule": "frozen: may not grow; new violations fail"
+}
