@@ -1,0 +1,370 @@
+/* split-deep2: modules/staff/25-supply-security.js 第762-1308行 (part 2/4), 须按 loader 顺序加载, 函数体逐字未改 */
+function __fsc106699(__fsL106698){
+__fsL106698.tl=function tl(o,text){o.timeline=o.timeline||[];
+  o.timeline.push({t:localToday()+" "+nowT(),text:text})};
+__fsL106698.spGuard=function spGuard(obj,expect,label){
+  if(obj&&obj.status===expect)return true;
+  toast(label+"：当前状态「"+((obj&&obj.status)||"不存在")+"」，不能重复操作");return false};
+}
+function __fsc106789(__fsL106698){
+spTab=__fsL106698.v;
+render();
+return {__b:1};
+}
+function __fsf106745(__fsL106698){var __fso106790=__fsc106789(__fsL106698);if(__fso106790){if(__fso106790.__r||__fso106790.__c)return __fso106790;if(__fso106790.__b)return {__m:1}}return __fsf106746(__fsL106698);}
+function __fsc106791(__fsL106698){
+window._spRows=spReadRows();
+window._spRows.push({itemId:__fsL106698.sp.items[0].id,qty:1});
+$("#spRows").innerHTML=spRowsHtml(__fsL106698.el.getAttribute("data-k"));
+return {__b:1};
+}
+function __fsf106746(__fsL106698){var __fso106792=__fsc106791(__fsL106698);if(__fso106792){if(__fso106792.__r||__fso106792.__c)return __fso106792;if(__fso106792.__b)return {__m:1}}return __fsf106747(__fsL106698);}
+function __fsc106793(__fsL106698){
+window._spRows=spReadRows();
+window._spRows.splice(parseInt(__fsL106698.v,10),1);
+if(!window._spRows.length)window._spRows=[{itemId:__fsL106698.sp.items[0].id,qty:1}];
+$("#spRows").innerHTML=spRowsHtml(__fsL106698.el.getAttribute("data-k"));
+return {__b:1};
+}
+function __fsf106747(__fsL106698){var __fso106794=__fsc106793(__fsL106698);if(__fso106794){if(__fso106794.__r||__fso106794.__c)return __fso106794;if(__fso106794.__b)return {__m:1}}return __fsf106748(__fsL106698);}
+function __fsc106795(__fsL106698){
+spModalOrder();
+return {__b:1};
+}
+function __fsf106748(__fsL106698){var __fso106796=__fsc106795(__fsL106698);if(__fso106796){if(__fso106796.__r||__fso106796.__c)return __fso106796;if(__fso106796.__b)return {__m:1}}return __fsf106749(__fsL106698);}
+function __fsc106797(__fsL106698){
+{
+  __fsL106698.rows=(spReadRows());
+  if(!__fsL106698.rows.length){toast("至少填一种货品和数量");return {__b:1};}
+  __fsL106698.store=($("#od-store").value);
+  __fsL106698.o=({id:uid("od"),no:"DH"+localToday().replace(/-/g,"")
+    +String(__fsL106698.sp.seq.od++).padStart(2,"0"),store:__fsL106698.store,
+   items:__fsL106698.rows.map(function(r){return {itemId:r.itemId,qty:r.qty,got:0}}),
+   status:"待确认",t:localToday()+" "+nowT(),deliverDate:$("#od-date").value,
+   driver:"",vehicle:"",temp:"",signBy:"",diff:"",timeline:[]});
+  __fsL106698.tl(__fsL106698.o,__fsL106698.store+" 提交订货单");
+  __fsL106698.sp.orders.unshift(__fsL106698.o);save();closeModal();spTab="orders";render();
+  toast("订货单已提交，中央厨房确认后配送");return {__b:1};}
+}
+function __fsf106749(__fsL106698){var __fso106798=__fsc106797(__fsL106698);if(__fso106798){if(__fso106798.__r||__fso106798.__c)return __fso106798;if(__fso106798.__b)return {__m:1}}return __fsf106750(__fsL106698);}
+function __fsc106799(__fsL106698){
+{__fsL106698.o1=(spOrderById(__fsL106698.v));
+  if(!__fsL106698.spGuard(__fsL106698.o1,"待确认","确认订单"))return {__b:1};
+  __fsL106698.o1.status="已确认";__fsL106698.tl(__fsL106698.o1,"中央厨房已确认订单");save();render();toast("订单已确认");return {__b:1};}
+}
+function __fsf106750(__fsL106698){var __fso106800=__fsc106799(__fsL106698);if(__fso106800){if(__fso106800.__r||__fso106800.__c)return __fso106800;if(__fso106800.__b)return {__m:1}}return __fsf106751(__fsL106698);}
+function __fsc106801(__fsL106698){
+{__fsL106698.o2=(spOrderById(__fsL106698.v));
+  if(!__fsL106698.o2){toast("订货单不存在");return {__b:1};}
+  /* T360 配送中异常终止: 已发车量退回中央仓并留痕; 已签收/已取消禁撤销 */
+  if(["待确认","已确认","备货中","配送中"].indexOf(__fsL106698.o2.status)<0){
+   toast("取消订单：当前状态「"+__fsL106698.o2.status+"」，不能撤销");return {__b:1};}
+  __fsL106698._wasShip=(__fsL106698.o2.status==="配送中");__fsL106698._back=([]);
+  if(__fsL106698._wasShip)(__fsL106698.o2.items||[]).forEach(function(x){
+   var _sent=(x.sent===undefined||x.sent===null)?x.qty:x.sent;
+   if(_sent>0){
+    if(Array.isArray(x.batchAlloc)&&x.batchAlloc.length)
+     spAddAllocBatches(x.itemId,spCentralWh(spItem(x.itemId)),
+      x.batchAlloc,"配送异常终止退回 "+__fsL106698.o2.no,_sent);
+    else spAddBatch(x.itemId,spCentralWh(spItem(x.itemId)),_sent,"",
+     "配送异常终止退回 "+__fsL106698.o2.no);
+    __fsL106698._back.push(spItem(x.itemId).name+" "+_sent+spItem(x.itemId).unit)}});
+  __fsL106698.o2.status="已取消";
+  __fsL106698.tl(__fsL106698.o2,__fsL106698._wasShip?"配送异常终止，货物退回中央仓"+(__fsL106698._back.length?"："+__fsL106698._back.join("、"):"")
+   :"订单已取消");
+  save();render();
+  toast(__fsL106698._wasShip?"配送已终止，货物已退回中央仓":"订单已取消");return {__b:1};}
+}
+function __fsf106751(__fsL106698){var __fso106802=__fsc106801(__fsL106698);if(__fso106802){if(__fso106802.__r||__fso106802.__c)return __fso106802;if(__fso106802.__b)return {__m:1}}return __fsf106752(__fsL106698);}
+function __fsc106803(__fsL106698){
+{__fsL106698.o3=(spOrderById(__fsL106698.v));
+  if(!__fsL106698.spGuard(__fsL106698.o3,"已确认","开始备货"))return {__b:1};
+  __fsL106698.o3.status="备货中";__fsL106698.tl(__fsL106698.o3,"中央厨房开始备货（按批次效期先进先出）");
+  save();render();toast("开始备货");return {__b:1};}
+}
+function __fsf106752(__fsL106698){var __fso106804=__fsc106803(__fsL106698);if(__fso106804){if(__fso106804.__r||__fso106804.__c)return __fso106804;if(__fso106804.__b)return {__m:1}}return __fsf106753(__fsL106698);}
+function __fsc106805(__fsL106698){
+spModalShip(spOrderById(__fsL106698.v));
+return {__b:1};
+}
+function __fsf106753(__fsL106698){var __fso106806=__fsc106805(__fsL106698);if(__fso106806){if(__fso106806.__r||__fso106806.__c)return __fso106806;if(__fso106806.__b)return {__m:1}}return __fsf106754(__fsL106698);}
+function __fsc106807(__fsL106698){
+{__fsL106698.o4=(spOrderById(__fsL106698.v));
+  if(!__fsL106698.spGuard(__fsL106698.o4,"备货中","发车配送"))return {__b:1};
+  __fsL106698.short=([]);__fsL106698.sentTotal=(0);
+  __fsL106698.o4.items.forEach(function(x){var i=spItem(x.itemId);
+   x.batchAlloc=[];
+   var got=spConsume(x.itemId,spCentralWh(i),x.qty,x.batchAlloc);
+   x.sent=got;__fsL106698.sentTotal+=got;
+   if(got<x.qty)__fsL106698.short.push(i.name+" 订 "+x.qty+i.unit+" 实际发车 "+got+i.unit)});
+  if(__fsL106698.sentTotal<=0){toast("中央仓无可用库存（过期批次不发车），不能发车");return {__b:1};}
+  __fsL106698.o4.driver=$("#sh-driver").value;__fsL106698.o4.vehicle=$("#sh-vehicle").value;
+  __fsL106698.tp=($("#sh-temp"));__fsL106698.o4.temp=__fsL106698.tp?__fsL106698.tp.value:"";
+  __fsL106698.o4.status="配送中";
+  __fsL106698.tl(__fsL106698.o4,"冷链车发车，司机 "+__fsL106698.o4.driver+" "+__fsL106698.o4.vehicle
+   +(__fsL106698.o4.temp?"，车厢温度 "+__fsL106698.o4.temp:"")
+   +(__fsL106698.short.length?"；缺货按实际发车："+__fsL106698.short.join("；"):""));
+  save();closeModal();render();
+  toast(__fsL106698.short.length?"已按实际量发车，缺货："+__fsL106698.short.join("；"):"已发车配送");return {__b:1};}
+}
+function __fsf106754(__fsL106698){var __fso106808=__fsc106807(__fsL106698);if(__fso106808){if(__fso106808.__r||__fso106808.__c)return __fso106808;if(__fso106808.__b)return {__m:1}}return __fsf106755(__fsL106698);}
+function __fsc106809(__fsL106698){
+{__fsL106698.o5=(spOrderById(__fsL106698.v));
+  showModal("<h2>记录车厢温度</h2>"
+   +'<label class="f" style="display:flex;flex-direction:column;gap:6px"><span>当前车厢温度</span>'
+   +'<input id="tp-val" value="'+esc(__fsL106698.o5.temp||"3.0℃")+'"></label>'
+   +'<p class="muted">冷藏应保持 0~4℃，冷冻 -18℃ 以下，超温请立即检查。</p>'
+   +'<div class="foot"><button class="btn" data-act="close">取消</button>'
+   +'<button class="btn pri big" data-sact="order-temp-save" data-v="'+__fsL106698.o5.id+'">保存温度</button></div>',true);
+  return {__b:1};}
+}
+function __fsf106755(__fsL106698){var __fso106810=__fsc106809(__fsL106698);if(__fso106810){if(__fso106810.__r||__fso106810.__c)return __fso106810;if(__fso106810.__b)return {__m:1}}return __fsf106756(__fsL106698);}
+function __fsc106811(__fsL106698){
+{__fsL106698.o6=(spOrderById(__fsL106698.v));
+  if(!__fsL106698.spGuard(__fsL106698.o6,"配送中","记录温度"))return {__b:1};
+  __fsL106698.o6.temp=$("#tp-val").value;
+  __fsL106698.tl(__fsL106698.o6,"车厢温度记录 "+__fsL106698.o6.temp);
+  save();closeModal();render();toast("温度已记录");return {__b:1};}
+}
+function __fsf106756(__fsL106698){var __fso106812=__fsc106811(__fsL106698);if(__fso106812){if(__fso106812.__r||__fso106812.__c)return __fso106812;if(__fso106812.__b)return {__m:1}}return __fsf106757(__fsL106698);}
+function __fsc106813(__fsL106698){
+spModalSign(spOrderById(__fsL106698.v));
+return {__b:1};
+}
+function __fsf106757(__fsL106698){var __fso106814=__fsc106813(__fsL106698);if(__fso106814){if(__fso106814.__r||__fso106814.__c)return __fso106814;if(__fso106814.__b)return {__m:1}}return __fsf106758(__fsL106698);}
+function __fsc106817(__fsL106698){
+__fsL106698.i=(spItem(__fsL106698.x.itemId));
+__fsL106698.sent=((__fsL106698.x.sent===undefined||__fsL106698.x.sent===null)?__fsL106698.x.qty:__fsL106698.x.sent);
+__fsL106698.got=(parseFloat(($("#sg-got-"+__fsL106698.idx)||{}).value));
+if(isNaN(__fsL106698.got))__fsL106698.got=__fsL106698.sent;
+__fsL106698.got=Math.max(0,Math.min(__fsL106698.sent,__fsL106698.got));
+__fsL106698.x.got=__fsL106698.got;
+if(__fsL106698.got>0){
+    if(Array.isArray(__fsL106698.x.batchAlloc)&&__fsL106698.x.batchAlloc.length)
+     spAddAllocBatches(__fsL106698.x.itemId,__fsL106698.__up.storeWh,__fsL106698.x.batchAlloc,
+      "中央厨房配送 "+__fsL106698.__up.o7.no,__fsL106698.got);
+    else spAddBatch(__fsL106698.x.itemId,__fsL106698.__up.storeWh,__fsL106698.got,"","中央厨房配送 "+__fsL106698.__up.o7.no)}
+}
+function __fsc106818(__fsL106698){
+if(__fsL106698.got<__fsL106698.sent){
+    __fsL106698.shortQty=(Math.round((__fsL106698.sent-__fsL106698.got)*1000)/1000);
+    __fsL106698.shortStatus=(__fsL106698.__up.shortAct==="return"?"已退回中央仓"
+     :__fsL106698.__up.shortAct==="scrap"?"已报损":"待查");
+    __fsL106698.__up.shortages.push({itemId:__fsL106698.x.itemId,name:__fsL106698.i.name,unit:__fsL106698.i.unit,
+     ordered:__fsL106698.x.qty,sent:__fsL106698.sent,got:__fsL106698.got,short:__fsL106698.shortQty,
+     status:__fsL106698.shortStatus,handledAt:__fsL106698.shortStatus==="待查"?""
+      :localToday()+" "+nowT(),handledBy:__fsL106698.shortStatus==="待查"?"":__fsL106698.__up.by});
+    /* T362 差额必须有库存去向：退回中央仓补批次，报损记报损单，
+       待查挂账在订单上可后续处理，不再悬空 */
+    if(__fsL106698.__up.shortAct==="return"){
+     if(Array.isArray(__fsL106698.x.batchAlloc)&&__fsL106698.x.batchAlloc.length)
+      spAddAllocBatches(__fsL106698.x.itemId,spCentralWh(__fsL106698.i),__fsL106698.x.batchAlloc,
+       "签收短收退回 "+__fsL106698.__up.o7.no,__fsL106698.shortQty);
+     else spAddBatch(__fsL106698.x.itemId,spCentralWh(__fsL106698.i),__fsL106698.shortQty,"",
+      "签收短收退回 "+__fsL106698.__up.o7.no)}
+    else if(__fsL106698.__up.shortAct==="scrap"){
+     if(Array.isArray(__fsL106698.x.batchAlloc)&&__fsL106698.x.batchAlloc.length)
+      spAddAllocBatches(__fsL106698.x.itemId,"",__fsL106698.x.batchAlloc,"",__fsL106698.shortQty);
+     __fsL106698.__up.sp.scraps=__fsL106698.__up.sp.scraps||[];
+     __fsL106698.bp=(spBestPrice(__fsL106698.i));
+     __fsL106698.__up.sp.scraps.unshift({id:uid("sc"),batchId:"",itemId:__fsL106698.x.itemId,
+      whId:spCentralWh(__fsL106698.i),qty:__fsL106698.shortQty,unit:__fsL106698.i.unit,
+      amount:Math.round(__fsL106698.shortQty*(__fsL106698.bp?__fsL106698.bp.price:0)*100)/100,
+      reason:"签收短收",note:__fsL106698.__up.o7.no+" "+__fsL106698.__up.o7.store+"签收短收",
+      by:__fsL106698.__up.by,t:localToday()+" "+nowT(),prodDate:"",expDate:"",
+      supBatch:"",supplierId:""})}
+    __fsL106698.__up.diffs.push(__fsL106698.i.name+" 发车 "+__fsL106698.sent+__fsL106698.i.unit+" 实收 "+__fsL106698.got+__fsL106698.i.unit
+     +" 短收 "+__fsL106698.shortQty+__fsL106698.i.unit+"（"+__fsL106698.shortStatus+"）")}
+   else if(__fsL106698.sent<__fsL106698.x.qty)__fsL106698.__up.diffs.push(__fsL106698.i.name+" 订 "+__fsL106698.x.qty+__fsL106698.i.unit+" 发车实收 "+__fsL106698.got+__fsL106698.i.unit+" 中央仓缺货 "+(Math.round((__fsL106698.x.qty-__fsL106698.sent)*100)/100)+__fsL106698.i.unit)
+}
+function __fsd106816(Lup,__this,__args,x,idx){var __fsL106698={__up:Lup,__this:__this,__args:__args};__fsL106698.x=x;__fsL106698.idx=idx;var __hs=[__fsc106817,__fsc106818];for(var __i=0;__i<__hs.length;__i++){var __o=__hs[__i](__fsL106698);if(__o&&__o.__r)return __o.v}}
+function __fsp106815(__fsL106698){return (function (x,idx){return __fsd106816(__fsL106698,this,arguments,x,idx)})}
+function __fsc106819(__fsL106698){
+__fsL106698.o7=(spOrderById(__fsL106698.v));
+if(!__fsL106698.spGuard(__fsL106698.o7,"配送中","门店签收"))return {__b:1};
+__fsL106698.by=(($("#sg-by").value||"").trim());
+if(!__fsL106698.by){toast("请填签收人");return {__b:1};}
+__fsL106698.storeWh=(spStoreWh(__fsL106698.o7.store));
+if(!__fsL106698.storeWh){toast(__fsL106698.o7.store+" 没有门店仓，请先在多仓库存新建门店仓再签收");return {__b:1};}
+__fsL106698.o7.signBy=__fsL106698.by;
+__fsL106698.diffs=([]);__fsL106698.shortages=([]);
+__fsL106698.shortAct=(($("#sg-short-act")||{}).value||"pending");
+void((__fsL106698.o7.items).forEach(__fsp106815(__fsL106698)));
+__fsL106698.o7.shortages=__fsL106698.shortages;
+__fsL106698.manualDiff=(($("#sg-diff").value||"").trim());
+__fsL106698.o7.diff=[__fsL106698.diffs.join("；"),__fsL106698.manualDiff].filter(Boolean).join("；");
+__fsL106698.o7.status="已签收";
+__fsL106698.tl(__fsL106698.o7,__fsL106698.o7.store+" 已签收，签收人 "+__fsL106698.by+(__fsL106698.o7.diff?"，差异："+__fsL106698.o7.diff:"，无差异"));
+save();
+closeModal();
+render();
+toast("签收完成，已入"+__fsL106698.o7.store+"门店仓");
+return {__b:1};
+}
+function __fsf106758(__fsL106698){var __fso106820=__fsc106819(__fsL106698);if(__fso106820){if(__fso106820.__r||__fso106820.__c)return __fso106820;if(__fso106820.__b)return {__m:1}}return __fsf106759(__fsL106698);}
+function __fsc106821(__fsL106698){
+__fsL106698.osh=(spOrderById(__fsL106698.v));
+if(!__fsL106698.osh){toast("订货单不存在");return {__b:1};}
+__fsL106698.pend=((__fsL106698.osh.shortages||[]).filter(function(s){
+   return !s.status||s.status==="待查"}));
+if(!__fsL106698.pend.length){toast("没有待查短收差额，不能重复处理");return {__b:1};}
+__fsL106698.oshBy=(__fsL106698.osh.signBy||"");
+try{__fsL106698.oshBy=loginPersonName()||__fsL106698.oshBy}catch(e){}
+}
+function __fsc106822(__fsL106698){
+__fsL106698.pend.forEach(function(s){
+   var si2=spItem(s.itemId);
+   var _line=(__fsL106698.osh.items||[]).filter(function(x){
+    return x.itemId===s.itemId})[0];
+   if(__fsL106698.act==="order-short-return"){
+    if(_line&&Array.isArray(_line.batchAlloc)&&_line.batchAlloc.length)
+     spAddAllocBatches(s.itemId,spCentralWh(si2),_line.batchAlloc,
+      "签收短收退回 "+__fsL106698.osh.no,s.short);
+    else spAddBatch(s.itemId,spCentralWh(si2),s.short,"",
+     "签收短收退回 "+__fsL106698.osh.no);
+    s.status="已退回中央仓"}
+   else{
+    __fsL106698.sp.scraps=__fsL106698.sp.scraps||[];
+    var bp2=spBestPrice(si2);
+    __fsL106698.sp.scraps.unshift({id:uid("sc"),batchId:"",itemId:s.itemId,
+     whId:spCentralWh(si2),qty:s.short,unit:si2.unit,
+     amount:Math.round(s.short*(bp2?bp2.price:0)*100)/100,
+     reason:"签收短收",note:__fsL106698.osh.no+" "+__fsL106698.osh.store+"签收短收",
+     by:__fsL106698.oshBy,t:localToday()+" "+nowT(),prodDate:"",expDate:"",
+     supBatch:"",supplierId:""});
+    s.status="已报损"}
+   s.handledAt=localToday()+" "+nowT();s.handledBy=__fsL106698.oshBy});
+__fsL106698.tl(__fsL106698.osh,"短收差额已处理："+__fsL106698.pend.map(function(s){
+   return (s.name||spItem(s.itemId).name)+" "+s.short
+    +(s.unit||spItem(s.itemId).unit)+" "+s.status}).join("；"));
+save();
+render();
+toast("短收差额已"+(__fsL106698.act==="order-short-return"
+   ?"退回中央仓":"报损")+"，三方账已对平");
+return {__b:1};
+}
+function __fsf106759(__fsL106698){var __fso106823=__fsc106821(__fsL106698);if(!__fso106823)__fso106823=__fsc106822(__fsL106698);if(__fso106823){if(__fso106823.__r||__fso106823.__c)return __fso106823;if(__fso106823.__b)return {__m:1}}return __fsf106760(__fsL106698);}
+function __fsc106824(__fsL106698){
+spModalTrack(spOrderById(__fsL106698.v));
+return {__b:1};
+}
+function __fsf106760(__fsL106698){var __fso106825=__fsc106824(__fsL106698);if(__fso106825){if(__fso106825.__r||__fso106825.__c)return __fso106825;if(__fso106825.__b)return {__m:1}}return __fsf106761(__fsL106698);}
+function __fsc106826(__fsL106698){
+spModalPurchase();
+return {__b:1};
+}
+function __fsf106761(__fsL106698){var __fso106827=__fsc106826(__fsL106698);if(__fso106827){if(__fso106827.__r||__fso106827.__c)return __fso106827;if(__fso106827.__b)return {__m:1}}return __fsf106762(__fsL106698);}
+function __fsc106828(__fsL106698){
+{
+  __fsL106698.rows2=(spReadRows());
+  if(!__fsL106698.rows2.length){toast("至少填一种货品和数量");return {__b:1};}
+  __fsL106698.supId=($("#pu-supplier").value);
+  __fsL106698.items2=(__fsL106698.rows2.map(function(r){var i=spItem(r.itemId);
+   var p=(i.prices||[]).filter(function(x){return x.supplierId===__fsL106698.supId})[0];
+   return {itemId:r.itemId,qty:r.qty,price:p?p.price:0}}));
+  __fsL106698.noPrice=(__fsL106698.items2.filter(function(x){return !x.price}));
+  if(__fsL106698.noPrice.length){toast("该供应商没有「"
+   +__fsL106698.noPrice.map(function(x){return spItem(x.itemId).name}).join("、")
+   +"」的报价，请换供应商或先在货品档案里加报价");return {__b:1};}
+  __fsL106698.total=(__fsL106698.items2.reduce(function(n,x){return n+x.qty*x.price},0));
+  __fsL106698.sp.purchases.unshift({id:uid("pu"),
+   no:"CG"+localToday().replace(/-/g,"")+String(__fsL106698.sp.seq.pu++).padStart(2,"0"),
+   supplierId:__fsL106698.supId,items:__fsL106698.items2,total:__fsL106698.total,status:"待审批",
+   t:localToday()+" "+nowT(),eta:$("#pu-eta").value,approver:"",
+   whId:$("#pu-wh").value,billed:false});
+  save();closeModal();spTab="purchase";render();
+  toast("采购单已提交审批，金额 "+money(__fsL106698.total));return {__b:1};}
+}
+function __fsf106762(__fsL106698){var __fso106829=__fsc106828(__fsL106698);if(__fso106829){if(__fso106829.__r||__fso106829.__c)return __fso106829;if(__fso106829.__b)return {__m:1}}return __fsf106763(__fsL106698);}
+function __fsc106830(__fsL106698){
+__fsL106698.pu=(__fsL106698.sp.purchases.filter(function(x){return x.id===__fsL106698.v})[0]);
+if(!__fsL106698.pu)return {__b:1};
+__fsL106698.puExpect=({"pu-approve":"待审批","pu-reject":"待审批","pu-order":"已批准",
+   "pu-arrive":"已下单","pu-inbound":"已到货"}[__fsL106698.act]);
+if(!__fsL106698.spGuard(__fsL106698.pu,__fsL106698.puExpect,"采购操作"))return {__b:1};
+}
+function __fsc106831(__fsL106698){
+if(__fsL106698.act==="pu-approve"){__fsL106698.pu.status="已批准";__fsL106698.pu.approver="me";toast("采购已审批通过")}
+  else if(__fsL106698.act==="pu-reject"){__fsL106698.pu.status="已驳回";toast("采购已驳回")}
+  else if(__fsL106698.act==="pu-order"){__fsL106698.pu.status="已下单";
+   toast("已下单给 "+spSupplier(__fsL106698.pu.supplierId).name)}
+  else if(__fsL106698.act==="pu-arrive"){spModalArrive(__fsL106698.pu);return {__b:1};}
+  else{__fsL106698.pu.status="已入库";
+   __fsL106698.pu.items.forEach(function(x){
+    var q=(x.qualifiedQty===undefined||x.qualifiedQty===null)?x.qty:x.qualifiedQty;
+    if(q>0)spAddBatch(x.itemId,__fsL106698.pu.whId||spCentralWh(spItem(x.itemId)),q,
+     __fsL106698.pu.supplierId,"采购入库 "+__fsL106698.pu.no,
+     {prodDate:x.prodDate||"",expDate:x.expDate||"",supBatch:x.supBatch||"",
+      unitPrice:x.acceptPrice||x.price})});
+   toast("已按合格量入库，批次效期已生成")}
+save();
+render();
+return {__b:1};
+}
+function __fsf106763(__fsL106698){var __fso106832=__fsc106830(__fsL106698);if(!__fso106832)__fso106832=__fsc106831(__fsL106698);if(__fso106832){if(__fso106832.__r||__fso106832.__c)return __fso106832;if(__fso106832.__b)return {__m:1}}return __fsf106764(__fsL106698);}
+function __fsc106835(__fsL106698){
+__fsL106698.i=(spItem(__fsL106698.x.itemId));
+__fsL106698.arr=(parseFloat($("#ar-arr-"+__fsL106698.idx).value)||0);
+__fsL106698.ok=(parseFloat($("#ar-ok-"+__fsL106698.idx).value)||0);
+__fsL106698.rej=(parseFloat($("#ar-rej-"+__fsL106698.idx).value)||0);
+__fsL106698.price=(parseFloat($("#ar-price-"+__fsL106698.idx).value)||0);
+if(__fsL106698.arr<0||__fsL106698.ok<0||__fsL106698.rej<0)__fsL106698.__up.bad=__fsL106698.i.name+" 数量不能为负";
+   else if(Math.abs(__fsL106698.ok+__fsL106698.rej-__fsL106698.arr)>0.001)__fsL106698.__up.bad=__fsL106698.i.name+" 合格+拒收必须等于实际到货";
+   else if(__fsL106698.ok>__fsL106698.x.qty+0.001)__fsL106698.__up.bad=__fsL106698.i.name+" 合格量超过订货量 "+__fsL106698.x.qty+__fsL106698.i.unit;
+   else if(__fsL106698.price<=0)__fsL106698.__up.bad=__fsL106698.i.name+" 请填实际单价";
+}
+function __fsc106836(__fsL106698){
+__fsL106698.__up.vals.push({arr:__fsL106698.arr,ok:__fsL106698.ok,rej:__fsL106698.rej,price:__fsL106698.price,
+    prodDate:$("#ar-prod-"+__fsL106698.idx).value||"",
+    expDate:$("#ar-exp-"+__fsL106698.idx).value||"",
+    supBatch:($("#ar-batch-"+__fsL106698.idx).value||"").trim()})
+}
+function __fsd106834(Lup,__this,__args,x,idx){var __fsL106698={__up:Lup,__this:__this,__args:__args};__fsL106698.x=x;__fsL106698.idx=idx;var __hs=[__fsc106835,__fsc106836];for(var __i=0;__i<__hs.length;__i++){var __o=__hs[__i](__fsL106698);if(__o&&__o.__r)return __o.v}}
+function __fsp106833(__fsL106698){return (function (x,idx){return __fsd106834(__fsL106698,this,arguments,x,idx)})}
+function __fsc106837(__fsL106698){
+__fsL106698.pu2=(__fsL106698.sp.purchases.filter(function(x){return x.id===__fsL106698.v})[0]);
+if(!__fsL106698.spGuard(__fsL106698.pu2,"已下单","到货验收"))return {__b:1};
+__fsL106698.acceptBy=(($("#ar-by").value||"").trim());
+if(!__fsL106698.acceptBy){toast("请填验收人");return {__b:1};}
+__fsL106698.vals=([]);__fsL106698.bad=("");
+void((__fsL106698.pu2.items).forEach(__fsp106833(__fsL106698)));
+if(__fsL106698.bad){toast(__fsL106698.bad);return {__b:1};}
+__fsL106698.pu2.items.forEach(function(x,idx){var t=__fsL106698.vals[idx];
+   x.arrivedQty=t.arr;x.qualifiedQty=t.ok;x.rejectedQty=t.rej;
+   x.acceptPrice=t.price;x.price=t.price;
+   x.prodDate=t.prodDate;x.expDate=t.expDate;x.supBatch=t.supBatch});
+__fsL106698.pu2.total=Math.round(__fsL106698.pu2.items.reduce(function(n,x){
+   return n+x.qualifiedQty*x.acceptPrice},0)*100)/100;
+__fsL106698.pu2.acceptBy=__fsL106698.acceptBy;
+__fsL106698.pu2.acceptT=localToday()+" "+nowT();
+__fsL106698.pu2.status="已到货";
+save();
+closeModal();
+render();
+toast("验收完成，合格量入库，应付按合格量 "+money(__fsL106698.pu2.total));
+return {__b:1};
+}
+function __fsf106764(__fsL106698){var __fso106838=__fsc106837(__fsL106698);if(__fso106838){if(__fso106838.__r||__fso106838.__c)return __fso106838;if(__fso106838.__b)return {__m:1}}return __fsf106765(__fsL106698);}
+function __fsc106839(__fsL106698){
+spModalProd();
+return {__b:1};
+}
+function __fsf106765(__fsL106698){var __fso106840=__fsc106839(__fsL106698);if(__fso106840){if(__fso106840.__r||__fso106840.__c)return __fso106840;if(__fso106840.__b)return {__m:1}}return __fsf106766(__fsL106698);}
+function __fsc106841(__fsL106698){
+{
+  __fsL106698.pre=(__fsL106698.sp.production.filter(function(x){return x.id===__fsL106698.v})[0]);
+  if(!__fsL106698.pre){toast("生产计划不存在");return {__b:1};}
+  if(["计划中","生产中"].indexOf(__fsL106698.pre.status)<0){
+   toast("生产计划已"+__fsL106698.pre.status+"，不能修改");return {__b:1};}
+  spModalProd(__fsL106698.pre);return {__b:1};}
+}
+function __fsf106766(__fsL106698){var __fso106842=__fsc106841(__fsL106698);if(__fso106842){if(__fso106842.__r||__fso106842.__c)return __fso106842;if(__fso106842.__b)return {__m:1}}return __fsf106767(__fsL106698);}
+function __fsc106843(__fsL106698){
+{
+  __fsL106698.prc=(__fsL106698.sp.production.filter(function(x){return x.id===__fsL106698.v})[0]);
+  if(!__fsL106698.prc){toast("生产计划不存在");return {__b:1};}
+  if(["计划中","生产中"].indexOf(__fsL106698.prc.status)<0){
+   toast("生产计划已"+__fsL106698.prc.status+"，不能取消");return {__b:1};}
+  __fsL106698.prc.status="已取消";save();render();
+  toast("生产计划已取消："+__fsL106698.prc.product+" "+__fsL106698.prc.qty+__fsL106698.prc.unit);return {__b:1};}
+}
