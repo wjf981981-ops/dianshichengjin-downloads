@@ -1,0 +1,21 @@
+db keys true [
+  'ok',                   'dbPath',
+  'imgDir',               'backupDir',
+  'recoveredFromCorrupt', 'recoveredFromBackup',
+  'load',                 'save',
+  'saveFields',           'saveRows',
+  'getField',             'info',
+  'backupNow',            'restoreBackup',
+  'pruneBackups',         'restoreBackupImages',
+  'imageFile',            'imageData',
+  'cleanupOrphanImages',  'close'
+] 
+stringify ms 252 MB 17.3
+save1 7397 true 
+save inc stringify 278 db.save 770 true 
+save inc stringify 239 db.save 699 true 
+save inc stringify 257 db.save 696 true 
+load 160 true secret in payload true
+backup 1599 true /tmp/dscj-L51nGw/备份/点石成金备份-2026-12-22-130553-514.db
+backup head "DSCJENC1UP��\u0016�\u0019�"
+dir /tmp/dscj-L51nGw

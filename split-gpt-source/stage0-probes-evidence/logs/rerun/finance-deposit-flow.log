@@ -1,0 +1,26 @@
+PASS depositLedgerAdd存在
+PASS depositCashNetCalc存在
+PASS 营业中清台退押金记流水 ledger=["退押金100","收押金100"]
+PASS 收退后交班现金净额=0 net=0
+PASS 已结账清台不重复退(结账已抵扣/退)
+PASS 无押金清台不记
+PASS 微信押金退回原方式+交易号 {"id":"dep3","time":"2026-12-22 01:40","bizDate":"2026-12-22","shift":"早班","cashier":"收银员","kind":"退押金","amount":50.01,"method":"微信","tradeNo":"T9","status":"已退","resId":"","tableId":"t4","billId":"","name":"","table":"A4","note":"清台退押金"}
+PASS 微信退押金不进现金净额
+PASS 转桌记押金转桌流水
+PASS 转桌不进交班现金(无现金流动)
+PASS 转桌0元不记
+PASS 开台改小押金记退押金
+PASS 开台押金负数钳制>=0
+PASS 清台(clear-table)退押金流水
+PASS 清台(table-clear-do)退押金流水
+PASS 删挂单退押金流水
+PASS 挂单保存押金方式
+PASS 反结账收回退押金+恢复待抵扣
+PASS 转台/并台(move-to)押金转桌流水
+PASS 并台(mergeInto)押金转桌流水
+PASS 联台(applyLink)押金转桌流水
+PASS 拆台押金转桌流水
+PASS 转菜空桌押金转桌流水
+PASS 服务员换台押金转桌流水
+PASS 预付押金流水报表读真实流水
+RESULT 25/25 pass, 0 fail  src=/tmp/stage0-home-4rYbc5/workspace/.dscj-build/app/index.html

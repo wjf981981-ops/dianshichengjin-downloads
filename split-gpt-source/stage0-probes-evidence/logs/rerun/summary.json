@@ -1,0 +1,65 @@
+{
+  "fakeHome": "/tmp/stage0-home-4rYbc5",
+  "chromium": true,
+  "results": [
+    {
+      "probe": "finance-fund-compliance",
+      "exit": 0,
+      "tail": "PASS 主管授权后重试且标记已授权 | PASS 整单退款入口走超限授权gate | RESULT 29/29"
+    },
+    {
+      "probe": "finance-deposit-flow",
+      "exit": 0,
+      "tail": "PASS 服务员换台押金转桌流水 | PASS 预付押金流水报表读真实流水 | RESULT 25/25 pass, 0 fail  src=/tmp/stage0-home-4rYbc5/workspace/.dscj-build/app/index.html"
+    },
+    {
+      "probe": "finance-transfer-batch",
+      "exit": 0,
+      "tail": "PASS 7 幂等重复不重复入账 :: {\"ok\":true,\"itemId\":\"inv1\",\"name\":\"五花肉\",\"qty\":7,\"unit\":\"斤\",\"fromQty\":5,\"toQty\":8,\"amt\":90,\"batchAlloc\":[{\"batchId\":\"btA\",\"qty\":5,\"price\":10,\"expire\":\"2026-12-25\",\"inAt\":\"2026-12-20\",\"wh\":\"后厨仓\",\"restored\":0},{\"batchId\":\"btB\",\"qty\":2,\"price\":20,\"expire\":\"2027-01-10\",\"inAt\":\"2026-12"
+    },
+    {
+      "probe": "finance-pay-refund",
+      "exit": 0,
+      "tail": "PASS 启动清理 _voiding/_refunding 卡死标记 |  | 20/20"
+    },
+    {
+      "probe": "security-admin-secret",
+      "exit": 0,
+      "tail": "PASS sentinel secret: payVerifyResponse no false reject | PASS no secret no main sign: explicit reject, nothing sent | RESULT 18/18"
+    },
+    {
+      "probe": "security-gemini-preload",
+      "exit": 0,
+      "tail": "PASS payRequest good passes | PASS shotDelete traversal rejected | 10 pass / 0 fail"
+    },
+    {
+      "probe": "security-backup-restore",
+      "exit": 0,
+      "tail": "PASS 11b 篡改备份拒绝且数据不动 :: r2={\"ok\":false,\"error\":\"backup_checksum_mismatch:点石成金备份-2026-12-22-130510-786.db\"} marker=正常店V1 | PASS 12 main迁移备份加密无wal明文拷 :: segLen=2748 enc=true walCopy=false | TOTAL 16/16"
+    },
+    {
+      "probe": "security-audit189",
+      "exit": 0,
+      "tail": "PASS waiter return negative qty does not full-return |  | TOTAL pass=67 fail=0"
+    },
+    {
+      "probe": "security-gemini-probe2",
+      "exit": 1,
+      "tail": "PASS staff passHash redacted  |  | 21 pass / 1 fail"
+    },
+    {
+      "probe": "security-gemini-probe-obs",
+      "exit": 0,
+      "tail": "backup 1599 true /tmp/dscj-L51nGw/备份/点石成金备份-2026-12-22-130553-514.db | backup head \"DSCJENC1UP��\\u0016�\\u0019�\" | dir /tmp/dscj-L51nGw"
+    },
+    {
+      "probe": "finance-checkout-actual0",
+      "exit": 0,
+      "tail": "PASS free-received0 {\"method\":\"免单\",\"payable\":\"0.00\",\"received\":\"0.00\",\"change\":\"0.00\",\"bills\":181,\"last\":{\"method\":\"组合支付\",\"paid\":160,\"received\":100,\"change\":40},\"modal\":true,\"toast\":\"结账成功 160.00（组合支付），找零 40.00，结账单未打印（打印开关已关）\"} | pageerrors=0  | TOTAL pass=19 fail=0"
+    },
+    {
+      "probe": "ipc-v06",
+      "exit": "BLOCKED"
+    }
+  ]
+}

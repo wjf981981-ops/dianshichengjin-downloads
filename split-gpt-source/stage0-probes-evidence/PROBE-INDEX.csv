@@ -1,0 +1,13 @@
+probe,package_path,original_path,sha256,bytes,usage,stage0_tally
+finance-fund-compliance,probes/finance-fund-compliance.cjs,workspace/proactivity/fund-compliance/probe.cjs,ab252252ac2612befc6e624b8005daebc79dd42eaa49c557f23428c266de416a,9457,node probe.cjs <index.html>,116账务29
+finance-deposit-flow,probes/finance-deposit-flow.cjs,workspace/proactivity/deposit-flow/probe.cjs,b9b361a895e772d6acf24e305420ab309e9f0f9795f8193d33f77c35f934ca22,5449,node probe.cjs <index.html>,25
+finance-transfer-batch,probes/finance-transfer-batch.cjs,workspace/proactivity/transfer-batch/probe.cjs,ca854e6c26d65aa21a5f97141d4b8c2dc06b3c288b449d5dc136146ce53bafa3,13246,node probe.cjs (HOME),23
+finance-checkout-actual0,probes/finance-checkout-actual0.mjs,workspace/proactivity/checkout-actual0/probe.mjs,68cf3bdba71cc54d7551614a6d283c4ddf256b00c0e98ee040827b3e968a445e,9546,node probe.mjs (HOME+Chromium),19
+finance-pay-refund,probes/finance-pay-refund.cjs,workspace/proactivity/pay-refund/probe.cjs,85ddb23d264640b91e1d364906f33142a805520a84b3c6ad84242ae9bb332c23,7663,node probe.cjs <index.html>,20
+security-admin-secret,probes/security-admin-secret.cjs,workspace/proactivity/admin-secret/probe.cjs,dae7efe7e23546b6a5ac660f29e8758cc16010b47fa45f55412ef4044ec3c077,6646,node probe.cjs <main.js> <index.html>,18
+security-gemini-preload,probes/security-gemini-preload.cjs,workspace/proactivity/gemini-fix/probe-preload.cjs,583bf3136b5fe05aa8ee47436f7f48d57a04fb81c2faef24ca68ab9206e52432,1312,node probe-preload.cjs (HOME+stub),10
+security-backup-restore,probes/security-backup-restore.cjs,workspace/proactivity/backup-restore/probe.cjs,a0cdd2f18d3aeddf605a333cff425e17f1bb511c0261d5cfc5b56551ba6e663c,14044,node probe.cjs (HOME),16
+security-audit189,probes/security-audit189.cjs,workspace/proactivity/audit189/probe.cjs,cd581dc6a7b52186e870c4c072ef1d964a609dbbba37074c33a62f502219a44b,22292,node probe.cjs (HOME),67
+security-gemini-probe2,probes/security-gemini-probe2.cjs,workspace/proactivity/gemini-fix/probe2.cjs,61a37d49df66e36bf9b4243913f6c4a4648b376e50d7fbe0e7b12eac01b3b30b,4880,node probe2.cjs (HOME) 10万级,19pass/3fail已知
+security-gemini-probe-obs,probes/security-gemini-probe-obs.js,workspace/proactivity/gemini-fix/probe.js,995ff3f5b043b691d56b549e781067d11cd7c05bf2f8a5d51368c3be3b263e90,2751,node probe.js 观察型不计数,观察
+ipc-v06,probes/ipc-v06.cjs,workspace/proactivity/v06-fix/probe-ipc.cjs,3b1ca04aa84c25b4d2e99ace6d9076d6ac20f92eda5d1e504a614a362a7e20df,51123,node probe-ipc.cjs --clone <clone> --out <json>,548/0/15
