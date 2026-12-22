@@ -5,7 +5,11 @@ const PKG=__dirname, SNAP=path.join(PKG,'source-snapshot'), PROBES=path.join(PKG
 const LOGS=path.join(PKG,'rerun-logs'); fs.mkdirSync(LOGS,{recursive:true});
 const fake=fs.mkdtempSync(path.join(os.tmpdir(),'stage0-home-'));
 const appDir=path.join(fake,'workspace/.dscj-build/app'); fs.mkdirSync(appDir,{recursive:true});
-for(const f of fs.readdirSync(SNAP)) fs.copyFileSync(path.join(SNAP,f),path.join(appDir,f));
+for(const f of fs.readdirSync(SNAP)) if(!f.includes('.part')) fs.copyFileSync(path.join(SNAP,f),path.join(appDir,f));
+if(!fs.existsSync(path.join(appDir,'index.html'))){const ps=fs.readdirSync(SNAP).filter(f=>f.startsWith('index.html.part')).sort();
+  fs.writeFileSync(path.join(appDir,'index.html'),Buffer.concat(ps.map(p=>fs.readFileSync(path.join(SNAP,p)))));}
+const _h=require('crypto').createHash('sha256').update(fs.readFileSync(path.join(appDir,'index.html'))).digest('hex');
+if(_h!=='1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8'){console.error('index snapshot sha mismatch',_h);process.exit(2);}
 const coDir=path.join(fake,'workspace/proactivity/checkout-actual0/shots'); fs.mkdirSync(coDir,{recursive:true});
 fs.copyFileSync(path.join(PROBES,'finance-checkout-actual0.mjs'),path.join(fake,'workspace/proactivity/checkout-actual0/probe.mjs'));
 const faDir=path.join(fake,'workspace/proactivity/final-accept-20261219'); fs.mkdirSync(faDir,{recursive:true});

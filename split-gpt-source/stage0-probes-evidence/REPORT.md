@@ -11,7 +11,7 @@ Stage0 原包 b7676ec 不变，本包为补充证据。
 3. workflow：workflow-stage0-probes.yml 供 GPT 装审计分支，固定 SHA
    checkout 断言 → verify-hashes fail-closed → 装 Chromium →
    node rerun.cjs 真复跑探针 → artifact 日志。任一 FAIL 整体失败。
-4. 复跑对象：source-snapshot/（index/main/preload 与冻结哈希一致；
+4. 复跑对象：source-snapshot/（index.html 因单文件 413 拆 6 分片入包，rerun 拼装并校验 sha256=冻结值；main/preload 与冻结哈希一致；
    db.js 已因 10万备份 mmap 修复变更 9a50182c…→4b8bb17f…，如实登记）。
    rerun.cjs 假 HOME 挂快照，探针原件不改逻辑。
 
