@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141519">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="服务员点餐">
+<link rel="manifest" href="/waiter/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/waiter/icon-180.png">
+<title>服务员点餐</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:"SimSun","Songti SC","STSong","NSimSun","Noto Serif SC",serif;font-weight:650;background:#f5efe6;color:#141519}
+header{position:sticky;top:0;z-index:5;background:#141519;color:#e8cf93;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;justify-content:space-between;align-items:center;font-weight:700;gap:8px}
+header .sub{font-size:12px;color:#cbbd97;font-weight:750}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:#141519;color:#e8cf93;cursor:pointer}
+button.gold{background:linear-gradient(135deg,#d9b96a,#b98f3e);color:#141519;font-weight:700}
+button.plain{background:#fff;color:#141519;border:1px solid #d4c9ae}
+button.red{background:#b3261e;color:#fff}
+button:disabled{opacity:.45}
+button.small{padding:6px 10px;font-size:13px;border-radius:8px}
+input,select{font:inherit;width:100%;padding:12px;border:1px solid #d4c9ae;border-radius:10px;margin:6px 0 12px;background:#fff}
+main{padding:12px 12px 118px}
+.card{background:#fff;border:1px solid #e3d9c2;border-radius:14px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tbl{background:#fff;border:1px solid #e3d9c2;color:#141519;padding:14px 4px;font-weight:700;text-align:center}
+.tbl small{font-weight:750;color:#6b6455}
+.tbl.busy{background:#f7e3e3}.tbl.reserved{background:#dbe7fb}.tbl.mine{outline:2px solid #b98f3e}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 0;scrollbar-width:none}
+.chips button{background:#fff;color:#141519;border:1px solid #d4c9ae;white-space:nowrap;padding:8px 14px}
+.chips button.sel{background:#141519;color:#e8cf93}
+.dish{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e3d9c2;border-radius:12px;padding:12px;margin:8px 0;gap:8px}
+.dish.soldout{opacity:.55}
+.qty{display:flex;gap:8px;align-items:center}.qty button{width:38px;height:38px;padding:0;font-size:18px}
+.muted{color:#6b6455;font-size:13px}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:#efe6cf;color:#6b5a2e}
+.badge.red{background:#fee4e2;color:#b3261e}.badge.green{background:#dcf2e3;color:#146c2e}
+.badge.blue{background:#e0e7ff;color:#3730a3}.badge.gold{background:#141519;color:#e8cf93}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid #e3d9c2;padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:8px}
+#bar button{white-space:nowrap}#sum{font-size:14px}
+#guide{position:fixed;left:12px;right:12px;bottom:96px;background:#141519;color:#f5efe6;border:1px solid #c9a86a;border-radius:14px;padding:12px 40px 12px 14px;font-size:14px;display:none;z-index:9}
+#guide button{position:absolute;right:6px;top:6px;background:transparent;font-size:18px;padding:4px 8px}
+.err{color:#b3261e;min-height:20px}.hide{display:none!important}
+.sheet{position:fixed;inset:0;background:rgba(20,21,25,.55);z-index:20;overflow-y:auto}
+.sheet .box{background:#f5efe6;margin:6vh 12px 24px;border-radius:16px;padding:16px}
+.row{display:flex;align-items:center;gap:8px}.grow{flex:1}
+.line{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e3d9c2;border-radius:12px;padding:10px;margin:8px 0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:104px;z-index:40;background:#141519;color:#f5efe6;padding:10px 18px;border-radius:99px;display:none;max-width:92vw;text-align:center}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;background:#2a2c33;color:#e8cf93;white-space:nowrap}
+.pill.off{background:#b3261e;color:#fff}
+h3{margin:10px 0 6px}
+</style></head><body>
+<header>
+ <div><div id="storeName">服务员点餐</div><div class="sub" id="who"></div></div>
+ <span class="pill" id="chanPill">局域网直连</span>
+ <button class="small" id="queueBtn" onclick="openQueue()">队列</button>
+</header>
+<main>
+<section id="login" class="card">
+<label>员工工号<input id="emp" autocomplete="username" inputmode="numeric"></label>
+<label>密码<input id="pw" type="password" autocomplete="current-password"></label>
+<div class="err" id="err"></div>
+<button class="gold" style="width:100%" onclick="login()">登录</button>
+<button class="plain" style="width:100%;margin-top:10px" onclick="changeIp()">手动输入收银IP</button>
+</section>
+
+<section id="tablesView" class="hide">
+ <div class="chips" id="tblFilter"></div>
+ <div class="grid" id="tables"></div>
+</section>
+
+<section id="detailView" class="hide"></section>
+
+<section id="menuView" class="hide">
+ <div class="row"><button class="plain small" onclick="showTables()">← 桌台</button>
+  <b id="menuTable" class="grow"></b>
+  <button class="plain small" onclick="openDetail(selTableId)">已点菜</button></div>
+ <input id="dishQ" placeholder="搜菜名 / 拼音字母" oninput="dishQ=this.value;renderDishes()" style="margin-top:10px">
+ <div class="chips" id="cats"></div>
+ <div id="dishes"></div>
+</section>
+</main>
+
+<div id="guide">点 Safari 分享按钮，再点「添加到主屏幕」，即可全屏使用。<button onclick="offGuide()">×</button></div>
+<div id="bar" class="hide"><span id="sum">未选菜</span>
+ <span class="row"><button class="plain" id="barPay" onclick="openPay()">结账</button>
+ <button class="gold" id="barCart" onclick="openCart()">选好了</button></span></div>
+<div id="sheet" class="sheet hide"><div class="box" id="sheetBox"></div></div>
+<div id="toast"></div>
+
+<script>
+/* 纯JS SHA256/HMAC/PBKDF2(局域网HTTP无crypto.subtle): 挑战登录+请求签名用, 密码不上网 */
+var DSCJ_K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+function dscjUtf8(s){s=String(s);var o=[];for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);
+ if(c<128)o.push(c);else if(c<2048){o.push(192|(c>>6),128|(c&63))}
+ else if(c>=0xd800&&c<=0xdbff&&i+1<s.length){var c2=s.charCodeAt(++i);var cp=0x10000+((c-0xd800)<<10)+(c2-0xdc00);
+  o.push(240|(cp>>18),128|((cp>>12)&63),128|((cp>>6)&63),128|(cp&63))}
+ else o.push(224|(c>>12),128|((c>>6)&63),128|(c&63))}return o}
+function dscjHex(b){return b.map(function(x){return('0'+x.toString(16)).slice(-2)}).join('')}
+function dscjUnhex(h){var o=[];h=String(h||'');for(var i=0;i+1<h.length;i+=2)o.push(parseInt(h.substr(i,2),16));return o}
+function dscjSha256(bytes){var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+ var m=bytes.slice(),bitLen=m.length*8;m.push(0x80);while(m.length%64!==56)m.push(0);
+ m.push(0,0,0,0,(bitLen>>>24)&255,(bitLen>>>16)&255,(bitLen>>>8)&255,bitLen&255);
+ function rr(x,n){return((x>>>n)|(x<<(32-n)))>>>0}
+ for(var off=0;off<m.length;off+=64){var w=new Array(64),i;
+  for(i=0;i<16;i++)w[i]=((m[off+i*4]<<24)|(m[off+i*4+1]<<16)|(m[off+i*4+2]<<8)|m[off+i*4+3])>>>0;
+  for(i=16;i<64;i++){var s0=(rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3))>>>0;
+   var s1=(rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10))>>>0;
+   w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0}
+  var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+  for(i=0;i<64;i++){var S1=(rr(e,6)^rr(e,11)^rr(e,25))>>>0,ch=((e&f)^(~e&g))>>>0;
+   var t1=(h+S1+ch+DSCJ_K[i]+w[i])>>>0,S0=(rr(a,2)^rr(a,13)^rr(a,22))>>>0,mj=((a&b)^(a&c)^(b&c))>>>0;
+   var t2=(S0+mj)>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0}
+  H=[(H[0]+a)>>>0,(H[1]+b)>>>0,(H[2]+c)>>>0,(H[3]+d)>>>0,(H[4]+e)>>>0,(H[5]+f)>>>0,(H[6]+g)>>>0,(H[7]+h)>>>0]}
+ var out=[];H.forEach(function(x){out.push((x>>>24)&255,(x>>>16)&255,(x>>>8)&255,x&255)});return out}
+function dscjHmac(keyBytes,msgBytes){var k=keyBytes.length>64?dscjSha256(keyBytes):keyBytes.slice();
+ while(k.length<64)k.push(0);
+ var ip=k.map(function(x){return x^0x36}),op=k.map(function(x){return x^0x5c});
+ return dscjSha256(op.concat(dscjSha256(ip.concat(msgBytes))))}
+function dscjPbkdf2(pwd,saltBytes,iter){var pw=dscjUtf8(pwd);
+ var u=dscjHmac(pw,saltBytes.concat([0,0,0,1])),t=u.slice();
+ for(var i=1;i<iter;i++){u=dscjHmac(pw,u);for(var j=0;j<32;j++)t[j]^=u[j]}return t}
+function dscjProof(dkBytes,scope,empNo,deviceId,nonce){
+ return dscjHex(dscjHmac(dkBytes,dscjUtf8(scope+'|'+empNo+'|'+deviceId+'|'+nonce)))}
+function dscjDecryptToken(dkBytes,nonce,encHex,tagHex){
+ var tag=dscjHex(dscjHmac(dkBytes,dscjUtf8('token-tag|'+nonce+'|'+encHex)));
+ if(tag!==tagHex)return '';
+ var enc=dscjUnhex(encHex),out=[];
+ for(var i=0;i<enc.length;i++){if(i%32===0)var ks=dscjHmac(dkBytes,dscjUtf8('token-enc|'+nonce+'|'+(i/32)));
+  out.push(enc[i]^ks[i%32])}
+ return out.map(function(x){return String.fromCharCode(x)}).join('')}
+function dscjSignHeaders(token,deviceId,method,path,bodyStr){
+ var ts=String(Date.now()),nonce='';
+ for(var i=0;i<16;i++)nonce+=('0'+Math.floor(Math.random()*256).toString(16)).slice(-2);
+ var key=dscjSha256(dscjUtf8(token));
+ var sign=dscjHex(dscjHmac(key,dscjUtf8(method+'\n'+path+'\n'+ts+'\n'+nonce+'\n'+(bodyStr||''))));
+ return {'x-device-id':deviceId,'x-ts':ts,'x-nonce':nonce,'x-sign':sign}}
+var token=localStorage.getItem('waiterToken')||'';
+var me={name:localStorage.getItem('waiterName')||'',perms:{order:true}};
+try{me=JSON.parse(localStorage.getItem('waiterMe')||'null')||me}catch(e){}
+var tables=[],dishes=[],cats=[],noteGroups=[],selTableId='',selCat='',dishQ='',tblF='全部';
+var online=true,lastSync=0;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"'`]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]})}
+function escJs(s){return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r/g,'\\r').replace(/\n/g,'\\n').replace(/[&<>"`]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','`':'&#96;'}[c]})}
+function num(n){return +n||0}
+function safeImgUrl(u){u=String(u||'').trim();return /^(https:\/\/|data:image\/|blob:|\/)/i.test(u)?u:''}
+/* DOM构建: 服务端数据一律textContent/属性赋值, 不拼HTML字符串, 不用内联事件传数据 */
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function btn(cls,text,fn){var b=el('button',cls,text);b.type='button';if(fn)b.addEventListener('click',fn);return b}
+function frag(children){var f=document.createDocumentFragment();(children||[]).forEach(function(c){if(c==null||c===false)return;f.appendChild(typeof c==='string'?document.createTextNode(c):c)});return f}
+function setKids(node,children){node.textContent='';node.appendChild(frag(children));return node}
+function money(n){return ''+((+n)||0).toFixed(2)}
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},2600)}
+function offGuide(){localStorage.setItem('waiterGuideOff','1');$('guide').style.display='none'}
+if(/iphone|ipad/i.test(navigator.userAgent)&&!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches&&localStorage.getItem('waiterGuideOff')!=='1')$('guide').style.display='block';
+/* NET002: SW只在安全上下文(https/localhost)能注册; 局域网http下离线壳不可用, 界面明说不假装 */
+var swOk=('serviceWorker' in navigator)&&window.isSecureContext;
+if(swOk)navigator.serviceWorker.register('/waiter/sw.js').catch(function(){swOk=false;renderChan()});
+function changeIp(){var ip=prompt('收银IP（如 192.168.1.10）','');if(!ip)return;ip=ip.trim().replace(/^https?:\/\//,'').replace(/[:\/].*$/,'');
+ if(!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)||ip.split('.').some(function(x){return +x>255}))return toast('IP不对');
+ if(!confirm('局域网直连是明文HTTP（无证书），密码走挑战签名不上网，点餐内容同网可见。只连自己店里收银机，继续？'))return;
+ location.href='http://'+ip+':17888/waiter'}
+function waiterDev(){return localStorage.getItem('waiterDev')||(localStorage.setItem('waiterDev','w'+Date.now()+Math.random().toString(36).slice(2,8)),localStorage.getItem('waiterDev'))}
+function api(p,opt){opt=opt||{};var method=opt.method||'GET';
+ var signed=(token&&p.indexOf('/waiter/login')!==0)
+   ? dscjSignHeaders(token,waiterDev(),method,p,opt.body||'') : {};
+ opt.headers=Object.assign({'content-type':'application/json'},signed);
+ return fetch(p,opt).then(function(r){return r.json().then(function(d){if(!r.ok){var e=new Error(d.error||r.status);e.data=d;e.status=r.status;throw e}return d})})}
+function can(k){return !!(me.perms&&me.perms[k])}
+function selTable(){return tables.find(function(t){return String(t.id)===String(selTableId)})||null}
+function isMine(t){return (me.name&&t.waiter===me.name)||(me.areas||[]).indexOf(t.area)>=0||(me.tables||[]).map(String).indexOf(String(t.id))>=0}
+
+/* ---------- 离线队列: 已录本机(0) -> 已到收银机(1) -> 收银已收(2) -> 已到后厨(3), 没确认不显示成功 ---------- */
+var queue=[];try{queue=JSON.parse(localStorage.getItem('waiterQueue')||'[]')}catch(e){}
+/* 98/101: 待发单永不截断丢弃(旧版 slice(-100) 重启丢单); 只清已完成旧记录。
+   每条绑录单员工 emp_no: 换人登录不代提交, 原员工重新登录才补传。 */
+queue.forEach(function(q){if(q&&!q.emp_no&&me&&me.emp_no)q.emp_no=String(me.emp_no)});
+function myEmpNo(){return String((me&&me.emp_no)||'')}
+function queueMine(q){return !!q&&String(q.emp_no||'')===myEmpNo()&&!!myEmpNo()}
+function saveQueue(){
+ var cutoff=Date.now()-24*3600e3;
+ queue=queue.filter(function(q){return q&&(!q.error&&q.stage<2||q.ts>cutoff||q.error)});
+ try{localStorage.setItem('waiterQueue',JSON.stringify(queue))}
+ catch(e){ /* 配额满: 只清已完成记录再试, 待发/失败一条不丢 */
+  var keep=queue.filter(function(q){return q.error||q.stage<2});
+  try{localStorage.setItem('waiterQueue',JSON.stringify(keep));queue=keep}
+  catch(e2){toast('本机存储已满，待发单还在队列里没丢，先连收银补传再清理')}}
+ renderQueueBtn()}
+function stageLabel(q){if(q.error)return '失败：'+q.error;
+ return ['已录本机','已到收银机','收银已收','已到后厨'][q.stage||0]}
+function renderQueueBtn(){var n=queue.filter(function(q){return !q.error&&q.stage<2}).length;
+ var bad=queue.filter(function(q){return q.error}).length;
+ $('queueBtn').textContent='队列'+(n?' '+n:'')+(bad?' !'+bad:'')}
+function enqueue(type,body,label){
+ var op={op_id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,9),
+  type:type,body:body,label:label,stage:0,ts:Date.now(),error:'',emp_no:myEmpNo()};
+ queue.push(op);saveQueue();flushQueue();return op}
+var flushing=false;
+function flushQueue(){if(flushing||!token)return;flushing=true;
+ var next=queue.find(function(q){return !q.error&&q.stage===0&&queueMine(q)});
+ if(!next){flushing=false;pollStages();return}
+ var body=Object.assign({},next.body,{op_id:next.op_id,type:next.type});
+ api('/waiter/op',{method:'POST',body:JSON.stringify(body)})
+ .then(function(d){next.stage=Math.max(1,d.stage||1);online=true;renderChan()})
+ .catch(function(e){
+   if(e.status&&e.status>=400&&e.status<500&&e.status!==401){next.error=errText(e)}
+   else online=false;
+   renderChan()})
+ .then(function(){saveQueue();flushing=false;
+   if(queue.some(function(q){return !q.error&&q.stage===0&&queueMine(q)})&&online)flushQueue();else pollStages()})}
+function errText(e){var d=e.data||{};
+ return {no_perm:'无权限',area_not_assigned:'不在负责桌台',soldout:'已沽清 '+(d.dish||''),
+  dish_not_found:'菜品不存在 '+(d.dish||''),dest_busy:'目标桌已占用',table_not_found:'桌台不存在',
+  amount_zero:'金额为0',discount_over_limit:'折扣超权限（最低'+(d.limit/10)+'折）',
+  discount_amt_over_limit:'折扣金额超权限（上限'+d.limit+'）'}[e.message]||e.message}
+function pollStages(){var ids=queue.filter(function(q){return !q.error&&q.stage>=1&&q.stage<3&&queueMine(q)})
+ .map(function(q){return q.op_id});if(!ids.length||!token)return;
+ api('/waiter/op-status?ids='+encodeURIComponent(ids.join(','))).then(function(d){
+  (d.ops||[]).forEach(function(o){var q=queue.find(function(x){return x.op_id===o.op_id});
+   if(q&&o.stage>q.stage){q.stage=o.stage;
+    if(o.stage>=3||(o.stage>=2&&['open','move','checkout-record','delete-new'].indexOf(q.type)>=0))
+     toast(q.label+' · '+stageLabel(q))}});
+  saveQueue();if(!$('sheet').classList.contains('hide')&&sheetKind==='queue')openQueue(true);
+ }).catch(function(){})}
+setInterval(function(){flushQueue();pollStages()},5000);
+window.addEventListener('online',function(){online=true;renderChan();flushQueue();load(true)});
+function renderChan(){var p=$('chanPill');
+ p.textContent=(online?'局域网直连 · 云中继未接通':'未连收银 · 云中继未接通')+(swOk?'':' · 离线不可用');
+ p.className='pill'+(online?'':' off')}
+
+/* ---------- 登录 / 数据 ---------- */
+function login(){var empNo=$('emp').value.trim(),pwd=$('pw').value,dev=waiterDev();
+ $('err').textContent='登录中…';
+ api('/waiter/login-challenge',{method:'POST',body:JSON.stringify({emp_no:empNo,device_id:dev})})
+ .then(function(ch){
+  var dk=dscjPbkdf2(pwd,dscjUnhex(ch.salt),ch.iterations||6000);
+  var proof=dscjProof(dk,'waiter',empNo,dev,ch.nonce);
+  return api('/waiter/login',{method:'POST',body:JSON.stringify({emp_no:empNo,device_id:dev,nonce:ch.nonce,proof:proof})})
+   .then(function(d){d.token=d.token_enc?dscjDecryptToken(dk,ch.nonce,d.token_enc,d.token_tag):d.token;return d})
+   .catch(function(e){
+    if(e.message!=='bad_credentials')throw e;
+    // 迁移期: 该员工尚无挑战验证器时服务端才接受明文, 有验证器会回 challenge_required 不走这里
+    return api('/waiter/login',{method:'POST',body:JSON.stringify({emp_no:empNo,password:pwd,device_id:dev})})
+     .catch(function(){throw e})})})
+ .then(function(d){if(!d.token)throw new Error('bad_credentials');
+  token=d.token;me=d.employee||me;localStorage.setItem('waiterToken',token);
+  localStorage.setItem('waiterMe',JSON.stringify(me));localStorage.setItem('waiterName',me.name||'');
+  $('pw').value='';
+  if(d.store_name)$('storeName').textContent=d.store_name;enter()})
+ .catch(function(e){$('err').textContent=e.message==='bad_credentials'?'工号或密码不对':'登录失败：'+e.message})}
+function enter(){$('login').classList.add('hide');$('who').textContent=(me.name||'')+(me.title?' · '+me.title:'');
+ var cache=null;try{cache=JSON.parse(localStorage.getItem('waiterMenuCache')||'null')}catch(e){}
+ if(cache)applyMenu(cache);
+ showTables();load();flushQueue()}
+function applyMenu(d){tables=d.tables||[];dishes=d.dishes||[];cats=d.cats||[];noteGroups=d.noteGroups||[];
+ if(d.me){me=Object.assign({},me,d.me);localStorage.setItem('waiterMe',JSON.stringify(me));
+  $('who').textContent=(me.name||'')+(me.title?' · '+me.title:'')}
+ if(d.store_name)$('storeName').textContent=d.store_name}
+function load(silent){if(!token)return Promise.resolve();
+ return api('/waiter/menu').then(function(d){online=true;lastSync=Date.now();renderChan();
+  localStorage.setItem('waiterMenuCache',JSON.stringify(d));applyMenu(d);rerender()})
+ .catch(function(e){online=false;renderChan();
+  if(e.status===401){token='';localStorage.removeItem('waiterToken');location.reload()}
+  else if(!silent&&!tables.length)toast('读菜单失败：'+e.message)})}
+setInterval(function(){if(token&&!document.hidden)load(true)},8000);
+/* T385 休眠唤醒即时刷新: 回到前台立刻补传队列+拉最新桌台, 不等5/8秒定时器 */
+var _wakeAt=0;
+function wakeRefresh(){if(!token||document.hidden)return;
+ var now=Date.now();if(now-_wakeAt<300)return;_wakeAt=now;
+ flushQueue();pollStages();load(true)}
+document.addEventListener('visibilitychange',wakeRefresh);
+window.addEventListener('pageshow',wakeRefresh);
+window.addEventListener('focus',wakeRefresh);
+function rerender(){if(!$('tablesView').classList.contains('hide'))renderTables();
+ if(!$('menuView').classList.contains('hide')){renderCats();renderDishes();renderBar()}
+ if(!$('detailView').classList.contains('hide'))renderDetail()}
+
+/* ---------- 购物车(未落单, 按员工+桌存本机 T381: 换人登录看不到/下不了别人的待下单) ---------- */
+var carts=Object.create(null);try{var _carts=JSON.parse(localStorage.getItem('waiterCarts')||'{}');
+ Object.keys(_carts||{}).forEach(function(k){
+  /* 旧版只按桌存、无员工归属: 隔离存放不冒认给当前登录人, 防串单 */
+  carts[k.indexOf('|')>=0?k:'__legacy__|'+k]=_carts[k]})}catch(e){}
+function cartKey(){return (myEmpNo()||'anon')+'|'+selTableId}
+function cart(){var k=cartKey();var c=carts[k];
+ if(!c||typeof c!=='object'||!Array.isArray(c.lines)){c={lines:[],orderNote:'',people:0};carts[k]=c}return c}
+/* T369 拼音搜索(与收银端同字典): 首字母gbjd/全拼gongbao/菜名都能搜 */
+var PY_DICT={};("水shui 煮zhu 鱼yu 毛mao 血xue 旺wang 辣la 子zi 鸡ji 回hui 锅guo 肉rou 麻ma 婆po 豆dou 腐fu 香xiang 丝si 宫gong 保bao 丁ding 干gan 煸bian 角jiao 蒜suan 蓉rong 西xi 兰lan 花hua 清qing 炒chao 时shi 蔬shu 凉liang 拌ban 黄huang 瓜gua 夫fu 妻qi 肺fei 片pian 口kou 番fan 茄qie 蛋dan 汤tang 酸suan 米mi 饭fan 担dan 面mian 手shou 工gong 饺jiao 冰bing 粉fen 梅mei 可ke 乐le 鲜xian 榨zha 橙cheng 汁zhi 现xian 称cheng 活huo 双shuang 人ren 套tao 餐can 四si 家jia 庭ting 少shao 要yao 菜cai 微wei 多duo 放fang 葱cong 打da 包bao 加jia 姜jiang 点dian 桌zhuo 台tai 间jian 客ke 会hui 员yuan 账zhang 单dan 结jie 退tui 挂gua 叫jiao 号hao 厨chu 房fang 前qian 标biao 签qian 印yin 刷shua 设she 置zhi 系xi 统tong 店dian 名ming 电dian 话hua 地di 址zhi 宣xuan 传chuan 语yu 优you 惠hui 券quan 积ji 分fen 余yu 额e 充chong 值zhi 预yu 订ding 营ying 业ye 快kuai 慢man 好hao 吃chi 喝he 茶cha 酒jiu 啤pi 奶nai 牛niu 羊yang 猪zhu 虾xia 蟹xie 青qing 红hong 白bai 黑hei 大da 小xiao 中zhong 份fen 斤jin 两liang 块kuai 元yuan 钱qian 付fu 支zhi 宝bao 信xin 扫sao 码ma 办ban 领ling 送song 赠zeng 免mian 费fei 新xin 老lao 板ban 管guan 智zhi 能neng 服fu 务wu 质zhi 量liang 价jia 格ge 成cheng 本ben 利li 损sun 耗hao 库ku 存cun 备bei 货huo 排pai 班ban 促cu 销xiao 涨zhang 的de 了le 是shi 在zai 不bu 和he 我wo 他ta 她ta 们men 这zhe 那na 有you 没mei 请qing 谢xie 欢huan 迎ying 光guang 临lin 用yong 愉yu 度du 咸xian 淡dan 油you 盐yan 糖tang 醋cu 酱jiang 椒jiao 罗luo 夏xia 王wang 李li 张zhang 刘liu 陈chen 杨yang 周zhou 吴wu 徐xu 孙sun 胡hu 朱zhu 高gao 林lin 何he 郭guo 马ma 梁liang 宋song 郑zheng 韩han 唐tang 冯feng 于yu 董dong 萧xiao 程cheng 曹cao 袁yuan 邓deng 许xu 傅fu 沈shen 曾zeng 彭peng 吕lv 苏su 卢lu 蒋jiang 蔡cai 贾jia 魏wei 薛xue 叶ye 阎yan 潘pan 杜du 戴dai 钟zhong 汪wang 田tian 任ren 范fan 方fang 石shi 姚yao 谭tan 廖liao 邹zou 熊xiong 金jin 陆lu 郝hao 孔kong 崔cui 康kang 邱qiu 秦qin 江jiang 史shi 顾gu 侯hou 邵shao 孟meng 龙long 万wan 段duan 雷lei 尹yin 黎li 易yi 常chang 武wu 莫mo 贺he 赖lai 龚gong 文wen 东dong 南nan 北bei 天tian 山shan 日ri 月yue 年nian 秒miao 今jin 明ming 昨zuo 晚wan 早zao 午wu 夜ye 春chun 秋qiu 冬dong 风feng 雨yu 雪xue 云yun 星xing 亮liang 暗an 热re 冷leng 暖nuan 湿shi 旧jiu 长chang 短duan 低di 远yuan 近jin 坏huai 美mei 丑chou 臭chou 甜tian 苦ku 嫩nen 脆cui 软ruan 硬ying 滑hua 净jing 脏zang 忙mang 闲xian 累lei 饿e 渴ke 饱bao 醉zui 醒xing 睡shui 坐zuo 站zhan 走zou 跑pao 看kan 听ting 说shuo 读du 写xie 想xiang 知zhi 道dao 来lai 去qu 到dao 出chu 入ru 开kai 关guan 买mai 卖mai 给gei 拿na 找zhao 等deng 问wen 答da 笑xiao 哭ku 爱ai 恨hen 喜xi 怕pa 急ji 帮bang 让rang 对dui 错cuo 真zhen 假jia 否fou 无wu 与yu 或huo 但dan 因yin 为wei 所suo 以yi 如ru 果guo 就jiu 都dou 也ye 还hai 又you 再zai 最zui 很hen 更geng 太tai 非fei 已yi 经jing 将jiang 需xu 须xu 应ying 该gai 必bi 饼bing 粥zhou 线xian 条tiao 末mo 泥ni 韭jiu 芹qin 菠bo 萝luo 卜bo 土tu 竹zhu 笋sun 菌jun 菇gu 木mu 耳er 海hai 带dai 紫zi 生sheng 麦mai 空kong 心xin 鸭ya 鹅e 贝bei 蛤ge 蚌bang 鱿you 章zhang 墨mo 鲈lu 鲤li 鲫ji 草cao 银yin 凤feng 爪zhua 骨gu 里li 脊ji 五wu 瘦shou 肥fei 仁ren 皮pi 咖ka 啡fei 浆jiang 碧bi 芬fen 达da 矿kuang 泉quan 纯chun 柠ning 檬meng 蜂feng 蜜mi 菊ju 绿lv 乌wu 普pu 洱er 茉mo 莉li 铺pu 馆guan 楼lou 厅ting 堂tang 室shi 椅yi 凳deng 沙sha 发fa 床chuang 门men 窗chuang 墙qiang 卫wei 洗xi 收shou 后hou 仓cang 公gong 宿su 舍she 停ting 车che 场chang 路lu 街jie 巷xiang 层ceng 市shi 区qu 县xian 镇zhen 村cun 省sheng 国guo 城cheng 乡xiang 农nong 学xue 校xiao 医yi 院yuan 行hang 超chao 商shang 宾bin 旅lv 栈zhan 民min 园yuan 广guang 机ji 头tou 桥qiao 洞dong 顶ding 湖hu 边bian 河he 岛dao 上shang 港gang 岸an 滩tan 涂tu 湾wan 畔pan 洲zhou 屿yu 礁jiao 崖ya 壁bi 峰feng 岭ling 岗gang 坡po 沟gou 渠qu 塘tang 坝ba 堤di 堰yan 闸zha 隧sui 速su 铁tie 交jiao 租zu 私si 自zi 动dong 摩mo 托tuo 火huo 飞fei 轮lun 船chuan 汽qi 卡ka 拖tuo 拉la 挖wa 掘jue 推tui 吊diao 铲chan 压ya 摊tan 合he 泵beng 罐guan 藏cang 温wen 救jiu 护hu 消xiao 防fang 警jing 洒sa 垃la 圾ji 吸xi 污wu 粪fen 作zuo 登deng 梯ti 叉cha 牵qian 引yin 半ban 全quan 厢xiang 式shi 栅zha 卸xie 邮you 政zheng 特te 种zhong 招zhao 牌pai 重zhong 固gu 定ding 随sui 饮yin").split(' ').forEach(function(x){
+ var m=x.match(/^(.)(.+)$/);if(m&&!PY_DICT[m[1]])PY_DICT[m[1]]=m[2]});
+function dishPy(d){return d.py||String(d.name||'').split('').map(function(c){return PY_DICT[c]||''}).join('')}
+function dishPyIni(d){return d.pyIni||String(d.name||'').split('').map(function(c){
+ return PY_DICT[c]?PY_DICT[c].charAt(0):''}).join('')}
+function dishMatch(d,q){q=String(q||'').trim().toLowerCase();if(!q)return true;
+ if(String(d.name||'').toLowerCase().indexOf(q)>=0)return true;
+ if(!/^[a-z]+$/.test(q))return false;
+ return dishPyIni(d).indexOf(q)>=0||dishPy(d).indexOf(q)>=0}
+function saveCarts(){localStorage.setItem('waiterCarts',JSON.stringify(carts));renderBar()}
+function cartSum(){return cart().lines.reduce(function(a,l){return a+l.price*l.qty},0)}
+function cartCount(){return cart().lines.reduce(function(a,l){return a+l.qty},0)}
+
+/* ---------- 选桌 ---------- */
+function showTables(){selTableId='';$('tablesView').classList.remove('hide');
+ $('menuView').classList.add('hide');$('detailView').classList.add('hide');$('bar').classList.add('hide');renderTables()}
+function renderTables(){
+var filters=['全部','我的','空闲','占用'];
+var fkids=filters.map(function(f){var b=btn(f===tblF?'sel':'',f,function(){tblF=f;renderTables()});return b});
+fkids.push(btn('', '刷新',function(){load()}));
+fkids.push(btn('', '退出登录',function(){logout()}));
+setKids($('tblFilter'),fkids);
+var list=tables.filter(function(t){return tblF==='全部'||(tblF==='我的'&&isMine(t))
+||(tblF==='空闲'&&t.status!=='busy')||(tblF==='占用'&&t.status==='busy')});
+if(!list.length){setKids($('tables'),[el('div','muted','暂无桌台')]);return}
+setKids($('tables'),list.map(function(t){
+var st=t.status==='busy'?'占用':t.status==='reserved'?'预订':'空闲';
+var cls='tbl'+(t.status==='busy'?' busy':t.status==='reserved'?' reserved':'')+(isMine(t)?' mine':'');
+var small=el('small','',String(t.area||'')+' · '+st);
+if(t.status==='busy'){small.appendChild(el('br'));small.appendChild(document.createTextNode(num(t.people)+'人 '+(t.waiter?String(t.waiter)+' ':'')+money(t.amount)))}
+if(t.waiterPaid){small.appendChild(el('br'));small.appendChild(el('span','badge green','已记账'))}
+var kids=[String(t.name==null?'':t.name)];
+if(isMine(t)){kids.push(' ');kids.push(el('span','badge gold','我的'))}
+kids.push(el('br'));kids.push(small);
+var b=btn(cls,null,(function(id){return function(){pickTable(id)}})(t.id));
+setKids(b,kids);return b}))}
+function logout(){if(queue.some(function(q){return !q.error&&q.stage===0&&queueMine(q)})&&!confirm('还有未发出的单，退出后保留在本机队列，你重新登录才补传（别人登录不会代发），继续？'))return;
+ var _done=function(){token='';localStorage.removeItem('waiterToken');location.reload()};
+try{api('/waiter/logout',{method:'POST',body:'{}'}).then(_done,_done)}catch(e){_done()}}
+function pickTable(id){selTableId=id;var t=selTable();if(!t)return;
+ if(t.status==='busy')openDetail(id);else openOpenSheet()}
+function openOpenSheet(){var t=selTable();var c=cart();
+if(!c.people)c.people=num(t.seats)||2;
+var qty=el('span','qty');
+var ppl=el('b','',String(num(c.people)));ppl.id='ppl';
+setKids(qty,[btn('','−',function(){stepPeople(-1)}),ppl,btn('','＋',function(){stepPeople(1)})]);
+var row=el('div','row');setKids(row,[el('span','grow','就餐人数'),qty]);
+var gold=btn('gold','开台并点菜',function(){openAndOrder()});gold.style.cssText='width:100%;margin-top:16px';
+var only=btn('plain','只开台',function(){openOnly()});only.style.cssText='width:100%;margin-top:10px';
+var cancel=btn('plain','取消',function(){closeSheet()});cancel.style.cssText='width:100%;margin-top:10px';
+openSheet(frag([el('h3','',String(t.name)+' 开台'),row,gold,only,cancel]))}
+function stepPeople(d){var c=cart();c.people=Math.max(1,Math.min(999,(c.people||2)+d));saveCarts();$('ppl').textContent=c.people}

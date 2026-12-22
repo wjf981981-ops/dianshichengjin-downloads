@@ -1,0 +1,32 @@
+ }).catch(function(e){payBusy=false;$('payErr').textContent=e.message==='pay_not_configured'
+   ?'支付通道未接通：请用现金/扫码记账，收银确认结账':errText(e)})}
+function payDone(d){var ok=el('div','','收款成功 '+money((num(d.amount_fen))/100));
+ok.style.cssText='font-size:20px;font-weight:800;color:#146c2e';
+setKids($('payBody'),[ok,el('div','','请在收银确认结账')]);load(true)}
+/* ---------- 队列 / 弹层 ---------- */
+var sheetKind='';
+function openSheet(node){sheetKind='';setKids($('sheetBox'),[node]);$('sheet').classList.remove('hide')}
+function closeSheet(){$('sheet').classList.add('hide');sheetKind='';
+if(payTimer){clearInterval(payTimer);payTimer=null}}
+$('sheet').addEventListener('click',function(e){if(e.target===$('sheet'))closeSheet()});
+function openQueue(keep){sheetKind='queue';
+var list=queue.slice(-30).reverse();
+var kids=[el('h3','','发送队列'),
+el('div','muted',(online?'局域网直连':'未连收银')+' · 云中继未接通')];
+if(!list.length)kids.push(el('div','card muted','暂无'));
+list.forEach(function(q){
+var grow=el('div','grow');
+setKids(grow,[el('b','',String(q.label==null?'':q.label)),
+el('div','muted',new Date(q.ts).toLocaleTimeString()+(q.emp_no&&!queueMine(q)?' · 工号'+String(q.emp_no)+'的单，等本人登录补传':''))]);
+var lk=[grow,el('span','badge '+(q.error?'red':num(q.stage)>=2?'green':num(q.stage)===1?'blue':''),stageLabel(q))];
+if(q.error)lk.push(btn('red small','删',(function(id){return function(){delQueue(id)}})(q.op_id)));
+var line=el('div','line');setKids(line,lk);kids.push(line)});
+var flush=btn('gold','立即补传',function(){flushQueue();pollStages();toast('正在补传')});
+flush.style.cssText='width:100%;margin-top:12px';kids.push(flush);
+var close=btn('plain','关闭',function(){closeSheet()});close.style.cssText='width:100%;margin-top:10px';kids.push(close);
+setKids($('sheetBox'),kids);$('sheet').classList.remove('hide')}
+function delQueue(id){queue=queue.filter(function(q){return q.op_id!==id});saveQueue();openQueue(true)}
+
+renderChan();renderQueueBtn();
+if(token)enter();
+</script></body></html>

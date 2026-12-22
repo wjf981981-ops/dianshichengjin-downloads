@@ -1,0 +1,22 @@
+/* 点食成金样式 22-dscj-gate-rail-20261220.css（原 index.html 79403 行 style#dscj-gate-rail-20261220，顺序即层叠顺序） */
+/* 左栏层级分明（门禁2026-12-20）：大类17px/850、子项14px/650文字缩进32，
+   组内间距6px、组间边界18px（子项盒下边距12+栏间距6），按钮同宽左对齐；
+   平铺栏（消息/安全/客服/小程序）间距9不变 */
+#view .cat-rail,#view .fold-rail,#view .res-menu-tabs,.mini2-menu{gap:6px!important}
+#view .nop-rail,#view .miniapp-rail{gap:9px!important}
+#view .cat-rail .cat-subs,#view .fold-rail .fold-cat-subs,#view .res-menu-tabs .cat-subs{display:flex;flex-direction:column;gap:6px!important;margin:0 0 12px!important;padding:0!important;width:100%!important;box-sizing:border-box!important}
+#view .cat-rail .cat-subs:empty,#view .fold-rail .fold-cat-subs:empty{display:none!important;margin:0!important}
+#view .cat-rail .cat-btn,#view .fold-rail .fold-cat-btn,#view .res-menu-tabs>button[data-act="res-group"],#view .nop-rail .cat-btn,#view .miniapp-rail .cat-btn,.mini2-menu .cat-btn{font-size:17px!important;font-weight:850!important;padding-left:14px!important;width:100%!important;box-sizing:border-box!important}
+#view .cat-rail .rail-merged{font-size:17px!important;font-weight:850!important;padding-left:14px!important}
+#view .cat-rail .cat-sub:not(.rail-merged),#view .fold-rail .cat-sub,#view .res-menu-tabs>button[data-act="res-jump"],.mini2-menu .cat-sub{font-size:14px!important;font-weight:650!important;padding-left:32px!important;width:100%!important;box-sizing:border-box!important;margin-left:0!important;margin-right:0!important}
+#view .cat-rail .cat-sub.on:not(.rail-merged),#view .fold-rail .cat-sub.on,#view .res-menu-tabs>button[data-act="res-jump"].on,.mini2-menu .cat-sub.on{font-weight:800!important}
+#view .res-menu-tabs>button[data-act="res-group"]:not(:first-child),.mini2-menu .cat-btn:not(:first-child){margin-top:12px!important}
+.mini2-menu .cat-sub{margin-top:0!important;margin-bottom:0!important}
+#view .rail-group-head{font-size:13px!important;font-weight:800!important;padding:10px 4px 0 32px!important;color:#7a5a24!important}
+.rail-collapse-spacer{flex:none!important;width:100%!important}
+#view .miniapp-rail{gap:6px!important}
+#view .miniapp-rail [data-mini-decor-sub]{font-size:14px!important;font-weight:650!important;padding-left:32px!important}
+#view .miniapp-rail>[data-mini-decor-sub]:has(+button:not([data-mini-decor-sub])){margin-bottom:12px!important}
+@media(max-width:760px){
+ #view .cat-rail .cat-sub:not(.rail-merged),#view .fold-rail .cat-sub,#view .res-menu-tabs>button[data-act="res-jump"],.mini2-menu .cat-sub{padding-left:20px!important}
+}

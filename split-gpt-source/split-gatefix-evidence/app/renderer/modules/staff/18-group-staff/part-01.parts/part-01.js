@@ -1,0 +1,322 @@
+/* split-deep2: modules/staff/18-group-staff.js 第2-754行 (part 1/2), 须按 loader 顺序加载, 函数体逐字未改 */
+/* 点食成金主脚本模块 18-group-staff.js：集团管理/人员权限/批量设置（原 index.html 47915-49187 行，拆分时逐字搬移，勿改顺序） */
+"use strict";
+/* ---------- 集团管理：总部台（门店/菜单/会员/营销/库存/报表/供应链/通讯/账号）
+   供应链就在集团管理里面，不再单独放外面。未登录也能看全貌和进各功能，
+   改门店/同步设置等集团账号操作登录后做。 ---------- */
+function grpCtx(){
+ var g=currentGroup(),logged=!!g;
+ var own=g?groupStores(g):[];
+ return{g:g,logged:logged,own:own,sy:(g&&g.sync)||{}}}
+/* 统一设置 / 统一活动都可勾选适用门店：syncStores[key]=门店id数组，
+   活动/优惠券/会员活动/菜谱的 storeIds 同理；没设过=旗下全部门店 */
+var GRP_SYNC_DEFS=[["menu","统一菜单与价格"],["member","会员互通（储值/积分/等级跨店）"],
+ ["marketing","统一营销活动"],["stock","统一库存与采购"]];
+function grpSyncLabel(key){var d=GRP_SYNC_DEFS.filter(function(x){return x[0]===key})[0];
+ return d?d[1]:key}
+function grpSelIds(c,ids){if(!Array.isArray(ids))return c.own.map(function(x){return x.id});
+ return ids.filter(function(id){return c.own.some(function(x){return x.id===id})})}
+function grpSyncSel(c,key){return grpSelIds(c,c.g&&c.g.syncStores?c.g.syncStores[key]:null)}
+function grpItemSel(c,item){return grpSelIds(c,item?item.storeIds:null)}
+function grpSyncSummary(c,key){var sel=grpSyncSel(c,key);
+ if(key==="member"&&c.sy[key]===undefined)return "已开启（默认）";
+ if(!c.sy[key])return "未开启统一同步";
+ if(!sel.length)return "已开启，未勾选门店";
+ return "同步 "+sel.length+"/"+c.own.length+" 家："
+  +c.own.filter(function(x){return sel.indexOf(x.id)>=0})
+   .map(function(x){return x.storeName}).join("、")}
+function grpStoreChips(c,sel,attr){
+ if(!c.own.length)return '<span class="muted">旗下暂无门店，先在「门店」里添加旗下门店</span>';
+ return multiPickHtml("grpstore-"+(++_multiSeq),"适用门店",
+  c.own.map(function(x){return [x.id,x.storeName
+   +(storeState(x)!=="active"?"（"+(storeState(x)==="expired"?"已到期":"已停用")+"）":"")]}),
+  sel,'<span style="display:none">'+c.own.map(function(x){
+   return '<input type="checkbox" '+attr+' value="'+x.id+'"'
+    +(sel.indexOf(x.id)>=0?" checked":"")+(c.logged?"":" disabled")+">"}).join("")
+   +"</span>",false,!c.logged)}
+function grpSyncPickerHtml(c,key){
+ var sel=grpSyncSel(c,key),label=grpSyncLabel(key);
+ var _on=key==="member"?c.sy[key]!==false:!!c.sy[key];
+ return '<div class="grp-sync-block"><div class="row">'
+  +'<label class="switch" style="padding:0"><input type="checkbox" data-grp-sync-toggle="'
+  +key+'" aria-label="'+label+'"'+(_on?" checked":"")
+  +(c.logged?"":" disabled")+'> <b>'+label+'</b></label>'
+  +'<span class="badge '+(_on?"b-free":"b-off")+'">'
+  +(_on?(key==="member"&&c.sy[key]===undefined?"已开启（默认）":"已开启"):"未开启")+'</span>'
+  +'<span class="muted">'+(key==="member"?"仅本机记录，跨店云同步未接通":"仅本机记录，云同步未接通；开启后本店对应功能只读")+"</span>"
+  +'<span class="muted">适用门店 已勾选 '+sel.length+' / '+c.own.length+' 家</span>'
+  +'<span class="grow"></span>'
+  +'<button class="btn" data-act="grp-sync-stores" data-v="'+key+'" data-t="all"'
+  +(c.logged?"":" disabled")+'>全选门店</button>'
+  +'<button class="btn" data-act="grp-sync-stores" data-v="'+key+'" data-t="none"'
+  +(c.logged?"":" disabled")+'>清空</button></div>'
+  +grpStoreChips(c,sel,'data-grp-sync-store="'+key+'"')+"</div>"}
+function grpItemPickerHtml(c,kind,item){
+ var sel=grpItemSel(c,item);
+ return '<div class="grp-item-stores"><div class="row">'
+  +'<span class="muted">适用门店 已勾选 '+sel.length+' / '+c.own.length+' 家</span>'
+  +'<span class="grow"></span>'
+  +'<button class="btn" data-act="grp-item-stores" data-t="'+kind+'" data-v="all" data-id="'
+  +item.id+'"'+(c.logged?"":" disabled")+'>全选门店</button>'
+  +'<button class="btn" data-act="grp-item-stores" data-t="'+kind+'" data-v="none" data-id="'
+  +item.id+'"'+(c.logged?"":" disabled")+'>清空</button></div>'
+  +grpStoreChips(c,sel,'data-grp-item-store="'+kind+'" data-id="'+item.id+'"')+"</div>"}
+function grpItemList(kind){
+ if(kind==="promo")return S.promos||[];
+ if(kind==="coupon")return S.coupons||[];
+ if(kind==="mpromo")return S.memberPromos||[];
+ if(kind==="recipe"){ensureStockCfg();return S.recipes||[]}
+ return []}
+function grpItemByKind(kind,id){
+ return grpItemList(kind).filter(function(x){return x.id===id})[0]||null}
+function grpItemLabel(kind,item){
+ var n=item?(item.name||item.dish||""):"";
+ return {promo:"活动",coupon:"优惠券",mpromo:"会员活动",recipe:"菜谱"}[kind]
+  +"「"+n+"」"}
+function grpStats(){
+ var t0=localToday();
+ var tb=(S.bills||[]).filter(function(b){return billBizDate(b)===t0&&!b.voided});
+ var wk=(S.bills||[]).filter(function(b){return !b.voided&&billBizDate(b)>=daysAgo(6)});
+ var mo=(S.bills||[]).filter(function(b){return !b.voided&&billBizDate(b)>=daysAgo(29)});
+ function sum(l,f){return l.reduce(function(s,x){return s+f(x)},0)}
+ var low=(S.inventory||[]).filter(function(i){return i.qty<=(i.warn||0)});
+ return{todayRev:sum(tb,function(b){return b.paid||0}),todayOrders:tb.length,
+  weekRev:sum(wk,function(b){return b.paid||0}),weekOrders:wk.length,
+  monthRev:sum(mo,function(b){return b.paid||0}),monthOrders:mo.length,
+  members:(S.members||[]).length,
+  memBalance:sum(S.members||[],function(m){return m.balance||0}),
+  memPoints:sum(S.members||[],function(m){return m.points||0}),
+  dishes:(S.dishes||[]).length,
+  soldout:(S.dishes||[]).filter(function(d){return d.soldout}),
+  promosOn:(S.promos||[]).filter(function(p){return p.on}).length,
+  promos:(S.promos||[]).length,coupons:(S.coupons||[]).length,
+  couponStock:sum(S.coupons||[],function(c){return c.stock||0}),
+  stockKinds:(S.inventory||[]).length,low:low,
+  stockVal:sum(S.inventory||[],function(i){return i.qty*(i.cost||0)}),
+  pendingPO:(S.purchaseOrders||[]).filter(function(p){return p.status==="待到货"}),
+  suppliers:(S.suppliers||[]).length,
+  supplyOrders:(S.supply&&S.supply.orders)?S.supply.orders.filter(function(o){
+   return o.status!=="已签收"&&o.status!=="已取消"}).length:0,
+  chatGroups:(S.comm&&S.comm.groups)?S.comm.groups.length:0,
+  chatPeople:(S.comm&&S.comm.people)?S.comm.people.length:0}}
+var GRP_REP_SUBS=["集团汇总","门店对比","门店排行","门店营业趋势","同比环比","区域业态汇总","渠道汇总","支付汇总","菜品销售汇总","分类毛利汇总","档口出品汇总","会员汇总","储值积分负债","优惠券汇总","营销活动汇总","库存汇总","采购供应链汇总","人员考勤汇总","预订等位汇总","外卖汇总","财务汇总","异常审计汇总","门店状态到期","统一设置覆盖","菜谱菜单覆盖","集团经营诊断"];
+function grpTabsHtml(c,st){
+ var cats=[["门店管理",[["overview","总览"],["stores","门店 "+c.own.length],["org","组织管控"]]],
+  ["统一菜单菜谱",[["menu","统一菜单"],["recipe","集团菜谱"],["publish","下发中心"]]],
+  ["统一营销会员",[["members","会员互通"],["marketing","统一营销"]]],
+  ["库存采购供应链",[["stock","库存采购"],["supply","供应链"]]],
+  ["人员通讯",[["people","人员设置"],["chat","通讯"],["inspect","巡检预警"]]],
+  ["集团报表",GRP_REP_SUBS.map(function(x){return ["rep:"+x,x]})],
+  ["财务结算",[["settle","资金结算"]]],
+  ["设置",[["account",c.logged?"集团账号":"登录集团账号"]]]];
+ window._grpCats=cats;
+ return catRailHtml("group",cats,grpTab==="report"?"rep:"+(repSubByCat.group||GRP_REP_SUBS[0]):grpTab,"group-tab")}
+function grpCard(tab,ic,title,num,sub){
+ return '<button class="module-card" data-act="group-tab" data-v="'+tab+'">'
+  +'<span class="go">→</span><div class="mic">'+icon(ic)+"</div><b>"+title+"</b>"
+  +'<div style="font-size:21px;font-weight:750;color:#e8cf9e;line-height:1.25">'
+  +num+"</div>"
+  +'<div style="color:rgba(245,241,230,.68);font-size:13px;margin-top:5px;line-height:1.55">'
+  +sub+"</div></button>"}
+function grpOverviewHtml(c,st){
+ ensureStockCfg();var hqN=(c.g?c.g.name:"集团")+"总部";
+ var peopleN=cxEnsure().people.filter(function(p){return p.store===hqN
+  ||c.own.some(function(x){return x.storeName===p.store})}).length;
+ var h='<div class="module-grid">'
+  +grpCard("stores","store","旗下门店",c.own.length+" 家",
+    c.own.map(function(x){return esc(x.storeName)}).join("、")||"暂无门店")
+  +grpCard("menu","biz","统一菜单",st.dishes+" 道菜",
+    grpSyncSummary(c,"menu")
+    +(st.soldout.length?" · 沽清 "+st.soldout.length+" 道":""))
+  +grpCard("members","members","会员互通",st.members+" 人",
+    "储值 "+money(st.memBalance)+" · 积分 "+st.memPoints
+    +" · "+grpSyncSummary(c,"member"))
+  +grpCard("marketing","marketing","统一营销",st.promosOn+" 个活动进行中",
+    "共 "+st.promos+" 个活动 · 优惠券 "+st.coupons+" 种 "+st.couponStock+" 张 · "+grpSyncSummary(c,"marketing"))
+  +grpCard("stock","stock","库存采购",st.stockKinds+" 种原料",
+    "库存总值 "+money(st.stockVal)
+    +(st.low.length?" · 低库存 "+st.low.length+" 项":" · 库存充足")
+    +" · "+grpSyncSummary(c,"stock"))
+  +grpCard("report","data","集团报表",money(st.todayRev),
+    "今日 "+st.todayOrders+" 单 · 近7天 "+money(st.weekRev))
+  +grpCard("supply","supply","供应链",
+    st.supplyOrders?st.supplyOrders+" 单在途":"中央厨房",
+    "采购比价 · 门店订货 · 冷链配送 · 供应商对账")
+  +grpCard("chat","chat","通讯",
+    st.chatPeople?st.chatPeople+" 人":"集团全员群",
+    "群聊私聊 · 集团消息 · 任务考勤审批排班")
+  +"</div>";
+ var todo=[];
+ st.low.slice(0,5).forEach(function(i){
+  todo.push(["低库存",esc(i.name)+" 剩 "+i.qty+esc(i.unit||"")+"，预警线 "+(i.warn||0),"stock","去补货"])});
+ st.soldout.slice(0,3).forEach(function(d){
+  todo.push(["已沽清",esc(d.name)+" 已沽清，各店同步下架","menu","看菜单"])});
+ st.pendingPO.forEach(function(p){
+  todo.push(["待到货","采购单 "+esc(p.no||"")+" · "+esc(p.supplier||""),"stock","看采购"])});
+ c.own.forEach(function(x){
+  if(storeState(x)!=="active")todo.push(["门店状态",
+   esc(x.storeName)+" "+(storeState(x)==="expired"?"已到期":"已停用")
+   +"（到期 "+esc(x.expire||"—")+"）","stores","看门店"])});
+ h+='<div class="cols" style="margin-top:18px"><div class="card"><h3>待处理</h3>'
+  +(todo.length?todo.map(function(t){
+     return '<div class="row" style="margin-bottom:10px"><span class="badge b-busy">'
+      +t[0]+'</span><span class="grow">'+t[1]+'</span>'
+      +'<button class="btn" data-act="group-tab" data-v="'+t[2]+'">'+t[3]
+      +"</button></div>"}).join("")
+    :'<p class="muted">暂无待处理事项</p>')
+  +'</div><div class="card"><h3>集团统一设置（勾选适用门店）</h3>'
+  +GRP_SYNC_DEFS.map(function(o){return grpSyncPickerHtml(c,o[0])}).join("")
+  +(c.logged?"":'<div class="row" style="margin-top:12px"><button class="btn pri" '
+    +'data-act="group-tab" data-v="account">登录集团账号后勾选门店</button></div>')
+  +"</div></div>";
+ return h}
+function grpStoresHtml(c,st){
+ var h='<div class="card"><div class="row"><h3 style="margin:0">旗下门店（'+c.own.length+' 家）</h3><span class="grow"></span>'+bulkBtn("storeacct")+'</div>'
+  +(c.own.length?c.own.map(function(x){
+      var cur=S.currentStoreId===x.id;
+      return '<div style="padding:14px 0;border-bottom:1px solid var(--line)">'
+       +'<div class="row"><b style="font-size:16.5px">'+esc(x.storeName)+"</b>"
+       +(cur?' <span class="badge b-free">当前门店</span>':"")
+       +(storeState(x)==="active"?'<span class="badge b-free">正常</span>'
+         :storeState(x)==="expired"?'<span class="badge b-res">已到期</span>'
+         :'<span class="badge b-res">已停用</span>')
+       +'<span class="muted">账号手机 '+esc(x.phone||"—")
+       +' · 到期 '+esc(x.expire||"—")+"</span></div>"
+       +(c.logged?'<div class="row" style="margin-top:10px">'
+         +'<button class="btn pri" data-act="group-store-enter" data-id="'
+         +x.id+'">进入门店</button>'
+         +'<button class="btn" data-act="group-store-toggle" data-id="'
+         +x.id+'">'+(x.status==="active"?"停用":"启用")+"</button>"
+         +'<button class="btn" data-act="group-store-del" data-id="'
+         +x.id+'">移出集团</button></div>':"")
+       +"</div>"}).join("")
+    :'<p class="muted">暂无门店</p>');
+ if(c.logged){
+  h+='<div class="row" style="margin-top:14px">'
+   +'<input id="grp-new-store" placeholder="新门店名称" class="grow" aria-label="新门店名称">'
+   +'<input id="grp-new-phone" placeholder="门店账号手机号" style="width:190px" aria-label="门店账号手机号">'
+   +'<button class="btn pri big" data-act="group-store-add">添加旗下门店</button></div>'}
+ else{
+  h+='<div class="row" style="margin-top:14px">'
+   +'<button class="btn pri big" data-act="group-tab" data-v="account">登录集团账号后添加 / 停用 / 进入门店</button></div>'}
+ return h+"</div>"}
+function grpMenuHtml(c,st){
+ var cats={};
+ (S.dishes||[]).forEach(function(d){
+  if(!cats[d.cat])cats[d.cat]={n:0,sold:0};
+  cats[d.cat].n++;if(d.soldout)cats[d.cat].sold++});
+ var h='<div class="kpi">'
+  +'<div class="card"><div class="l">集团统一菜单</div><div class="v">'
+  +st.dishes+' 道</div><div class="s">'+Object.keys(cats).length+' 个分类 · 同步 '
+  +c.own.length+' 家门店</div></div>'
+  +'<div class="card"><div class="l">统一同步</div><div class="v">'
+  +(c.sy.menu?"已开启":"未开启")+'</div><div class="s">菜品、价格、上下架总部统一</div></div>'
+  +'<div class="card"><div class="l">已沽清</div><div class="v">'
+  +st.soldout.length+' 道</div><div class="s">'
+  +(st.soldout.map(function(d){return esc(d.name)}).join("、")||"无")+"</div></div></div>";
+ h+='<div class="card"><h3>统一菜单与价格 · 勾选适用门店</h3>'
+  +grpSyncPickerHtml(c,"menu")
+  +'<div class="row" style="margin-top:14px"><button class="btn pri big" data-act="group-tab" data-v="recipe">集团菜谱（配方用量 · 勾选门店）</button></div></div>';
+ h+='<div class="card"><h3>菜单分类</h3><div class="info-grid">'
+  +Object.keys(cats).map(function(k){
+     return "<div><div class=\"l\">"+esc(k)+'</div><div class="v">'
+      +cats[k].n+" 道"+(cats[k].sold?" · 沽清 "+cats[k].sold:"")+"</div></div>"}).join("")
+  +'</div><div class="row"><button class="btn pri big" data-act="go" data-v="store">改菜品 / 价格 / 上下架</button>'
+  +'<button class="btn big" data-act="go" data-v="biz">去营业点菜</button></div></div>';
+ h+='<div class="card"><h3>招牌菜价格（集团统一价）</h3>'
+  +'<table><tr><th>菜品</th><th>分类</th><th>售价</th><th>会员价</th><th>状态</th></tr>'
+  +(S.dishes||[]).slice(0,12).map(function(d){
+     return "<tr><td><b>"+esc(d.name)+"</b></td><td>"+esc(d.cat||"")
+      +'</td><td class="money">'+money(d.price)+'</td><td class="money">'
+      +money(d.member!=null?d.member:d.price)+"</td><td>"
+      +(d.soldout?'<span class="badge b-off">已沽清</span>'
+        :'<span class="badge b-free">在售</span>')+"</td></tr>"}).join("")
+  +"</table></div>";
+ return h}
+function grpMembersHtml(c,st){
+ var levels={};
+ (S.members||[]).forEach(function(m){levels[m.level]=(levels[m.level]||0)+1});
+ var h='<div class="kpi">'
+  +'<div class="card"><div class="l">集团会员</div><div class="v">'+st.members
+  +' 人</div><div class="s">'+(c.sy.member?"储值 / 积分 / 等级跨店通用":"未开启跨店互通")+"</div></div>"
+  +'<div class="card"><div class="l">储值余额合计</div><div class="v">'
+  +money(st.memBalance)+"</div></div>"
+  +'<div class="card"><div class="l">积分合计</div><div class="v">'
+  +st.memPoints+"</div></div></div>";
+ h+='<div class="card"><h3>会员互通 · 勾选适用门店</h3>'
+  +grpSyncPickerHtml(c,"member")+"</div>";
+ h+='<div class="card"><h3>会员等级分布</h3><div class="info-grid">'
+  +(Object.keys(levels).length?Object.keys(levels).map(function(k){
+     return "<div><div class=\"l\">"+esc(k)+'</div><div class="v">'
+      +levels[k]+" 人</div></div>"}).join("")
+    :'<div><div class="l">暂无会员</div></div>')
+  +'</div><div class="row"><button class="btn pri big" data-act="go" data-v="members">会员查询 / 开卡 / 储值 / 发券</button></div></div>';
+ if(c.logged&&(S.members||[]).length){
+  h+='<div class="card"><h3>会员（前 10）</h3>'
+   +'<table><tr><th>姓名</th><th>等级</th><th>储值余额</th><th>积分</th></tr>'
+   +S.members.slice(0,10).map(function(m){
+      return "<tr><td><b>"+esc(m.name)+"</b></td><td>"+esc(m.level||"")
+       +'</td><td class="money">'+money(m.balance||0)+"</td><td>"
+       +(m.points||0)+"</td></tr>"}).join("")+"</table></div>"}
+ h+='<div class="card"><h3>集团会员活动（勾选适用门店）</h3>'
+  +((S.memberPromos||[]).length?(S.memberPromos||[]).map(function(p){
+     return '<div style="padding:12px 0;border-bottom:1px solid var(--line)">'
+      +'<div class="row"><b class="grow">'+esc(p.name)+'</b><span class="muted">'
+      +esc(p.type||"")+" · "+esc(p.level||"")+'</span>'
+      +'<span class="badge '+(p.on?"b-free":"b-off")+'">'
+      +(p.on?"进行中":"已停用")+"</span></div>"
+      +grpItemPickerHtml(c,"mpromo",p)+"</div>"}).join("")
+    :'<p class="muted">暂无会员活动</p>')
+  +'<div class="row" style="margin-top:14px"><button class="btn pri big" data-act="go" data-v="members">新建会员活动</button></div></div>';
+ return h}
+function grpMarketingHtml(c,st){
+ var h='<div class="kpi">'
+  +'<div class="card"><div class="l">进行中活动</div><div class="v">'
+  +st.promosOn+' 个</div><div class="s">共 '+st.promos+" 个 · "
+  +grpSyncSummary(c,"marketing")+"</div></div>"
+  +'<div class="card"><div class="l">优惠券</div><div class="v">'
+  +st.coupons+' 种</div><div class="s">库存 '+st.couponStock+" 张</div></div></div>";
+ h+='<div class="card"><h3>统一营销活动 · 勾选适用门店</h3>'
+  +grpSyncPickerHtml(c,"marketing")+"</div>";
+ h+='<div class="card"><h3>集团活动（每个活动勾选适用门店）</h3>'
+  +((S.promos||[]).length?(S.promos||[]).map(function(p){
+     return '<div style="padding:12px 0;border-bottom:1px solid var(--line)">'
+      +'<div class="row"><b class="grow">'+esc(p.name)+'</b><span class="muted">'
+      +esc(p.type||"")+" · "+esc(p.scope||"")+'</span>'
+      +'<span class="badge '+(p.on?"b-free":"b-off")+'">'
+      +(p.on?"进行中":"已停用")+"</span></div>"
+      +grpItemPickerHtml(c,"promo",p)+"</div>"}).join("")
+    :'<p class="muted">暂无活动</p>')
+  +'<div class="row" style="margin-top:14px"><button class="btn pri big" data-act="go" data-v="marketing">新建活动 / 优惠券 / 团购核销</button></div></div>';
+ h+='<div class="card"><h3>集团优惠券（每种券勾选适用门店）</h3>'
+  +((S.coupons||[]).length?(S.coupons||[]).map(function(cp){
+     return '<div style="padding:12px 0;border-bottom:1px solid var(--line)">'
+      +'<div class="row"><b class="grow">'+esc(cp.name)+'</b><span class="muted">'
+      +"满 "+money(cp.threshold||0)+" 减 "+money(cp.amount||0)
+      +" · 库存 "+(cp.stock||0)+' 张</span></div>'
+      +grpItemPickerHtml(c,"coupon",cp)+"</div>"}).join("")
+    :'<p class="muted">暂无优惠券</p>')+"</div>";
+ return h}
+function grpStockHtml(c,st){
+ var h='<div class="kpi">'
+  +'<div class="card"><div class="l">原料种类</div><div class="v">'
+  +st.stockKinds+' 种</div><div class="s">库存总值 '+money(st.stockVal)+"</div></div>"
+  +'<div class="card"><div class="l">低库存预警</div><div class="v">'
+  +st.low.length+' 项</div><div class="s">'
+  +(st.low.map(function(i){return esc(i.name)}).join("、")||"库存充足")+"</div></div>"
+  +'<div class="card"><div class="l">待到货采购</div><div class="v">'
+  +st.pendingPO.length+' 单</div><div class="s">供应商 '+st.suppliers+" 家</div></div></div>";
+ h+='<div class="card"><h3>统一库存与采购 · 勾选适用门店</h3>'
+  +grpSyncPickerHtml(c,"stock")+"</div>";
+ h+='<div class="card"><h3>低库存原料</h3>'
+  +(st.low.length?'<table><tr><th>原料</th><th>现存</th><th>预警线</th><th>供应商</th></tr>'
+     +st.low.map(function(i){
+       return "<tr><td><b>"+esc(i.name)+"</b></td><td>"+i.qty+esc(i.unit||"")
+        +"</td><td>"+(i.warn||0)+esc(i.unit||"")+"</td><td>"
+        +esc(i.supplier||"—")+"</td></tr>"}).join("")+"</table>"
+    :'<p class="muted">没有低于预警线的原料</p>')
+  +'<div class="row" style="margin-top:14px">'
+  +'<button class="btn pri big" data-act="go" data-v="stock">采购补货 / 盘点 / 损耗</button>'
+  +'<button class="btn big" data-act="group-tab" data-v="supply">集团供应链订货配送</button>'
+  +"</div></div>";
+ return h}

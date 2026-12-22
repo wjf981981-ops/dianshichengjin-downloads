@@ -1,0 +1,13 @@
+/* 点食成金样式 28-dscj-cart-fixed-20261221.css（原 index.html 79785 行 style#dscj-cart-fixed-20261221，顺序即层叠顺序） */
+/* 购物车三按钮固定底部（老公2026-12-21）：送单/结账/预结单钉在购物车底部不滚动，
+   菜品/合计/备注/转菜等其他内容在上方区域正常滚动 */
+@media(min-width:1101px){
+ .orderwrap>.order-side>.card.cart{display:flex;flex-direction:column;overflow:hidden!important;padding-bottom:16px!important}
+ .orderwrap>.order-side>.card.cart>.cart-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch;padding-bottom:10px}
+ .orderwrap>.order-side>.card.cart>.order-main-actions{flex:none;margin-top:12px;padding-top:12px;
+  border-top:1px solid var(--line);background:var(--surface)}
+}
+#view .card.cart .cart-scroll>.row .btn{font-size:18px;font-weight:800;padding-top:12px;padding-bottom:12px;white-space:nowrap;overflow:visible}
+#view .card.cart .cart-scroll>.row .btn.big{font-size:21px;font-weight:900}
+#view .card.cart .cart-scroll>.row .btn small{font-size:11px;font-weight:700;opacity:.75}
