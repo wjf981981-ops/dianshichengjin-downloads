@@ -1,0 +1,60 @@
+name: V04 independent Linux rerun
+
+on:
+  push:
+    branches:
+      - audit/v04-886028f-independent-rerun
+    paths:
+      - .github/workflows/v04-independent-rerun.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rerun-v04-log-negatives:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout audit branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Verify immutable test entrypoint
+        env:
+          BASELINE_SHA: 886028f06c0007374bf53ac7bbedf4a7a6743f62
+        run: |
+          set -euo pipefail
+          git cat-file -e "${BASELINE_SHA}^{commit}"
+          git diff --quiet "$BASELINE_SHA" -- split-gpt-source/v04-log-neg-evidence/rerun_log_neg.py
+          printf 'workflow_commit=%s\n' "$(git rev-parse HEAD)"
+          printf 'evidence_baseline=%s\n' "$BASELINE_SHA"
+          printf 'entrypoint_sha256=%s\n' "$(sha256sum split-gpt-source/v04-log-neg-evidence/rerun_log_neg.py | awk '{print $1}')"
+
+      - name: Run independent Linux verification
+        working-directory: split-gpt-source/v04-log-neg-evidence
+        run: |
+          set -euo pipefail
+          mkdir -p rerun-out
+          {
+            echo "runner_os=${RUNNER_OS}"
+            echo "runner_arch=${RUNNER_ARCH}"
+            python3 --version
+            git --version
+          } | tee rerun-out/runner-environment.log
+          python3 rerun_log_neg.py --out rerun-out
+
+      - name: Upload raw rerun logs and results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v04-independent-linux-rerun
+          path: split-gpt-source/v04-log-neg-evidence/rerun-out/
+          if-no-files-found: warn
+          retention-days: 30
