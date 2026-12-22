@@ -1,0 +1,6 @@
+{
+  "gate": "V08/V10 rebuild deps",
+  "baseline_head_before_push": "e341cfd32394acd6e2b2bde957493f6500eb0bb9",
+  "rebuild": "byte-identical app271/tests6/root5",
+  "no_go": true
+}

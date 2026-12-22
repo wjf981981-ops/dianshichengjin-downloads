@@ -1,0 +1,10 @@
+item,status,detail
+audit-fail-fix 6 inputs in repo,PASS,audit-fail-fix-source/database CTX+5 repositories sha256 locked
+acorn pinned+vendored,PASS,8.19.2 vendor/acorn + package-lock integrity sha512
+playwright-core pinned,PASS,1.66.1 package-lock integrity; chromium binary not vendored
+build script repo paths,PASS,build-gpt.repo.cjs ../split-deep2-source + ../audit-fail-fix-source no HOME fallback
+probe-boundaries manual input locked,PASS,rebuild-inputs/manual-tests copied by build
+clean clone rebuild byte-identical,PASS,app271 tests6 root5 diff0 empty HOME (logs/05 06)
+gate+neg,PASS,see logs/07 08
+monolith original locked,FAIL,original index/main drifted not in repo (V08-03b unchanged)
+three-edition real device,BLOCKED,not packaged not real-device

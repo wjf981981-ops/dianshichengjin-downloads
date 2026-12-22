@@ -1,0 +1,25 @@
+{
+  "ref_app": 271,
+  "new_app": 271,
+  "ref_tests": 6,
+  "new_tests": 6,
+  "diff": {
+    "app": {
+      "missing": [],
+      "extra": [],
+      "changed": []
+    },
+    "tests": {
+      "missing": [],
+      "extra": [],
+      "changed": []
+    },
+    "root": {
+      "BOUNDARIES.md": true,
+      "domain-manifest.csv": true,
+      "patch-registry.csv": true,
+      "giant-functions.csv": true,
+      "manifest.json": true
+    }
+  }
+}

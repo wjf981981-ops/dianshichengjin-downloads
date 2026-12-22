@@ -1,0 +1,16 @@
+{
+ "loader": 146,
+ "defer": 125,
+ "extracted": 42,
+ "remaining": 6,
+ "domains": {
+  "shared": 71,
+  "fulfillment": 76,
+  "security": 9,
+  "funds": 27
+ },
+ "totalJs": 183,
+ "giants": 19
+}
+
+exit=0

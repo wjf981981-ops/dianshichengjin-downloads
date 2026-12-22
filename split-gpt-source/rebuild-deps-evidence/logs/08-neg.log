@@ -1,0 +1,7 @@
+PASS baseline gate_exit=0
+PASS tamper-audit-input gate_exit=1
+PASS delete-vendor-acorn gate_exit=1
+PASS tamper-manual-probe gate_exit=1
+PASS home-fallback-reintroduced gate_exit=1
+PASS lock-version-drift gate_exit=1
+neg total=6 pass=6

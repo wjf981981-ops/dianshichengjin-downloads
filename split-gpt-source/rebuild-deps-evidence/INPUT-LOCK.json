@@ -1,0 +1,86 @@
+{
+  "baseline_head_before_push": "e341cfd32394acd6e2b2bde957493f6500eb0bb9",
+  "repo": "wjf981981-ops/dianshichengjin-downloads",
+  "split_deep2_source": {
+    "repo_path": "split-deep2-source",
+    "pinned_at_baseline": "e341cfd32394acd6e2b2bde957493f6500eb0bb9",
+    "note": "already in repo; build-gpt.repo.cjs resolves ../split-deep2-source"
+  },
+  "acorn": {
+    "version": "8.19.2",
+    "vendored": "split-gpt-source/vendor/acorn",
+    "lock_integrity": "sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA=="
+  },
+  "playwright_core": {
+    "version": "1.66.1",
+    "lock_integrity": "sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==",
+    "note": "pinned in package-lock.json; chromium binary not vendored"
+  },
+  "inputs": [
+    {
+      "path": "audit-fail-fix-source/database/CTX.md",
+      "bytes": 29284,
+      "sha256": "d9a040743aaabad9c7f939d15c81cf0ae2f38a87206c83fa8f1069ccd95e3765"
+    },
+    {
+      "path": "audit-fail-fix-source/database/repositories/multi-machine.js",
+      "bytes": 544,
+      "sha256": "2089610daa1a5d7712950b91e735af14d17d12cfd3d90b1263565468885c4a3e"
+    },
+    {
+      "path": "audit-fail-fix-source/database/repositories/mm-sync-core.js",
+      "bytes": 17829,
+      "sha256": "77254cac9dfec876c6b7e987b2b706db4642ddba4ec79ea381d300654c4aeb1e"
+    },
+    {
+      "path": "audit-fail-fix-source/database/repositories/mm-sync-apply.js",
+      "bytes": 15315,
+      "sha256": "fe5b52839a939155dd933dd4de53501730f574d1f5df382f1cfdd36e636b6e62"
+    },
+    {
+      "path": "audit-fail-fix-source/database/repositories/mm-cross-member.js",
+      "bytes": 11406,
+      "sha256": "61d114134a1f49943405fff6f3d6c72ee37ef2a1927121eb1183d17fb6a0961f"
+    },
+    {
+      "path": "audit-fail-fix-source/database/repositories/mm-cross-inventory.js",
+      "bytes": 10588,
+      "sha256": "5a8421960ef428e16e478bc027369144ee734f3994a5ac552e236fe25d865d6b"
+    },
+    {
+      "path": "split-gpt-source/vendor/acorn/dist/acorn.js",
+      "bytes": 248507,
+      "sha256": "840268a5cb67a29a8a1e69db9fd1ed42bcb21f0ba9946c23e557c108247960dc"
+    },
+    {
+      "path": "split-gpt-source/vendor/acorn/package.json",
+      "bytes": 1067,
+      "sha256": "53c5d64b9fdfbe0bcdd94b121b45503aea6e92344f206c7ddfd26960743cf1b0"
+    },
+    {
+      "path": "split-gpt-source/vendor/acorn/LICENSE",
+      "bytes": 1099,
+      "sha256": "76a876cf886ff9be2a8b5e2e86514fed06223c8c9f0c1e9ee9606e93841e00b7"
+    },
+    {
+      "path": "split-gpt-source/package.json",
+      "bytes": 122,
+      "sha256": "396178e0ddf7e84de9ee449908287e04770f1672f6ec12961252855331250372"
+    },
+    {
+      "path": "split-gpt-source/package-lock.json",
+      "bytes": 1098,
+      "sha256": "2a3a958bdf5bcca76fb8e3c941dfa15d2213405f3fc2f03bbb738b70f6d31482"
+    },
+    {
+      "path": "split-gpt-source/build-gpt.repo.cjs",
+      "bytes": 9303,
+      "sha256": "c8299c481b72f84eb6c14e81a73716983abad23c55d7bf54e404720c0bab73bb"
+    },
+    {
+      "path": "split-gpt-source/rebuild-inputs/manual-tests/probe-boundaries.cjs",
+      "bytes": 2718,
+      "sha256": "e94e68b213de683fcfe56337291355fcd2625b6cd8fb55a47d416ec125a4d751"
+    }
+  ]
+}

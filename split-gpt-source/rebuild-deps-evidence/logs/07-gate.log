@@ -1,0 +1,26 @@
+PASS input audit-fail-fix-source/database/CTX.md
+PASS input audit-fail-fix-source/database/repositories/multi-machine.js
+PASS input audit-fail-fix-source/database/repositories/mm-sync-core.js
+PASS input audit-fail-fix-source/database/repositories/mm-sync-apply.js
+PASS input audit-fail-fix-source/database/repositories/mm-cross-member.js
+PASS input audit-fail-fix-source/database/repositories/mm-cross-inventory.js
+PASS input split-gpt-source/vendor/acorn/dist/acorn.js
+PASS input split-gpt-source/vendor/acorn/package.json
+PASS input split-gpt-source/vendor/acorn/LICENSE
+PASS input split-gpt-source/package.json
+PASS input split-gpt-source/package-lock.json
+PASS input split-gpt-source/build-gpt.repo.cjs
+PASS input split-gpt-source/rebuild-inputs/manual-tests/probe-boundaries.cjs
+PASS split-deep2-source app exists
+PASS split-deep2-source tests exists
+PASS build no HOME fallback
+PASS build no old split-deep2 path
+PASS build no old audit path
+PASS build uses split-deep2-source
+PASS build uses audit-fail-fix-source
+PASS build uses vendored acorn
+PASS build copies probe-boundaries
+PASS lock acorn 8.19.2+integrity
+PASS lock playwright-core 1.66.1+integrity
+PASS vendored acorn version
+gate total=25 fails=0
