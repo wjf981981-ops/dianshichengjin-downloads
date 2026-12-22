@@ -1,0 +1,14 @@
+./REPORT.md,3a1b8fd5d8ed68ac129a0c5bffcbb57daece8f950ddcbefe216c24a04f4e717e,2056
+./SHA256-CONSISTENCY.txt,84e6400de5e8d97982676591d56a22721244d06464966330c9abfc046721d495,1077
+./logs/ast-gate.log,6fddac6ba988751c04926b2b9bc6222d0dc67e7a1798be7bdc31cc39efff45fb,2009
+./logs/build.log,954184425f621cd4681c02e5fc73c722410db98142d71d07007615d79336596e,86
+./logs/file-gate.log,1e16228925bb5381f34942b2aef85e6664b1e790bbd65667005e1932fc880562,44307
+./logs/ipc-v06.log,95a46f788ec391687df7829ce99c9bccdd408753196c96d9ee77c21f8f477a92,77453
+./logs/probe-db.log,5eeaba53b9d88463f9c9997c708bb7f50906aa39ffdcf7dbc38034a4b2a62d7c,2704
+./logs/source-diff.txt,8d199135532e986edb6f3ed0ed132c49510bbf2653bb88a29009c2ff6992361a,10823
+./logs/verify.log,e4eafda1f7a3a371da3a2616f6a2b16865c7cce160eca6b07489f815e8283b26,50
+./source/main/print/print-raw.js,272bb1b4c3df78077e4ad46bb014eaed8f1c7b3d8ac245fbc900e8edfac8df4f,18962
+./source/main/security/ipc-session.js,0837622c47c3f00a6601f16e66b2425dd8f2ac40061a92f3edca539bf4d170fc,19932
+./source/renderer/modules/staff/02-login-cloud-kds/part-01.parts/part-02.js,71ceacb68f8da882d9ffcb8c0e7a0dcaa944efc47ed8893a6fd4e3d5b307f114,27274
+./verify-hashes.py,0f7349a98843aa8d0f30fdd50f86160482c7455e3df6caf1a1eba3572bcae3ab,2182
+./HASHES.csv,,0

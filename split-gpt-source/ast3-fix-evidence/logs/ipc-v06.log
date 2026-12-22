@@ -1,0 +1,582 @@
+V06-001 [PASS] (registration) :: main load (single-instance lock=true) :: {"loadError":"","count":90,"dup":[]} :: handle=75 on=15
+V06-002 [PASS] (registration) :: admin-only set size :: 40 :: dscj-autostart-set,dscj-capture,dscj-capture-all,dscj-control-send,dscj-control-start,dscj-control-stop,dscj-data-path,dscj-data-path-choose,dscj-db-archive,dscj-db-backup,dscj-db-big-del-member,dscj-db-cleanup-images,dscj-db-open-folder,dscj-db-restore,dscj-db-retention,dscj-db-shard-backup,dscj-db-shard-restore,dscj-driver-run,dscj-drivers-install,dscj-kds-lan-approve-device,dscj-kds-lan-list-devices,dscj-kds-lan-reject-device,dscj-mm-config-set,dscj-mm-discover,dscj-mm-revoke,dscj-print-agent-token,dscj-print-agent-token-rotate,dscj-self-check,dscj-share-source,dscj-shot-delete,dscj-shot-list,dscj-shot-open-folder,dscj-shot-save,dscj-soft-install,dscj-sysinfo,dscj-tool,dscj-tool-open,dscj-tool-status,dscj-update-apply,dscj-update-auto-set
+V06-003 [PASS] dscj-autostart-get :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-004 [PASS] dscj-autostart-set :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-005 [PASS] dscj-capture :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-006 [PASS] dscj-capture-all :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-007 [PASS] dscj-control-send :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-008 [PASS] dscj-control-start :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-009 [PASS] dscj-control-stop :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-010 [PASS] dscj-data-path :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-011 [PASS] dscj-data-path-choose :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-012 [PASS] dscj-db-archive :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-013 [PASS] dscj-db-backup :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-014 [PASS] dscj-db-big-del-member :: forged sender: sender-not-a-window :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-015 [PASS] dscj-db-big-page :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-016 [PASS] dscj-db-big-search :: forged sender: sender-not-a-window :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-017 [PASS] dscj-db-big-stats :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-018 [PASS] dscj-db-cleanup-images :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-019 [PASS] dscj-db-image-data :: forged sender: sender-not-a-window :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-020 [PASS] dscj-db-info :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-021 [PASS] dscj-db-load :: forged sender: sender-not-a-window :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-022 [PASS] dscj-db-open-folder :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-023 [PASS] dscj-db-restore :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-024 [PASS] dscj-db-retention :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-025 [PASS] dscj-db-save :: forged sender: sender-not-a-window :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-026 [PASS] dscj-db-save-fields :: forged sender: sender-not-a-window :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-027 [PASS] dscj-db-save-rows :: forged sender: sender-not-a-window :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-028 [PASS] dscj-db-shard-backup :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-029 [PASS] dscj-db-shard-restore :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-030 [PASS] dscj-device-command :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-031 [PASS] dscj-device-connect :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-032 [PASS] dscj-device-disconnect :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-033 [PASS] dscj-driver-run :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-034 [PASS] dscj-drivers-install :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-035 [PASS] dscj-kds-lan-ack-events :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-036 [PASS] dscj-kds-lan-approve-device :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-037 [PASS] dscj-kds-lan-list-devices :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-038 [PASS] dscj-kds-lan-poll-events :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-039 [PASS] dscj-kds-lan-reject-device :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-040 [PASS] dscj-kds-lan-release-events :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-041 [PASS] dscj-kds-lan-set-state :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-042 [PASS] dscj-llm-chat :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-043 [PASS] dscj-machine-fingerprint :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-044 [PASS] dscj-mm-config-get :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-045 [PASS] dscj-mm-config-set :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-046 [PASS] dscj-mm-discover :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-047 [PASS] dscj-mm-fields :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-048 [PASS] dscj-mm-hashes :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-049 [PASS] dscj-mm-notify :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-050 [PASS] dscj-mm-revoke :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-051 [PASS] dscj-pay-config-status :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-052 [PASS] dscj-pay-request :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-053 [PASS] dscj-pay-sign :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-054 [PASS] dscj-pay-verify :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-055 [PASS] dscj-pbkdf2 :: forged sender: sender-not-a-window :: {"returnValue":""}
+V06-056 [PASS] dscj-print-agent-token :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-057 [PASS] dscj-print-agent-token-rotate :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-058 [PASS] dscj-print-drawer :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-059 [PASS] dscj-print-driver :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-060 [PASS] dscj-print-list :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-061 [PASS] dscj-print-raw :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-062 [PASS] dscj-print-test :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-063 [PASS] dscj-printer-status :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-064 [PASS] dscj-quit-confirmed :: forged sender: sender-not-a-window :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-065 [PASS] dscj-quit-force :: forged sender: sender-not-a-window :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-066 [PASS] dscj-remember-clear :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-067 [PASS] dscj-remember-get :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-068 [PASS] dscj-remember-set :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-069 [PASS] dscj-self-check :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-070 [PASS] dscj-serial-list :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-071 [PASS] dscj-session-lock :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-072 [PASS] dscj-session-login :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-073 [PASS] dscj-session-set :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-074 [PASS] dscj-share-source :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-075 [PASS] dscj-shot-delete :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-076 [PASS] dscj-shot-list :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-077 [PASS] dscj-shot-open-folder :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-078 [PASS] dscj-shot-save :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-079 [PASS] dscj-soft-install :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-080 [PASS] dscj-sysinfo :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-081 [PASS] dscj-tool :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-082 [PASS] dscj-tool-open :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-083 [PASS] dscj-tool-status :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-084 [PASS] dscj-update-apply :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-085 [PASS] dscj-update-auto-get :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-086 [PASS] dscj-update-auto-set :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-087 [PASS] dscj-update-check :: forged sender: sender-not-a-window :: {"ok":false,"error":"ipc_not_allowed"}
+V06-088 [PASS] dscj-upgrade-bridge :: forged sender: sender-not-a-window :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-089 [PASS] dscj-window-fullscreen :: forged sender: sender-not-a-window :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-090 [PASS] dscj-window-minimize :: forged sender: sender-not-a-window :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-091 [PASS] dscj-window-quit :: forged sender: sender-not-a-window :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-092 [PASS] dscj-window-toggle-fullscreen :: forged sender: sender-not-a-window :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-093 [PASS] dscj-autostart-get :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-094 [PASS] dscj-autostart-set :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-095 [PASS] dscj-capture :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-096 [PASS] dscj-capture-all :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-097 [PASS] dscj-control-send :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-098 [PASS] dscj-control-start :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-099 [PASS] dscj-control-stop :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-100 [PASS] dscj-data-path :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-101 [PASS] dscj-data-path-choose :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-102 [PASS] dscj-db-archive :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-103 [PASS] dscj-db-backup :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-104 [PASS] dscj-db-big-del-member :: forged sender: remote-frame :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-105 [PASS] dscj-db-big-page :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-106 [PASS] dscj-db-big-search :: forged sender: remote-frame :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-107 [PASS] dscj-db-big-stats :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-108 [PASS] dscj-db-cleanup-images :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-109 [PASS] dscj-db-image-data :: forged sender: remote-frame :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-110 [PASS] dscj-db-info :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-111 [PASS] dscj-db-load :: forged sender: remote-frame :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-112 [PASS] dscj-db-open-folder :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-113 [PASS] dscj-db-restore :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-114 [PASS] dscj-db-retention :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-115 [PASS] dscj-db-save :: forged sender: remote-frame :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-116 [PASS] dscj-db-save-fields :: forged sender: remote-frame :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-117 [PASS] dscj-db-save-rows :: forged sender: remote-frame :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-118 [PASS] dscj-db-shard-backup :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-119 [PASS] dscj-db-shard-restore :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-120 [PASS] dscj-device-command :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-121 [PASS] dscj-device-connect :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-122 [PASS] dscj-device-disconnect :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-123 [PASS] dscj-driver-run :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-124 [PASS] dscj-drivers-install :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-125 [PASS] dscj-kds-lan-ack-events :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-126 [PASS] dscj-kds-lan-approve-device :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-127 [PASS] dscj-kds-lan-list-devices :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-128 [PASS] dscj-kds-lan-poll-events :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-129 [PASS] dscj-kds-lan-reject-device :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-130 [PASS] dscj-kds-lan-release-events :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-131 [PASS] dscj-kds-lan-set-state :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-132 [PASS] dscj-llm-chat :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-133 [PASS] dscj-machine-fingerprint :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-134 [PASS] dscj-mm-config-get :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-135 [PASS] dscj-mm-config-set :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-136 [PASS] dscj-mm-discover :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-137 [PASS] dscj-mm-fields :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-138 [PASS] dscj-mm-hashes :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-139 [PASS] dscj-mm-notify :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-140 [PASS] dscj-mm-revoke :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-141 [PASS] dscj-pay-config-status :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-142 [PASS] dscj-pay-request :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-143 [PASS] dscj-pay-sign :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-144 [PASS] dscj-pay-verify :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-145 [PASS] dscj-pbkdf2 :: forged sender: remote-frame :: {"returnValue":""}
+V06-146 [PASS] dscj-print-agent-token :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-147 [PASS] dscj-print-agent-token-rotate :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-148 [PASS] dscj-print-drawer :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-149 [PASS] dscj-print-driver :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-150 [PASS] dscj-print-list :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-151 [PASS] dscj-print-raw :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-152 [PASS] dscj-print-test :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-153 [PASS] dscj-printer-status :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-154 [PASS] dscj-quit-confirmed :: forged sender: remote-frame :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-155 [PASS] dscj-quit-force :: forged sender: remote-frame :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-156 [PASS] dscj-remember-clear :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-157 [PASS] dscj-remember-get :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-158 [PASS] dscj-remember-set :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-159 [PASS] dscj-self-check :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-160 [PASS] dscj-serial-list :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-161 [PASS] dscj-session-lock :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-162 [PASS] dscj-session-login :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-163 [PASS] dscj-session-set :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-164 [PASS] dscj-share-source :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-165 [PASS] dscj-shot-delete :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-166 [PASS] dscj-shot-list :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-167 [PASS] dscj-shot-open-folder :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-168 [PASS] dscj-shot-save :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-169 [PASS] dscj-soft-install :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-170 [PASS] dscj-sysinfo :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-171 [PASS] dscj-tool :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-172 [PASS] dscj-tool-open :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-173 [PASS] dscj-tool-status :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-174 [PASS] dscj-update-apply :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-175 [PASS] dscj-update-auto-get :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-176 [PASS] dscj-update-auto-set :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-177 [PASS] dscj-update-check :: forged sender: remote-frame :: {"ok":false,"error":"ipc_not_allowed"}
+V06-178 [PASS] dscj-upgrade-bridge :: forged sender: remote-frame :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-179 [PASS] dscj-window-fullscreen :: forged sender: remote-frame :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-180 [PASS] dscj-window-minimize :: forged sender: remote-frame :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-181 [PASS] dscj-window-quit :: forged sender: remote-frame :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-182 [PASS] dscj-window-toggle-fullscreen :: forged sender: remote-frame :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-183 [PASS] dscj-autostart-get :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-184 [PASS] dscj-autostart-set :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-185 [PASS] dscj-capture :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-186 [PASS] dscj-capture-all :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-187 [PASS] dscj-control-send :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-188 [PASS] dscj-control-start :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-189 [PASS] dscj-control-stop :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-190 [PASS] dscj-data-path :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-191 [PASS] dscj-data-path-choose :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-192 [PASS] dscj-db-archive :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-193 [PASS] dscj-db-backup :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-194 [PASS] dscj-db-big-del-member :: forged sender: file-other-page :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-195 [PASS] dscj-db-big-page :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-196 [PASS] dscj-db-big-search :: forged sender: file-other-page :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-197 [PASS] dscj-db-big-stats :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-198 [PASS] dscj-db-cleanup-images :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-199 [PASS] dscj-db-image-data :: forged sender: file-other-page :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-200 [PASS] dscj-db-info :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-201 [PASS] dscj-db-load :: forged sender: file-other-page :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-202 [PASS] dscj-db-open-folder :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-203 [PASS] dscj-db-restore :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-204 [PASS] dscj-db-retention :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-205 [PASS] dscj-db-save :: forged sender: file-other-page :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-206 [PASS] dscj-db-save-fields :: forged sender: file-other-page :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-207 [PASS] dscj-db-save-rows :: forged sender: file-other-page :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-208 [PASS] dscj-db-shard-backup :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-209 [PASS] dscj-db-shard-restore :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-210 [PASS] dscj-device-command :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-211 [PASS] dscj-device-connect :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-212 [PASS] dscj-device-disconnect :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-213 [PASS] dscj-driver-run :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-214 [PASS] dscj-drivers-install :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-215 [PASS] dscj-kds-lan-ack-events :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-216 [PASS] dscj-kds-lan-approve-device :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-217 [PASS] dscj-kds-lan-list-devices :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-218 [PASS] dscj-kds-lan-poll-events :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-219 [PASS] dscj-kds-lan-reject-device :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-220 [PASS] dscj-kds-lan-release-events :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-221 [PASS] dscj-kds-lan-set-state :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-222 [PASS] dscj-llm-chat :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-223 [PASS] dscj-machine-fingerprint :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-224 [PASS] dscj-mm-config-get :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-225 [PASS] dscj-mm-config-set :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-226 [PASS] dscj-mm-discover :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-227 [PASS] dscj-mm-fields :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-228 [PASS] dscj-mm-hashes :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-229 [PASS] dscj-mm-notify :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-230 [PASS] dscj-mm-revoke :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-231 [PASS] dscj-pay-config-status :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-232 [PASS] dscj-pay-request :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-233 [PASS] dscj-pay-sign :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-234 [PASS] dscj-pay-verify :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-235 [PASS] dscj-pbkdf2 :: forged sender: file-other-page :: {"returnValue":""}
+V06-236 [PASS] dscj-print-agent-token :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-237 [PASS] dscj-print-agent-token-rotate :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-238 [PASS] dscj-print-drawer :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-239 [PASS] dscj-print-driver :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-240 [PASS] dscj-print-list :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-241 [PASS] dscj-print-raw :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-242 [PASS] dscj-print-test :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-243 [PASS] dscj-printer-status :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-244 [PASS] dscj-quit-confirmed :: forged sender: file-other-page :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-245 [PASS] dscj-quit-force :: forged sender: file-other-page :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-246 [PASS] dscj-remember-clear :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-247 [PASS] dscj-remember-get :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-248 [PASS] dscj-remember-set :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-249 [PASS] dscj-self-check :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-250 [PASS] dscj-serial-list :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-251 [PASS] dscj-session-lock :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-252 [PASS] dscj-session-login :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-253 [PASS] dscj-session-set :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-254 [PASS] dscj-share-source :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-255 [PASS] dscj-shot-delete :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-256 [PASS] dscj-shot-list :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-257 [PASS] dscj-shot-open-folder :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-258 [PASS] dscj-shot-save :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-259 [PASS] dscj-soft-install :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-260 [PASS] dscj-sysinfo :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-261 [PASS] dscj-tool :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-262 [PASS] dscj-tool-open :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-263 [PASS] dscj-tool-status :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-264 [PASS] dscj-update-apply :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-265 [PASS] dscj-update-auto-get :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-266 [PASS] dscj-update-auto-set :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-267 [PASS] dscj-update-check :: forged sender: file-other-page :: {"ok":false,"error":"ipc_not_allowed"}
+V06-268 [PASS] dscj-upgrade-bridge :: forged sender: file-other-page :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-269 [PASS] dscj-window-fullscreen :: forged sender: file-other-page :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-270 [PASS] dscj-window-minimize :: forged sender: file-other-page :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-271 [PASS] dscj-window-quit :: forged sender: file-other-page :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-272 [PASS] dscj-window-toggle-fullscreen :: forged sender: file-other-page :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-273 [PASS] dscj-autostart-get :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-274 [PASS] dscj-autostart-set :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-275 [PASS] dscj-capture :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-276 [PASS] dscj-capture-all :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-277 [PASS] dscj-control-send :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-278 [PASS] dscj-control-start :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-279 [PASS] dscj-control-stop :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-280 [PASS] dscj-data-path :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-281 [PASS] dscj-data-path-choose :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-282 [PASS] dscj-db-archive :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-283 [PASS] dscj-db-backup :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-284 [PASS] dscj-db-big-del-member :: forged sender: null-sender :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-285 [PASS] dscj-db-big-page :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-286 [PASS] dscj-db-big-search :: forged sender: null-sender :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-287 [PASS] dscj-db-big-stats :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-288 [PASS] dscj-db-cleanup-images :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-289 [PASS] dscj-db-image-data :: forged sender: null-sender :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-290 [PASS] dscj-db-info :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-291 [PASS] dscj-db-load :: forged sender: null-sender :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-292 [PASS] dscj-db-open-folder :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-293 [PASS] dscj-db-restore :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-294 [PASS] dscj-db-retention :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-295 [PASS] dscj-db-save :: forged sender: null-sender :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-296 [PASS] dscj-db-save-fields :: forged sender: null-sender :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-297 [PASS] dscj-db-save-rows :: forged sender: null-sender :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-298 [PASS] dscj-db-shard-backup :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-299 [PASS] dscj-db-shard-restore :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-300 [PASS] dscj-device-command :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-301 [PASS] dscj-device-connect :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-302 [PASS] dscj-device-disconnect :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-303 [PASS] dscj-driver-run :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-304 [PASS] dscj-drivers-install :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-305 [PASS] dscj-kds-lan-ack-events :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-306 [PASS] dscj-kds-lan-approve-device :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-307 [PASS] dscj-kds-lan-list-devices :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-308 [PASS] dscj-kds-lan-poll-events :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-309 [PASS] dscj-kds-lan-reject-device :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-310 [PASS] dscj-kds-lan-release-events :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-311 [PASS] dscj-kds-lan-set-state :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-312 [PASS] dscj-llm-chat :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-313 [PASS] dscj-machine-fingerprint :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-314 [PASS] dscj-mm-config-get :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-315 [PASS] dscj-mm-config-set :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-316 [PASS] dscj-mm-discover :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-317 [PASS] dscj-mm-fields :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-318 [PASS] dscj-mm-hashes :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-319 [PASS] dscj-mm-notify :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-320 [PASS] dscj-mm-revoke :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-321 [PASS] dscj-pay-config-status :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-322 [PASS] dscj-pay-request :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-323 [PASS] dscj-pay-sign :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-324 [PASS] dscj-pay-verify :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-325 [PASS] dscj-pbkdf2 :: forged sender: null-sender :: {"returnValue":""}
+V06-326 [PASS] dscj-print-agent-token :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-327 [PASS] dscj-print-agent-token-rotate :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-328 [PASS] dscj-print-drawer :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-329 [PASS] dscj-print-driver :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-330 [PASS] dscj-print-list :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-331 [PASS] dscj-print-raw :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-332 [PASS] dscj-print-test :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-333 [PASS] dscj-printer-status :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-334 [PASS] dscj-quit-confirmed :: forged sender: null-sender :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-335 [PASS] dscj-quit-force :: forged sender: null-sender :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-336 [PASS] dscj-remember-clear :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-337 [PASS] dscj-remember-get :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-338 [PASS] dscj-remember-set :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-339 [PASS] dscj-self-check :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-340 [PASS] dscj-serial-list :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-341 [PASS] dscj-session-lock :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-342 [PASS] dscj-session-login :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-343 [PASS] dscj-session-set :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-344 [PASS] dscj-share-source :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-345 [PASS] dscj-shot-delete :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-346 [PASS] dscj-shot-list :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-347 [PASS] dscj-shot-open-folder :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-348 [PASS] dscj-shot-save :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-349 [PASS] dscj-soft-install :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-350 [PASS] dscj-sysinfo :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-351 [PASS] dscj-tool :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-352 [PASS] dscj-tool-open :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-353 [PASS] dscj-tool-status :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-354 [PASS] dscj-update-apply :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-355 [PASS] dscj-update-auto-get :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-356 [PASS] dscj-update-auto-set :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-357 [PASS] dscj-update-check :: forged sender: null-sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-358 [PASS] dscj-upgrade-bridge :: forged sender: null-sender :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-359 [PASS] dscj-window-fullscreen :: forged sender: null-sender :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-360 [PASS] dscj-window-minimize :: forged sender: null-sender :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-361 [PASS] dscj-window-quit :: forged sender: null-sender :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-362 [PASS] dscj-window-toggle-fullscreen :: forged sender: null-sender :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-363 [PASS] (forged) :: side-effect counters after forged matrix :: {"quit":0,"dialog":0,"shellOpen":0,"shellExternal":0}
+V06-364 [PASS] dscj-db-load :: sender spoof: any-path index.html in a window :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}} :: ipcSenderOk regex /index\.html/ unanchored, no path/main-frame pin
+V06-365 [PASS] dscj-db-load :: sender spoof: index.html.evil suffix :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}} :: ipcSenderOk regex /index\.html/ unanchored, no path/main-frame pin
+V06-366 [PASS] dscj-db-load :: sender spoof: index.html as path segment :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}} :: ipcSenderOk regex /index\.html/ unanchored, no path/main-frame pin
+V06-367 [PASS] dscj-db-load :: sender spoof: subframe file index.html, parent remote :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}} :: ipcSenderOk regex /index\.html/ unanchored, no path/main-frame pin
+V06-368 [PASS] dscj-db-load :: sender spoof: senderFrame missing, getURL fallback :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}} :: falls back to sender.getURL()
+V06-369 [PASS] dscj-db-load :: legit query string on index.html :: {"returnValue":{"ok":true,"payload":null,"rev":0,"writer":""}}
+V06-370 [PASS] dscj-db-load :: uppercase INDEX.HTML (Windows case) :: {"returnValue":{"ok":true,"payload":null,"rev":0,"writer":""}} :: regex case-sensitive; loadFile uses lowercase so impact low
+V06-371 [PASS] dscj-autostart-set :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-372 [PASS] dscj-capture :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-373 [PASS] dscj-capture-all :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-374 [PASS] dscj-control-send :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-375 [PASS] dscj-control-start :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-376 [PASS] dscj-control-stop :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-377 [PASS] dscj-data-path :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-378 [PASS] dscj-data-path-choose :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-379 [PASS] dscj-db-archive :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-380 [PASS] dscj-db-backup :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-381 [PASS] dscj-db-big-del-member :: unauthenticated valid sender :: {"returnValue":{"ok":false,"error":"ipc_not_allowed"}}
+V06-382 [PASS] dscj-db-cleanup-images :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-383 [PASS] dscj-db-open-folder :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-384 [PASS] dscj-db-restore :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-385 [PASS] dscj-db-retention :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-386 [PASS] dscj-db-shard-backup :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-387 [PASS] dscj-db-shard-restore :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-388 [PASS] dscj-driver-run :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-389 [PASS] dscj-drivers-install :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-390 [PASS] dscj-kds-lan-approve-device :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-391 [PASS] dscj-kds-lan-list-devices :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-392 [PASS] dscj-kds-lan-reject-device :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-393 [PASS] dscj-mm-config-set :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-394 [PASS] dscj-mm-discover :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-395 [PASS] dscj-mm-revoke :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-396 [PASS] dscj-print-agent-token :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-397 [PASS] dscj-print-agent-token-rotate :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-398 [PASS] dscj-self-check :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-399 [PASS] dscj-share-source :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-400 [PASS] dscj-shot-delete :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-401 [PASS] dscj-shot-list :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-402 [PASS] dscj-shot-open-folder :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-403 [PASS] dscj-shot-save :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-404 [PASS] dscj-soft-install :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-405 [PASS] dscj-sysinfo :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-406 [PASS] dscj-tool :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-407 [PASS] dscj-tool-open :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-408 [PASS] dscj-tool-status :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-409 [PASS] dscj-update-apply :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-410 [PASS] dscj-update-auto-set :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-411 [PASS] dscj-print-drawer :: unauthenticated valid sender :: {"ok":false,"error":"ipc_not_allowed"}
+V06-412 [PASS] dscj-data-path-choose :: unauthenticated + DSCJ_CONFIG_ERROR exception :: {"ok":false,"canceled":true} :: documented DB004 recovery exception
+V06-413 [PASS] dscj-db-save :: unauthenticated first save (seed account, payCfg sensitive) :: {"returnValue":{"ok":true,"rev":1,"changed":6,"big":{"members":{"upserted":0,"deleted":0,"total":0},"bills":{"upserted":0,"deleted":0,"total":0}},"imagesRejected":0,"warnings":[],"strippedFields":["payCfg"]}}
+V06-414 [PASS] dscj-autostart-get :: unauthenticated valid sender, args=[] :: {"ok":true,"enabled":false,"lastExitAbnormal":false}
+V06-415 [PASS] dscj-db-load :: unauthenticated valid sender, args=["evil_key"] :: {"returnValue":{"ok":false,"error":"db_key_not_allowed"}}
+V06-416 [PASS] dscj-db-save :: unauthenticated valid sender, args=["pcpos_v1",123] :: {"returnValue":{"ok":false,"error":"bad_params"}}
+V06-417 [PASS] dscj-db-save-fields :: unauthenticated valid sender, args=["pcpos_v1",{"payCfg":"{\"secret\":\"x\"}"},null,"probe"] :: {"returnValue":{"ok":false,"error":"no_fields","strippedFields":["payCfg"]}}
+V06-418 [PASS] dscj-db-save-rows :: unauthenticated valid sender, args=["pcpos_v1",{"payCfg":"{\"secret\":\"x\"}"},{},null,"probe"] :: {"returnValue":{"ok":false,"error":"bad_params:no_rows","strippedFields":["payCfg"]}}
+V06-419 [PASS] dscj-db-info :: unauthenticated valid sender, args=[] :: {"ok":true,"size":4096,"imgCount":0,"imgSize":0,"backupHashes":{"点石成金备份-2026-12-22-150855-265.db":"dfa0d30e0237620863c20d221d5bd712e9ce9db092f7c0afe33eed632123887e","点石成金备份-2026-12-22.db":"dfa0d30e0237620863c20d221d5bd712e9ce9db092f7c0afe33eed632123887e"},"identity":{"present":[".dscj-backup-key"],"backedUp":[".dscj-backup-key"],"excluded":["pay-channel.json","remember-login.enc"],"note":"多机/打印身份文件随备份(身份文件-最新)，恢复只补缺失...
+V06-420 [PASS] dscj-db-image-data :: unauthenticated valid sender, args=["nope.png"] :: {"returnValue":null}
+V06-421 [PASS] dscj-db-big-search :: unauthenticated valid sender, args=["evil_key","x",5] :: {"returnValue":{"ok":false,"rows":[],"error":"db_key_not_allowed"}}
+V06-422 [PASS] dscj-db-big-search :: unauthenticated valid sender, args=["pcpos_v1","x",5] :: {"returnValue":{"ok":true,"rows":[]}}
+V06-423 [PASS] dscj-db-big-page :: unauthenticated valid sender, args=["pcpos_v1","evil_kind",{}] :: {"ok":false,"error":"bad_params","rows":[],"total":0}
+V06-424 [PASS] dscj-db-big-page :: unauthenticated valid sender, args=["pcpos_v1","members",{"limit":5}] :: {"ok":true,"total":0,"limit":5,"offset":0,"nextCursor":null,"hasMore":false,"rows":[]}
+V06-425 [PASS] dscj-db-big-stats :: unauthenticated valid sender, args=["pcpos_v1"] :: {"ok":true,"members":0,"memberBalance":0,"memberPoints":0,"bills":0,"ledger":0,"archiveBills":0,"archiveLedger":0,"archiveCutoff":0}
+V06-426 [PASS] dscj-device-disconnect :: unauthenticated valid sender, args=["scale"] :: {"ok":true}
+V06-427 [PASS] dscj-device-command :: unauthenticated valid sender, args=["scale","evil"] :: {"ok":false,"error":"未知设备命令，已拒绝"}
+V06-428 [PASS] dscj-device-command :: unauthenticated valid sender, args=["scale","zero"] :: {"ok":false,"error":"设备未连接"}
+V06-429 [PASS] dscj-device-connect :: unauthenticated valid sender, args=["scale","not-an-object"] :: {"ok":false,"error":"bad_params"}
+V06-430 [PASS] dscj-printer-status :: unauthenticated valid sender, args=[123,9100] :: {"ok":false,"error":"bad_params"}
+V06-431 [PASS] dscj-pay-request :: unauthenticated valid sender, args=["http://pay.example/x",{}] :: {"ok":false,"error":"支付接口必须是https，付款码不能明文发送"}
+V06-432 [PASS] dscj-pay-request :: unauthenticated valid sender, args=["https://pay.example/x",[]] :: {"ok":false,"error":"bad_params"}
+V06-433 [PASS] dscj-llm-chat :: unauthenticated valid sender, args=[null,[]] :: {"ok":false,"error":"bad_params"}
+V06-434 [PASS] dscj-llm-chat :: unauthenticated valid sender, args=[{"provider":"glm","model":"m","key":""},[{"role":"user","content":"hi"}]] :: {"ok":false,"error":"大模型未配置Key（总后台下发）"}
+V06-435 [PASS] dscj-kds-lan-set-state :: unauthenticated valid sender, args=["nope"] :: {"ok":false,"error":"bad_params"}
+[kds-lan] 空员工名册推送已拒绝, 保留现有名册
+V06-436 [PASS] dscj-kds-lan-set-state :: unauthenticated valid sender, args=[{"orders":[],"employees":[]}] :: {"ok":true,"pos_id":"pos-b2411a3d434c2a65","store_name":"","http_port":17888,"udp_port":17889,"orders":0,"items":0,"checkedOut":0,"employees":0,"db":true}
+V06-437 [PASS] dscj-kds-lan-poll-events :: unauthenticated valid sender, args=[] :: {"ok":true,"events":[],"claim_id":"2f4ecc83339c2f71d2091010","lease_ms":30000}
+V06-438 [PASS] dscj-kds-lan-ack-events :: unauthenticated valid sender, args=[[],"claim-x"] :: {"ok":true,"acked":0}
+V06-439 [PASS] dscj-kds-lan-release-events :: unauthenticated valid sender, args=[[],"claim-x"] :: {"ok":true,"released":0}
+V06-440 [PASS] dscj-machine-fingerprint :: unauthenticated valid sender, args=[] :: {"fingerprint":"fdfcb606e8153294064073e1a594fcd2a27f9c4f65de75579751eb6af494d459","short":"FDFCB606","source":"install","deviceName":"htch-runtime","platform":"linux"}
+V06-441 [PASS] dscj-mm-config-get :: unauthenticated valid sender, args=[] :: {"ok":true,"role":"host","hostAddr":"","deviceId":"mm-0ab498b36639","startView":"","pairCode":"","devices":[],"localIps":[],"httpPort":17888,"pairingEnabled":false}
+V06-442 [PASS] dscj-mm-hashes :: unauthenticated valid sender, args=["evil_key"] :: {"ok":false,"error":"db_key_not_allowed","hashes":{}}
+V06-443 [PASS] dscj-mm-hashes :: unauthenticated valid sender, args=["pcpos_v1"] :: {"ok":true,"rev":1,"writer":"probe","hashes":{"bills":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","employees":"224d726b6deadaae37907a2aa981582243d3452d516197ce8472c086c346a67a","members":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945","storeAccounts":"8b597ce1e874f9c8814d8cf5870dc8db214624711232eb79ca2e1388a2ea8c12"}}
+V06-444 [PASS] dscj-mm-fields :: unauthenticated valid sender, args=["pcpos_v1","not-array"] :: {"ok":false,"error":"bad_params","fields":{},"hashes":{}}
+V06-445 [PASS] dscj-mm-fields :: unauthenticated valid sender, args=["pcpos_v1",["bills"]] :: {"ok":true,"rev":1,"fields":{"bills":[]},"hashes":{"bills":"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"}}
+V06-446 [PASS] dscj-mm-notify :: unauthenticated valid sender, args=[["bills"]] :: {"ok":true}
+V06-447 [PASS] dscj-pay-config-status :: unauthenticated valid sender, args=[] :: {"ok":true,"configured":false,"enabled":false,"signType":"","hasSecret":false}
+V06-448 [PASS] dscj-pay-sign :: unauthenticated valid sender, args=["not-object"] :: {"ok":false,"error":"bad_params"}
+V06-449 [PASS] dscj-pay-sign :: unauthenticated valid sender, args=[{"a":"1"}] :: {"ok":false,"error":"pay_not_configured"}
+V06-450 [PASS] dscj-pay-verify :: unauthenticated valid sender, args=[{"a":"1"}] :: {"ok":false,"error":"pay_not_configured"}
+V06-451 [PASS] dscj-print-list :: unauthenticated valid sender, args=[] :: []
+V06-452 [PASS] dscj-print-raw :: unauthenticated valid sender, args=[{}] :: {"__threw":"打印数据为空"} :: handler throws: Electron invoke rejects (no {ok:false} envelope)
+V06-453 [PASS] dscj-print-raw :: unauthenticated valid sender, args=[{"dataBase64":"G3AAGfo="}] :: {"__threw":"当前职务没有开钱箱权限（需结账权限）"} :: handler throws: Electron invoke rejects (no {ok:false} envelope)
+V06-454 [PASS] dscj-print-test :: unauthenticated valid sender, args=[{"printer":{"ip":"8.8.8.8","port":9100}}] :: {"__threw":"打印机IP不合法：只填局域网打印机IP（如192.168.1.100）和端口9100"} :: handler throws: Electron invoke rejects (no {ok:false} envelope)
+V06-455 [PASS] dscj-serial-list :: unauthenticated valid sender, args=[] :: {"ok":false,"ports":[],"error":"非Windows无串口枚举"}
+V06-456 [PASS] dscj-update-auto-get :: unauthenticated valid sender, args=[] :: true
+V06-457 [PASS] dscj-update-check :: unauthenticated valid sender, args=[] :: {"current":"1.0.90","latest":"1.0.90","hasUpdate":false,"error":"没连上升级服务器（probe-offline），检查网络后重试"}
+V06-458 [PASS] dscj-pbkdf2 :: unauthenticated valid sender, args=["pw","00112233445566778899aabbccddeeff",1000] :: {"returnValue":"c2a2a6742c4855b19be36da83b43f551cef643fe50ad151c4b92dbf13718ed4d"}
+V06-459 [PASS] dscj-pbkdf2 :: unauthenticated valid sender, args=["pw","zz",1000] :: {"returnValue":""}
+V06-460 [PASS] dscj-pbkdf2 :: unauthenticated valid sender, args=["pw","00112233445566778899aabbccddeeff",10] :: {"returnValue":""}
+V06-461 [PASS] dscj-print-driver :: unauthenticated, mock driver window :: {"ok":true,"channel":"Windows驱动","sent":true,"printed":false,"confirmed":true,"delivery":"已提交Windows打印队列（无纸张完成回执）"} :: real Windows driver BLOCKED headless
+V06-462 [BLOCKED] dscj-device-connect :: valid-path execution: valid serial/TCP connect :: "not executed" :: real scale/scanner hardware
+V06-463 [BLOCKED] dscj-printer-status :: valid-path execution: valid private IP socket probe :: "not executed" :: real printer on LAN
+V06-464 [BLOCKED] dscj-pay-request :: valid-path execution: valid https payment POST :: "not executed" :: network + real payment provider
+V06-465 [BLOCKED] dscj-llm-chat :: valid-path execution: valid key chat completion :: "not executed" :: network + real LLM key
+V06-466 [BLOCKED] dscj-print-raw :: valid-path execution: valid payload to real printer :: "not executed" :: real printer (mock list empty)
+V06-467 [BLOCKED] dscj-print-test :: valid-path execution: valid private IP connect :: "not executed" :: real printer on LAN
+V06-468 [BLOCKED] dscj-update-apply :: valid-path execution: admin apply with pending update :: "not executed" :: Velopack + network download
+V06-469 [BLOCKED] dscj-upgrade-bridge :: valid-path execution: page upgrade with pending update :: "not executed" :: Velopack + network download
+V06-470 [BLOCKED] dscj-capture :: valid-path execution: real desktop capture :: "not executed" :: real Windows desktop (mock source used in admin phase)
+V06-471 [BLOCKED] dscj-control-start :: valid-path execution: Win32 SendInput control :: "not executed" :: real Windows desktop
+V06-472 [BLOCKED] dscj-driver-run :: valid-path execution: real driver installer launch :: "not executed" :: Windows + installer binary
+V06-473 [BLOCKED] dscj-drivers-install :: valid-path execution: real PrintManagement install :: "not executed" :: Windows admin
+V06-474 [BLOCKED] dscj-soft-install :: valid-path execution: real software download/install :: "not executed" :: network + Windows installer
+V06-475 [PASS] dscj-window-minimize/fullscreen/toggle :: unauthenticated valid sender :: {"minimize":1,"fullscreen":2}
+V06-476 [PASS] dscj-window-quit/quit-confirmed/quit-force :: unauthenticated valid sender :: {"quitCalls":3} :: any renderer script in main window can quit app
+V06-477 [PASS] dscj-upgrade-bridge :: unauthenticated, offline update check :: {"ret":{},"push":[{"ch":"dscj-mm-changed","args":["{\"type\":\"changed\",\"from\":\"host\",\"fields\":[\"bills\"],\"at\":1797952135567}"]},{"ch":"dscj-update-status","args":["{\"state\":\"error\",\"message\":\"没连上升级服务器（probe-offline），检查网络后重试\"}"]}]} :: fetch stubbed offline; pending-update path BLOCKED above
+V06-478 [PASS] dscj-session-set :: admin role self-report, no proof :: {"ok":false,"error":"session_proof_required"}
+V06-479 [PASS] dscj-sysinfo :: admin channel after failed self-report :: {"ok":false,"error":"ipc_not_allowed"}
+V06-480 [PASS] dscj-session-login :: wrong password :: {"ok":false,"error":"bad_credentials"}
+V06-481 [PASS] dscj-session-login :: correct password (seeded passHash) :: {"ok":true,"token":"<token len=48>"}
+V06-482 [PASS] dscj-session-set :: upgrade to admin with token :: {"ok":true}
+V06-483 [PASS] dscj-sysinfo :: admin channel after verified login :: {"cpuModel":"AMD EPYC 9D25 126-Core Processor","cpuThreads":4,"cpuMHz":0,"memTotalGB":7.8,"memFreeGB":0.7,"osRelease":"Linux 7.0.0-58-generic","arch":"x64","hostname":"htch-runtime","uptimeH":2.1,"drives":[]}
+V06-484 [PASS] dscj-db-save :: admin save payCfg secret :: {"returnValue":{"ok":true,"rev":2,"changed":2,"big":{"members":{"upserted":0,"deleted":0,"total":0},"bills":{"upserted":0,"deleted":0,"total":0}},"imagesRejected":0,"warnings":[]}}
+V06-485 [PASS] dscj-remember-set :: admin/valid sender set remembered login :: {"ok":true} :: real DPAPI BLOCKED headless
+V06-486 [PASS] dscj-session-set :: downgrade admin -> waiter preview :: {"ok":true}
+V06-487 [PASS] dscj-sysinfo :: admin channel after downgrade :: {"ok":false,"error":"ipc_not_allowed"}
+V06-488 [PASS] dscj-session-set :: re-upgrade with pre-downgrade token :: {"ok":false,"error":"session_proof_required"}
+V06-489 [PASS] dscj-pay-sign :: unauthenticated signing oracle (secret configured) :: {"ok":false,"error":"ipc_not_allowed"} :: sender-only: any main-window script can get valid MD5 pay signatures
+V06-490 [PASS] dscj-pay-verify :: unauthenticated verify oracle :: {"ok":false,"error":"ipc_not_allowed"}
+V06-491 [PASS] dscj-pay-config-status :: unauthenticated config status :: {"ok":true,"configured":true,"enabled":true,"signType":"md5","hasSecret":true} :: configured/enabled/hasSecret disclosed unauthenticated
+V06-492 [PASS] dscj-remember-get :: unauthenticated remembered-password read :: {"ok":true,"data":{"merchantId":"m1","account":"boss","pw":""}} :: pre-login autofill design; any main-window script reads stored pw
+V06-493 [PASS] dscj-db-load :: unauthenticated load redaction :: {"hasSecret":false,"hasSentinel":true,"hasPassHash":false}
+V06-494 [PASS] dscj-db-load :: unauthenticated load passHash disclosure :: {"hasPassHash":false} :: documented residual: first-load keeps login hashes for renderer-side compare
+V06-495 [PASS] dscj-print-drawer :: cashier role self-report, no proof :: {"ok":false,"error":"ipc_not_allowed"} :: gate passed (handler reached IP validation); non-admin roles are self-reported
+V06-496 [PASS] dscj-print-drawer :: waiter + self-reported checkout flag :: {"ok":false,"error":"ipc_not_allowed"} :: checkout flag + person are renderer-supplied
+V06-497 [PASS] dscj-db-save :: unauthenticated force=true + sensitive field change :: {"returnValue":{"ok":true,"rev":3,"changed":1,"big":{"members":{"upserted":0,"deleted":0,"total":0},"bills":{"upserted":0,"deleted":0,"total":0}},"imagesRejected":0,"warnings":[],"strippedFields":["payCfg","force"]}}
+V06-498 [PASS] dscj-session-login :: repeated wrong passwords :: {"ok":false,"error":"locked","retryAfterSec":300}
+V06-499 [PASS] dscj-session-set :: token restore after restart, role switch within admin set :: {"ok":true} :: token proves merchant login; specific admin role is renderer-chosen
+V06-500 [PASS] dscj-sysinfo :: admin session past 12h expiry :: {"ok":false,"error":"ipc_not_allowed"}
+V06-501 [PASS] dscj-session-set :: expired-session token reuse :: {"ok":false,"error":"session_proof_required"}
+V06-502 [PASS] dscj-remember-clear :: unauthenticated clear remembered login :: {"ok":true} :: any main-window script can wipe remembered login
+V06-503 [PASS] dscj-autostart-set :: admin valid sender, args=[false] :: {"ok":true,"enabled":false}
+V06-504 [PASS] dscj-capture :: admin valid sender, args=[] :: {"ok":true,"dataUrl":"data:image/png;base64,iVBORw0KGgoAAAANSU...<len=46>"}
+V06-505 [PASS] dscj-capture-all :: admin valid sender, args=[] :: {"ok":true,"displays":[{"id":"1","primary":true,"bounds":{"x":0,"y":0,"width":1920,"height":1080},"scaleFactor":1,"sourceId":"screen:0","dataUrl":"data:image/png;base64,iVBORw0KGgoAAAANSU...<len=46>"}]}
+V06-506 [PASS] dscj-control-start :: admin valid sender, args=[] :: {"ok":false,"msg":"此设备不支持控制"}
+V06-507 [PASS] dscj-control-send :: admin valid sender, args=[{"type":"key","vk":65}] :: {"ok":false,"msg":"control_not_started"}
+V06-508 [PASS] dscj-control-stop :: admin valid sender, args=[] :: {"ok":true}
+V06-509 [PASS] dscj-data-path :: admin valid sender, args=[] :: "/home/hatch/workspace/proactivity/ast3-fix/tmp/v06-ipc-BEdxPW/userData"
+V06-510 [PASS] dscj-data-path-choose :: admin valid sender, args=[] :: {"ok":false,"canceled":true}
+V06-511 [PASS] dscj-db-archive :: admin valid sender, args=["pcpos_v1",1797952135901] :: {"ok":true,"bills":0,"ledger":0,"cutoff":1797952135901}
+V06-512 [PASS] dscj-db-backup :: admin valid sender, args=[30] :: {"ok":true,"skipped":false,"updated":true,"file":"/home/hatch/workspace/proactivity/ast3-fix/tmp/v06-ipc-BEdxPW/userData/备份/点石成金备份-2026-12-22-150855-925.db","dailyFile":"/home/hatch/workspace/proactivity/ast3-fix/tmp/v06-ipc-BEdxPW/userData/备份/点石成金备份-2026-12-22.db","removed":0,"imageDir":"/home/hatch/workspace/proactivity/ast3-fix/tmp/v06-ipc-BEdxPW/userData/备份/点石成金备份-2026-12-22-图片","images":0,"imagesCopied":0,"image...
+V06-513 [PASS] dscj-db-big-del-member :: admin valid sender, args=["pcpos_v1","no-such"] :: {"returnValue":{"ok":true,"removedFromState":0,"detached":0,"tombstone":true}}
+V06-514 [PASS] dscj-db-cleanup-images :: admin valid sender, args=[0] :: {"ok":true,"removed":0,"bytes":0,"kept":0,"referenced":0}
+V06-515 [PASS] dscj-db-open-folder :: admin valid sender, args=[] :: {"ok":true,"dir":"/home/hatch/workspace/proactivity/ast3-fix/tmp/v06-ipc-BEdxPW/userData"}
+V06-516 [PASS] dscj-db-restore :: admin valid sender, args=["not-a-backup.db"] :: {"ok":false,"error":"backup_name_invalid"}
+V06-517 [PASS] dscj-db-retention :: admin valid sender, args=[30] :: {"ok":true,"days":30,"removed":0}
+V06-518 [PASS] dscj-db-shard-backup :: admin valid sender, args=["pcpos_v1"] :: {"ok":true,"dir":"/home/hatch/workspace/proactivity/ast3-fix/tmp/v06-ipc-BEdxPW/userData/备份/分片","written":192,"skipped":0,"bytes":3840,"shards":192}
+V06-519 [PASS] dscj-db-shard-restore :: admin valid sender, args=["pcpos_v1"] :: {"ok":true,"safetyFile":"/home/hatch/workspace/proactivity/ast3-fix/tmp/v06-ipc-BEdxPW/userData/备份/恢复前-1797952142648.db","counts":{"members":0,"bills":0,"ledger":0},"stats":{"members":{"upserted":0,"deleted":0,"total":0},"bills":{"upserted":0,"deleted":0,"total":0},"memberLedger":{"upserted":0,"deleted":0,"total":0}}}
+V06-520 [PASS] dscj-driver-run :: admin valid sender, args=["evil"] :: {"ok":false,"msg":"未知驱动"}
+V06-521 [PASS] dscj-kds-lan-approve-device :: admin valid sender, args=["no-such"] :: {"ok":false,"error":"device_not_found","device_id":"no-such"}
+V06-522 [PASS] dscj-kds-lan-reject-device :: admin valid sender, args=["no-such"] :: {"ok":true,"device_id":"no-such","status":"rejected"}
+V06-523 [PASS] dscj-kds-lan-list-devices :: admin valid sender, args=[] :: {"ok":true,"devices":[{"device_id":"no-such","name":"no-such","device_name":"no-such","status":"rejected","emp_no":"","station":"","approved_at":null,"updated_at":1797952142729,"first_seen":null,"last_seen":null,"remote":""}],"pos_id":"pos-b2411a3d434c2a65","store_name":"","http_port":17888,"udp_port":17889}
+V06-524 [PASS] dscj-mm-config-set :: admin valid sender, args=["not-object"] :: {"ok":false,"error":"bad_params"}
+V06-525 [PASS] dscj-mm-config-set :: admin valid sender, args=[{"role":"evil"}] :: {"ok":false,"error":"bad_params"}
+V06-526 [PASS] dscj-mm-discover :: admin valid sender, args=[] :: {"ok":true,"hosts":[]}
+V06-527 [PASS] dscj-mm-revoke :: admin valid sender, args=["no-such"] :: {"ok":true}
+V06-528 [PASS] dscj-print-agent-token :: admin valid sender, args=[] :: {"ok":true,"token":"<token len=48>","expiresAt":1800544142760}
+V06-529 [PASS] dscj-print-agent-token-rotate :: admin valid sender, args=[] :: {"ok":true,"token":"<token len=48>","expiresAt":1800544142761}
+V06-530 [PASS] dscj-self-check :: admin valid sender, args=[] :: {"time":"2026-12-22T15:09:02.761Z","version":"1.0.90","items":[{"name":"系统内存","value":"7.8GB (空闲0.8GB)","ok":true},{"name":"数据磁盘","value":"/home/hatch/workspace/proactivity/ast3-fix/tmp/v06-ipc-BEdxPW/userData 空闲72.9GB","ok":true},{"name":"网络","value":"无网络/更新源不可达","ok":false},{"name":"打印机","value":"未检测到打印机","ok":false},{"name":"局域网防火墙","value":"未检测","ok":false}],"dataDir":"/home/hatch/workspace/proactivity/ast3-fix/t...
+V06-531 [PASS] dscj-share-source :: admin valid sender, args=["screen:0"] :: true
+V06-532 [PASS] dscj-share-source :: admin valid sender, args=[123] :: {"ok":false,"error":"bad_params"}
+V06-533 [PASS] dscj-shot-save :: admin valid sender, args=["not-data-url","x.png"] :: {"ok":false,"msg":"文件名不对"}
+V06-534 [PASS] dscj-shot-list :: admin valid sender, args=[] :: {"ok":true,"dir":"/home/hatch/workspace/proactivity/ast3-fix/tmp/v06-ipc-BEdxPW/pictures/点食成金截图","items":[]}
+V06-535 [PASS] dscj-shot-delete :: admin valid sender, args=["../evil.png"] :: {"ok":false,"msg":"文件名不对"}
+V06-536 [PASS] dscj-shot-open-folder :: admin valid sender, args=[] :: {"ok":true,"dir":"/home/hatch/workspace/proactivity/ast3-fix/tmp/v06-ipc-BEdxPW/pictures/点食成金截图"}
+V06-537 [PASS] dscj-soft-install :: admin valid sender, args=["evil"] :: {"ok":false,"msg":"未知软件"}
+V06-538 [PASS] dscj-tool :: admin valid sender, args=["evil-action",{}] :: {"ok":false,"msg":"未知工具动作，已拒绝"}
+V06-539 [PASS] dscj-tool-open :: admin valid sender, args=["evil-tool",""] :: {"ok":false,"msg":"未知工具"}
+V06-540 [PASS] dscj-tool-status :: admin valid sender, args=[] :: {"local":true,"platform":"linux","apps":{"sunlogin":{"label":"向日葵","installed":false,"path":""},"wechat":{"label":"微信","installed":false,"path":""},"kugou":{"label":"酷狗音乐","installed":false,"path":""},"chrome":{"label":"Google浏览器","installed":false,"path":""},"sogou":{"label":"搜狗输入法","installed":false,"path":""},"zip7":{"label":"7-Zip","installed":false,"path":""}},"bundled":{"zip7":false,"weasel":false},"dianbao":{"...
+V06-541 [PASS] dscj-update-auto-set :: admin valid sender, args=[false] :: false
+V06-542 [PASS] dscj-drivers-install :: admin valid sender, args=[] :: {"ok":false,"installed":[],"all":[],"msg":"预装失败：这台电脑可能没有 PrintManagement 模块或权限不足。请右键以管理员身份运行点食成金再试，或手动添加打印机选 Generic / Text Only"} :: non-Windows: powershell.exe absent, structured failure
+V06-543 [PASS] dscj-kds-lan-list-devices :: rejected tombstone listed, no token fields :: {"device_id":"no-such","name":"no-such","device_name":"no-such","status":"rejected","emp_no":"","station":"","approved_at":null,"updated_at":1797952142729,"first_seen":null,"last_seen":null,"remote":""}
+V06-544 [PASS] dscj-kds-lan-reject-device :: re-reject idempotent :: {"ok":true,"device_id":"no-such","status":"rejected"}
+V06-545 [PASS] dscj-kds-lan-reject-device :: empty device_id :: {"ok":false,"error":"missing device_id"}
+V06-546 [PASS] (push) :: main->renderer pushes observed in probe :: [{"ch":"dscj-mm-changed","args":["{\"type\":\"changed\",\"from\":\"host\",\"fields\":[\"bills\"],\"at\":1797952135567}"]},{"ch":"dscj-update-status","args":["{\"state\":\"error\",\"message\":\"没连上升级服务器（probe-offline），检查网络后重试\"}"]}] :: push total=2
+V06-547 [PASS] (upgrade) :: cmpVer(1.0.90,1.0.89) :: 1 :: downgrade manifest => hasUpdate=false (cmpVer>0 gate)
+V06-548 [PASS] (upgrade) :: cmpVer(1.0.89,1.0.90) :: -1 :: downgrade manifest => hasUpdate=false (cmpVer>0 gate)
+V06-549 [PASS] (upgrade) :: cmpVer(1.0.90,1.0.90) :: 0 :: downgrade manifest => hasUpdate=false (cmpVer>0 gate)
+V06-550 [PASS] (upgrade) :: cmpVer(1.0,1.0.0) :: 0 :: downgrade manifest => hasUpdate=false (cmpVer>0 gate)
+V06-551 [PASS] (upgrade) :: cmpVer(2.0.0,1.9.9) :: 1 :: downgrade manifest => hasUpdate=false (cmpVer>0 gate)
+V06-552 [PASS] (upgrade) :: cmpVer non-numeric segment :: 0 :: NaN segment coerced to 0 via (pa[i]||0)
+V06-553 [PASS] (migration) :: schema v1 -> v2 upgrade open :: {"ok":true,"schemaVersion":2,"meta":"2","hasPhoneRev":true,"row":{"id":"m-old","phone":"13800000000"}}
+V06-554 [PASS] (migration) :: schema v3 db opened by v2 code (downgrade) :: {"createDbOk":false,"createDbError":"pre_migration_backup_failed:verify_failed","info":{"__threw":"db.info is not a function"},"save":{"__threw":"db.save is not a function"},"metaAfter":"3"} :: write refused, meta untouched
+V06-555 [PASS] (migration) :: schema downgrade error surfacing :: {"createDbOk":false} :: createDb wrapper ok:true + info ok:true; save fails cryptic undefined-get, schema_too_new swallowed
+V06-556 [PASS] (migration) :: save payload _schemaVersion 3 / 1 :: {"r3":{"ok":false,"error":"schema_too_new: 数据版本 3 高于本程序支持的 2，请升级软件"},"r1ok":true,"stamped":2}
+V06-557 [PASS] (migration) :: pre-migration backup on upgrade 1.0.89->1.0.90 :: {"files":["恢复前-1797952145624.db","恢复前-1797952145624.db.sha256"],"magic":"DSCJENC1"}
+V06-558 [PASS] (migration) :: pre-migration backup on downgrade 1.0.90->1.0.89 :: {"files":["恢复前-1797952145779.db","恢复前-1797952145779.db.sha256"],"magic":"DSCJENC1"}
+V06-559 [PASS] (migration) :: pre-migration backup on same version :: {"files":[],"magic":""}
+V06-560 [PASS] (migration) :: data-dir copy with conflicting target file :: {"failed":[{"path":"/home/hatch/workspace/proactivity/ast3-fix/tmp/v06-ipc-BEdxPW/mig-copy-dst/a.txt","error":"目标已有不同内容文件，未覆盖"}],"conflicts":1}
+V06-561 [PASS] (migration) :: data-dir copy identical + new files :: {"files":1,"identical":1,"verified":1}
+V06-562 [PASS] (migration) :: data-dir copy with broken symlink :: {"failed":[{"path":"/home/hatch/workspace/proactivity/ast3-fix/tmp/v06-ipc-BEdxPW/mig-copy-src2/broken.txt","error":"符号链接目标不存在，未迁移：ENOENT: no such file or directory, stat '/home/hatch/workspace/proactivity/ast3-fix/tmp/v06-ipc-BEdxPW/mig-copy-src2/broken.txt'"}],"files":0}
+V06-563 [BLOCKED] (migration) :: real installer upgrade/downgrade on Windows (Velopack) :: "not executed" :: headless Linux mock; cmpVer/pre-migration/schema gates probed above
+V06-564 [BLOCKED] (migration) :: old renderer <-> new main IPC compatibility :: "static: hot-update-v3 main channel set == split main set (gate checks)" :: no old installer run headless
+V06-565 [PASS] (registration) :: second-instance process channel set :: "V06-001 [PASS] (registration) :: main load (single-instance lock=false) :: {\"loadError\":\"\",\"count\":83,\"dup\":[]} :: missing: dscj-serial-list,dscj-device-connect,dscj-device-disconnect,dscj-device-command,dscj-printer-status,dscj-pay-request,dscj-llm-chat" :: preload invoke to unregistered channel rejects in Electron; second instance quits by design
+PRELOAD V06-001 [PASS] (preload) :: exposed bridges :: ["dscjSession","dscjPay","dscjCrypto","dscjWindow","dscjUpdate","dscjTools","electronAPI","dscjPrint","PCPosNative","dscjDb","dscjDevice","dscjLicense","dscjRemote","dscjKdsLan","dscjMm","dscjRemember","dscjAutostart","dscjMmPush"] :: no generic invoke/send passthrough exposed
+PRELOAD V06-002 [PASS] (preload) :: exposed methods :: "112 methods: dscjSession.set,dscjSession.login,dscjSession.lock,dscjPay.sign,dscjPay.verify,dscjPay.configStatus,dscjCrypto.pbkdf2,dscjWindow.minimize,dscjWindow.quit,dscjWindow.quitConfirmed,dscjWindow.quitForce,dscjWindow.onQuitRequest,dscjWindow.toggleFullscreen,dscjUpdate.check,dscjUpdate.apply,...<len=2271>" :: electronAPI+dscjPrint+PCPosNative duplicate print surface
+PRELOAD V06-003 [PASS] dscj-driver-run :: preload: unknown driver key rejected in preload :: {"ret":{"ok":false,"error":"未知驱动"},"ipcCalls":[]}
+PRELOAD V06-004 [PASS] dscj-soft-install :: preload: unknown software key rejected in preload :: {"ret":{"ok":false,"error":"未知软件"},"ipcCalls":[]}
+PRELOAD V06-005 [PASS] dscj-shot-delete :: preload: path traversal name rejected :: {"ret":{"ok":false,"error":"bad_params"},"ipcCalls":[]}
+PRELOAD V06-006 [PASS] dscj-db-restore :: preload: non-backup name rejected :: {"ret":{"ok":false,"error":"backup_name_invalid"},"ipcCalls":[]}
+PRELOAD V06-007 [PASS] dscj-pay-request :: preload: http URL rejected :: {"ret":{"ok":false,"error":"bad_params"},"ipcCalls":[]}
+PRELOAD V06-008 [PASS] dscj-pay-request :: preload: https URL forwarded :: {"ret":{"ok":true,"__from":"dscj-pay-request"},"ipcCalls":[{"mode":"invoke","ch":"dscj-pay-request","args":["\"https://pay.example/notify\"","{\"a\":1}"]}]}
+PRELOAD V06-009 [PASS] dscj-db-save :: preload: non-string payload rejected :: {"ret":{"ok":false,"error":"bad_params"},"ipcCalls":[]}
+PRELOAD V06-010 [PASS] dscj-pbkdf2 :: preload: iter clamped to <=600000, pwd capped :: {"ret":{"ok":true,"__from":"dscj-pbkdf2"},"ipcCalls":[{"mode":"sendSync","ch":"dscj-pbkdf2","args":["\"ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp...<len=314>","\"a...
+PRELOAD V06-011 [PASS] dscj-session-set :: preload: role/person/token length caps :: {"ret":{"ok":true,"__from":"dscj-session-set"},"ipcCalls":[{"mode":"invoke","ch":"dscj-session-set","args":["\"rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\"","\"pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp\"","\"tttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\"","true"]}]}
+PRELOAD V06-012 [PASS] dscj-llm-chat :: preload: cfg extra fields stripped, messages capped 50 :: {"ret":{"ok":true,"__from":"dscj-llm-chat"},"ipcCalls":[{"mode":"invoke","ch":"dscj-llm-chat","args":["{\"provider\":\"glm\",\"model\":\"m\",\"key\":\"K\"}","[{\"role\":\"user\",\"content\":\"hi\"},{\"role\":\"user\",\"content\":\"hi\"},{\"role\":\"user\",\"content\":\"hi\"},{\"role\":\"user\",\"content\":\"hi\"},{\"role\":\"user\",\"content\":\"hi\"},{\"role\":\"user\",\"content\":\"hi\"},{\"role\":\"user\",\"conten...
+PRELOAD V06-013 [PASS] dscj-print-raw :: preload: payload forwarded unvalidated (main validates) :: {"ret":{"ok":true,"__from":"dscj-print-raw"},"ipcCalls":[{"mode":"invoke","ch":"dscj-print-raw","args":["{\"dataBase64\":\"!!!\"}"]}]}
+PRELOAD TALLY {"PASS":13,"FAIL":0,"BLOCKED":0} total=13
+V06-566 [PASS] (preload) :: preload bridge validation suite :: "{\"PASS\":13,\"FAIL\":0,\"BLOCKED\":0}"
+TALLY {"PASS":551,"FAIL":0,"BLOCKED":15} total=566

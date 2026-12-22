@@ -1,0 +1,183 @@
+--- backup-pre/main/security/ipc-session.js	2026-12-22 15:08:10.501882767 +0000
++++ ../gpt-fix-gate/app/main/security/ipc-session.js	2026-12-22 15:08:35.163067489 +0000
+@@ -127,26 +127,30 @@
+ };
+ __fsL101830.ipcSessionLogin=function ipcSessionLogin(merchantId,account,pw){return __fsd101839(__fsL101830,this,arguments,merchantId,account,pw)};
+ }
++function __ipcNormPath(x){return String(x||'').replace(/\\/g,'/').toLowerCase()}
++function __ipcHotPathOk(L,p){
++  let ud='';try{ud=__ipcNormPath(L.app.getPath('userData'))}catch(e){}
++  return !!ud&&new RegExp('^'+ud.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+
++    '/hot-update/[^/]+/index\.html$').test(p);
++}
++function __ipcSenderPathOk(L,event){
++  try{
++    if(!event||!event.sender||!event.senderFrame)return false;
++    if(event.senderFrame.parent)return false; // V06: only main frame
++    const wins=L.BrowserWindow.getAllWindows();
++    if(!wins.some(w=>w&&!w.isDestroyed()&&w.webContents===event.sender))return false;
++    const u=new URL(String(event.senderFrame.url||''));
++    if(u.protocol!=='file:')return false;
++    let p=decodeURIComponent(u.pathname||'');
++    if(/^\/[A-Za-z]:\//.test(p))p=p.slice(1);
++    p=__ipcNormPath(p);
++    const appDir=__ipcNormPath(L.ctx.appDir);
++    if(p===appDir+'/index.html'||p===appDir+'/renderer/index.html')return true;
++    return __ipcHotPathOk(L,p);
++  }catch(e){return false}
++}
+ function __fsc101848(__fsL101830){
+-__fsL101830.ipcSenderOk=function ipcSenderOk(event) {
+-  try {
+-    if (!event || !event.sender || !event.senderFrame) return false;
+-    if (event.senderFrame.parent) return false; // V06: only main frame
+-    const wins = __fsL101830.BrowserWindow.getAllWindows();
+-    if (!wins.some(w => w && !w.isDestroyed() && w.webContents === event.sender)) return false;
+-    const u = new URL(String(event.senderFrame.url || ''));
+-    if (u.protocol !== 'file:') return false;
+-    let p = decodeURIComponent(u.pathname || '');
+-    if (/^\/[A-Za-z]:\//.test(p)) p = p.slice(1);
+-    p = p.replace(/\\/g, '/').toLowerCase();
+-    const norm = x => String(x || '').replace(/\\/g, '/').toLowerCase();
+-    const appDir = norm(__fsL101830.ctx.appDir);
+-    if (p === appDir + '/index.html' || p === appDir + '/renderer/index.html') return true;
+-    let ud = ''; try { ud = norm(__fsL101830.app.getPath('userData')); } catch (e) {}
+-    return !!ud && new RegExp('^' + ud.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') +
+-      '/hot-update/[^/]+/index\.html$').test(p);
+-  } catch (e) { return false; }
+-};
++__fsL101830.ipcSenderOk=function ipcSenderOk(event){return __ipcSenderPathOk(__fsL101830,event)};
+ __fsL101830.ipcProofOk=function ipcProofOk() {
+   const s = __fsL101830.ctx.ipcSession || {};
+   return !!(s.verified && s.role && (!s.expiresAt || Date.now() <= s.expiresAt));
+--- backup-pre/main/print/print-raw.js	2026-12-22 15:08:10.508554774 +0000
++++ ../gpt-fix-gate/app/main/print/print-raw.js	2026-12-22 15:08:35.164681672 +0000
+@@ -122,20 +122,12 @@
+   });
+ };
+ }
+-function __fsc101824(__fsL101810){
+-__fsL101810.windowsPrinters=async function windowsPrinters() {
+-  try {
+-    const wins = __fsL101810.BrowserWindow.getAllWindows();
+-    if (wins.length) return await wins[0].webContents.getPrintersAsync();
+-  } catch (e) {}
+-  return [];
+-};
+-__fsL101810.rawSpoolPrint=function rawSpoolPrint(printerName, buf, title) {
++function __rawSpoolPrint(L,printerName,buf,title){
+   return new Promise((resolve, reject) => {
+     const uniq = Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+-    const tmp = __fsL101810.path.join(__fsL101810.app.getPath('temp'), 'dscj-print-' + uniq + '.bin');
+-    const ps1 = __fsL101810.path.join(__fsL101810.app.getPath('temp'), 'dscj-rawprint-' + uniq + '.ps1');
+-    try { __fsL101810.fs.writeFileSync(tmp, buf); } catch (e) { return reject(e); }
++    const tmp = L.path.join(L.app.getPath('temp'), 'dscj-print-' + uniq + '.bin');
++    const ps1 = L.path.join(L.app.getPath('temp'), 'dscj-rawprint-' + uniq + '.ps1');
++    try { L.fs.writeFileSync(tmp, buf); } catch (e) { return reject(e); }
+     const esc = (s) => String(s || '').replace(/'/g, "''");
+     const script = [
+       "$ErrorActionPreference='Stop'",
+@@ -165,10 +157,10 @@
+       "$r=[DscjRaw]::Send('" + esc(printerName) + "','" + esc(tmp) + "','" + esc(title || '点食成金') + "')",
+       "Write-Output $r"
+     ].join('\r\n');
+-    try { __fsL101810.fs.writeFileSync(ps1, script, 'utf8'); } catch (e) { return reject(e); }
+-    __fsL101810.execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ps1],
++    try { L.fs.writeFileSync(ps1, script, 'utf8'); } catch (e) { return reject(e); }
++    L.execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ps1],
+       { windowsHide: true, timeout: 30000 }, (e, so, se) => {
+-        try { __fsL101810.fs.unlinkSync(tmp); __fsL101810.fs.unlinkSync(ps1); } catch (_) {}
++        try { L.fs.unlinkSync(tmp); L.fs.unlinkSync(ps1); } catch (_) {}
+         const out = String(so || '').trim();
+         if (!e && out === 'OK') return resolve(true);
+         /* P001 30秒超时被杀也要明确 reject 报超时, 不挂起不假成功 */
+@@ -179,17 +171,27 @@
+       });
+   });
+ };
+-__fsL101810.validPrintTarget=function validPrintTarget(ip,port){return __fsd101811(__fsL101810,this,arguments,ip,port)};
+-__fsL101810.stripDrawerKick=function stripDrawerKick(buf) {
++function __stripDrawerKick(buf){
+   const out = []; let stripped = false;
+-  for (__fsL101810.i=(0); __fsL101810.i < buf.length; __fsL101810.i++) {
+-    if (buf[__fsL101810.i] === 0x1B && buf[__fsL101810.i + 1] === 0x70 && __fsL101810.i + 5 <= buf.length) {
+-      stripped = true; __fsL101810.i += 4; continue;
++  for (let i=0; i < buf.length; i++) {
++    if (buf[i] === 0x1B && buf[i + 1] === 0x70 && i + 5 <= buf.length) {
++      stripped = true; i += 4; continue;
+     }
+-    out.push(buf[__fsL101810.i]);
++    out.push(buf[i]);
+   }
+   return { buf: Buffer.from(out), stripped };
+ };
++function __fsc101824(__fsL101810){
++__fsL101810.windowsPrinters=async function windowsPrinters() {
++  try {
++    const wins = __fsL101810.BrowserWindow.getAllWindows();
++    if (wins.length) return await wins[0].webContents.getPrintersAsync();
++  } catch (e) {}
++  return [];
++};
++__fsL101810.rawSpoolPrint=function rawSpoolPrint(printerName,buf,title){return __rawSpoolPrint(__fsL101810,printerName,buf,title)};
++__fsL101810.validPrintTarget=function validPrintTarget(ip,port){return __fsd101811(__fsL101810,this,arguments,ip,port)};
++__fsL101810.stripDrawerKick=function stripDrawerKick(buf){return __stripDrawerKick(buf)};
+ __fsL101810.doPrintRaw=async function doPrintRaw(payload,opts){return __fsd101814(__fsL101810,this,arguments,payload,opts)};
+ __fsL101810.doPrintDriver=function doPrintDriver(payload){return __fsd101817(__fsL101810,this,arguments,payload)};
+ }
+--- backup-pre/renderer/part-02.js	2026-12-22 15:08:10.511172895 +0000
++++ ../gpt-fix-gate/app/renderer/modules/staff/02-login-cloud-kds/part-01.parts/part-02.js	2026-12-22 15:08:35.163954911 +0000
+@@ -10,30 +10,34 @@
+    +Math.ceil((secLoginLocked(__fsL106157.lockKey).lockUntil-Date.now())/60000)
+    +" 分钟后再试","login-pass");return {__r:1,v:undefined};}
+ }
+-function __fsc106161(__fsL106157){
+-if(!__fsL106157.x.passHash){
+-  if(__fsL106157.pw.length<6){loginFail("首次登录请自设密码，至少 6 位","login-pass");return {__r:1,v:undefined};}
+-  __fsL106157.h=(merchantPassHash(__fsL106157.mid,__fsL106157.pw));
+-  if(!loginSetup||loginSetup.mid!==__fsL106157.mid||loginSetup.acc!==__fsL106157.acc){
+-   loginSetup={mid:__fsL106157.mid,acc:__fsL106157.acc,hash:__fsL106157.h,remember:__fsL106157.remember};
++function __loginFirstSetup(L){
++  if(L.pw.length<6){loginFail("首次登录请自设密码，至少 6 位","login-pass");return {__r:1,v:undefined}}
++  L.h=(merchantPassHash(L.mid,L.pw));
++  if(!loginSetup||loginSetup.mid!==L.mid||loginSetup.acc!==L.acc){
++   loginSetup={mid:L.mid,acc:L.acc,hash:L.h,remember:L.remember};
+    loginErr="首次登录：再输一次密码确认";render();
+-   setTimeout(function(){var e2=$("#login-pass");if(e2)e2.focus()},30);return {__r:1,v:undefined};}
+-  if(!merchantPassVerify(__fsL106157.mid,__fsL106157.pw,loginSetup.hash)){loginSetup=null;
+-   loginFail("两次密码不一样，重新设一次","login-pass");return {__r:1,v:undefined};}
+-  __fsL106157.x.passHash=__fsL106157.h;__fsL106157.x.passChanged=1;loginSetup=null;log("商户设密码",__fsL106157.x.storeName+" 商户ID "+__fsL106157.mid)}
+- else if(__fsL106157.x.passHash==="__DSCJ_SECRET_SAVED__"){
++   setTimeout(function(){var e2=$("#login-pass");if(e2)e2.focus()},30);return {__r:1,v:undefined}}
++  if(!merchantPassVerify(L.mid,L.pw,loginSetup.hash)){loginSetup=null;
++   loginFail("两次密码不一样，重新设一次","login-pass");return {__r:1,v:undefined}}
++  L.x.passHash=L.h;L.x.passChanged=1;loginSetup=null;log("商户设密码",L.x.storeName+" 商户ID "+L.mid);
++  return null;
++}
++function __loginSentinel(L){
+   // V06: passHash not sent to renderer; main process verifies
+-  if(!(window.dscjSession&&window.dscjSession.login)){loginFail("登录验证不可用，请重启软件","login-pass");return {__r:1,v:undefined};}
+-  var __L=__fsL106157;
+-  window.dscjSession.login(__L.mid,__L.acc,__L.pw).then(function(r){
++  if(!(window.dscjSession&&window.dscjSession.login)){loginFail("登录验证不可用，请重启软件","login-pass");return {__r:1,v:undefined}}
++  window.dscjSession.login(L.mid,L.acc,L.pw).then(function(r){
+    if(r&&r.ok){if(r.token)try{sessionStorage.setItem("dscj_ipc_token",r.token)}catch(e){}
+-    if(typeof secLoginOk==="function")secLoginOk(__L.lockKey);
+-    if(__L.remember)saveRememberedLogin(__L.x,__L.pw);else forgetRememberedLogin();
+-    _rolePreview=null;__fsc106162(__L)}
+-   else{if(typeof secLoginFail==="function")secLoginFail(__L.lockKey);
++    if(typeof secLoginOk==="function")secLoginOk(L.lockKey);
++    if(L.remember)saveRememberedLogin(L.x,L.pw);else forgetRememberedLogin();
++    _rolePreview=null;__fsc106162(L)}
++   else{if(typeof secLoginFail==="function")secLoginFail(L.lockKey);
+     loginFail("密码不对，核对后再输","login-pass")}}).catch(function(){
+     loginFail("登录验证失败，请重试","login-pass")});
+-  return {__r:1,v:undefined};}
++  return {__r:1,v:undefined};
++}
++function __fsc106161(__fsL106157){
++if(!__fsL106157.x.passHash){var __o=__loginFirstSetup(__fsL106157);if(__o)return __o}
++ else if(__fsL106157.x.passHash==="__DSCJ_SECRET_SAVED__")return __loginSentinel(__fsL106157);
+  else if(!merchantPassVerify(__fsL106157.mid,__fsL106157.pw,__fsL106157.x.passHash)){
+   if(typeof secLoginFail==="function")secLoginFail(__fsL106157.lockKey);
+   loginFail("密码不对，核对后再输","login-pass");return {__r:1,v:undefined};}
