@@ -1,0 +1,17 @@
+{
+  "fixed_sha": "67591727a333df28854f04bde0fac3cd2cba9313",
+  "clean_clone_tracked_gate_exit": 0,
+  "git_live": "8/8",
+  "double_run": "34/34",
+  "param_tests": "13/13",
+  "neg_extra": "4/4",
+  "n11_modes": [
+    "no-logdir",
+    "with-logdir"
+  ],
+  "foreign_cwd": [
+    "default",
+    "positional"
+  ],
+  "boundary": "headless node:sqlite, not real device/production better-sqlite3, NO-GO"
+}

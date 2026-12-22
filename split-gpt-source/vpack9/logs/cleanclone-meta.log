@@ -1,0 +1,14 @@
+clean_clone=true sparse=true filter=blob:none copied_untracked=false_for_tracked_vpack8_gate
+repo=wjf981981-ops/dianshichengjin-downloads
+fixed_sha=67591727a333df28854f04bde0fac3cd2cba9313
+head=67591727a333df28854f04bde0fac3cd2cba9313
+status_porcelain_tracked_before=0
+node=v24.22.1 platform=Linux-x86_64
+started_at=2026-12-22T01:46:24Z
+command_tracked_gate=node split-gpt-source/vpack8/gate-v03.cjs --require-git --log-dir <vpack9/logs/tracked>
+tracked_gate_exit=0
+vpack9_gate_exit=0
+param_exit=0
+neg_exit=0
+status_porcelain_tracked_after=0
+finished_at=2026-12-22T01:47:23Z
