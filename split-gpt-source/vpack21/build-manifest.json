@@ -13,48 +13,48 @@
    "committed_as_parts": [
     {
      "path": "source-app/index-parts/index.html.part01",
-     "bytes": 700000,
-     "sha256": "a383f21d53c40804d724ceadb5460ca29a610b63757cb4ae4ad3fd23745345fe"
+     "bytes": 699963,
+     "sha256": "d1e4ab8554c818b4eb65aa403451ac816ef9c1b2ea4121fdd223bd3441deb06b"
     },
     {
      "path": "source-app/index-parts/index.html.part02",
-     "bytes": 700000,
-     "sha256": "d2c146e013131d9cc8f708f1425c22bffa15def208e54350d7650da031d01683"
+     "bytes": 684317,
+     "sha256": "c3bc1bf63d800d7aa6c9b4f404889221a3f6d22638d86fbb6c0384d4a30d7744"
     },
     {
      "path": "source-app/index-parts/index.html.part03",
-     "bytes": 700000,
-     "sha256": "5488d0891e4f904207c74214af12068213e093e5284342d343b6313a9f42ec8c"
+     "bytes": 699951,
+     "sha256": "cf447d4ddad43e6430caf6eaabc7259590d86af0c3ed9142ff34f9e18299ec4e"
     },
     {
      "path": "source-app/index-parts/index.html.part04",
-     "bytes": 700000,
-     "sha256": "feb4de9894f3aca7fa6d4967b877156afe0188ea69010e49026f2ba563dd6b62"
+     "bytes": 699989,
+     "sha256": "330224988535288215425366a1de8223e7aae9c6c5774df572a3f92cbe2070ad"
     },
     {
      "path": "source-app/index-parts/index.html.part05",
-     "bytes": 700000,
-     "sha256": "d82ec25007a37d34e5b5bf5e97868df20ff57e94ef12bc3ca309706b2b02d981"
+     "bytes": 699917,
+     "sha256": "17a882961a4a46a08d8c07904bc07b099758f825639cf0e4ab140829956d230e"
     },
     {
      "path": "source-app/index-parts/index.html.part06",
-     "bytes": 700000,
-     "sha256": "0d96c12cc514f6301e4c218b30fca48e767c35f10234fbe3b5aaf562095e8d26"
+     "bytes": 699867,
+     "sha256": "619aef5ced0212ab3628f87ceade6e29e68d1318b54723ff994dd14c69f0c585"
     },
     {
      "path": "source-app/index-parts/index.html.part07",
-     "bytes": 700000,
-     "sha256": "e432567f1b937a9cf27f4aae756aaaa56533ecdd87ab973a275ee1fb2009a9e5"
+     "bytes": 699993,
+     "sha256": "d7e74704621646d3dc4ae1b2adb5eecfd28d6fe3410db84a472e59d8cfa70e21"
     },
     {
      "path": "source-app/index-parts/index.html.part08",
-     "bytes": 700000,
-     "sha256": "b40eddc6c9226c408ac95901c2ce60793db2f6d4e8d5a868f59c038a7ad6a958"
+     "bytes": 699928,
+     "sha256": "e062ba5164812169deacb5c4fd249e9d45a89b325f2467f90bda2935f6fd0a7d"
     },
     {
      "path": "source-app/index-parts/index.html.part09",
-     "bytes": 71310,
-     "sha256": "ae06f062ccb918d45b1ef3cfc3e63b25d05246987668da852a061ca8e8813ac4"
+     "bytes": 87385,
+     "sha256": "c8f18e2520cf7cdddf696b43ed6da51fcbf2317006074ed0e4e170f06bb0c74e"
     }
    ],
    "note": "single-file push rejected HTTP413; committed as byte-identical shards, concatenation sha256 must equal sha256 above; gate verifies reassembly"
