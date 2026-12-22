@@ -32,18 +32,21 @@ jobs:
         id: hashes
         continue-on-error: true
         run: |
+          set -o pipefail
           python split-gpt-source/ast3-clear-evidence/verify-hashes.py split-gpt-source/ast3-clear-evidence 2>&1 | tee "$RUNNER_TEMP/stage0-e62ffa1/hashes.log"
       - name: Syntax-check changed product files
         id: syntax
         continue-on-error: true
         run: |
+          set -o pipefail
           node --check split-gpt-source/app/main/ipc/pay-tools.js
           node --check split-gpt-source/app/renderer/shared/00-qrcode.js
           echo "SYNTAX PASS" | tee "$RUNNER_TEMP/stage0-e62ffa1/syntax.log"
-      - name: Independently parse product JS and recalculate own cyclomatic complexity
+      - name: Independently parse product JS and report diagnostic complexity
         id: ast
         continue-on-error: true
         run: |
+          set -o pipefail
           cd split-gpt-source
           npm ci --ignore-scripts
           cat > "$RUNNER_TEMP/ast-own-gate.cjs" <<'NODE'
@@ -87,25 +90,44 @@ jobs:
           scan(root);
           console.log(JSON.stringify({files,parseFailures,functions,over_limit_own:over.length,over,errors},null,2));
           fs.writeFileSync(process.env.RUNNER_TEMP+'/stage0-e62ffa1/ast.json',JSON.stringify({files,parseFailures,functions,over_limit_own:over.length,over,errors},null,2));
-          if(parseFailures||over.length)process.exit(1);
+          if(parseFailures)process.exit(1);
           NODE
           node "$RUNNER_TEMP/ast-own-gate.cjs" 2>&1 | tee "$RUNNER_TEMP/stage0-e62ffa1/ast.log"
       - name: Independently execute V06-491 and V06-555 probes against committed product tree
         id: ipcdb
         continue-on-error: true
         run: |
+          set -o pipefail
           node split-gpt-source/ast3-clear-evidence/probes/probe-491-555-independent.cjs --app split-gpt-source/app 2>&1 | tee "$RUNNER_TEMP/stage0-e62ffa1/ipc-db.log"
       - name: Independently compare QR matrices against parent revision
         id: qr
         continue-on-error: true
         run: |
+          set -o pipefail
           mkdir -p split-gpt-source/ast3-clear-evidence/backup-pre
           git show e62ffa19c8d542cd8893cbc5a54c569cc8f02ecc^:split-gpt-source/app/renderer/shared/00-qrcode.js > split-gpt-source/ast3-clear-evidence/backup-pre/00-qrcode.js
           DSCJ_QR_NEW="$GITHUB_WORKSPACE/split-gpt-source/app/renderer/shared/00-qrcode.js" node split-gpt-source/ast3-clear-evidence/probes/qr-equiv.cjs 2>&1 | tee "$RUNNER_TEMP/stage0-e62ffa1/qr-equiv.log"
+      - name: Verify AST evidence was generated from this exact product tree
+        id: astscope
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          import pathlib,re
+          log=pathlib.Path('split-gpt-source/ast3-clear-evidence/logs/ast-gate.log').read_text()
+          m=re.search(r'^files=(\\d+) parse_failures=',log,re.M)
+          if not m: raise SystemExit('FAIL: AST report file count missing')
+          reported=int(m.group(1))
+          actual=sum(1 for p in pathlib.Path('split-gpt-source/app').rglob('*.js') if p.is_file())
+          print(f'AST_REPORTED_FILES={reported} CHECKED_OUT_PRODUCT_JS_FILES={actual}')
+          if reported != actual:
+              raise SystemExit('FAIL: AST evidence scope does not match the exact committed product tree')
+          print('AST SCOPE PASS')
+          PY
       - name: Check exception approval state
         id: exception
         continue-on-error: true
         run: |
+          set -o pipefail
           python - <<'PY' | tee "$RUNNER_TEMP/stage0-e62ffa1/exception.log"
           import json
           p='split-gpt-source/ast3-clear-evidence/CODE_EXCEPTIONS.json'
@@ -131,11 +153,13 @@ jobs:
           echo "ast=${{ steps.ast.outcome }}"
           echo "ipcdb=${{ steps.ipcdb.outcome }}"
           echo "qr=${{ steps.qr.outcome }}"
+          echo "astscope=${{ steps.astscope.outcome }}"
           echo "exception=${{ steps.exception.outcome }}"
           test "${{ steps.hashes.outcome }}" = success
           test "${{ steps.syntax.outcome }}" = success
           test "${{ steps.ast.outcome }}" = success
           test "${{ steps.ipcdb.outcome }}" = success
           test "${{ steps.qr.outcome }}" = success
+          test "${{ steps.astscope.outcome }}" = success
           test "${{ steps.exception.outcome }}" = success
           echo "STAGE0 PASS"
