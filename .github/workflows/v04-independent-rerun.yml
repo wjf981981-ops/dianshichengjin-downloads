@@ -14,10 +14,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - name: Checkout audit branch
+      - name: Checkout immutable evidence baseline
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          ref: 886028f06c0007374bf53ac7bbedf4a7a6743f62
+          fetch-depth: 1
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -29,10 +30,9 @@ jobs:
           BASELINE_SHA: 886028f06c0007374bf53ac7bbedf4a7a6743f62
         run: |
           set -euo pipefail
-          git cat-file -e "${BASELINE_SHA}^{commit}"
-          git diff --quiet "$BASELINE_SHA" -- split-gpt-source/v04-log-neg-evidence/rerun_log_neg.py
-          printf 'workflow_commit=%s\n' "$(git rev-parse HEAD)"
-          printf 'evidence_baseline=%s\n' "$BASELINE_SHA"
+          test "$(git rev-parse HEAD)" = "$BASELINE_SHA"
+          test -z "$(git status --porcelain)"
+          printf 'checked_out_baseline=%s\n' "$(git rev-parse HEAD)"
           printf 'entrypoint_sha256=%s\n' "$(sha256sum split-gpt-source/v04-log-neg-evidence/rerun_log_neg.py | awk '{print $1}')"
 
       - name: Run independent Linux verification
