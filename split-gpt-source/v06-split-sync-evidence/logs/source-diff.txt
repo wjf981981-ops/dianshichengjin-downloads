@@ -1,0 +1,165 @@
+--- backup-pre/main/security/ipc-session.js	2026-12-22 10:21:15.569066952 +0000
++++ /home/hatch/workspace/proactivity/gpt-fix-gate/app/main/security/ipc-session.js	2026-12-22 14:27:22.991362050 +0000
+@@ -130,16 +130,31 @@
+ function __fsc101848(__fsL101830){
+ __fsL101830.ipcSenderOk=function ipcSenderOk(event) {
+   try {
+-    if (!event || !event.sender) return false;
++    if (!event || !event.sender || !event.senderFrame) return false;
++    if (event.senderFrame.parent) return false; // V06: only main frame
+     const wins = __fsL101830.BrowserWindow.getAllWindows();
+     if (!wins.some(w => w && !w.isDestroyed() && w.webContents === event.sender)) return false;
+-    const url = String((event.senderFrame && event.senderFrame.url) || event.sender.getURL() || '');
+-    return url.startsWith('file:') && /index\.html/.test(url);
++    const u = new URL(String(event.senderFrame.url || ''));
++    if (u.protocol !== 'file:') return false;
++    let p = decodeURIComponent(u.pathname || '');
++    if (/^\/[A-Za-z]:\//.test(p)) p = p.slice(1);
++    p = p.replace(/\\/g, '/').toLowerCase();
++    const norm = x => String(x || '').replace(/\\/g, '/').toLowerCase();
++    const appDir = norm(__fsL101830.ctx.appDir);
++    if (p === appDir + '/index.html' || p === appDir + '/renderer/index.html') return true;
++    let ud = ''; try { ud = norm(__fsL101830.app.getPath('userData')); } catch (e) {}
++    return !!ud && new RegExp('^' + ud.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') +
++      '/hot-update/[^/]+/index\.html$').test(p);
+   } catch (e) { return false; }
+ };
++__fsL101830.ipcProofOk=function ipcProofOk() {
++  const s = __fsL101830.ctx.ipcSession || {};
++  return !!(s.verified && s.role && (!s.expiresAt || Date.now() <= s.expiresAt));
++};
+ }
+ function __fsc101849(__fsL101830){
+ __fsL101830.ipcCanDrawer=function ipcCanDrawer() {
++  if (!__fsL101830.ipcProofOk()) return false; // V06: self-reported role/checkout not enough
+   return __fsL101830.ipcIsAdmin() || !!__fsL101830.ctx.IPC_DRAWER_ROLES[__fsL101830.ctx.ipcSession.role]
+     || (!!__fsL101830.ctx.ipcSession.checkout && !!__fsL101830.ctx.ipcSession.person);
+ };
+@@ -161,7 +176,17 @@
+       try { const f = __fsL101830.__up.ipcSessionFile(); if (f && __fsL101830.__up.fs.existsSync(f)) __fsL101830.__up.fs.unlinkSync(f); } catch (e) {}
+       return {__r:1,v:({ ok: true })};
+     }
+-if (!__fsL101830.__up.ctx.IPC_ADMIN_ROLES[__fsL101830.r] && __fsL101830.__up.ctx.ipcSession.verified) __fsL101830.__up.ipcClearAdminSession(true);
++if (!__fsL101830.__up.ctx.IPC_ADMIN_ROLES[__fsL101830.r]) {
++      const tokOk = __fsL101830.__up.ipcSessionTokenOk(__fsL101830.token);
++      if (!__fsL101830.__up.ctx.ipcSession.verified && !tokOk) {
++        __fsL101830.__up.ctx.ipcSession.role = ''; __fsL101830.__up.ctx.ipcSession.checkout = false; __fsL101830.__up.ctx.ipcSession.person = '';
++        return {__r:1,v:({ ok: false, error: 'session_proof_required' })};
++      }
++      __fsL101830.__up.ipcClearAdminSession(!tokOk);
++      __fsL101830.__up.ctx.ipcSession.role = __fsL101830.r; __fsL101830.__up.ctx.ipcSession.checkout = !!__fsL101830.checkout;
++      __fsL101830.__up.ctx.ipcSession.person = String(__fsL101830.person || '').slice(0, 64);
++      return {__r:1,v:({ ok: true })};
++    }
+ if (__fsL101830.__up.ctx.IPC_ADMIN_ROLES[__fsL101830.r] && !__fsL101830.__up.ctx.ipcSession.verified && !__fsL101830.__up.ipcSessionTokenOk(__fsL101830.token)) {
+       /* 管理员角色仍拒绝自报; 但结账标志/登录人照常同步(云端验真/测试店
+          主进程验不了密码, 钱箱等营业权限不因此误伤), 管理员 IPC 仍不放行 */
+@@ -239,7 +264,7 @@
+         .pbkdf2Sync(pwd, Buffer.from(String(saltHex), 'hex'), n, 32, 'sha256').toString('hex');
+     } catch (e) { try { event.returnValue = ''; } catch (_) {} }
+   });
+-Object.assign(__fsL101830.ctx, { ipcClearAdminSession:__fsL101830.ipcClearAdminSession, ipcIsAdmin:__fsL101830.ipcIsAdmin, ipcErr:__fsL101830.ipcErr, ipcSessionFile:__fsL101830.ipcSessionFile, ipcSessionTokenSave:__fsL101830.ipcSessionTokenSave, ipcSessionTokenOk:__fsL101830.ipcSessionTokenOk, ipcLegacyHash:__fsL101830.ipcLegacyHash, ipcVerifyStoredPw:__fsL101830.ipcVerifyStoredPw, ipcSessionLogin:__fsL101830.ipcSessionLogin, ipcSenderOk:__fsL101830.ipcSenderOk, ipcCanDrawer:__fsL101830.ipcCanDrawer, ipcAllowed:__fsL101830.ipcAllowed });
++Object.assign(__fsL101830.ctx, { ipcClearAdminSession:__fsL101830.ipcClearAdminSession, ipcIsAdmin:__fsL101830.ipcIsAdmin, ipcErr:__fsL101830.ipcErr, ipcSessionFile:__fsL101830.ipcSessionFile, ipcSessionTokenSave:__fsL101830.ipcSessionTokenSave, ipcSessionTokenOk:__fsL101830.ipcSessionTokenOk, ipcLegacyHash:__fsL101830.ipcLegacyHash, ipcVerifyStoredPw:__fsL101830.ipcVerifyStoredPw, ipcSessionLogin:__fsL101830.ipcSessionLogin, ipcSenderOk:__fsL101830.ipcSenderOk, ipcProofOk:__fsL101830.ipcProofOk, ipcCanDrawer:__fsL101830.ipcCanDrawer, ipcAllowed:__fsL101830.ipcAllowed });
+ __fsL101830.ipcClearAdminSession = function (...a) { return __fsL101830.ctx.ipcClearAdminSession(...a); };
+ __fsL101830.ipcIsAdmin = function (...a) { return __fsL101830.ctx.ipcIsAdmin(...a); };
+ __fsL101830.ipcErr = function (...a) { return __fsL101830.ctx.ipcErr(...a); };
+--- backup-pre/main/window/data-dir.js	2026-12-22 10:21:15.600066952 +0000
++++ /home/hatch/workspace/proactivity/gpt-fix-gate/app/main/window/data-dir.js	2026-12-22 14:26:16.059646048 +0000
+@@ -218,7 +218,9 @@
+     const f = __fsL101895.rememberFile();
+     if (!f || !__fsL101895.fs.existsSync(f)) return { ok: true, data: null };
+     const ss = require('electron').safeStorage;
+-    return { ok: true, data: JSON.parse(ss.decryptString(__fsL101895.fs.readFileSync(f))) };
++    const d = JSON.parse(ss.decryptString(__fsL101895.fs.readFileSync(f)));
++    if (!(__fsL101895.ctx.ipcProofOk && __fsL101895.ctx.ipcProofOk())) d.pw = ''; // V06: unauthenticated, no password
++    return { ok: true, data: d };
+   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+ });
+ __fsL101895.ipcMain.handle('dscj-remember-clear', async () => {
+--- backup-pre/main/ipc/db-ipc.parts/part-01.js	2026-12-22 10:37:46.163063040 +0000
++++ /home/hatch/workspace/proactivity/gpt-fix-gate/app/main/ipc/db-ipc.parts/part-01.js	2026-12-22 14:26:16.074886448 +0000
+@@ -203,7 +203,7 @@
+   let obj = null;
+   try { obj = JSON.parse(payload); } catch (e) { return payload; }
+   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return payload;
+-  __fsL101496.scrubSecrets(obj, 0, 'sentinel', !__fsL101496.ctx.ipcSession.role || __fsL101496.ipcIsAdmin()); // 密钥全角色哨兵; 首载/管理员保留登录哈希
++  __fsL101496.scrubSecrets(obj, 0, 'sentinel', __fsL101496.ipcIsAdmin()); // V06: passHash sentinel for all but verified admin
+   if (obj.bossAI && typeof obj.bossAI === 'object' && obj.bossAI.key)
+     obj.bossAI.key = __fsL101496.ctx.DSCJ_SECRET_SENTINEL;
+   return JSON.stringify(obj);
+--- backup-pre/main/ipc/pay-tools.js	2026-12-22 10:21:15.422066953 +0000
++++ /home/hatch/workspace/proactivity/gpt-fix-gate/app/main/ipc/pay-tools.js	2026-12-22 14:26:16.083875624 +0000
+@@ -228,12 +228,14 @@
+   const cfg = __fsL101589.paySecretFromDb();
+   if (!cfg) return { ok: false, error: 'pay_not_configured' };
+   if (cfg.signType !== 'md5') return { ok: false, error: 'sign_type_not_md5' };
++  if (!(__fsL101589.ctx.ipcProofOk && __fsL101589.ctx.ipcProofOk())) return { ok: false, error: 'ipc_not_allowed' };
+   return { ok: true, sign: __fsL101589.paySignMain(params, cfg.secret) };
+ });
+ __fsL101589.ipcMain.handle('dscj-pay-verify', async (event, params) => {
+   if (!__fsL101589.payParamsOk(params)) return { ok: false, error: 'bad_params' };
+   const cfg = __fsL101589.paySecretFromDb();
+   if (!cfg) return { ok: false, error: 'pay_not_configured' };
++  if (!(__fsL101589.ctx.ipcProofOk && __fsL101589.ctx.ipcProofOk())) return { ok: false, error: 'ipc_not_allowed' };
+   if (cfg.signType !== 'md5' || !params.sign) return { ok: true, verified: false, reason: 'no_sign' };
+   const expect = __fsL101589.paySignMain(params, cfg.secret);
+   const got = String(params.sign).toUpperCase();
+--- backup-pre/database/schema/schema-open.js	2026-12-22 12:49:14.200333877 +0000
++++ /home/hatch/workspace/proactivity/gpt-fix-gate/app/database/schema/schema-open.js	2026-12-22 14:26:16.089411295 +0000
+@@ -125,13 +125,13 @@
+ function __fsc1396(L){
+ if (/schema_too_new|pre_migration_backup_failed/.test(String((L.e && L.e.message) || L.e))) { // T747/DB005 拒开, 不隔离不覆盖健康主库
+         try { if (L.ctx.db) L.ctx.db.close(); } catch (_) {}
+-        return {__r:1,v:({ ok: false, error: String((L.e && L.e.message) || L.e), dbPath:L.dbPath })}
++        L.ctx.openResult = { ok: false, error: String((L.e && L.e.message) || L.e), dbPath:L.dbPath }; return {__r:1,v:L.ctx.openResult}
+       }
+ }
+ function __fsc1397(L){
+ if (L.preSize > 0 && /locked|busy|EPERM|EACCES|permission/i.test(String((L.e && L.e.message) || L.e))) {
+         try { if (L.ctx.db) L.ctx.db.close(); } catch (_) {}
+-        return {__r:1,v:({ ok: false, error: String((L.e && L.e.message) || L.e), dbPath:L.dbPath })}
++        L.ctx.openResult = { ok: false, error: String((L.e && L.e.message) || L.e), dbPath:L.dbPath }; return {__r:1,v:L.ctx.openResult}
+       }
+ L.needRecover = true;
+ }
+@@ -154,7 +154,7 @@
+ L.open();
+ }
+ function __fsc1406(L){
+-return {__r:1,v:({ ok: false, error: String((L.e2 && L.e2.message) || L.e2), dbPath:L.dbPath })}
++L.ctx.openResult = { ok: false, error: String((L.e2 && L.e2.message) || L.e2), dbPath:L.dbPath }; return {__r:1,v:L.ctx.openResult}
+ }
+ function __fsc1410(L){
+ try{var __fshs1403=[__fsc1401],__fso1402=null;for(var __fsi1404=0;__fsi1404<__fshs1403.length;__fsi1404++){__fso1402=__fshs1403[__fsi1404](L);if(__fso1402)break}if(__fso1402){if(__fso1402.__r)return __fso1402;}}catch(__fse1405){L.e2=__fse1405;var __fshs1408=[__fsc1406],__fso1407=null;for(var __fsi1409=0;__fsi1409<__fshs1408.length;__fsi1409++){__fso1407=__fshs1408[__fsi1409](L);if(__fso1407)break}if(__fso1407){if(__fso1407.__r)return __fso1407;}}
+--- backup-pre/database/db.js	2026-12-22 10:21:13.356305057 +0000
++++ /home/hatch/workspace/proactivity/gpt-fix-gate/app/database/db.js	2026-12-22 14:26:16.093585903 +0000
+@@ -35,6 +35,7 @@
+ require('./backup/backup-files.js')(L.ctx);
+ require('./migrations/migrate-constraints.js')(L.ctx);
+ require('./schema/schema-open.js')(L.ctx);
++if (L.ctx.openResult && L.ctx.openResult.ok === false) return {__r:1,v:L.ctx.openResult}; // V06: schema_too_new not swallowed
+ require('./repositories/images-big.js')(L.ctx);
+ require('./transactions/state-save.js')(L.ctx);
+ require('./backup/backup-restore.js')(L.ctx);
+--- backup-pre/renderer/modules/staff/02-login-cloud-kds/part-01.parts/part-02.js	2026-12-22 10:37:47.981467966 +0000
++++ /home/hatch/workspace/proactivity/gpt-fix-gate/app/renderer/modules/staff/02-login-cloud-kds/part-01.parts/part-02.js	2026-12-22 14:26:16.094530571 +0000
+@@ -21,6 +21,19 @@
+   if(!merchantPassVerify(__fsL106157.mid,__fsL106157.pw,loginSetup.hash)){loginSetup=null;
+    loginFail("两次密码不一样，重新设一次","login-pass");return {__r:1,v:undefined};}
+   __fsL106157.x.passHash=__fsL106157.h;__fsL106157.x.passChanged=1;loginSetup=null;log("商户设密码",__fsL106157.x.storeName+" 商户ID "+__fsL106157.mid)}
++ else if(__fsL106157.x.passHash==="__DSCJ_SECRET_SAVED__"){
++  // V06: passHash not sent to renderer; main process verifies
++  if(!(window.dscjSession&&window.dscjSession.login)){loginFail("登录验证不可用，请重启软件","login-pass");return {__r:1,v:undefined};}
++  var __L=__fsL106157;
++  window.dscjSession.login(__L.mid,__L.acc,__L.pw).then(function(r){
++   if(r&&r.ok){if(r.token)try{sessionStorage.setItem("dscj_ipc_token",r.token)}catch(e){}
++    if(typeof secLoginOk==="function")secLoginOk(__L.lockKey);
++    if(__L.remember)saveRememberedLogin(__L.x,__L.pw);else forgetRememberedLogin();
++    _rolePreview=null;__fsc106162(__L)}
++   else{if(typeof secLoginFail==="function")secLoginFail(__L.lockKey);
++    loginFail("密码不对，核对后再输","login-pass")}}).catch(function(){
++    loginFail("登录验证失败，请重试","login-pass")});
++  return {__r:1,v:undefined};}
+  else if(!merchantPassVerify(__fsL106157.mid,__fsL106157.pw,__fsL106157.x.passHash)){
+   if(typeof secLoginFail==="function")secLoginFail(__fsL106157.lockKey);
+   loginFail("密码不对，核对后再输","login-pass");return {__r:1,v:undefined};}
