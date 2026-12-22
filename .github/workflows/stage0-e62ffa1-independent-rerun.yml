@@ -148,18 +148,14 @@ jobs:
       - name: Final fail-closed Stage0 gate
         if: always()
         run: |
-          echo "hashes=${{ steps.hashes.outcome }}"
-          echo "syntax=${{ steps.syntax.outcome }}"
-          echo "ast=${{ steps.ast.outcome }}"
-          echo "ipcdb=${{ steps.ipcdb.outcome }}"
-          echo "qr=${{ steps.qr.outcome }}"
-          echo "astscope=${{ steps.astscope.outcome }}"
-          echo "exception=${{ steps.exception.outcome }}"
-          test "${{ steps.hashes.outcome }}" = success
-          test "${{ steps.syntax.outcome }}" = success
-          test "${{ steps.ast.outcome }}" = success
-          test "${{ steps.ipcdb.outcome }}" = success
-          test "${{ steps.qr.outcome }}" = success
-          test "${{ steps.astscope.outcome }}" = success
-          test "${{ steps.exception.outcome }}" = success
+          results="${{ steps.hashes.outcome }} ${{ steps.syntax.outcome }} ${{ steps.ast.outcome }} ${{ steps.ipcdb.outcome }} ${{ steps.qr.outcome }} ${{ steps.astscope.outcome }} ${{ steps.exception.outcome }}"
+          echo "step_outcomes=$results"
+          failed=0
+          for result in $results; do
+            if [ "$result" != success ]; then failed=1; fi
+          done
+          if [ "$failed" -ne 0 ]; then
+            echo "STAGE0 NO-GO"
+            exit 1
+          fi
           echo "STAGE0 PASS"
