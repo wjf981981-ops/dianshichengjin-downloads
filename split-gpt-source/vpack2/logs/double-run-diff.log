@@ -1,0 +1,6 @@
+double-run normalized stdout comparison (normalization: $HOME, /tmp paths, ISO timestamps)
+boundaries: exit 0/0 stdout_identical=true
+db: exit 0/0 stdout_identical=true
+db-behavior: exit 0/0 stdout_identical=true
+main: exit 0/0 stdout_identical=true
+renderer: exit 0/0 stdout_identical=true

@@ -1,0 +1,9 @@
+{
+  "repo": "wjf981981-ops/dianshichengjin-downloads",
+  "branch": "main",
+  "upstream_commit": "596ce4b417c60c3e486c37733d6826d7e9976020",
+  "path": "split-gpt-source",
+  "upstream_files": 286,
+  "upstream_bytes": 6626626,
+  "note": "vpack2 is added on top of this fixed upstream; upstream files are byte-unchanged. HASHES-ALL.csv lists every upstream file and every vpack2 file except itself; its own integrity anchor is the git blob in the new commit tree (compare git ls-tree)."
+}

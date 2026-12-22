@@ -1,0 +1,27 @@
+$ node vpack2/tests/probe-renderer-rel.cjs  # env PLAYWRIGHT_CORE/CHROMIUM_PATH/SHOT_DIR set
+exit_code=0
+--- stdout ---
+PASS syntax all js (183)
+PASS I18N_EXTRA parts loaded
+PASS loader entries exist (146)
+PASS defer after 26-format-nop
+PASS modules loaded 146/146
+PASS pageerrors 0 after load
+PASS deferred errors empty
+PASS css all loaded
+PASS home tiles 23
+PASS module sweep 23/23
+PASS chain free table
+PASS chain opened
+PASS chain dish btn
+PASS chain order item
+PASS chain sent
+PASS chain checkout btn
+PASS chain checkout modal
+PASS chain confirm btn
+PASS chain bill created
+PASS chain bill paid
+PASS pageerrors 0 total
+
+TOTAL pass=21 fail=0
+--- stderr ---

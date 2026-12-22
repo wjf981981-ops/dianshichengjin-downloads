@@ -1,0 +1,9 @@
+$ node vpack2/verify-v02.cjs .
+exit_code=0
+--- stdout ---
+V02-VERIFY upstream_commit=596ce4b417c60c3e486c37733d6826d7e9976020
+listed=314 upstream=286 vpack2=28 actual=315
+missing=0 mismatch=0 blob_mismatch=0
+uncovered=1 [vpack2/HASHES-ALL.csv]
+RESULT PASS
+--- stderr ---

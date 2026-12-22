@@ -1,0 +1,10 @@
+metric,numerator,denominator,pct,note
+upstream files hash-listed,286,286,100,HASHES-ALL.csv origin=upstream
+app JS syntax-checked (boundaries+renderer probes),183,183,100,vm.Script parse
+domain-manifest classification,183,183,100.0,security/funds/fulfillment/shared
+loader entries present,146,146,100,renderer probe loads all in Chromium
+products functions extracted,42,48,87.5,remaining 6 inside patch closures, registered
+boundaries probe run1/run2,8/8 / 8/8,,,logs/boundaries-run*.log
+db probe run1/run2,67/67 / 67/67,,,node:sqlite adapter, not Windows real machine
+renderer probe run1/run2,21/21 / 21/21,,,headless Chromium, not real device
+line coverage,NOT MEASURED,,,no coverage tool run; do not read above as line coverage
