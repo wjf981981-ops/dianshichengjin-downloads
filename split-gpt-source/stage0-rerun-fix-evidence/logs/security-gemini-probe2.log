@@ -1,0 +1,30 @@
+PASS db open 
+PASS full save 100k+100k 
+ full ms 7812 rev 1
+ inc tables ms 54
+PASS inc save 1 
+ inc tables ms 23
+PASS inc save 2 
+ inc tables ms 18
+PASS inc save 3 
+ inc bills(100k) ms 603
+PASS inc bills 
+PASS load tables persisted [{"id":"t1","name":"A4"}]
+PASS load bills truncated cache {"truncated":true,"totals":{"members":100000,"bills":100000,"memberLedger":0},"archiveBills":0,"archiveLedger":0,"cached":{"members":2000,"bills":20000,"memberLedger":0}}
+PASS bigStats {"ok":true,"members":100000,"memberBalance":10000000,"memberPoints":1000000,"bills":100000,"ledger":0,"archiveBills":0,"archiveLedger":0,"archiveCutoff":0}
+PASS inc conflict CAS {"ok":false,"conflict":true,"rev":5,"error":"save_conflict: 数据已被其他窗口更新(rev 5)，已拒绝覆盖，请刷新后重试"}
+ backup ms 2872
+PASS backup ok 
+PASS backup encrypted header "DSCJENC1"
+PASS backup no plaintext secret 
+PASS key file exists 
+PASS restore encrypted 
+PASS restored tables A4 [{"id":"t1","name":"A4"}]
+PASS tampered backup rejected "backup_checksum_mismatch:点石成金备份-2026-12-22-133830-340.db"
+PASS first-load pay secret redacted 
+PASS first-load wx secret redacted 
+PASS first-load ai key redacted 
+PASS first-load passHash redacted 
+PASS staff passHash redacted 
+
+22 pass / 0 fail

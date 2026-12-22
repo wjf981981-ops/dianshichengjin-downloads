@@ -1,0 +1,11 @@
+PASS driverRun bad rejected
+PASS driverRun good passes
+PASS softInstall bad rejected
+PASS softInstall good passes
+PASS restoreBackup traversal rejected
+PASS restoreBackup good passes
+PASS payRequest http rejected
+PASS payRequest array body rejected
+PASS payRequest good passes
+PASS shotDelete traversal rejected
+10 pass / 0 fail
