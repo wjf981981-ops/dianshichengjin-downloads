@@ -1,0 +1,107 @@
+{
+ "baseline_sha": "d6707540b2dfc5cd9dfc1849fd568154296c0337",
+ "pack": "vpack21",
+ "bound_to_committed_source": true,
+ "method": "core source files copied byte-identical into source-app/ in this pack; probes patched only to read DSCJ_APP env pointing at source-app/; pre-run hash verification of source-app/ against this file recorded in logs/pre-run-verify.log; after push, clean clone of new SHA re-verifies same hashes; index.html committed as shards under source-app/index-parts/ due to push size limit, gate verifies concatenated sha256",
+ "tested_source": "split-gpt-source/vpack21/source-app (committed in this pack)",
+ "files": [
+  {
+   "path": "source-app/index.html",
+   "bytes": 5671310,
+   "sha256": "c29354804afd6b48982a96a3a73f713903c6c1edcd50b80fefbc1baabb6b93fd",
+   "committed_as_parts": [
+    {
+     "path": "source-app/index-parts/index.html.part01",
+     "bytes": 699963,
+     "sha256": "d1e4ab8554c818b4eb65aa403451ac816ef9c1b2ea4121fdd223bd3441deb06b"
+    },
+    {
+     "path": "source-app/index-parts/index.html.part02",
+     "bytes": 684317,
+     "sha256": "c3bc1bf63d800d7aa6c9b4f404889221a3f6d22638d86fbb6c0384d4a30d7744"
+    },
+    {
+     "path": "source-app/index-parts/index.html.part03",
+     "bytes": 699951,
+     "sha256": "cf447d4ddad43e6430caf6eaabc7259590d86af0c3ed9142ff34f9e18299ec4e"
+    },
+    {
+     "path": "source-app/index-parts/index.html.part04",
+     "bytes": 699989,
+     "sha256": "330224988535288215425366a1de8223e7aae9c6c5774df572a3f92cbe2070ad"
+    },
+    {
+     "path": "source-app/index-parts/index.html.part05",
+     "bytes": 699917,
+     "sha256": "17a882961a4a46a08d8c07904bc07b099758f825639cf0e4ab140829956d230e"
+    },
+    {
+     "path": "source-app/index-parts/index.html.part06",
+     "bytes": 699867,
+     "sha256": "619aef5ced0212ab3628f87ceade6e29e68d1318b54723ff994dd14c69f0c585"
+    },
+    {
+     "path": "source-app/index-parts/index.html.part07",
+     "bytes": 699993,
+     "sha256": "d7e74704621646d3dc4ae1b2adb5eecfd28d6fe3410db84a472e59d8cfa70e21"
+    },
+    {
+     "path": "source-app/index-parts/index.html.part08",
+     "bytes": 699928,
+     "sha256": "e062ba5164812169deacb5c4fd249e9d45a89b325f2467f90bda2935f6fd0a7d"
+    },
+    {
+     "path": "source-app/index-parts/index.html.part09",
+     "bytes": 87385,
+     "sha256": "c8f18e2520cf7cdddf696b43ed6da51fcbf2317006074ed0e4e170f06bb0c74e"
+    }
+   ],
+   "note": "single-file push rejected HTTP413; committed as byte-identical shards, concatenation sha256 must equal sha256 above; gate verifies reassembly"
+  },
+  {
+   "path": "source-app/main.js",
+   "bytes": 276565,
+   "sha256": "93f8a139f6b59e4082ab32ad2786c8c4f265d2bc1a768d305b17238b6a987ceb"
+  },
+  {
+   "path": "source-app/db.js",
+   "bytes": 253246,
+   "sha256": "4c7ce7576faa7af942f1290bf2fe5cdd44c46b1ab69c6d98e561316c32f953be"
+  },
+  {
+   "path": "source-app/preload.js",
+   "bytes": 13848,
+   "sha256": "1d3539b4afa39cb4c833f6816caa1c9e5fa36485c7a4460658a1b749fcfddfed"
+  },
+  {
+   "path": "source-app/waiter.html",
+   "bytes": 53909,
+   "sha256": "696636853012bc53369d9cec3dfe52b29ac15b3aade3c60a0773bd8c4fba4157"
+  },
+  {
+   "path": "source-app/devices.js",
+   "bytes": 20012,
+   "sha256": "6680988d57732738eed626ae12abe501865ce5b8f797a8214f325ac318de1afd"
+  },
+  {
+   "path": "source-app/tools-agent.js",
+   "bytes": 42976,
+   "sha256": "e8ae2b2860c60a2e96fabcb7f43297d1eaf920e00cd82fd0170784a76eecdaec"
+  },
+  {
+   "path": "source-app/hot-update.js",
+   "bytes": 11877,
+   "sha256": "f7b4eaca93cdc2524c6283815f5be2dc63fdbaf9cf3efc7cc2edac8c526b77b6"
+  },
+  {
+   "path": "source-app/setup-fallback.js",
+   "bytes": 8987,
+   "sha256": "eaa0a529a41d78046dfe3729ceb5824a3d4ac246059f304a94c9b887369c3c91"
+  },
+  {
+   "path": "source-app/package.json",
+   "bytes": 196,
+   "sha256": "9a012f64eafe7255d2ef04faab57ea80397b8e70f343c92c6d01e44f9b253f85"
+  }
+ ]
+}

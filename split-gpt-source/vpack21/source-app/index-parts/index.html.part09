@@ -1,0 +1,1348 @@
+#view .cat-rail .cat-btn,#view .fold-rail .fold-cat-btn,#view .res-menu-tabs>button[data-act="res-group"],#view .nop-rail .cat-btn,#view .miniapp-rail .cat-btn,.mini2-menu .cat-btn{font-size:17px!important;font-weight:850!important;padding-left:14px!important;width:100%!important;box-sizing:border-box!important}
+#view .cat-rail .rail-merged{font-size:17px!important;font-weight:850!important;padding-left:14px!important}
+#view .cat-rail .cat-sub:not(.rail-merged),#view .fold-rail .cat-sub,#view .res-menu-tabs>button[data-act="res-jump"],.mini2-menu .cat-sub{font-size:14px!important;font-weight:650!important;padding-left:32px!important;width:100%!important;box-sizing:border-box!important;margin-left:0!important;margin-right:0!important}
+#view .cat-rail .cat-sub.on:not(.rail-merged),#view .fold-rail .cat-sub.on,#view .res-menu-tabs>button[data-act="res-jump"].on,.mini2-menu .cat-sub.on{font-weight:800!important}
+#view .res-menu-tabs>button[data-act="res-group"]:not(:first-child),.mini2-menu .cat-btn:not(:first-child){margin-top:12px!important}
+.mini2-menu .cat-sub{margin-top:0!important;margin-bottom:0!important}
+#view .rail-group-head{font-size:13px!important;font-weight:800!important;padding:10px 4px 0 32px!important;color:#7a5a24!important}
+.rail-collapse-spacer{flex:none!important;width:100%!important}
+#view .miniapp-rail{gap:6px!important}
+#view .miniapp-rail [data-mini-decor-sub]{font-size:14px!important;font-weight:650!important;padding-left:32px!important}
+#view .miniapp-rail>[data-mini-decor-sub]:has(+button:not([data-mini-decor-sub])){margin-bottom:12px!important}
+@media(max-width:760px){
+ #view .cat-rail .cat-sub:not(.rail-merged),#view .fold-rail .cat-sub,#view .res-menu-tabs>button[data-act="res-jump"],.mini2-menu .cat-sub{padding-left:20px!important}
+}
+</style>
+<style id="dscj-hardfix-ui-20261220">
+/* 左栏盒子贴合按钮高度，不再撑满全高留大片空白；长栏封顶保滚动隔离 */
+#view .fold-rail,#view .cat-rail,#view .nop-rail,#view .res-menu-tabs,#view .miniapp-rail{
+ height:fit-content!important;max-height:calc(100vh - 180px)!important}
+/* miniapp 预览：拖拽/缩放手柄只在选中组件时出现，不再压住组件按钮 */
+.gp-comp .gp-grip,.gp-comp .gp-resize{display:none!important}
+.gp-comp.sel .gp-grip,.gp-comp.sel .gp-resize,.gp-comp:hover .gp-grip,.gp-comp:hover .gp-resize{
+ display:grid!important}
+#view .cat-subs.fold-cat-subs:has(>button[data-nop-page="gapPanel-piece"]){
+ display:flex!important;flex-direction:column!important}
+#view .cat-subs.fold-cat-subs:has(>button[data-nop-page="gapPanel-piece"])>button{
+ display:flex!important}
+#view .miniapp-layout>.cat-rail.miniapp-rail{height:fit-content!important;
+ max-height:calc(100vh - 180px)!important;bottom:auto!important}
+.gp-comp .gp-grip{width:28px;height:28px;font-size:14px;top:4px;right:4px}
+.gp-comp .gp-resize{width:26px;height:26px;font-size:13px}
+/* 窄屏：左栏改单行横滚，不再占满首屏 */
+@media(max-width:760px){
+ #view .fold-rail,#view .cat-rail,#view .nop-rail,#view .res-menu-tabs,#view .miniapp-rail{
+  position:static!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;
+  overflow-x:auto!important;overflow-y:hidden!important;align-items:center!important;
+  padding:8px!important;margin:0 0 10px!important}
+ #view .fold-rail>button,#view .cat-rail>button,#view .nop-rail>button,
+ #view .res-menu-tabs>button,#view .miniapp-rail>button{
+  flex:0 0 auto!important;width:auto!important;white-space:nowrap!important;margin:0!important}
+ #view .fold-rail .cat-subs,#view .cat-rail .cat-subs,#view .miniapp-rail .cat-subs{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  gap:6px!important;margin:0!important;padding:0!important}
+ #view .fold-rail .cat-sub,#view .cat-rail .cat-sub,#view .miniapp-rail .cat-sub{
+  flex:0 0 auto!important;width:auto!important;white-space:nowrap!important;
+  padding-left:14px!important;margin:0!important}
+ #view .res-menu-tabs~*,#view.nop-has-rail>*{margin-left:0!important}
+ .mod-layout{flex-direction:column!important}
+ .mod-layout>.cat-rail{width:100%!important}
+ .hero.hero-row{flex-wrap:wrap!important;max-width:100%!important;overflow:hidden}
+ .hero-stats{flex-wrap:wrap!important;min-width:0!important}
+ .h-store{white-space:normal!important}
+ .cx-ava{flex:none!important;align-self:flex-start!important;aspect-ratio:1}
+}
+<style id="dscj-report-color-20261220">
+/* 报表整表统一米色黑金（老公2026-12-20）：单元格不透明米底，不透壁纸/卡片，上下不分色 */
+#view table,.modal .rep-table{background:#fffaf0!important}
+#view table td,.modal .rep-table td{
+ background:#fffaf0!important;color:#241a08!important;
+ border-color:rgba(169,124,63,.45)!important}
+#view table tr:nth-child(even) td,.modal .rep-table tr:nth-child(even) td{
+ background:#faf2df!important}
+#view table th,.modal .rep-table th{
+ background:linear-gradient(180deg,#f0d9a0,#d9b96f)!important;color:#241a08!important;
+ border-color:rgba(169,124,63,.55)!important}
+#view table .rep-th{color:#241a08!important}
+#view table tr.rep-total td,.modal .rep-table tr.rep-total td{
+ background:linear-gradient(135deg,#f0d9a0,#d9b96f)!important;color:#241a08!important}
+</style>
+<style id="dscj-gap-scroll-assist-rail-20261220">
+/* 缝隙/空白滚动隔离（老公2026-12-20）：点菜/快餐分栏各滚各的，滚到头/内容不满不串整页 */
+.order-main,.orderwrap>.order-side,.orderwrap>.order-side>.card.cart,
+.orderwrap>.card.cart,.fast3>.card.cart,.fast-cats,
+.mod-layout>.cat-rail,.mod-layout>.mod-main{overscroll-behavior:contain!important}
+/* 小助手小窗（老公2026-12-20「点开了这么大个窗口干嘛」）：右下角约420宽，高度随内容上限70%屏高 */
+#mask:has(>.modal.assist-modal){align-items:flex-end;justify-content:flex-end;
+ padding:16px;background:rgba(13,14,18,.22);
+ -webkit-backdrop-filter:none;backdrop-filter:none}
+.modal.assist-modal{width:min(calc(420px/var(--font-scale,1)),calc(100vw - 24px))!important;
+ max-width:min(calc(420px/var(--font-scale,1)),calc(100vw - 24px))!important;
+ max-height:min(calc(70dvh/var(--font-scale,1)),calc((100dvh - 32px)/var(--font-scale,1)))!important;
+ overflow-y:auto;overscroll-behavior:contain;padding:16px 18px;border-radius:20px}
+.modal.assist-modal h2{margin:0 36px 10px 0;font-size:19px}
+.modal.assist-modal .assist-tabs{grid-template-columns:1fr 1fr!important;gap:8px;margin-bottom:10px}
+.modal.assist-modal .assist-tab{padding:10px 12px;min-height:54px;border-radius:13px}
+.modal.assist-modal .assist-tab b{font-size:16.5px}
+.modal.assist-modal .assist-tab small{font-size:12.5px}
+.modal.assist-modal .chat-box{height:auto;min-height:96px;
+ max-height:calc(32dvh/var(--font-scale,1));gap:8px;padding:4px 2px 8px}
+.modal.assist-modal .msg{padding:9px 13px;font-size:14px;line-height:1.6}
+.modal.assist-modal .chip-row{gap:6px;margin-bottom:8px}
+.modal.assist-modal .chip-row button{padding:6px 11px;font-size:13px}
+.modal.assist-modal #assistantGuide{width:100%}
+.modal.assist-modal .assist-guide-step{width:100%;box-sizing:border-box;
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.modal.assist-modal .assist-guide-step .grow{flex:1 1 170px;min-width:0}
+.modal.assist-modal .assist-guide-step .btn{flex:0 0 auto}
+/* 左栏母子不同色（老公2026-12-20「为啥子和母分类都一起变色」）：
+   有子分类选中时，母分类只加粗+金边+箭头向下，不金色填充；只有当前子分类金色。
+   没有子分类选中（母分类本身就是当前页）时母分类照常金色高亮。 */
+#view .cat-rail:has(.cat-sub.on) .cat-btn.on:not(.cat-sub),
+#view .fold-rail:has(.cat-sub.on) .fold-cat-btn.on:not(.cat-sub),
+#view .res-menu-tabs:has(.cat-sub.on)>button.on:not(.cat-sub),
+#view .mini2-menu:has(.cat-sub.on) .cat-btn.on:not(.cat-sub),
+#view .nop-rail:has(.cat-sub.on) .cat-btn.on:not(.cat-sub),
+#view .miniapp-rail:has(.cat-sub.on) .cat-btn.on:not(.cat-sub){
+ background:transparent!important;color:#2a1f08!important;
+ -webkit-text-fill-color:#2a1f08!important;
+ border:2px solid var(--primary)!important;box-shadow:none!important;
+ font-weight:900!important}
+/* 默认不上色（老公2026-12-20「每个界面都默认一个颜色」）：分类/筛选等内容项
+   没点不金色填充，点了才变色；模块/左栏/页签导航位置指示保留。
+   预订日历别动恢复原样（老公2026-12-20），只第一步市别行选中黑金。 */
+.cats button.on:not(.user-picked),.fast-cats button.on:not(.user-picked),
+.chip.on:not(.user-picked),button[data-act="area"].on:not(.user-picked){
+ background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 10%,#fffaf0),color-mix(in srgb,var(--primary) 18%,#fffaf0))!important;
+ color:#2a1f08!important;-webkit-text-fill-color:#2a1f08!important;
+ border:2px solid var(--primary)!important;box-shadow:none!important}
+/* 市别选中与今天明天条同色棕色（老公2026-12-21纠正，不是黑金） */
+.cal-periods button.on{
+ background:var(--primary)!important;
+ color:#fff!important;border-color:var(--primary)!important}
+.cal-periods button.on span{color:#fff!important;opacity:.92}
+/* 月历日期点中变绿（老公2026-12-21），与上面星期条/市别棕色独立 */
+.cal-day.sel{background:#1b7a43!important;border-color:#1b7a43!important;color:#fff!important;
+ box-shadow:0 10px 24px rgba(27,122,67,.35)!important}
+/* 点击时间也变绿独立选择（老公2026-12-21） */
+.cal-slots button.on{background:#1b7a43!important;border-color:#1b7a43!important;color:#fff!important}
+
+/* 购物车整栏可滚（老公2026-12-21实机）：栏高扣掉顶部搜索行，底部合计/支付/取单清空
+   能滚上来不被小助手挡；内边距留白滚到底按钮在小助手上方 */
+@media(min-width:1101px){
+ .fast3>.card.cart,.orderwrap>.order-side,.orderwrap>.card.cart,.order-main,.fast-cats{
+  height:calc(var(--viewH,80dvh) - 148px)!important;max-height:calc(var(--viewH,80dvh) - 148px)!important}
+}
+.card.cart{overflow-y:auto!important;-webkit-overflow-scrolling:touch;scroll-padding-bottom:140px;padding-bottom:140px!important;overscroll-behavior:contain}
+.order-main,.fast-cats,.cat-rail,.fold-rail{scroll-behavior:auto!important;-webkit-overflow-scrolling:touch}
+.cart-item{content-visibility:auto;contain-intrinsic-size:auto 72px}
+@media(hover:none){.dish:hover{transform:none}}
+/* 报表列对齐统一（老公2026-12-21）：表头与内容同向，数字右、文字/电话左、序号中 */
+#view table th{text-align:left!important}
+#view table th.num{text-align:right!important}
+#view table th:first-child{text-align:center!important}
+#view table td.rep-phone,#view table th.rep-phone{text-align:left!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+#view table th .rep-th{width:100%;text-align:inherit}
+/* 左栏可滚+母子颜色统一（老公2026-12-21实机外卖左栏）：栏高不超屏幕底，
+   内容超高栏内滚；母分类只加粗不填充，子项选中才金色，全左栏同规则 */
+@media(min-width:761px){
+ #view>.fold-rail,#view>.res-menu-tabs,#view .mod-layout>.cat-rail,
+ #view .miniapp-layout>.miniapp-rail{
+  height:min(calc(var(--viewH,80dvh) - 56px),calc(100dvh - var(--railTop,293px) - 10px))!important;
+  overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}
+#view .fold-rail .fold-cat-btn:not(.cat-sub),#view .cat-rail .cat-btn:not(.cat-sub),
+#view .res-menu-tabs>button:not(.cat-sub),#view .miniapp-rail .cat-btn:not(.cat-sub),
+#view .nop-rail .cat-btn:not(.cat-sub),#view .mini2-menu .cat-btn:not(.cat-sub){
+ background:transparent!important;font-weight:900!important;color:#2a1f08!important;
+ -webkit-text-fill-color:#2a1f08!important;border:1.5px solid #b98a45!important;box-shadow:none!important}
+#view .fold-rail .cat-sub.on,#view .cat-rail .cat-sub.on,#view .res-menu-tabs .cat-sub.on,
+#view .miniapp-rail .cat-sub.on,#view .nop-rail .cat-sub.on,#view .mini2-menu .cat-sub.on{
+ background:linear-gradient(180deg,#fff3cf,#e3c98f 55%,#b98a45)!important;
+ color:#2a1f08!important;-webkit-text-fill-color:#2a1f08!important;font-weight:850!important}
+</style>
+<script id="dscj-gap-scroll-js">(function(){
+ /* 缝隙/空白滚轮不串整页：分栏容器内，只有压在能滚的那一栏上才滚那一栏；
+    缝隙、背景、内容不满栏高、已滚到头时滚轮无反应，整页不跟着动。 */
+ document.addEventListener("wheel",function(e){
+  if(e.ctrlKey||e.metaKey)return;
+  var t=e.target;
+  if(!t||!t.closest)return;
+  if(t.closest("input,textarea,select"))return;
+  var wrap=t.closest(".orderwrap,.fast3,.mod-layout");
+  if(!wrap)return;
+  var dy=e.deltaY;
+  if(!dy||Math.abs(e.deltaX)>Math.abs(dy))return;
+  /* 从目标往上找第一个能朝该方向滚的滚动体（到分栏容器为止） */
+  var el=t,can=false;
+  while(el&&el!==wrap){
+   if(el.scrollHeight>el.clientHeight+1){
+    var oy=getComputedStyle(el).overflowY;
+    if(oy==="auto"||oy==="scroll"){
+     if(dy>0?el.scrollTop+el.clientHeight<el.scrollHeight-1:el.scrollTop>0){can=true;break}
+    }
+   }
+   el=el.parentElement;
+  }
+  if(!can){
+   /* 库存/报表等 mod-layout 右栏本身不内滚、靠整页滚的: 压在右栏内容上放行整页
+      (左栏固定不动, 不会两边一起动); 只挡缝隙和左栏滚到头 */
+   if(wrap.classList.contains("mod-layout")&&t.closest(".mod-main"))return;
+   e.preventDefault();
+  }
+ },{passive:false});
+ /* 分类/筛选点过才上色: 记录用户点过的项, 重渲染后仍认得 */
+ window._pickedSet=window._pickedSet||{};
+ function pickKey(e){return (window.view||"")+"|"+(e.getAttribute("data-act")||"")
+  +"|"+(e.getAttribute("data-c")||e.getAttribute("data-a")||e.getAttribute("data-v")
+  ||e.textContent.trim().slice(0,20))}
+ document.addEventListener("click",function(e){
+  var b=e.target&&e.target.closest?e.target.closest(
+   ".cats button,.fast-cats button,.chip,button[data-act='area']"):null;
+  if(b)window._pickedSet[pickKey(b)]=1;
+ },true);
+ setInterval(function(){
+  if(document.hidden)return;
+  document.querySelectorAll("#view .fold-rail,#view .cat-rail,#view .res-menu-tabs,#view .mini2-menu,#view .nop-rail,#view .miniapp-rail")
+   .forEach(function(rail){
+    var subs=[].slice.call(rail.querySelectorAll(".cat-sub.on"));
+    if(subs.length>1){
+     var mom=rail.querySelector(".fold-cat-btn.on,.cat-btn.on");
+     var keep=subs.filter(function(b){
+      var box=b.closest(".fold-cat-subs,.cat-subs");
+      return mom&&box&&box.getAttribute("data-fold-subs")===mom.getAttribute("data-fold-cat")})[0]||subs[0];
+     subs.forEach(function(b){if(b!==keep)b.classList.remove("on")})}});
+  document.querySelectorAll(".cats button.on,.fast-cats button.on,.chip.on,button[data-act='area'].on")
+   .forEach(function(b){b.classList.toggle("user-picked",!!window._pickedSet[pickKey(b)])});
+ },1200);
+})();
+</script>
+<style id="dscj-table-hscroll">
+/* 宽表格底部横向滚动条（老公2026-12-21）：后面显示不了下面加滚动条，可见可拖 */
+table,.rep-wrap,.rep-big,.mem-scroll,.cx-scroll{scrollbar-width:auto!important;scrollbar-color:#b98a45 #eee2c8!important}
+table::-webkit-scrollbar,.rep-wrap::-webkit-scrollbar,.rep-big::-webkit-scrollbar,.mem-scroll::-webkit-scrollbar,.cx-scroll::-webkit-scrollbar{height:16px!important;width:16px!important;display:block!important}
+table::-webkit-scrollbar-thumb,.rep-wrap::-webkit-scrollbar-thumb,.rep-big::-webkit-scrollbar-thumb,.mem-scroll::-webkit-scrollbar-thumb,.cx-scroll::-webkit-scrollbar-thumb{background:#b98a45!important;border-radius:8px!important}
+table::-webkit-scrollbar-track,.rep-wrap::-webkit-scrollbar-track,.rep-big::-webkit-scrollbar-track,.mem-scroll::-webkit-scrollbar-track,.cx-scroll::-webkit-scrollbar-track{background:#eee2c8!important;border-radius:8px!important}
+.tbl-hscroll-bar{position:sticky;bottom:6px;z-index:7;height:20px;margin-top:2px;background:#eee2c8;border:1px solid #d8c49a;border-radius:10px;box-sizing:border-box;touch-action:none}
+.tbl-hscroll-thumb{position:absolute;top:3px;left:0;height:12px;min-width:64px;background:#b98a45;border-radius:6px;cursor:grab;touch-action:none}
+.tbl-hscroll-thumb:active{cursor:grabbing;background:#9a7434}
+.tbl-hscroll-src{scrollbar-width:none!important}
+.tbl-hscroll-src::-webkit-scrollbar{height:0!important;width:0!important;display:none!important}
+</style>
+<script id="dscj-table-hscroll-js">
+/* 宽表粘性底部横向滚动条：表格比容器宽才出现，金色滑块可拖/点轨道跳转，与表格双向同步；窄表不出现 */
+(function(){
+"use strict";
+var SEL="table,.rep-wrap,.rep-big,.mem-scroll,.cx-scroll";
+var timer=0;
+function isWide(el){return el&&el.isConnected&&el.clientWidth>0&&el.scrollWidth>el.clientWidth+4}
+function cleanup(){
+ document.querySelectorAll(".tbl-hscroll-bar").forEach(function(bar){
+  var src=bar._src;
+  if(!src||!src.isConnected||!isWide(src)){if(src){src.classList.remove("tbl-hscroll-src");src._hscrollBar=null}bar.remove()}
+ });
+}
+function paint(src){
+ var bar=src._hscrollBar;if(!bar||!bar.isConnected)return;
+ bar.style.width=src.clientWidth+"px";bar.style.maxWidth="100%";
+ var thumb=bar.firstChild,bw=bar.clientWidth,max=src.scrollWidth-src.clientWidth;
+ if(bw<=0||max<=0)return;
+ var tw=Math.max(64,Math.round(bw*src.clientWidth/src.scrollWidth));
+ thumb.style.width=tw+"px";
+ thumb.style.left=Math.round((bw-tw)*(src.scrollLeft/max))+"px";
+}
+function enhance(src){
+ if(src._hscrollBar&&src._hscrollBar.isConnected){paint(src);return}
+ var bar=document.createElement("div");bar.className="tbl-hscroll-bar";
+ var thumb=document.createElement("div");thumb.className="tbl-hscroll-thumb";
+ bar.appendChild(thumb);bar._src=src;src._hscrollBar=bar;
+ src.classList.add("tbl-hscroll-src");
+ if(src.nextSibling)src.parentNode.insertBefore(bar,src.nextSibling);else src.parentNode.appendChild(bar);
+ src.addEventListener("scroll",function(){paint(src)},{passive:true});
+ thumb.addEventListener("pointerdown",function(e){
+  e.preventDefault();e.stopPropagation();
+  var bw=bar.clientWidth,tw=thumb.offsetWidth,max=src.scrollWidth-src.clientWidth;
+  var startX=e.clientX,startLeft=src.scrollLeft;
+  thumb.setPointerCapture(e.pointerId);
+  function mv(ev){var dx=ev.clientX-startX;src.scrollLeft=startLeft+dx*(max/Math.max(1,bw-tw));paint(src)}
+  function up(){thumb.removeEventListener("pointermove",mv);thumb.removeEventListener("pointerup",up);thumb.removeEventListener("pointercancel",up)}
+  thumb.addEventListener("pointermove",mv);thumb.addEventListener("pointerup",up);thumb.addEventListener("pointercancel",up);
+ });
+ bar.addEventListener("pointerdown",function(e){
+  if(e.target===thumb)return;
+  var r=bar.getBoundingClientRect(),tw=thumb.offsetWidth,max=src.scrollWidth-src.clientWidth;
+  var ratio=(e.clientX-r.left-tw/2)/Math.max(1,r.width-tw);
+  src.scrollLeft=Math.max(0,Math.min(max,ratio*max));paint(src);
+ });
+ paint(src);
+}
+function scan(){
+ cleanup();
+ document.querySelectorAll(SEL).forEach(function(el){
+  if(el.closest(".tbl-hscroll-bar"))return;
+  if(isWide(el))enhance(el);
+ });
+}
+function schedule(){clearTimeout(timer);timer=setTimeout(scan,250)}
+new MutationObserver(function(muts){
+ for(var i=0;i<muts.length;i++){
+  var t=muts[i].target;
+  if(t&&t.nodeType===1&&t.classList&&t.classList.contains("tbl-hscroll-bar"))continue;
+  schedule();return;
+ }
+}).observe(document.body,{childList:true,subtree:true});
+window.addEventListener("resize",schedule);
+setTimeout(scan,400);setTimeout(scan,1500);
+window.__tblHscrollScan=scan;
+})();
+</script>
+<style id="dscj-small-screen-20261221">
+/* 小屏自适应（老公2026-12-21小尺寸显示器左栏盖表格）：1366/1280左栏收窄、主区让位对齐、横向不串滚 */
+@media(max-width:1400px){
+ html.rep-rail-fixed #view .card[id^="repSec-"] .mod-layout>.cat-rail{width:180px!important}
+ html.rep-rail-fixed #view .card[id^="repSec-"] .mod-main{margin-left:196px!important}
+ #view .card[id^="repSec-"] .cat-rail .cat-btn,#view .card[id^="repSec-"] .cat-rail .cat-sub{font-size:14px!important;padding:0 10px!important;min-height:44px}
+ #view{overflow-x:hidden!important}
+ #view .card[id^="repSec-"] .mod-main{min-width:0!important}
+ #view .card[id^="repSec-"] .rep-wrap{max-width:100%!important;overflow-x:auto!important}
+}
+@media(max-width:1100px){
+ html.rep-rail-fixed #view .card[id^="repSec-"] .mod-layout>.cat-rail{width:160px!important}
+ html.rep-rail-fixed #view .card[id^="repSec-"] .mod-main{margin-left:176px!important}
+ #view .card[id^="repSec-"] .cat-rail .cat-btn,#view .card[id^="repSec-"] .cat-rail .cat-sub{font-size:13px!important;padding:0 8px!important}
+}
+</style>
+<script id="dscj-small-screen-js">(function(){
+ /* fixed左栏横向跟随卡片：小屏横滚/布局移位时左栏不再钉在原地盖住表格 */
+ setInterval(function(){try{
+  var de=document.documentElement;
+  if(!de.classList.contains("rep-rail-fixed"))return;
+  var card=document.querySelector('#view .card[id^="repSec-"]');
+  var rail=card&&card.querySelector('.mod-layout>.cat-rail');
+  if(!card||!rail)return;
+  var fs=parseFloat(getComputedStyle(de).getPropertyValue("--font-scale"))||1;
+  var pad=parseFloat(getComputedStyle(card).paddingLeft)||0;
+  var left=(card.getBoundingClientRect().left/fs)+pad;
+  var cur=parseFloat(de.style.getPropertyValue("--repRailLeft"))||0;if(Math.abs(cur-left)>0.5)de.style.setProperty("--repRailLeft",left+"px");
+ }catch(e){}},300);
+})();</script>
+
+<style id="dscj-small-screen-sweep-20261221">
+/* 小屏左栏同类横扫（老公2026-12-21报表左栏盖表格后查全部同类）：所有左栏模块≤1400左栏224→180、主区让位对齐，≤1100再收160；只动宽度让位，不改功能配色版式 */
+@media(max-width:1400px) and (min-width:761px){
+ #view .mod-layout{grid-template-columns:180px minmax(0,1fr)!important}
+ #view:has(>.fold-rail),#view:has(>.res-menu-tabs){grid-template-columns:180px minmax(0,1fr)!important}
+ #view>.fold-rail,#view>.res-menu-tabs,#view .mod-layout>.cat-rail,#view .miniapp-layout>.miniapp-rail,#view .miniapp-layout>.cat-rail{width:180px!important;flex-basis:180px!important}
+ .miniapp-layout{grid-template-columns:180px minmax(0,1fr) 330px!important}
+ #view:has(>.mod-layout)>*:not(.mod-layout){margin-left:196px!important}
+ #view:has(>.miniapp-layout)>.fold-bar{margin-left:196px!important}
+ #view .res-sec,#view #repSec-reserve{margin-left:196px!important}
+ .nop-rail{width:180px!important}
+ #view.nop-has-rail>*:not(.nop-rail){margin-left:196px!important}
+ .nop-custom-top{margin-left:196px!important}
+ #view>[id^="gapPanel-"],#view>[id^="gap2Panel-"],#view>[id^="gap3Panel-"],#view>[id^="opsPanel-"]{margin-left:196px!important}
+ #view .cat-rail button,#view .fold-rail button,#view .res-menu-tabs>button,#view .miniapp-rail button,#view .nop-rail button{font-size:14px!important;padding-left:10px!important;padding-right:10px!important}
+}
+@media(max-width:1100px) and (min-width:761px){
+ #view .mod-layout{grid-template-columns:160px minmax(0,1fr)!important}
+ #view:has(>.fold-rail),#view:has(>.res-menu-tabs){grid-template-columns:160px minmax(0,1fr)!important}
+ #view>.fold-rail,#view>.res-menu-tabs,#view .mod-layout>.cat-rail,#view .miniapp-layout>.miniapp-rail,#view .miniapp-layout>.cat-rail{width:160px!important;flex-basis:160px!important}
+ .miniapp-layout{grid-template-columns:160px minmax(0,1fr)!important}
+ #view:has(>.mod-layout)>*:not(.mod-layout){margin-left:176px!important}
+ #view:has(>.miniapp-layout)>.fold-bar{margin-left:176px!important}
+ #view .res-sec,#view #repSec-reserve{margin-left:176px!important}
+ .nop-rail{width:160px!important}
+ #view.nop-has-rail>*:not(.nop-rail){margin-left:176px!important}
+ .nop-custom-top{margin-left:176px!important}
+ #view>[id^="gapPanel-"],#view>[id^="gap2Panel-"],#view>[id^="gap3Panel-"],#view>[id^="opsPanel-"]{margin-left:176px!important}
+ #view .cat-rail button,#view .fold-rail button,#view .res-menu-tabs>button,#view .miniapp-rail button,#view .nop-rail button{font-size:13px!important;padding-left:8px!important;padding-right:8px!important}
+}
+</style>
+<script id="dscj-small-screen-sweep-js">(function(){
+ /* fixed左栏横向/纵向跟随#view实测位置（同报表修复）：布局移位/滚动条出现时左栏不钉原地盖主区；只在变化时写 */
+ setInterval(function(){try{
+  var de=document.documentElement,v=document.getElementById("view");if(!v)return;
+  var fs=parseFloat(getComputedStyle(de).getPropertyValue("--font-scale"))||1;
+  var r=v.getBoundingClientRect(),cs=getComputedStyle(v);
+  var left=(r.left+(parseFloat(cs.paddingLeft)||0))/fs;
+  var top=(r.top+(parseFloat(cs.paddingTop)||0))/fs;
+  var cl=parseFloat(de.style.getPropertyValue("--railLeft"))||0;
+  var ct=parseFloat(de.style.getPropertyValue("--railTop"))||0;
+  if(Math.abs(cl-left)>0.5)de.style.setProperty("--railLeft",left+"px");
+  if(Math.abs(ct-top)>0.5)de.style.setProperty("--railTop",top+"px");
+ }catch(e){}},300);
+})();</script>
+<style id="dscj-cart-fixed-20261221">
+/* 购物车三按钮固定底部（老公2026-12-21）：送单/结账/预结单钉在购物车底部不滚动，
+   菜品/合计/备注/转菜等其他内容在上方区域正常滚动 */
+@media(min-width:1101px){
+ .orderwrap>.order-side>.card.cart{display:flex;flex-direction:column;overflow:hidden!important;padding-bottom:16px!important}
+ .orderwrap>.order-side>.card.cart>.cart-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;scrollbar-gutter:stable;-webkit-overflow-scrolling:touch;padding-bottom:10px}
+ .orderwrap>.order-side>.card.cart>.order-main-actions{flex:none;margin-top:12px;padding-top:12px;
+  border-top:1px solid var(--line);background:var(--surface)}
+}
+#view .card.cart .cart-scroll>.row .btn{font-size:18px;font-weight:800;padding-top:12px;padding-bottom:12px;white-space:nowrap;overflow:visible}
+#view .card.cart .cart-scroll>.row .btn.big{font-size:21px;font-weight:900}
+#view .card.cart .cart-scroll>.row .btn small{font-size:11px;font-weight:700;opacity:.75}
+</style>
+<style id="dscj-cart-rail-20261221">
+/* 购物车旁竖栏（老公2026-12-21）：转菜/赠菜/整单退菜/挂单/退菜/查询单/催菜/全单等叫/转台并台
+   取消购物车底部三行，模仿客如云在购物车旁加竖栏从上到下放；整列加宽，购物车保持原宽 */
+@media(min-width:1101px){
+ .orderwrap.has-cart-rail{grid-template-columns:minmax(0,1fr) 534px!important}
+ .orderwrap.has-cart-rail>.order-side{flex-direction:row;gap:10px;align-items:stretch}
+ .orderwrap.has-cart-rail>.order-side>.card.cart{flex:1 1 auto;min-width:0}
+ .cart-rail{flex:0 0 104px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;
+  overscroll-behavior:contain;scrollbar-gutter:stable;padding:2px}
+ .cart-rail .btn{flex:1 0 auto;width:100%;min-height:52px;font-size:18px;font-weight:800;
+  white-space:nowrap;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+ .cart-rail .btn small{font-size:10px;font-weight:700;opacity:.75}
+}
+@media(min-width:1101px) and (max-width:1400px){
+ .orderwrap.has-cart-rail{grid-template-columns:minmax(0,1fr) 464px!important}
+ .cart-rail{flex-basis:96px}
+ .cart-rail .btn{font-size:17px}
+}
+@media(min-width:2560px){
+ .orderwrap.has-cart-rail{grid-template-columns:minmax(0,1fr) 574px!important}
+}
+@media(max-width:1100px){
+ .cart-rail{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+ .cart-rail .btn{flex:1 1 30%;min-height:48px;font-size:17px;font-weight:800;white-space:nowrap;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+ .cart-rail .btn small{font-size:10px;font-weight:700;opacity:.75}
+}
+</style>
+<style id="dscj-cart-sel-20261221">
+/* 购物车勾选（老公2026-12-21）：菜品前勾选框、顶部全选 */
+.cart-sel-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.cart-sel-head h3{margin:0}
+.cart-sel-all{display:flex;align-items:center;gap:6px;font-weight:800;font-size:17px;cursor:pointer;padding:6px 2px}
+.cart-sel-all input{width:26px;height:26px;accent-color:var(--primary);cursor:pointer}
+.cart-pick{width:26px;height:26px;flex:none;accent-color:var(--primary);cursor:pointer;margin:0 2px}
+.cart-pick-sp{width:28px;flex:none}
+.cart-sel-head>*{white-space:nowrap}
+.cart-sel-head h3{flex:none}
+#cartSelCount{flex:none}
+.order-side .cart-item{gap:4px}
+.order-side .cart-item .nm{min-width:0;flex:1 1 auto}
+.order-side .cart-item .qty button{width:34px}
+.order-side .cart-item .qty .qty-num{min-width:34px!important}
+.order-side .cart-item .money{width:62px!important}
+</style>
+<script id="dscj-cart-sel-js">(function(){
+ /* 重渲染后全选框半选状态（indeterminate 只能 JS 设） */
+ new MutationObserver(function(){
+  var all=document.getElementById("cartSelAll");
+  if(all&&all.getAttribute("data-partial")==="1"&&!all.indeterminate)all.indeterminate=true;
+ }).observe(document.getElementById("view")||document.body,{childList:true,subtree:true});
+})();</script>
+<style id="dscj-cart-rail-ops-20261221">
+/* 点菜品小框进竖栏（老公2026-12-21）：菜下展开去掉，只留竖栏，竖栏单独滚动 */
+.cart-rail{scrollbar-width:thin;scrollbar-color:#c9a86a transparent}
+.cart-rail::-webkit-scrollbar{width:6px}
+.cart-rail::-webkit-scrollbar-thumb{background:#c9a86a;border-radius:3px}
+.cart-rail-dish{flex:none;font-weight:900;font-size:16px;text-align:center;padding:8px 4px;
+ background:linear-gradient(135deg,#3a2c14,#141519);color:#e8cf9a;border-radius:10px;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cart-rail-sep{flex:none;border-top:2px dashed var(--line);margin:2px 4px}
+.cart-rail .btn.cart-rail-close{background:var(--surface2)}
+.order-side .cart-item.cart-picked{background:rgba(201,168,106,.16);border-radius:10px;
+ box-shadow:inset 0 0 0 1.5px #c9a86a;padding-left:4px;padding-right:4px}
+@media(max-width:1100px){
+ .cart-rail-dish{flex:1 1 100%}
+ .cart-rail-sep{flex:1 1 100%}
+}
+</style>
+<style id="dscj-cart-rail-drag-20261221">
+/* 竖栏按键按住拖动换位（老公2026-12-21）：鼠标按住拖、触摸长按后拖，顺序存本机 */
+.cart-rail .btn{touch-action:pan-y;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.cart-rail .btn.rail-dragging{position:relative;z-index:5;box-shadow:0 10px 24px rgba(0,0,0,.35);
+ outline:3px solid #c9a86a;outline-offset:-3px;cursor:grabbing;opacity:.96}
+.cart-rail .btn.rail-shift{transition:transform .16s ease}
+body.rail-drag-on{cursor:grabbing}
+body.rail-drag-on *{cursor:grabbing!important}
+
+/* 竖栏最下面「更多」（老公2026-12-21）：固定在竖栏底部不随滚动，点开更多操作 */
+@media(min-width:1101px){
+ .cart-rail-wrap{flex:0 0 104px;display:flex;flex-direction:column;gap:8px;min-height:0}
+ .cart-rail-wrap>.cart-rail{flex:1 1 auto;min-height:0}
+ .cart-rail-more{flex:none;width:100%;min-height:52px;font-size:18px;font-weight:900;
+  background:linear-gradient(135deg,#3a2c14,#141519);color:#e8cf9a;border:1.5px solid #c9a86a}
+}
+@media(min-width:1101px) and (max-width:1400px){.cart-rail-wrap{flex-basis:96px}}
+@media(max-width:1100px){
+ .cart-rail-more{width:100%;min-height:48px;margin-top:8px;font-size:17px;font-weight:900;
+  background:linear-gradient(135deg,#3a2c14,#141519);color:#e8cf9a;border:1.5px solid #c9a86a}
+}
+</style>
+<script id="dscj-cart-rail-drag-js">(function(){
+ var KEY="dscj-cart-rail-order";
+ function loadOrder(){try{var o=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(o&&typeof o==="object")return{dish:Array.isArray(o.dish)?o.dish:[],whole:Array.isArray(o.whole)?o.whole:[]}}catch(e){}
+  return{dish:[],whole:[]}}
+ function saveOrder(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+ function btnId(b){var a=b.getAttribute("data-act")||"";var k=b.getAttribute("data-kind");
+  return k?a+":"+k:a}
+ /* 竖栏分两组：分隔线以上=点中菜的操作，以下=整单按钮；无分隔线时只有整单组。组内换位不串组 */
+ function segments(rail){
+  var kids=[].slice.call(rail.children),sep=null,i;
+  for(i=0;i<kids.length;i++)if(kids[i].classList&&kids[i].classList.contains("cart-rail-sep"))sep=kids[i];
+  if(!sep)return[{name:"whole",btns:kids.filter(function(x){return x.tagName==="BUTTON"}),anchor:null}];
+  var dish=[],whole=[],seen=false;
+  kids.forEach(function(x){if(x===sep){seen=true;return}
+   if(x.tagName!=="BUTTON")return;(seen?whole:dish).push(x)});
+  return[{name:"dish",btns:dish,anchor:sep},{name:"whole",btns:whole,anchor:null}]}
+ function applyOrder(rail){
+  if(!rail||rail.getAttribute("data-rail-dragging")==="1")return;
+  var order=loadOrder();
+  segments(rail).forEach(function(seg){
+   var saved=order[seg.name];if(!saved.length)return;
+   var rank={};saved.forEach(function(id,i){rank[id]=i});
+   var sorted=seg.btns.slice().sort(function(a,b){
+    var ra=rank[btnId(a)],rb=rank[btnId(b)];
+    if(ra==null&&rb==null)return seg.btns.indexOf(a)-seg.btns.indexOf(b);
+    if(ra==null)return 1;if(rb==null)return -1;return ra-rb});
+   var same=sorted.every(function(b,i){return b===seg.btns[i]});
+   if(same)return;
+   sorted.forEach(function(b){if(seg.anchor)rail.insertBefore(b,seg.anchor);else rail.appendChild(b)});
+  })}
+ function applyAll(){document.querySelectorAll("#view .cart-rail").forEach(applyOrder)}
+ var applying=false;
+ new MutationObserver(function(){if(applying)return;applying=true;
+  try{applyAll()}catch(e){}applying=false})
+  .observe(document.getElementById("view")||document.body,{childList:true,subtree:true});
+ applyAll();
+ /* ---- 拖动 ---- */
+ var drag=null,suppressClickUntil=0;
+ function segOf(btn){var rail=btn.closest(".cart-rail");if(!rail)return null;
+  var segs=segments(rail);
+  for(var i=0;i<segs.length;i++)if(segs[i].btns.indexOf(btn)>=0)
+   return{rail:rail,name:segs[i].name,btns:segs[i].btns,anchor:segs[i].anchor};
+  return null}
+ function beginDrag(d){
+  d.active=true;d.btn.classList.add("rail-dragging");
+  d.rail.setAttribute("data-rail-dragging","1");
+  document.body.classList.add("rail-drag-on");
+  d.btns.forEach(function(b){if(b!==d.btn)b.classList.add("rail-shift")});
+  try{d.btn.setPointerCapture(d.pointerId)}catch(e){}
+  if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}}
+ function moveDrag(d,y){
+  var dy=y-d.startY;
+  var first=d.rects[0],last=d.rects[d.rects.length-1],mine=d.rects[d.from];
+  dy=Math.max(first.top-mine.top,Math.min(last.bottom-mine.bottom,dy));
+  d.dy=dy;d.btn.style.transform="translateY("+dy+"px)";
+  var center=mine.top+mine.height/2+dy,to=d.from;
+  d.rects.forEach(function(r,i){
+   if(i<d.from&&center<r.top+r.height/2&&to>i)to=i;
+   if(i>d.from&&center>r.top+r.height/2&&to<i)to=i});
+  d.to=to;
+  var shift=mine.height+d.gap;
+  d.btns.forEach(function(b,i){
+   if(b===d.btn)return;
+   var t=0;
+   if(d.from<to&&i>d.from&&i<=to)t=-shift;
+   if(d.from>to&&i>=to&&i<d.from)t=shift;
+   b.style.transform=t?"translateY("+t+"px)":""})}
+ function endDrag(d,commit){
+  clearTimeout(d.timer);
+  d.btn.classList.remove("rail-dragging");
+  d.btn.style.transform="";
+  d.btns.forEach(function(b){b.classList.remove("rail-shift");b.style.transform=""});
+  d.rail.removeAttribute("data-rail-dragging");
+  document.body.classList.remove("rail-drag-on");
+  if(d.active&&commit&&d.to!==d.from){
+   var order=d.btns.slice();order.splice(d.from,1);order.splice(d.to,0,d.btn);
+   order.forEach(function(b){if(d.anchor)d.rail.insertBefore(b,d.anchor);else d.rail.appendChild(b)});
+   var saved=loadOrder();
+   /* 保存整组顺序；当前没出现的按钮（如口味未配置）保留原相对位置在后面，不丢失 */
+   var ids=order.map(btnId);
+   (saved[d.name]||[]).forEach(function(id){if(ids.indexOf(id)<0)ids.push(id)});
+   saved[d.name]=ids;saveOrder(saved);
+   suppressClickUntil=Date.now()+400;
+  }else if(d.active){suppressClickUntil=Date.now()+400}
+  drag=null}
+ document.addEventListener("pointerdown",function(e){
+  var btn=e.target.closest?e.target.closest("#view .cart-rail button"):null;
+  if(!btn||e.button>0&&e.pointerType==="mouse")return;
+  var seg=segOf(btn);if(!seg||seg.btns.length<2)return;
+  var rects=seg.btns.map(function(b){var r=b.getBoundingClientRect();
+   return{top:r.top,bottom:r.bottom,height:r.height}});
+  var gap=seg.btns.length>1?Math.max(0,rects[1].top-rects[0].bottom):8;
+  drag={btn:btn,rail:seg.rail,name:seg.name,btns:seg.btns,anchor:seg.anchor,
+   from:seg.btns.indexOf(btn),to:seg.btns.indexOf(btn),rects:rects,gap:gap,
+   startY:e.clientY,dy:0,active:false,pointerId:e.pointerId,pointerType:e.pointerType,timer:0};
+  var d=drag;
+  /* 触摸/笔：按住350ms进入拖动，短滑仍是竖栏滚动；鼠标：按住移动即拖 */
+  if(e.pointerType!=="mouse")d.timer=setTimeout(function(){if(drag===d)beginDrag(d)},350);
+ },true);
+ document.addEventListener("pointermove",function(e){
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  if(!drag.active){
+   if(Math.abs(e.clientY-drag.startY)>10){
+    if(drag.pointerType==="mouse")beginDrag(drag);
+    else{clearTimeout(drag.timer);drag=null;return} /* 触摸滑动=滚竖栏，不抢 */
+   }else return}
+  e.preventDefault();
+  moveDrag(drag,e.clientY);
+  /* 拖到竖栏上下边自动滚动 */
+  var rr=drag.rail.getBoundingClientRect();
+  if(e.clientY<rr.top+46)drag.rail.scrollTop-=12;
+  else if(e.clientY>rr.bottom-46)drag.rail.scrollTop+=12;
+ },true);
+ document.addEventListener("touchmove",function(e){
+  if(drag&&drag.active)e.preventDefault()}, {passive:false,capture:true});
+ function finish(e,commit){
+  if(!drag||e.pointerId!==drag.pointerId)return;
+  if(drag.active)e.preventDefault();
+  endDrag(drag,commit)}
+ document.addEventListener("pointerup",function(e){finish(e,true)},true);
+ document.addEventListener("pointercancel",function(e){finish(e,false)},true);
+ document.addEventListener("click",function(e){
+  if(Date.now()<suppressClickUntil&&e.target.closest&&e.target.closest("#view .cart-rail button")){
+   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}},true);
+
+ /* 竖栏「更多」：真实操作面板（修改人数/预结单/查询单/恢复竖栏默认顺序） */
+ document.addEventListener("click",function(e){
+  var more=e.target.closest?e.target.closest('[data-act="cart-rail-more"]'):null;
+  if(more){e.preventDefault();e.stopPropagation();
+   var tid=more.getAttribute("data-id")||"";
+   if(typeof showModal==="function")showModal("<h2>更多</h2>"
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+    +'<button class="btn big" data-act="table-people" data-id="'+tid+'">修改人数</button>'
+    +'<button class="btn big" data-act="print-bill">预结单</button>'
+    +'<button class="btn big" data-act="print-query">查询单</button>'
+    +'<button class="btn big" data-act="cart-rail-reset">恢复竖栏默认顺序</button>'
+    +'</div><div class="foot"><button class="btn" data-act="close">关闭</button></div>');
+   return}
+  var reset=e.target.closest?e.target.closest('[data-act="cart-rail-reset"]'):null;
+  if(reset){e.preventDefault();e.stopPropagation();
+   try{localStorage.removeItem(KEY)}catch(err){}
+   if(typeof closeModal==="function")try{closeModal()}catch(err){}
+   if(typeof render==="function")render();
+   if(typeof toast==="function")toast("竖栏已恢复默认顺序")}
+ },true);
+
+ /* 竖栏「打包/折扣」：勾选菜优先，没勾整桌。打包菜行显示打包标，单据带★打包；
+    折扣复用单品折扣计价（origPrice/itemDisc）与折扣权限，合计自动变 */
+ function railTargets(t,skipGift){
+  var sel=(typeof cartSelKeys==="function")?cartSelKeys(t):[];
+  return (t.order||[]).filter(function(i){
+   return i.status!=="returned"&&!(typeof cartFeeLine==="function"&&cartFeeLine(i))
+    &&(!skipGift||!(typeof isGiftItem==="function"&&isGiftItem(i)))
+    &&(!sel.length||sel.indexOf(i.key)>=0)})}
+ function railTable(){
+  return (typeof tableById==="function"&&typeof curTable!=="undefined")?tableById(curTable):null}
+ document.addEventListener("click",function(e){
+  var pk=e.target.closest?e.target.closest('[data-act="pack-order"]'):null;
+  if(pk){e.preventDefault();e.stopPropagation();
+   try{var t=railTable();if(!t){toast("先开台点菜");return}
+    var targets=railTargets(t,false);
+    if(!targets.length){toast("没有可打包的菜");return}
+    var on=!targets.every(function(i){return i.pack});
+    targets.forEach(function(i){if(on)i.pack=true;else delete i.pack});
+    if(typeof log==="function")log(on?"打包":"取消打包",tableLabel(t)+" "+targets.length+"道");
+    save();render();
+    toast((on?("已打包 "+targets.length+" 道"):("已取消打包 "+targets.length+" 道"))
+     +"（"+cartMixText(targets)+"）");
+   }catch(err){toast("打包失败："+err.message)}
+   return}
+  var dc=e.target.closest?e.target.closest('[data-act="disc-order"]'):null;
+  if(dc){e.preventDefault();e.stopPropagation();
+   var t2=railTable();if(!t2){toast("先开台点菜");return}
+   var selN=(typeof cartSelKeys==="function")?cartSelKeys(t2).length:0;
+   if(!selN){toast("先勾选要打折的菜品");return}
+   var tg=railTargets(t2,true);
+   if(!tg.length){toast("勾选的菜不能打折");return}
+   var reasons=[];
+   try{reasons=(S.settings&&Array.isArray(S.settings.discReasons))?S.settings.discReasons:[]}catch(err){}
+   showModal("<h2>折扣 · "+esc(tableLabel(t2))+"</h2>"
+    +'<p class="muted">已勾选 '+selN+' 道（'+(typeof cartMixText==="function"?cartMixText(cartSelItems(t2)):"")
+    +'），其中 '+tg.length+' 道单品打折'
+    +(selN>tg.length?'；赠菜 '+(selN-tg.length)+' 道本来不收费、不打折':'')
+    +'。待下单、已下单、已上菜都能打折；已退菜不打折</p>'
+    +'<label class="f"><span>几折（自由输入，8=8折，8.8=8.8折）</span>'
+    +'<input id="disc-order-v" type="number" step="0.1" min="0" max="10" placeholder="输入几折" style="height:56px;font-size:24px;text-align:center"></label>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'
+    +[9.5,9,8.5,8,7.5,7].map(function(v){
+      return '<button class="btn" data-act="disc-order-fill" data-v="'+v+'">'+v+'折</button>'}).join("")
+    +'</div>'
+    +'<label class="f" style="margin-top:14px"><span>折扣理由（必须输入）</span>'
+    +'<input id="disc-order-reason" type="text" maxlength="60" placeholder="输入理由，确认后自动保存"></label>'
+    +(reasons.length?'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'
+      +reasons.map(function(r){
+        return '<button class="btn" data-act="disc-reason-fill" data-v="'+esc(r)+'">'+esc(r)+'</button>'}).join("")
+      +'</div>':"")
+    +'<div class="foot"><button class="btn" data-act="disc-order-clear">取消折扣</button>'
+    +'<button class="btn" data-act="close">关闭</button>'
+    +'<button class="btn pri big" data-act="disc-order-do">确认折扣</button></div>');
+   setTimeout(function(){var v=document.getElementById("disc-order-v");if(v)v.focus()},60);
+   return}
+  var df=e.target.closest?e.target.closest('[data-act="disc-order-fill"],[data-act="disc-reason-fill"]'):null;
+  if(df){e.preventDefault();e.stopPropagation();
+   var inp=document.getElementById(df.getAttribute("data-act")==="disc-order-fill"
+    ?"disc-order-v":"disc-order-reason");
+   if(inp){inp.value=df.getAttribute("data-v")||"";inp.focus()}
+   return}
+  var dd=e.target.closest?e.target.closest('[data-act="disc-order-do"],[data-act="disc-order-clear"]'):null;
+  if(dd){e.preventDefault();e.stopPropagation();
+   try{var t3=railTable();if(!t3)return;
+    if(typeof permCan==="function"&&!permCan("op_discount")){
+     toast("当前职务「"+currentRoleName()+"」没有折扣权限");return}
+    var sel3=(typeof cartSelKeys==="function")?cartSelKeys(t3).length:0;
+    if(!sel3){toast("先勾选要打折的菜品");return}
+    var tg3=railTargets(t3,true);
+    if(dd.getAttribute("data-act")==="disc-order-clear"){
+     tg3.forEach(function(i){if(i.itemDisc&&i.origPrice)i.price=i.origPrice;delete i.itemDisc;delete i.discReason});
+     if(typeof log==="function")log("取消折扣",tableLabel(t3)+" "+tg3.length+"道");
+     closeModal();save();render();toast("已取消折扣，恢复原价");return}
+    var vv=parseFloat((document.getElementById("disc-order-v")||{}).value);
+    if(isNaN(vv)||vv<=0||vv>10){toast("输入几折，如 8 就是 8 折");
+     var vi=document.getElementById("disc-order-v");if(vi)vi.focus();return}
+    var reason=String((document.getElementById("disc-order-reason")||{}).value||"").trim();
+    if(!reason){toast("必须输入折扣理由");
+     var ri=document.getElementById("disc-order-reason");if(ri)ri.focus();return}
+    var amt=0;tg3.forEach(function(i){
+     var orig=i.origPrice||i.price;amt+=Math.round(orig*i.qty*(1-vv/10)*100)/100});
+    if(typeof discRoundCheck==="function"){
+     var msg=discRoundCheck(vv*10,Math.round(amt*100)/100,0,0);
+     if(msg){toast(msg);return}}
+    tg3.forEach(function(i){
+     if(!i.origPrice)i.origPrice=i.price;
+     if(vv>=10){i.price=i.origPrice;delete i.itemDisc}
+     else{i.itemDisc=vv;i.discReason=reason;i.price=Math.round(i.origPrice*vv/10*100)/100}});
+    try{if(!S.settings)S.settings={};
+     var rs=Array.isArray(S.settings.discReasons)?S.settings.discReasons:[];
+     rs=[reason].concat(rs.filter(function(r){return r!==reason})).slice(0,20);
+     S.settings.discReasons=rs}catch(err){}
+    if(typeof opLog==="function")opLog((t3.waiter)||"收银台（老板）",t3.waiter?"服务员":"老板","打折",
+     t3.name,Math.round(amt*100)/100,tg3.length+"道 "+vv+"折 理由："+reason);
+    if(typeof log==="function")log("折扣",tableLabel(t3)+" "+tg3.length+"道 "+vv+"折 理由："+reason);
+    closeModal();save();render();
+    toast(tg3.length+" 道已打 "+vv+" 折");
+   }catch(err){toast("折扣失败："+err.message)}
+   return}
+ },true);
+
+ /* 竖栏「补打」：点开可选补打后厨单 / 客看单，走原打印队列 */
+ document.addEventListener("click",function(e){
+  var rp=e.target.closest?e.target.closest('[data-act="reprint-order"]'):null;
+  if(rp){e.preventDefault();e.stopPropagation();
+   var t=railTable();if(!t){toast("先开台点菜");return}
+   showModal("<h2>补打 · "+esc(tableLabel(t))+"</h2>"
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'
+    +'<button class="btn big" data-act="reprint-kitchen">补打后厨单</button>'
+    +'<button class="btn big" data-act="reprint-guest">补打客看单</button>'
+    +'</div><div class="foot"><button class="btn" data-act="close">关闭</button></div>');
+   return}
+  var rk=e.target.closest?e.target.closest('[data-act="reprint-kitchen"]'):null;
+  if(rk){e.preventDefault();e.stopPropagation();
+   try{var t2=railTable();if(!t2)return;
+    var sel=(typeof cartSelKeys==="function")?cartSelKeys(t2):[];
+    var items=(t2.order||[]).filter(function(i){
+     return cartSentLike(i)&&(!sel.length||sel.indexOf(i.key)>=0)});
+    var skipNew=sel.length?cartSelItems(t2).filter(function(i){return !cartSentLike(i)}).length:0;
+    if(!items.length){toast(skipNew?"勾选的都是待下单，还没送厨不能补打后厨单，先点送单":"没有已下单的菜可补打后厨单");return}
+    var ps=(typeof ensurePrintSettings==="function")?ensurePrintSettings():{};
+    var groups={};
+    if(ps.splitKitchen)items.forEach(function(i){
+     var d=(typeof dishById==="function")?dishById(i.dishId):null;
+     var cat=(d&&(d.station||d.cat))||i.cat||"其他";
+     (groups[cat]=groups[cat]||[]).push(i)});
+    else groups[""]=items.slice();
+    var names=[];
+    Object.keys(groups).forEach(function(cat){
+     var job=enqueuePrint(tableLabel(t2)+" 补打后厨单"+(cat?" · "+cat:""),
+      kitchenTicketText(t2,groups[cat],"kitchen",cat)+"\n补打",
+      "厨房",t2.area,{ticketType:"kitchen",cat:cat||undefined});
+     if(job&&job.printerName&&names.indexOf(job.printerName)<0)names.push(job.printerName)});
+    if(typeof log==="function")log("补打后厨单",tableLabel(t2)+" "+items.length+"道");
+    closeModal();
+    toast((names.length&&names[0]!=="无打印机"
+     ?"补打后厨单已送打印机（"+names.join("、")+"）"
+     :"补打后厨单没找到打印机，已进补打队列")
+     +(skipNew?"；待下单 "+skipNew+" 道还没送厨、没补打":""));
+   }catch(err){toast("补打失败："+err.message)}
+   return}
+  var rg=e.target.closest?e.target.closest('[data-act="reprint-guest"]'):null;
+  if(rg){e.preventDefault();e.stopPropagation();
+   try{var t3=railTable();if(!t3)return;
+    if(typeof syncPerPersonFees==="function")syncPerPersonFees(t3);
+    var job2=enqueuePrint("补打客看单 "+tableLabel(t3),
+     guestTicketText(t3,"guest"),"前台",t3.area||"",{ticketType:"guest"});
+    if(typeof log==="function")log("补打客看单",tableLabel(t3));
+    closeModal();
+    toast(job2&&job2.printerName&&job2.printerName!=="无打印机"
+     ?"补打客看单已送打印机（"+job2.printerName+"）"
+     :"补打客看单没找到打印机，已进补打队列");
+   }catch(err){toast("补打失败："+err.message)}
+   return}
+ },true);
+ document.addEventListener("contextmenu",function(e){
+  if(e.target.closest&&e.target.closest("#view .cart-rail button"))e.preventDefault()},true);
+})();
+</script>
+<style id="dscj-cart-fee-align-20261221">
+/* 餐具等费用行与菜品行对齐（老公2026-12-21）：已下单标统一在名字下面一行，不跟在名字后面 */
+.cart-badges{margin-top:2px;line-height:1.5}
+.order-side .cart-item .qty.fee-qty{flex:0 0 192px;width:192px;box-sizing:border-box;text-align:center;font-size:18px}
+@media(max-width:1400px){.order-side .cart-item .qty.fee-qty{flex-basis:172px}}
+</style>
+<style id="dscj-remove-x-20261221">
+/* 去圆X后结账整体上移贴顶（老公2026-12-21） */
+#mask:has(.co-modal){align-items:flex-start;padding-top:6px}
+.modal.co-modal{height:calc((100dvh - 12px)/var(--font-scale,1));max-height:calc((100dvh - 12px)/var(--font-scale,1));padding-top:12px}
+/* 结账整体滚动不分栏滚,取消/确认收款固定底部不动（老公2026-12-21） */
+.modal.co-modal{display:flex;flex-direction:column;overflow:hidden}
+.modal.co-modal .co-layout{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;align-items:start;padding-right:4px}
+.modal.co-modal .co-col{overflow:visible;height:auto}
+.modal.co-modal .co-foot{flex:none;display:flex;gap:10px;justify-content:flex-end;align-items:stretch;margin-top:12px;padding:0;position:static;background:transparent}
+.modal.co-modal .co-foot .btn{min-height:64px}
+.modal.co-modal .co-foot #co-confirm-btn{flex:0 1 520px;font-size:21px;font-weight:850}
+/* 抹零方式一行排:标签+下拉同行不换行（老公2026-12-21） */
+.modal.co-modal label.f:has(#co-round-mode){display:flex;align-items:center;gap:8px;flex:1 1 230px;margin:0}
+.modal.co-modal label.f:has(#co-round-mode)>span{margin:0;white-space:nowrap}
+.modal.co-modal #co-round-mode{flex:1;min-width:0}
+</style>
+<style id="dscj-cart-sel-head-20261221">
+.cart-sel-head{flex-wrap:wrap}
+#cartSelCount{flex:1 1 100%;text-align:right;font-size:13px;white-space:normal}
+</style>
+<script>/* 余额抵扣在会员框内,换会员后新勾选框也要重算 */
+document.addEventListener("change",function(e){if(e.target&&e.target.id==="co-use-balance"&&typeof coRecalc==="function")coRecalc()});
+</script>
+<style id="dscj-checkout-dish-dialog-20261221">
+/* 结账菜品点击弹窗（老公2026-12-21）：菜品可点，弹窗勾选+全部，退菜/打包/赠送/取消赠送/打折/整单退菜 */
+.modal.co-modal .co-item-row{cursor:pointer;border-radius:10px;padding:8px 6px}
+.modal.co-modal .co-item-row:hover{background:rgba(201,168,106,.16)}
+#co-dish-mask{position:fixed;inset:0;z-index:100000;background:rgba(20,16,8,.55);display:flex;align-items:center;justify-content:center;padding:18px}
+#co-dish-mask .cod-panel{background:var(--surface,#fff8ea);color:var(--text,#2a2113);border:2px solid #c9a86a;border-radius:18px;width:min(680px,96vw);max-height:92dvh;display:flex;flex-direction:column;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+#co-dish-mask .cod-list{overflow-y:auto;min-height:0;margin:8px 0}
+#co-dish-mask .cod-row{display:flex;align-items:center;gap:10px;padding:10px 6px;border-bottom:1px solid #e5d9bd;cursor:pointer;font-size:18px}
+#co-dish-mask .cod-row input{width:26px;height:26px;accent-color:var(--primary,#73552b);flex:none;cursor:pointer}
+#co-dish-mask .cod-ops{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+#co-dish-mask .cod-ops .btn{min-height:56px;font-size:19px;font-weight:850}
+#co-dish-mask .cod-sub{margin-top:12px;border-top:2px dashed #c9a86a;padding-top:12px}
+</style>
+<script id="dscj-checkout-dish-dialog-js">(function(){
+ var checked={};
+ function items(){return (typeof co!=="undefined"&&co&&co.order)?co.order:[]}
+ function dishItems(){return items().filter(function(i){return !(typeof cartFeeLine==="function"&&cartFeeLine(i))})}
+ function selItems(){return dishItems().filter(function(i){return checked[i.key]&&i.status!=="returned"})}
+ function tbl(){return (typeof co!=="undefined"&&co&&co.tableId&&typeof tableById==="function")?tableById(co.tableId):null}
+ function perm(op,name){if(typeof permCan==="function"&&!permCan(op)){toast("当前职务「"+currentRoleName()+"」没有"+name+"权限");return false}return true}
+ function rowHtml(i){var ret=i.status==="returned";
+  return '<div class="row co-item-row" data-k="'+esc(i.key)+'" title="点击操作这道菜"'+(ret?' style="opacity:.55"':"")
+  +'><span class="grow"><b>'+esc(i.name)+'</b> x'+i.qty+(i.note?' <span class="muted">'+esc(i.note)+'</span>':"")
+  +(ret?' <span class="muted">已退</span>':(isGiftItem(i)?' <span class="muted">赠菜</span>':""))
+  +(i.pack?' <span style="color:#1b7a43;font-weight:800">打包</span>':"")
+  +(i.itemDisc?' <span class="muted">'+i.itemDisc+'折</span>':"")
+  +'</span><span class="money">'+money(i.price*i.qty)+'</span></div>'}
+ function refreshCheckout(){
+  var box=document.getElementById("co-items-list");if(box)box.innerHTML=items().map(rowHtml).join("");
+  if(typeof co!=="undefined"&&co){
+   co.splitKeys=(co.splitKeys||[]).filter(function(k){return items().some(function(i){return i.key===k&&i.status!=="returned"})});
+   var sl=document.getElementById("co-split-list");
+   if(sl){sl.innerHTML=items().filter(function(i){return i.status!=="returned"}).map(function(i){
+     return '<label class="row" style="padding:6px 0"><input type="checkbox" class="co-split-item" value="'+esc(i.key)+'"'
+      +((co.splitKeys||[]).indexOf(i.key)>=0?" checked":"")+' style="width:22px;height:22px">'
+      +'<span class="grow"><b>'+esc(i.name)+'</b> x'+i.qty+(i.note?' <span class="muted">'+esc(i.note)+"</span>":"")
+      +'</span><span class="money">'+money(i.price*i.qty)+"</span></label>"}).join("");
+    sl.querySelectorAll(".co-split-item").forEach(function(el){el.addEventListener("change",function(){
+     co.splitKeys=[].slice.call(sl.querySelectorAll(".co-split-item")).filter(function(x){return x.checked})
+      .map(function(x){return x.value});coRecalc()})})}
+   if(typeof coOrderFingerprint==="function")co.orderPrint=coOrderFingerprint(co.order);
+   co.knownKeys={};co.order.forEach(function(i){co.knownKeys[i.key]=1})}
+  save();if(typeof coRecalc==="function")coRecalc()}
+ function emptyCheck(){
+  var left=dishItems().filter(function(i){return i.status!=="returned"});
+  if(left.length)return false;
+  closeDialog();if(typeof closeModal==="function")closeModal();
+  if(typeof render==="function")render();
+  toast("本桌菜品已全部退掉，结账已关闭");return true}
+ function listHtml(){
+  return dishItems().map(function(i){var ret=i.status==="returned";
+   return '<label class="cod-row"'+(ret?' style="opacity:.5"':"")+'>'
+    +'<input type="checkbox" class="cod-pick" data-k="'+esc(i.key)+'"'
+    +(checked[i.key]&&!ret?" checked":"")+(ret?" disabled":"")+'>'
+    +'<b class="grow">'+esc(i.name)+'</b><span class="muted">x'+i.qty+" · "+cartStateText(i)
+    +(i.pack?" · 打包":"")+(i.itemDisc?" · "+i.itemDisc+"折":"")+'</span>'
+    +'<span class="money">'+money(i.price*i.qty)+'</span></label>'}).join("")}
+ function syncHead(){
+  var picks=[].slice.call(document.querySelectorAll("#co-dish-mask .cod-pick:not(:disabled)"));
+  var on=picks.filter(function(b){return b.checked}).length;
+  var all=document.getElementById("cod-all"),cnt=document.getElementById("cod-count");
+  if(all){all.checked=picks.length>0&&on===picks.length;all.indeterminate=on>0&&on<picks.length}
+  if(cnt)cnt.textContent="已选 "+on+" 道"+(on?"（"+cartMixText(selItems())+"）":"")}
+ function refreshDialog(){
+  var l=document.getElementById("cod-list");if(l)l.innerHTML=listHtml();
+  var sub=document.getElementById("cod-sub");if(sub){sub.innerHTML="";sub.style.display="none"}
+  syncHead()}
+ function closeDialog(){var m=document.getElementById("co-dish-mask");if(m)m.remove();checked={}}
+ function openDialog(key){
+  closeDialog();checked={};if(key)checked[key]=1;
+  var m=document.createElement("div");m.id="co-dish-mask";
+  m.innerHTML='<div class="cod-panel"><h2 style="margin:0 0 6px">菜品操作 · '+esc((typeof co!=="undefined"&&co&&co.label)||"")+'</h2>'
+   +'<label class="cod-row" style="border-bottom:2px solid #c9a86a;font-weight:900">'
+   +'<input type="checkbox" id="cod-all"><span class="grow">全部</span>'
+   +'<span class="muted" id="cod-count"></span></label>'
+   +'<div class="cod-list" id="cod-list">'+listHtml()+'</div>'
+   +'<div class="cod-ops">'
+   +'<button class="btn red" data-cod="return">退菜</button>'
+   +'<button class="btn" data-cod="pack">打包</button>'
+   +'<button class="btn" data-cod="gift">赠送</button>'
+   +'<button class="btn" data-cod="ungift">取消赠送</button>'
+   +'<button class="btn" data-cod="disc">打折</button>'
+   +'<button class="btn red" data-cod="return-all">整单退菜</button>'
+   +'</div><div class="cod-sub" id="cod-sub" style="display:none"></div>'
+   +'<div class="foot" style="margin-top:14px"><button class="btn big" data-cod="close">关闭</button></div></div>';
+  document.body.appendChild(m);syncHead()}
+ function subHtml(html){var sub=document.getElementById("cod-sub");
+  if(sub){sub.innerHTML=html;sub.style.display=""}return sub}
+ function needSel(){var s=selItems();if(!s.length)toast("先勾选菜品");return s}
+ function doPack(){
+  var s=needSel();if(!s.length)return;
+  var on=!s.every(function(i){return i.pack});
+  s.forEach(function(i){if(on)i.pack=true;else delete i.pack});
+  if(typeof log==="function")log(on?"打包":"取消打包",((tbl()&&tableLabel(tbl()))||co.label)+" "+s.length+"道");
+  refreshCheckout();refreshDialog();
+  toast((on?"已打包 ":"已取消打包 ")+s.length+" 道（"+cartMixText(s)+"）")}
+ function doGift(on){
+  if(!perm("op_giftDish","赠菜"))return;
+  var s=needSel();if(!s.length)return;
+  var tg=s.filter(function(i){return on?!isGiftItem(i):isGiftItem(i)});
+  if(!tg.length){toast(on?"勾选的已经是赠菜":"勾选的不是赠菜，不用取消");return}
+  var t=tbl();
+  tg.forEach(function(i){
+   if(on){i.prevStatus=i.status;i.status="gift";i.gift=true}
+   else{i.status=i.prevStatus||"new";delete i.prevStatus;delete i.gift}
+   if(typeof log==="function")log(on?"赠菜":"取消赠菜",i.name);
+   if(on&&typeof opLog==="function")opLog((t&&t.waiter)||"收银台（老板）",t&&t.waiter?"服务员":"老板",
+    "赠菜",t?t.name:co.label,i.price*i.qty,"赠"+i.name+" x"+i.qty)});
+  if(on&&t){var gtc=ensureTicketCfg("gift");
+   if(gtc.enabled&&gtc.autoPrint)printStationTickets(t,tg,"gift","赠菜单")}
+  refreshCheckout();refreshDialog();
+  toast((on?"已赠送 ":"已取消赠送 ")+tg.length+" 道"
+   +(s.length>tg.length?"；跳过 "+(s.length-tg.length)+" 道":""))}
+ function returnPanel(all){
+  if(!perm("op_returnDish","退菜"))return;
+  var s=all?dishItems().filter(function(i){return i.status!=="returned"&&!isGiftItem(i)}):needSel();
+  if(!s.length){toast(all?"本桌没有可退的菜":"先勾选菜品");return}
+  var giftN=all?dishItems().filter(function(i){return i.status!=="returned"&&isGiftItem(i)}).length
+   :s.filter(function(i){return isGiftItem(i)}).length;
+  var tg=s.filter(function(i){return !isGiftItem(i)});
+  if(!tg.length){toast("赠菜不能退菜，先取消赠送");return}
+  var sent=tg.filter(function(i){return i.status!=="new"});
+  var amt=Math.round(tg.reduce(function(a,i){return a+i.price*i.qty},0)*100)/100;
+  subHtml('<p class="muted" style="margin:0 0 8px">'+(all?"整单退菜":"退菜")+"："+tg.length+" 道 "
+   +money(amt)+"（"+cartMixText(tg)+"）"
+   +(giftN?"；赠菜 "+giftN+" 道不在退菜里":"")
+   +(sent.length?"。已下单退菜打退菜单，原因必填":"。待下单还没送厨，删了不打退菜单")+'</p>'
+   +(sent.length?'<div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:8px">'
+     +(typeof RETURN_REASONS!=="undefined"?RETURN_REASONS:[]).map(function(r){
+       return '<button class="btn" data-cod="reason-fill" data-v="'+esc(r)+'">'+esc(r)+'</button>'}).join("")
+     +'</div><label class="f"><span>退菜原因（必须输入）</span>'
+     +'<input id="cod-ret-reason" type="text" maxlength="60" placeholder="点上面常用原因，或直接写"></label>':"")
+   +'<div class="foot" style="margin-top:10px"><button class="btn" data-cod="sub-close">取消</button>'
+   +'<button class="btn danger big" data-cod="'+(all?"return-all-do":"return-do")+'">'
+   +(sent.length?"确认退菜":"确认删除")+'</button></div>');
+  var ri=document.getElementById("cod-ret-reason");if(ri)ri.focus()}
+ function doReturn(all){
+  var s=all?dishItems().filter(function(i){return i.status!=="returned"&&!isGiftItem(i)})
+   :selItems().filter(function(i){return !isGiftItem(i)});
+  if(!s.length){toast("没有可退的菜");return}
+  var sent=s.filter(function(i){return i.status!=="new"});
+  var reason="";
+  if(sent.length){reason=String((document.getElementById("cod-ret-reason")||{}).value||"").trim();
+   if(!reason){toast("必须输入退菜原因");
+    var ri=document.getElementById("cod-ret-reason");if(ri)ri.focus();return}}
+  var amt=Math.round(s.reduce(function(a,i){return a+i.price*i.qty},0)*100)/100;
+  var copies=sent.map(function(i){return Object.assign({},i,{status:"returned",returnReason:reason,returnedQty:i.qty||0})});
+  var t=tbl();
+  s.forEach(function(i){
+   if(i.status==="new"){var ix=co.order.indexOf(i);if(ix>=0)co.order.splice(ix,1)}
+   else{i.status="returned";i.returnReason=reason;
+    i.returnedQty=Math.round(((i.returnedQty||0)+(i.qty||0))*1000)/1000}
+   delete checked[i.key]});
+  if(typeof log==="function")log(all?"整单退菜":"退菜",
+   ((t&&tableLabel(t))||co.label)+" "+s.map(function(i){return i.name+"x"+i.qty}).join("、")
+   +" "+money(amt)+(reason?"（"+reason+"）":""));
+  if(typeof opLog==="function")opLog((t&&t.waiter)||"收银台（老板）",t&&t.waiter?"服务员":"老板",
+   "退菜",t?t.name:co.label,amt,(all?"整单退菜 ":"退")+s.map(function(i){return i.name+" x"+i.qty}).join("、")
+   +(reason?"（"+reason+"）":""));
+  var msg=(sent.length?"已退菜 ":"已删除 ")+s.length+" 道 "+money(amt);
+  if(copies.length&&t){var rtc=ensureTicketCfg("return");
+   if(rtc.enabled&&rtc.autoPrint){
+    var rj=printStationTickets(t,copies,"return","退菜单",reason?"退菜原因："+reason:"");
+    msg=rj&&rj.printerName&&rj.printerName!=="无打印机"
+     ?"已退菜，退菜单已送打印机（"+rj.printerName+"）":"已退菜，退菜单没找到本区域打印机，已进补打队列"}
+   else msg="已退菜，退菜单自动打印已关闭，未出票"}
+  refreshCheckout();
+  if(emptyCheck())return;
+  refreshDialog();toast(msg)}
+ function discPanel(){
+  if(!perm("op_discount","折扣"))return;
+  var s=needSel();if(!s.length)return;
+  var tg=s.filter(function(i){return !isGiftItem(i)});
+  if(!tg.length){toast("勾选的都是赠菜，本来不收费、不能打折");return}
+  var reasons=[];try{reasons=(S.settings&&Array.isArray(S.settings.discReasons))?S.settings.discReasons:[]}catch(e){}
+  subHtml('<p class="muted" style="margin:0 0 8px">单品打折：已勾选 '+s.length+" 道（"+cartMixText(s)
+   +"），其中 "+tg.length+" 道打折"
+   +(s.length>tg.length?"；赠菜 "+(s.length-tg.length)+" 道不打折":"")+'</p>'
+   +'<label class="f"><span>几折（自由输入，8=8折，8.8=8.8折）</span>'
+   +'<input id="cod-disc-v" type="number" step="0.1" min="0" max="10" placeholder="输入几折" style="height:56px;font-size:24px;text-align:center"></label>'
+   +'<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">'
+   +[9.5,9,8.5,8,7.5,7].map(function(v){
+     return '<button class="btn" data-cod="disc-fill" data-v="'+v+'">'+v+'折</button>'}).join("")+'</div>'
+   +'<label class="f" style="margin-top:12px"><span>折扣理由（必须输入）</span>'
+   +'<input id="cod-disc-reason" type="text" maxlength="60" placeholder="输入理由，确认后自动保存"></label>'
+   +(reasons.length?'<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:8px">'
+     +reasons.map(function(r){return '<button class="btn" data-cod="disc-reason-fill" data-v="'+esc(r)+'">'+esc(r)+'</button>'}).join("")
+     +'</div>':"")
+   +'<div class="foot" style="margin-top:10px"><button class="btn" data-cod="disc-clear">取消折扣</button>'
+   +'<button class="btn" data-cod="sub-close">取消</button>'
+   +'<button class="btn pri big" data-cod="disc-do">确认折扣</button></div>');
+  var v=document.getElementById("cod-disc-v");if(v)v.focus()}
+ function doDisc(clear){
+  var tg=selItems().filter(function(i){return !isGiftItem(i)});
+  if(!tg.length){toast("先勾选要打折的菜品");return}
+  var t=tbl();
+  if(clear){tg.forEach(function(i){if(i.itemDisc&&i.origPrice)i.price=i.origPrice;
+    delete i.itemDisc;delete i.discReason});
+   if(typeof log==="function")log("取消折扣",((t&&tableLabel(t))||co.label)+" "+tg.length+"道");
+   refreshCheckout();refreshDialog();toast("已取消折扣，恢复原价");return}
+  var vv=parseFloat((document.getElementById("cod-disc-v")||{}).value);
+  if(isNaN(vv)||vv<=0||vv>10){toast("输入几折，如 8 就是 8 折");
+   var vi=document.getElementById("cod-disc-v");if(vi)vi.focus();return}
+  var reason=String((document.getElementById("cod-disc-reason")||{}).value||"").trim();
+  if(!reason){toast("必须输入折扣理由");
+   var ri=document.getElementById("cod-disc-reason");if(ri)ri.focus();return}
+  var amt=0;tg.forEach(function(i){var orig=i.origPrice||i.price;
+   amt+=Math.round(orig*i.qty*(1-vv/10)*100)/100});
+  if(typeof discRoundCheck==="function"){
+   var msg=discRoundCheck(vv*10,Math.round(amt*100)/100,0,0);
+   if(msg){toast(msg);return}}
+  tg.forEach(function(i){if(!i.origPrice)i.origPrice=i.price;
+   if(vv>=10){i.price=i.origPrice;delete i.itemDisc}
+   else{i.itemDisc=vv;i.discReason=reason;i.price=Math.round(i.origPrice*vv/10*100)/100}});
+  try{if(!S.settings)S.settings={};
+   var rs=Array.isArray(S.settings.discReasons)?S.settings.discReasons:[];
+   S.settings.discReasons=[reason].concat(rs.filter(function(r){return r!==reason})).slice(0,20)}catch(e){}
+  if(typeof opLog==="function")opLog((t&&t.waiter)||"收银台（老板）",t&&t.waiter?"服务员":"老板",
+   "打折",t?t.name:co.label,Math.round(amt*100)/100,tg.length+"道 "+vv+"折 理由："+reason);
+  if(typeof log==="function")log("折扣",((t&&tableLabel(t))||co.label)+" "+tg.length+"道 "+vv+"折 理由："+reason);
+  refreshCheckout();refreshDialog();toast(tg.length+" 道已打 "+vv+" 折")}
+ document.addEventListener("click",function(e){
+  var row=e.target.closest?e.target.closest(".modal.co-modal .co-item-row"):null;
+  if(row&&!document.getElementById("co-dish-mask")){
+   e.preventDefault();e.stopPropagation();
+   openDialog(row.getAttribute("data-k"));return}
+  var btn=e.target.closest?e.target.closest("#co-dish-mask [data-cod]"):null;
+  if(e.target.id==="co-dish-mask"){closeDialog();return}
+  if(!btn)return;
+  e.preventDefault();e.stopPropagation();
+  var act=btn.getAttribute("data-cod");
+  try{
+   if(act==="close")closeDialog();
+   else if(act==="sub-close")refreshDialog();
+   else if(act==="pack")doPack();
+   else if(act==="gift")doGift(true);
+   else if(act==="ungift")doGift(false);
+   else if(act==="return")returnPanel(false);
+   else if(act==="return-all")returnPanel(true);
+   else if(act==="return-do")doReturn(false);
+   else if(act==="return-all-do")doReturn(true);
+   else if(act==="disc")discPanel();
+   else if(act==="disc-do")doDisc(false);
+   else if(act==="disc-clear")doDisc(true);
+   else if(act==="reason-fill"){var ri=document.getElementById("cod-ret-reason");
+    if(ri){ri.value=btn.getAttribute("data-v")||"";ri.focus()}}
+   else if(act==="disc-fill"){var vi=document.getElementById("cod-disc-v");
+    if(vi){vi.value=btn.getAttribute("data-v")||"";vi.focus()}}
+   else if(act==="disc-reason-fill"){var di=document.getElementById("cod-disc-reason");
+    if(di){di.value=btn.getAttribute("data-v")||"";di.focus()}}
+  }catch(err){toast("操作失败："+err.message)}
+ },true);
+ document.addEventListener("change",function(e){
+  if(e.target.id==="cod-all"){
+   var on=e.target.checked;checked={};
+   if(on)dishItems().forEach(function(i){if(i.status!=="returned")checked[i.key]=1});
+   var l=document.getElementById("cod-list");if(l)l.innerHTML=listHtml();syncHead();return}
+  if(e.target.classList&&e.target.classList.contains("cod-pick")){
+   var k=e.target.getAttribute("data-k");
+   if(e.target.checked)checked[k]=1;else delete checked[k];
+   syncHead()}
+ },true);
+ document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&document.getElementById("co-dish-mask")){
+   e.preventDefault();e.stopPropagation();closeDialog()}},true);
+})();
+</script>
+<style id="dscj-checkout-join-bar-20261221">
+/* 办会员条放结账左边下面固定不动（老公2026-12-21）：左栏拉满整高,办会员条钉左栏底部,整体滚动时不动 */
+.modal.co-modal .co-layout{grid-template-rows:minmax(min-content,1fr)}
+.modal.co-modal .co-layout>.co-col:first-child{align-self:stretch;display:flex;flex-direction:column}
+.modal.co-modal .co-layout>.co-col:first-child>.row:has(#co-aa){margin-bottom:88px}
+.modal.co-modal .co-join-bar{position:sticky;bottom:0;margin-top:auto;padding:12px 0 2px;
+ background:linear-gradient(to top,var(--surface,#fff8ea) 78%,transparent);z-index:3}
+.modal.co-modal .co-join-bar .btn{min-height:60px;font-size:21px;font-weight:900}
+</style>
+<style id="dscj-checkout-mempay-20261221">
+/* 会员支付弹窗(老公2026-12-21,学同行):会员/余额/应付/本次支付/支付后余额/还需支付,确认支付 */
+#co-mempay-mask{position:fixed;inset:0;z-index:100000;background:rgba(20,16,8,.55);display:flex;align-items:center;justify-content:center;padding:18px}
+#co-mempay-mask .cmp-panel{background:var(--surface,#fff8ea);color:var(--text,#2a2113);border:2px solid #c9a86a;border-radius:18px;width:min(560px,96vw);max-height:92dvh;overflow-y:auto;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+#co-mempay-mask .cmp-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 4px;border-bottom:1px solid #e5d9bd;font-size:19px}
+#co-mempay-mask .cmp-row b.money{font-size:24px}
+#co-mempay-mask .cmp-big{font-size:30px!important;font-weight:900}
+#co-mempay-mask .cmp-entries{display:flex;gap:8px;padding:10px 0 2px}
+#co-mempay-mask .cmp-entry{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:18px;font-weight:850;line-height:1.15;padding:6px 4px}
+#co-mempay-mask .cmp-entry small{font-size:13px;font-weight:700;opacity:.75}
+#co-mempay-mask .cmp-entry.on{outline:3px solid #c9a86a;outline-offset:-3px}
+#co-mempay-mask .cmp-sub{border:1.5px solid #e5d9bd;border-radius:14px;padding:10px 12px;margin:8px 0 2px;background:rgba(201,168,106,.08)}
+#co-mempay-mask .cmp-sub label.row{display:flex;align-items:center;gap:10px;padding:8px 0;font-size:17px}
+#co-mempay-mask .cmp-sub input[type=checkbox]{width:24px;height:24px;flex:none}
+</style>
+<script id="dscj-checkout-mempay-js">(function(){
+ /* 桌台没输入会员,结账不显示会员界面(老公2026-12-21);输入/办了会员自动显示 */
+ setInterval(function(){try{
+  var hb=document.getElementById("memBar-co");if(!hb)return;
+  var has=typeof co!=="undefined"&&co&&co.memberId;
+  var want=has?"":"none";
+  if(hb.style.display!==want)hb.style.display=want;
+  hb.classList.toggle("mem-selected",!!has);
+ }catch(e){}},300);
+ function member(){return (typeof co!=="undefined"&&co&&co.memberId&&typeof memberById==="function")
+  ?memberById(co.memberId):null}
+ function closeDlg(){var m=document.getElementById("co-mempay-mask");if(m)m.remove()}
+ var _panel="";
+ function usableCoupons(m){var seen={},list=(m.coupons||[]).filter(function(c){
+   if(c.used||(typeof couponTplOn==="function"&&!couponTplOn(c)))return false;
+   if(c.id&&seen[c.id])return false;if(c.id)seen[c.id]=1;return true});
+  var seen2={},cards=(m.cards||[]).filter(function(card){
+   if(typeof memCardUsable==="function"&&!memCardUsable(card))return false;
+   if(card.id&&seen2[card.id])return false;if(card.id)seen2[card.id]=1;return true});
+  return{list:list,cards:cards}}
+ function entriesHtml(m,c){
+  var u=usableCoupons(m),n=u.list.length+u.cards.length;
+  var off=!!(typeof co!=="undefined"&&co&&co.noMemberPrice);
+  var h='<div class="cmp-entries">'
+   +'<button class="btn cmp-entry'+(_panel==="coupons"?" on":"")+'" data-cmp="coupons">优惠券<small>'
+   +(n?"可用 "+n+" 张":"暂无可用券")+((c.coupon||0)>0.005?" · 已抵 "+money(c.coupon):"")+'</small></button>'
+   +'<button class="btn cmp-entry'+(_panel==="points"?" on":"")+'" data-cmp="points">积分<small>'
+   +((m.points||0)>0?(m.points||0)+" 分":"0 分")+((c.pointsAmt||0)>0.005?" · 已抵 "+money(c.pointsAmt):"")+'</small></button>'
+   +'<button class="btn cmp-entry'+(off?" on":"")+'" data-cmp="price">'+(off?"恢复会员价":"取消会员价")
+   +'<small>'+(off?"本单已取消":"本单按原价")+'</small></button></div>';
+  if(_panel==="coupons"){
+   var checked={};document.querySelectorAll(".co-member-coupon-check").forEach(function(x){
+    if(x.checked)checked[x.value]=1});
+   h+='<div class="cmp-sub" id="cmp-sub">';
+   if(!n)h+='<div class="muted">暂无可用优惠券/权益卡</div>';
+   h+=u.cards.map(function(card){var v="card:"+card.id;
+    return '<label class="row"><input type="checkbox" class="cmp-coupon-check" value="'+esc(v)+'"'
+     +(checked[v]?" checked":"")+'><span class="grow">'+esc(card.kind||"权益卡")+" · "+esc(card.name)+"（"
+     +(card.discount>0&&card.discount<10?card.discount+"折":"满"+(card.threshold||0)+"减"+(card.amount||0))
+     +"，剩"+(card.usesLeft==null?"不限":card.usesLeft)+"次）</span></label>"}).join("");
+   h+=u.list.map(function(cp){var it=(typeof coItems==="function")?coItems():[];
+     var ck=(typeof couponCheck==="function")?couponCheck(cp,it,orderTotal(it),co.ctx,0):{ok:true};
+     return '<label class="row"><input type="checkbox" class="cmp-coupon-check" value="'+esc(cp.id)+'"'
+      +(checked[cp.id]?" checked":"")+'><span class="grow">'+esc(cp.type||"优惠券")+" · "+esc(cp.name)+"（"
+      +(cp.type==="折扣券"&&cp.discountRate?cp.discountRate+"折"
+        :cp.threshold?"满"+cp.threshold+"减"+cp.amount:"减"+cp.amount)
+      +(cp.expireAt?"，"+esc(cp.expireAt)+"到期":"")+(ck.ok?"":"，"+esc(ck.reason||""))+"）</span></label>"}).join("");
+   if(n)h+='<div class="muted">勾选要用的券，应付立即重算。</div>';
+   h+='</div>';
+  }else if(_panel==="points"){
+   var cc=(typeof ensureCheckoutCfg==="function")?ensureCheckoutCfg():{};
+   var cur=document.getElementById("co-points");
+   var curV=cur?Math.floor(parseFloat(cur.value)||0):(c.pointsUsed||0);
+   h+='<div class="cmp-sub" id="cmp-sub"><div style="font-size:17px">积分 <b>'+(m.points||0)
+    +'</b> 分 · '+(cc.pointsPerYuan||100)+' 积分抵 1 元</div>';
+   if(cc.allowPoints===false||!cur){
+    h+='<div class="muted" style="margin-top:6px">积分抵扣未开启</div>';
+   }else{
+    h+='<div class="row" style="display:flex;gap:8px;align-items:center;margin-top:8px">'
+     +'<input id="cmp-points" inputmode="numeric" autocomplete="off" value="'+(curV||"")
+     +'" placeholder="抵扣积分（分）" style="flex:1;min-width:0;height:52px;font-size:20px">'
+     +'<button class="btn big" data-cmp="points-all">全部抵扣</button>'
+     +'<button class="btn pri big" data-cmp="points-do">用积分抵扣</button></div>'
+     +((c.pointsAmt||0)>0.005?'<div class="muted" style="margin-top:6px">已用 '+(c.pointsUsed||0)
+       +' 分抵 '+money(c.pointsAmt)+'，填 0 可取消。</div>':"");
+   }
+   h+='</div>';
+  }
+  return h}
+ function openDlg(){
+  closeDlg();
+  var m=member(),c=(typeof coCalc==="function")?coCalc():{payable:0,balUsed:0};
+  var due=Math.round(((c.payable||0)+(c.balUsed||0))*100)/100;
+  var bal=m?Math.max(0,m.balance||0):0;
+  var use=m?Math.min(bal,due):0;
+  var left=Math.round((due-use)*100)/100;
+  var d=document.createElement("div");d.id="co-mempay-mask";
+  var html='<div class="cmp-panel"><h2 style="margin:0 0 10px">会员支付</h2>';
+  if(!m){
+   html+='<label class="f"><span>会员手机号 / 卡号</span>'
+    +'<input id="cmp-q" inputmode="tel" autocomplete="off" placeholder="输入手机号或卡号" style="height:58px;font-size:22px"></label>'
+    +'<div class="cmp-row"><span>本单应付</span><b class="money cmp-big">'+money(due)+'</b></div>'
+    +'<div class="foot" style="margin-top:16px"><button class="btn big" data-cmp="join">办会员</button>'
+    +'<button class="btn big" data-cmp="close">取消</button>'
+    +'<button class="btn pri big" data-cmp="find">查找会员</button></div>';
+  }else{
+   html+='<div class="cmp-row"><span><b>'+esc(m.name)+'</b> '+esc(maskPhone(m.phone))
+    +' <span class="badge b-res">'+esc(m.level)+'</span>'
+    +(m.cardNo?' <span class="muted">卡号 '+esc(m.cardNo)+'</span>':"")+'</span>'
+    +'<button class="btn" data-cmp="change">换会员</button></div>'
+    +entriesHtml(m,c)
+    +'<div class="cmp-row"><span>会员余额</span><b class="money">'+money(bal)+'</b></div>'
+    +'<div class="cmp-row"><span>本单应付</span><b class="money">'+money(due)+'</b></div>'
+    +'<div class="cmp-row"><span>本次会员支付</span><b class="money cmp-big">'+money(use)+'</b></div>'
+    +'<div class="cmp-row"><span>支付后余额</span><b class="money">'+money(Math.round((bal-use)*100)/100)+'</b></div>'
+    +(left>0.005?'<div class="cmp-row" style="color:#b3261e;font-weight:850"><span>余额不足，还需支付</span><b class="money">'+money(left)+'</b></div>':"")
+    +'<div class="foot" style="margin-top:16px">'
+    +(left>0.005?'<button class="btn big" data-cmp="join">会员充值</button>':"")
+    +'<button class="btn big" data-cmp="close">取消</button>'
+    +'<button class="btn pri big" data-cmp="confirm"'+(use<=0.005?" disabled":"")+'>确认会员支付</button></div>';
+  }
+  d.innerHTML=html+'</div>';
+  document.body.appendChild(d);
+  var q=document.getElementById("cmp-q");if(q)q.focus();
+ }
+ function pickMember(m){
+  co.memberId=m.id;co.noMemberPrice=false;
+  var t=(co.tableId&&typeof tableById==="function")?tableById(co.tableId):null;
+  if(t)t.memberId=m.id;
+  var hb=document.getElementById("memBar-co");
+  if(hb){hb.innerHTML=memBarInner("co",m.id);hb.style.display=""}
+  var cw=document.getElementById("co-coupon-wrap");
+  if(cw&&typeof coCouponHtml==="function")cw.innerHTML=coCouponHtml();
+  if(typeof coClaimMemberLock==="function")coClaimMemberLock();
+  save();if(typeof coRecalc==="function")coRecalc();
+ }
+ document.addEventListener("click",function(e){
+  var pay=e.target.closest?e.target.closest('.modal.co-modal [data-act="pay-method"][data-p="会员支付"]'):null;
+  if(pay){e.preventDefault();e.stopPropagation();_panel="";openDlg();return}
+  if(e.target.id==="co-mempay-mask"){closeDlg();return}
+  var btn=e.target.closest?e.target.closest("#co-mempay-mask [data-cmp]"):null;
+  if(btn){e.preventDefault();e.stopPropagation();
+   var act=btn.getAttribute("data-cmp");
+   try{
+    if(act==="close")closeDlg();
+    else if(act==="coupons"||act==="points"){_panel=(_panel===act?"":act);openDlg();
+     var pi=document.getElementById("cmp-points");if(pi){pi.focus();pi.select()}}
+    else if(act==="price"){
+     co.noMemberPrice=!co.noMemberPrice;
+     var tb=co.tableId&&typeof tableById==="function"?tableById(co.tableId):null;
+     if(tb){tb.noMemberPrice=co.noMemberPrice;save()}
+     var hb2=document.getElementById("memBar-co");
+     if(hb2&&typeof memBarInner==="function")hb2.innerHTML=memBarInner("co",co.memberId);
+     if(typeof coRecalc==="function")coRecalc();
+     toast(co.noMemberPrice?"本单已取消会员价，按原价结账":"本单已恢复会员价");
+     openDlg()}
+    else if(act==="points-all"||act==="points-do"){
+     var mm=member();if(!mm){toast("先选会员");return}
+     var inp=document.getElementById("cmp-points"),target=document.getElementById("co-points");
+     if(!target){toast("积分抵扣未开启");return}
+     var v=act==="points-all"?(mm.points||0):Math.floor(parseFloat(inp?inp.value:0)||0);
+     if(v<0)v=0;
+     if(v>(mm.points||0)){v=mm.points||0;toast("最多可用 "+v+" 分")}
+     target.value=v||0;
+     target.dispatchEvent(new Event("input",{bubbles:true}));
+     target.dispatchEvent(new Event("change",{bubbles:true}));
+     if(typeof coRecalc==="function")coRecalc();
+     openDlg()}
+    else if(act==="change"){co.memberId="";_panel="";openDlg()}
+    else if(act==="join"){closeDlg();
+     var jb=document.querySelector('.modal.co-modal [data-act="co-join-member"]');
+     if(jb)jb.click()}
+    else if(act==="find"){
+     var q=String((document.getElementById("cmp-q")||{}).value||"").trim();
+     if(!q){toast("输入会员手机号或卡号");return}
+     var ms=(S.members||[]).filter(function(x){
+      return x.phone===q||String(x.cardNo||"")===q||(x.phone&&x.phone.slice(-4)===q)});
+     if(!ms.length){toast("没找到这个会员，核对手机号或先办会员");return}
+     if(ms.length>1){toast("找到 "+ms.length+" 位会员，输完整手机号");return}
+     pickMember(ms[0]);openDlg()}
+    else if(act==="confirm"){
+     var m=member();if(!m){toast("先选会员");return}
+     var box=document.getElementById("co-use-balance");
+     if(box&&!box.checked){box.checked=true;
+      box.dispatchEvent(new Event("change",{bubbles:true}))}
+     if(typeof coRecalc==="function")coRecalc();
+     var c=coCalc(),left=Math.round((c.payable||0)*100)/100;
+     if((c.balUsed||0)<=0.005){toast("会员余额不足，不能会员支付");return}
+     if(left<=0.005){co.method="会员支付";
+      document.querySelectorAll("#co-pays .btn").forEach(function(b){
+       b.classList.toggle("pri",b.getAttribute("data-p")==="会员支付")});
+      closeDlg();toast("会员支付 "+money(c.balUsed)+"，点确认收款结账")}
+     else{co.method="现金";
+      document.querySelectorAll("#co-pays .btn").forEach(function(b){
+       b.classList.toggle("pri",b.getAttribute("data-p")==="现金")});
+      closeDlg();toast("会员已付 "+money(c.balUsed)+"，还需支付 "+money(left)+"，选其他支付方式收尾款")}
+     if(typeof coPayNoteUpdate==="function")coPayNoteUpdate();
+     if(typeof coRecalc==="function")coRecalc();
+    }
+   }catch(err){toast("会员支付失败："+err.message)}
+   return}
+  /* 会员支付没付清不许确认收款,防假支付 */
+  var conf=e.target.closest?e.target.closest('.modal.co-modal [data-act="co-confirm"]'):null;
+  if(conf&&typeof co!=="undefined"&&co&&co.method==="会员支付"){
+   var c2=(typeof coCalc==="function")?coCalc():null;
+   if(c2&&((c2.payable||0)>0.005||(c2.balUsed||0)<=0.005)){
+    e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+    toast("会员支付还没付清，先点会员支付确认，或换其他支付方式");openDlg()}}
+ },true);
+ document.addEventListener("change",function(e){
+  var cb=e.target&&e.target.classList&&e.target.classList.contains("cmp-coupon-check")?e.target:null;
+  if(!cb)return;
+  var found=false;
+  document.querySelectorAll(".co-member-coupon-check").forEach(function(x){
+   if(x.value===cb.value){x.checked=cb.checked;found=true}});
+  if(!found){var wrap=document.getElementById("co-coupon-wrap");
+   if(wrap&&typeof coCouponHtml==="function"){wrap.innerHTML=coCouponHtml();
+    document.querySelectorAll(".co-member-coupon-check").forEach(function(x){
+     if(x.value===cb.value)x.checked=cb.checked})}}
+  if(typeof coRecalc==="function")coRecalc();
+  openDlg();
+ },true);
+ document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"&&document.getElementById("co-mempay-mask")){
+   e.preventDefault();e.stopPropagation();closeDlg()}
+  if(e.key==="Enter"&&e.target&&e.target.id==="cmp-q"){
+   e.preventDefault();var f=document.querySelector('[data-cmp="find"]');if(f)f.click()}
+ },true);
+})();
+</script>
+<style id="dscj-home-tiles-88">
+/* 主屏幕磁贴大小恢复1.0.88(老公2026-12-22):几何逐项按1.0.88锁定,不随后续补丁漂移 */
+.module-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:minmax(88px,auto)!important;grid-auto-flow:dense!important;gap:18px!important}
+.module-card.tile-s{grid-column:span 1!important;min-height:88px!important;padding:20px 22px 18px!important}
+.module-card.tile-m{grid-column:span 1!important;min-height:88px!important;padding:20px 22px 18px!important}
+.module-card.tile-l{grid-column:span 2!important;grid-row:span 2!important;min-height:254px!important}
+.module-card.tile-w{grid-column:span 4!important;min-height:88px!important;padding:20px 22px 18px!important}
+.module-card .mic{width:44px!important;height:44px!important;border-radius:14px!important}
+body.touch .module-card:not(.tile-l){min-height:118px!important}
+@media(max-width:1100px){.module-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}.module-card.tile-w{grid-column:span 3!important}}
+@media(max-width:760px){.module-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}.module-card.tile-l{grid-column:span 2!important;grid-row:span 1!important;min-height:220px!important}.module-card.tile-w{grid-column:span 2!important}}
+@media(min-width:1920px){.module-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+@media(min-width:2560px){.module-grid{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+</style>
+<script id="dscj-home-tiles-88-js">(function(){
+ /* 一次性把本机保存的磁贴大小/图标大小恢复1.0.88默认(顺序/隐藏不动);恢复后商家再改大小照常保存,不再重置 */
+ var tries=0;
+ var iv=setInterval(function(){
+  tries++;if(tries>2000){clearInterval(iv);return}
+  try{
+   if(typeof S==="undefined"||!S||typeof S!=="object")return;
+   if(S._tileSize88Restored)return;
+   if(!S.moduleLayout)S.moduleLayout={order:[],sizes:{},iconSizes:{}};
+   var had=Object.keys(S.moduleLayout.sizes||{}).length+Object.keys(S.moduleLayout.iconSizes||{}).length;
+   S.moduleLayout.sizes={};S.moduleLayout.iconSizes={};
+   S._tileSize88Restored=true;
+   try{if(typeof flushSave==="function")flushSave();else if(typeof save==="function")save()}catch(e){}
+   if(had&&typeof view!=="undefined"&&view==="home"&&typeof render==="function")render();
+  }catch(e){}
+ },300);
+})();
+</script>
+</body></html>
