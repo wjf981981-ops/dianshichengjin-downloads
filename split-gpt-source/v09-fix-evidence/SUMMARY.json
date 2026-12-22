@@ -1,0 +1,11 @@
+{
+  "gate": "V09-fix",
+  "items": {
+    "U04": "fixed-source",
+    "M03": "fixed-source",
+    "S06": "fixed-source"
+  },
+  "probe": "18/18",
+  "nogo": true,
+  "packed": false
+}

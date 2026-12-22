@@ -1,0 +1,39 @@
+--- /home/hatch/workspace/.dscj-build/app/db.js.bak-pre-v09-rollback	2026-12-22 08:48:44.047238426 +0000
++++ /home/hatch/workspace/.dscj-build/app/db.js	2026-12-22 08:50:15.070372167 +0000
+@@ -521,14 +521,20 @@
+       if (evcols.length && !evcols.includes('claim_id'))
+         db.exec("ALTER TABLE kds_local_events ADD COLUMN claim_id TEXT NOT NULL DEFAULT ''");
+     } catch (e) {}
+-    { // T747 schema 门禁: 库版本高于本程序直接拒开(不隔离健康库、不覆盖)
+-      let sv = 0;
+-      try { const r = db.prepare("SELECT v FROM meta WHERE k='schema_version'").get(); sv = r ? (+r.v || 0) : 0; } catch (e) {}
+-      if (sv > SCHEMA_VERSION) throw new Error('schema_too_new: 数据库版本 ' + sv + ' 高于本程序支持的 ' + SCHEMA_VERSION + '，请升级软件后再打开，不要用旧版营业');
+-      if (sv < SCHEMA_VERSION)
+-        db.prepare("INSERT INTO meta(k,v) VALUES('schema_version',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(String(SCHEMA_VERSION));
++    /* T747 schema 门禁: 库版本高于本程序直接拒开(不隔离健康库、不覆盖)。
++       V09 M03: schema_version 只在约束迁移成功后才升。旧顺序先升版本
++       再迁移, 迁移失败时库已标新版、constraint_v 未置, 旧版再开撞
++       schema_too_new 拒开(部分迁移状态)。新顺序迁移失败版本不动,
++       重试靠 constraint_v 缺失, 旧版仍可开(已补列无害)。 */
++    let _svBefore = 0;
++    {
++      try { const r = db.prepare("SELECT v FROM meta WHERE k='schema_version'").get(); _svBefore = r ? (+r.v || 0) : 0; } catch (e) {}
++      if (_svBefore > SCHEMA_VERSION) throw new Error('schema_too_new: 数据库版本 ' + _svBefore + ' 高于本程序支持的 ' + SCHEMA_VERSION + '，请升级软件后再打开，不要用旧版营业');
+     }
+-    migrateConstraints(); // T558/T559/T562 旧库约束迁移(事务, 不丢数据)
++    try { migrateConstraints(); } // T558/T559/T562 旧库约束迁移(事务, 不丢数据)
++    catch (e) { throw new Error('migration_failed: ' + String((e && e.message) || e)); } // V09 M03 迁移失败不是损坏, 不隔离主库
++    if (_svBefore < SCHEMA_VERSION)
++      db.prepare("INSERT INTO meta(k,v) VALUES('schema_version',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(String(SCHEMA_VERSION));
+     /* T739 phone_rev 回填(旧库/约束迁移重建后为空): 一次性, 之后增量维护 */
+     try {
+       const need = db.prepare("SELECT store_key,id,phone FROM big_members WHERE phone<>'' AND phone_rev=''").all();
+@@ -588,7 +594,7 @@
+       }
+     } catch (e) {
+       // 锁定/权限类错误不是损坏: 不隔离健康库, 直接报失败让渲染层走取新逻辑
+-      if (/schema_too_new|pre_migration_backup_failed/.test(String((e && e.message) || e))) { // T747/DB005 拒开, 不隔离不覆盖健康主库
++      if (/schema_too_new|pre_migration_backup_failed|migration_failed/.test(String((e && e.message) || e))) { // T747/DB005 拒开, 不隔离不覆盖健康主库
+         try { if (db) db.close(); } catch (_) {}
+         return { ok: false, error: String((e && e.message) || e), dbPath };
+       }

@@ -1,0 +1,203 @@
+--- /home/hatch/workspace/.dscj-build/app/main.js.bak-pre-v09-rollback	2026-12-22 08:48:44.044928275 +0000
++++ /home/hatch/workspace/.dscj-build/app/main.js	2026-12-22 08:50:13.026880951 +0000
+@@ -160,19 +160,35 @@
+   'dscj-mm-discover': 1, 'dscj-self-check': 1 };
+ function ipcSenderOk(event) {
+   try {
+-    if (!event || !event.sender) return false;
++    if (!event || !event.sender || !event.senderFrame) return false;
++    if (event.senderFrame.parent) return false; // 只认主框架, 子框架一律拒
+     const wins = BrowserWindow.getAllWindows();
+     if (!wins.some(w => w && !w.isDestroyed() && w.webContents === event.sender)) return false;
+-    const url = String((event.senderFrame && event.senderFrame.url) || event.sender.getURL() || '');
+-    return url.startsWith('file:') && /index\.html/.test(url);
++    const u = new URL(String(event.senderFrame.url || ''));
++    if (u.protocol !== 'file:') return false;
++    let p = decodeURIComponent(u.pathname || '');
++    if (/^\/[A-Za-z]:\//.test(p)) p = p.slice(1);
++    p = p.replace(/\\/g, '/').toLowerCase();
++    const norm = x => String(x || '').replace(/\\/g, '/').toLowerCase();
++    const appDir = norm(__dirname);
++    if (p === appDir + '/index.html' || p === appDir + '/renderer/index.html') return true;
++    let ud = ''; try { ud = norm(app.getPath('userData')); } catch (e) {}
++    // 热更新界面: userData/hot-update/<版本>/index.html, 锚定全路径
++    return !!ud && new RegExp('^' + ud.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') +
++      '/hot-update/[^/]+/index\\.html$').test(p);
+   } catch (e) { return false; }
+ }
++function ipcProofOk() {
++  return !!(ipcSession.verified && ipcSession.role &&
++    (!ipcSession.expiresAt || Date.now() <= ipcSession.expiresAt));
++}
+ /* 审计189 钱箱 IPC 角色权限: 开钱箱须结账权限。主进程认三样: 已验真管理员,
+    默认结账职务(店长/收银), 或渲染层同步的 op_checkout 权限标志(自定义职务;
+    职务预览服务员/后厨同步为 false 即拦, 未登录 role 空且标志 false 即拦)。
+    与既有模型一致: 防低权限角色/未登录直调, 不防渲染层被攻陷(见文件头注)。 */
+ const IPC_DRAWER_ROLES = { '店长': 1, '收银': 1, '收银员': 1 };
+ function ipcCanDrawer() {
++  if (!ipcProofOk()) return false; // 自报角色/结账标志不算数, 须主进程验真会话
+   return ipcIsAdmin() || !!IPC_DRAWER_ROLES[ipcSession.role]
+     || (!!ipcSession.checkout && !!ipcSession.person);
+ }
+@@ -205,7 +221,19 @@
+     }
+     /* S002 降级(职务预览/切低权限)立即清管理员验真与令牌: 升回管理员必须
+        重新输密码验真, 不能借锁屏/预览前的 verified 直接恢复管理员 IPC。 */
+-    if (!IPC_ADMIN_ROLES[r] && ipcSession.verified) ipcClearAdminSession(true);
++    if (!IPC_ADMIN_ROLES[r]) {
++      const tokOk = ipcSessionTokenOk(token);
++      if (!ipcSession.verified && !tokOk) {
++        // 未验真自报收银/服务员+结账标志: 不接受, 钱箱/支付不放行
++        ipcSession.role = ''; ipcSession.checkout = false; ipcSession.person = '';
++        return { ok: false, error: 'session_proof_required' };
++      }
++      // 已验真降级预览: 清验真(钱箱/支付/管理员全拦), 持令牌可升回管理员
++      ipcClearAdminSession(!tokOk);
++      ipcSession.role = r; ipcSession.checkout = !!checkout;
++      ipcSession.person = String(person || '').slice(0, 64);
++      return { ok: true };
++    }
+     if (IPC_ADMIN_ROLES[r] && !ipcSession.verified && !ipcSessionTokenOk(token)) {
+       /* 管理员角色仍拒绝自报; 但结账标志/登录人照常同步(云端验真/测试店
+          主进程验不了密码, 钱箱等营业权限不因此误伤), 管理员 IPC 仍不放行 */
+@@ -402,6 +430,7 @@
+   if (_fatalExiting) return;
+   _fatalExiting = true;
+   writeCrashLog(kind, err);
++  try { rbNoteCrash(); } catch(e){} // V09 S06
+   try { if (dscjDb) dscjDb.close(); } catch (e) {} // dscjDb 未初始化(TDZ)时抛错被吞
+   try { app.exit(1); } catch (e) { process.exit(1); }
+ }
+@@ -472,7 +501,9 @@
+     const f = rememberFile();
+     if (!f || !fs.existsSync(f)) return { ok: true, data: null };
+     const ss = require('electron').safeStorage;
+-    return { ok: true, data: JSON.parse(ss.decryptString(fs.readFileSync(f))) };
++    const d = JSON.parse(ss.decryptString(fs.readFileSync(f)));
++    if (!ipcProofOk()) d.pw = ''; // 未登录只回商户/账号, 明文密码不下发渲染层
++    return { ok: true, data: d };
+   } catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+ });
+ ipcMain.handle('dscj-remember-clear', async () => {
+@@ -862,6 +893,35 @@
+   const hs = initHotState();
+   return (hs && cmpVer(hs.version, base) > 0) ? hs.version : base;
+ }
++/* V09 U04/S06 版本健康守卫: 升级前记 pending, 新版主脚本真跑才 markGood;
++   未健康反复启动/崩溃达阈值自动回退(热版回上一热版/基础版开缓存上一版
++   Setup), 都没有则拉黑失败版+写 rollback-request, 不进崩溃-升级死循环。 */
++let rbGuard = null;
++try { rbGuard = require('./rollback-guard.js'); } catch (e) { rbGuard = null; }
++function rbRoot(){ try { return app.getPath('userData'); } catch(e){ return null; } }
++function rbRecordPending(to){ try { if (rbGuard && rbRoot()) rbGuard.recordPending(rbRoot(), currentVersion(), to); } catch(e){} }
++function rbMarkGood(){ try { if (rbGuard && rbRoot()) rbGuard.markGood(rbRoot(), currentVersion()); } catch(e){} }
++function rbNoteCrash(){ try { if (rbGuard && rbRoot()) rbGuard.noteCrash(rbRoot(), currentVersion()); } catch(e){} }
++function rbBootCheck(force){
++  if (!rbGuard || !rbRoot()) return false;
++  let r; try { r = force ? rbGuard.forceRollback(rbRoot(), currentVersion()) : rbGuard.checkBoot(rbRoot(), currentVersion()); } catch(e){ return false; }
++  if (!r || r.action !== 'rollback') return false;
++  writeCrashLog('version-rollback', new Error('新版 v' + r.failed + ' 未确认健康反复启动，自动回退上一版 v' + (r.previous || '?')));
++  const hs = initHotState();
++  if (hs && hs.version === r.failed && hot) {
++    try { hot.rollbackHot(hotRoot(), r.failed); hotState = null; app.relaunch(); app.exit(0); return true; } catch(e){}
++  }
++  const setup = rbGuard.findPreviousSetup(rbRoot(), r.previous);
++  if (setup) {
++    try { shell.openPath(setup); } catch(e){}
++    try { dialog.showMessageBoxSync({ type:'warning', title:'软件回退',
++      message:'新版 v' + r.failed + ' 反复启动失败，已打开上一版 v' + r.previous + ' 安装包覆盖安装（数据保留）。' }); } catch(e){}
++    app.exit(0); return true;
++  }
++  try { dialog.showMessageBoxSync({ type:'error', title:'软件异常',
++    message:'新版 v' + r.failed + ' 反复启动失败，已停止自动升级同版。请联系售后回退上一版 v' + (r.previous || '') + '（数据保存在本机）。' }); } catch(e){}
++  return false;
++}
+ const DOWNLOAD_PAGE = 'https://dianshichengjin-downloads.pages.dev/';
+ function cmpVer(a, b) {
+   const pa = String(a).split('.').map(x => parseInt(x, 10) || 0), pb = String(b).split('.').map(x => parseInt(x, 10) || 0);
+@@ -1123,6 +1183,7 @@
+       return false;
+     }
+     send({ state:'restarting', percent:100, message:message || '下载完成，正在重启升级…' });
++    rbRecordPending(downloadedUpdate.TargetFullRelease && downloadedUpdate.TargetFullRelease.Version); // V09 U04
+     clearChain(); // 手动升级不写连升标记, 重启后不自动接着升
+     getUpdateManager(downloadedUrl || undefined).waitExitThenApplyUpdate(downloadedUpdate, true, true);
+     setTimeout(() => app.quit(), 300);
+@@ -1146,7 +1207,7 @@
+   try {
+   const r = await checkForUpdate();
+   if (!win || win.isDestroyed() || r.error) return;
+-  if (r.hasUpdate) {
++  if (r.hasUpdate && !(rbGuard && rbRoot() && rbGuard.isFailed(rbRoot(), r.latest))) { // V09 失败版不自动提示
+     if (lastNotifiedLatest !== r.latest) {
+       lastNotifiedLatest = r.latest;
+       win.webContents.send('dscj-update-status',
+@@ -1186,6 +1247,7 @@
+           (perc) => send({ state:'downloading', percent:perc, message:'正在下载新版安装包…' }));
+         if (r.ok) {
+           send({ state:'restarting', percent:100, message:'安装包已下载并校验完成，正在打开安装…' });
++          rbRecordPending(r.version); // V09 U04
+           const err = await shell.openPath(r.path);
+           if (!err) return { ok:true, setup:true, version:r.version, path:r.path };
+         }
+@@ -1223,6 +1285,7 @@
+           send({ state:'error', message:'数据保存失败，已取消升级' });
+           return { ok:false, message:'数据保存失败，已取消升级' };
+         }
++        rbRecordPending(r.version); // V09 U04
+         send({ state:'restarting', percent:100, message:'下载完成，正在重启升级…' });
+         setTimeout(() => { try { app.relaunch(); } catch(e){} app.quit(); }, 300);
+         return { ok:true, hot:true, version:r.version };
+@@ -1553,9 +1616,10 @@
+       const r = dialog.showMessageBoxSync(win, {
+         type: 'error', title: '软件异常',
+         message: '页面反复崩溃，已停止自动恢复。已结账数据保存在本机数据库，请重新打开；仍崩溃请联系售后并提供崩溃日志。',
+-        buttons: ['重新打开', '退出软件'], defaultId: 0, cancelId: 1
++        buttons: ['重新打开', '回退上一版', '退出软件'], defaultId: 0, cancelId: 2
+       });
+       if (r === 0) { _renderGoneAt.length = 0; if (!win.isDestroyed()) win.webContents.reload(); }
++      else if (r === 1) { if (!rbBootCheck(true)) { allowQuit = true; app.quit(); } }
+       else { allowQuit = true; app.quit(); }
+     } catch (e) { fatalCrashExit('render-process-gone-loop', e); }
+   });
+@@ -1594,7 +1658,7 @@
+   win.on('restore', () => reapplyFullScreen(win));
+   win.on('show', () => reapplyFullScreen(win));
+   win.on('focus', () => { if (!win.isMinimized()) reapplyFullScreen(win); });
+-  win.webContents.on('did-finish-load', () => { try { const _h = initHotState(); if (_h && hot && !_h.good) { let _n = 0;
++  win.webContents.on('did-finish-load', () => { try { let _gn=0; const _gchk=()=>{ win.webContents.executeJavaScript('!!window.__dscjMainRan').then(ok=>{ if(ok) rbMarkGood(); else if(++_gn<10&&!win.isDestroyed()) setTimeout(_gchk,1000); }).catch(()=>{}); }; setTimeout(_gchk,600); } catch(e){} try { const _h = initHotState(); if (_h && hot && !_h.good) { let _n = 0;
+     const _chk = () => { win.webContents.executeJavaScript('!!window.__dscjMainRan').then(ok => {
+       if (ok) { hot.markHotGood(hotRoot(), _h.version); _h.good = true; }
+       else if (++_n < 10 && !win.isDestroyed()) setTimeout(_chk, 1000); }).catch(() => {}); };
+@@ -1725,6 +1789,7 @@
+ 
+ if (gotSingleLock) {
+   app.whenReady().then(() => {
++    if (rbBootCheck()) return; // V09 U04/S06
+     createWindow();
+     app.on('activate', () => {
+       if (BrowserWindow.getAllWindows().length === 0) createWindow();
+@@ -1852,7 +1917,7 @@
+   let obj = null;
+   try { obj = JSON.parse(payload); } catch (e) { return payload; }
+   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return payload;
+-  scrubSecrets(obj, 0, 'sentinel', !ipcSession.role || ipcIsAdmin()); // 密钥全角色哨兵; 首载/管理员保留登录哈希
++  scrubSecrets(obj, 0, 'sentinel', ipcIsAdmin()); // 密钥+登录哈希全哨兵, 仅已验真管理员保留; 登录走主进程验真
+   if (obj.bossAI && typeof obj.bossAI === 'object' && obj.bossAI.key)
+     obj.bossAI.key = DSCJ_SECRET_SENTINEL;
+   return JSON.stringify(obj);
+@@ -2294,12 +2359,14 @@
+   const cfg = paySecretFromDb();
+   if (!cfg) return { ok: false, error: 'pay_not_configured' };
+   if (cfg.signType !== 'md5') return { ok: false, error: 'sign_type_not_md5' };
++  if (!ipcProofOk()) return { ok: false, error: 'ipc_not_allowed' };
+   return { ok: true, sign: paySignMain(params, cfg.secret) };
+ });
+ ipcMain.handle('dscj-pay-verify', async (event, params) => {
+   if (!payParamsOk(params)) return { ok: false, error: 'bad_params' };
+   const cfg = paySecretFromDb();
+   if (!cfg) return { ok: false, error: 'pay_not_configured' };
++  if (!ipcProofOk()) return { ok: false, error: 'ipc_not_allowed' };
+   if (cfg.signType !== 'md5' || !params.sign) return { ok: true, verified: false, reason: 'no_sign' };
+   const expect = paySignMain(params, cfg.secret);
+   const got = String(params.sign).toUpperCase();
