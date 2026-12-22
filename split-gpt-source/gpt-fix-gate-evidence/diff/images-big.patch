@@ -1,0 +1,176 @@
+--- diff/original-images-big.js	2026-12-22 11:12:29.978481182 +0000
++++ app/database/repositories/images-big.parts/part-01.js	2026-12-22 10:59:05.369369866 +0000
+@@ -178,88 +178,104 @@
+ L.cutoff=(L.__up.archiveCutoff(L.key));
+ L.stats=({});
+ }
+-function __fsc901(L){
+-for (const field of Object.keys(L.__up.ctx.BIG_FIELDS)) {
+-      const arr = L.parsed[field];
+-      if (!Array.isArray(arr)) continue;
+-      if (L.changedFields && !L.changedFields[field] && L.__up.bigCount(L.key, L.__up.ctx.BIG_FIELDS[field]) > 0) {
+-        L.stats[field] = { upserted: 0, deleted: 0, total: L.__up.bigCount(L.key, L.__up.ctx.BIG_FIELDS[field]), skipped: true };
+-        continue;
+-      }
+-      const table = L.__up.ctx.BIG_FIELDS[field];
+-      /* T708/T709 大表增量: 行 JSON 内存缓存比对, 未变更行不再逐行 sha256,
+-         也不再每次全表 SELECT id,hash。缓存冷启动一次性载入(截断模式只载
+-         本批 id), 事务成功后才更新缓存, 回滚不污染。 */
+-      const cacheKey = L.key + '|' + field;
+-      let cache = L.__up.ctx._bigRowCache[cacheKey];
+-      const useCache = arr.length > L.__up.ctx.BIG_LIMIT[field] || !!cache;
+-      const existing = {};
+-      const pendingSets = [], pendingDels = [];
+-      if (useCache) {
+-        if (!cache || (!L.truncOf(field) && !cache._complete)) {
+-          cache = new Map();
+-          if (L.truncOf(field)) {
+-            const ids = arr.filter(o => o && o.id != null).map(o => String(o.id));
+-            for (L.i=(0); L.i < ids.length; L.i += 500) {
+-              const chunk = ids.slice(L.i, L.i + 500);
++function __bigLoadCache(F){
++      if (!F.cache || (!F.L.truncOf(F.field) && !F.cache._complete)) {
++          F.cache = new Map();
++          if (F.L.truncOf(F.field)) {
++            const ids = F.arr.filter(o => o && o.id != null).map(o => String(o.id));
++            for (F.L.i=(0); F.L.i < ids.length; F.L.i += 500) {
++              const chunk = ids.slice(F.L.i, F.L.i + 500);
+               const ph = chunk.map(() => '?').join(',');
+-              for (L.r of L.__up.ctx.db.prepare('SELECT id,json FROM ' + table + ' WHERE store_key=? AND id IN (' + ph + ')').all(L.key, ...chunk)) cache.set(L.r.id, L.r.json);
++              for (F.L.r of F.L.__up.ctx.db.prepare('SELECT id,json FROM ' + F.table + ' WHERE store_key=? AND id IN (' + ph + ')').all(F.L.key, ...chunk)) F.cache.set(F.L.r.id, F.L.r.json);
+             }
+           } else {
+-            for (L.r of L.__up.ctx.db.prepare('SELECT id,json FROM ' + table + ' WHERE store_key=?').all(L.key)) cache.set(L.r.id, L.r.json);
+-            cache._complete = true;
++            for (F.L.r of F.L.__up.ctx.db.prepare('SELECT id,json FROM ' + F.table + ' WHERE store_key=?').all(F.L.key)) F.cache.set(F.L.r.id, F.L.r.json);
++            F.cache._complete = true;
+           }
+-          L.__up.ctx._bigRowCache[cacheKey] = cache;
++          F.L.__up.ctx._bigRowCache[F.cacheKey] = F.cache;
+         }
+-      } else if (L.truncOf(field)) {
+-        const ids = arr.filter(o => o && o.id != null).map(o => String(o.id));
+-        for (L.i=(0); L.i < ids.length; L.i += 500) {
+-          const chunk = ids.slice(L.i, L.i + 500);
++}
++function __bigLoadExisting(F){
++        if (F.L.truncOf(F.field)) {
++        const ids = F.arr.filter(o => o && o.id != null).map(o => String(o.id));
++        for (F.L.i=(0); F.L.i < ids.length; F.L.i += 500) {
++          const chunk = ids.slice(F.L.i, F.L.i + 500);
+           const ph = chunk.map(() => '?').join(',');
+-          for (L.r of L.__up.ctx.db.prepare('SELECT id,hash FROM ' + table + ' WHERE store_key=? AND id IN (' + ph + ')').all(L.key, ...chunk)) existing[L.r.id] = L.r.hash;
++          for (F.L.r of F.L.__up.ctx.db.prepare('SELECT id,hash FROM ' + F.table + ' WHERE store_key=? AND id IN (' + ph + ')').all(F.L.key, ...chunk)) F.existing[F.L.r.id] = F.L.r.hash;
+         }
+       } else {
+-        for (L.r of L.__up.ctx.db.prepare('SELECT id,hash FROM ' + table + ' WHERE store_key=?').all(L.key)) existing[L.r.id] = L.r.hash;
++        for (F.L.r of F.L.__up.ctx.db.prepare('SELECT id,hash FROM ' + F.table + ' WHERE store_key=?').all(F.L.key)) F.existing[F.L.r.id] = F.L.r.hash;
+       }
+-      const seen = {};
+-      let up = 0, del = 0;
+-      const upMember = L.__up.ctx.db.prepare('INSERT INTO big_members(store_key,id,phone,card_no,name,level,balance,points,total_spent,joined_at,phone_rev,hash,json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(store_key,id) DO UPDATE SET phone=excluded.phone,card_no=excluded.card_no,name=excluded.name,level=excluded.level,balance=excluded.balance,points=excluded.points,total_spent=excluded.total_spent,joined_at=excluded.joined_at,phone_rev=excluded.phone_rev,hash=excluded.hash,json=excluded.json');
+-      const upBill = L.__up.ctx.db.prepare('INSERT INTO big_bills(store_key,id,member_id,member_phone,ts,total,hash,json) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(store_key,id) DO UPDATE SET member_id=excluded.member_id,member_phone=excluded.member_phone,ts=excluded.ts,total=excluded.total,hash=excluded.hash,json=excluded.json');
+-      const upLedger = L.__up.ctx.db.prepare('INSERT INTO big_ledger(store_key,id,member_id,member_phone,ts,type,amount,hash,json) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(store_key,id) DO UPDATE SET member_id=excluded.member_id,member_phone=excluded.member_phone,ts=excluded.ts,type=excluded.type,amount=excluded.amount,hash=excluded.hash,json=excluded.json');
+-      const tx = L.__up.writeTx(() => {
+-        for (L.o of arr) {
+-          if (!L.o || typeof L.o !== 'object' || L.o.id == null) continue;
+-          const id = String(L.o.id);
+-          if (field === 'members' && (id === '' || L.deadSet[id])) continue;
+-          if (field !== 'members' && L.cutoff && L.__up.rowTs(L.o) && L.__up.rowTs(L.o) < L.cutoff) continue; // 已归档不回灌
+-          seen[id] = 1;
+-          /* 行指纹 = 整行 JSON 哈希: 备注/公司/商品名数量价格等任一字段变化都必须落 big 表,
+-             只拼关键字段会漏更新(big json 留旧值)。旧指纹行在该字段下次变化时全量重写自愈。 */
+-          const json = JSON.stringify(L.o);
+-          if (useCache && cache.get(id) === json) continue; // 未变更: 免 sha256
+-          const h = L.__up.sha256(Buffer.from(json, 'utf8'));
+-          if (!useCache && existing[id] === h) continue;
+-          if (field === 'members') upMember.run(L.key, id, String(L.o.phone || ''), String(L.o.cardNo || ''), String(L.o.name || ''), String(L.o.level || ''), +L.o.balance || 0, +L.o.points || 0, +L.o.totalSpent || 0, String(L.o.joinedAt || ''), String(L.o.phone || '').split('').reverse().join(''), h, json);
+-          else if (field === 'bills') upBill.run(L.key, id, L.__up.bigMemberId(L.key, L.o), String(L.o.memberPhone || ''), L.__up.rowTs(L.o), +(L.o.paid != null ? L.o.paid : (L.o.total || L.o.amount)) || 0, h, json);
+-          else upLedger.run(L.key, id, L.__up.bigMemberId(L.key, L.o), String(L.o.phone || L.o.memberPhone || ''), L.__up.rowTs(L.o), String(L.o.type || ''), +L.o.amount || 0, h, json);
+-          if (useCache) pendingSets.push([id, json]);
+-          up++;
+-        }
+-        /* 会员流水只增不删: 内存截断/归档移出的旧流水在 big_ledger 永久保留,
+-           物理删除只走显式 archiveOld 归档迁移。否则截断一次历史全丢。 */
+-        if (!L.truncOf(field) && field !== 'memberLedger') {
+-          const delStmt = L.__up.ctx.db.prepare('DELETE FROM ' + table + ' WHERE store_key=? AND id=?');
+-          const knownIds = useCache ? [...cache.keys()] : Object.keys(existing);
+-          for (L.id of knownIds) if (!seen[L.id] && L.id !== '') { delStmt.run(L.key, L.id); if (useCache) pendingDels.push(L.id); del++; } // ''=哨兵不删
++}
++function __bigPrepare(F){
++      F.upMember = F.L.__up.ctx.db.prepare('INSERT INTO big_members(store_key,id,phone,card_no,name,level,balance,points,total_spent,joined_at,phone_rev,hash,json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(store_key,id) DO UPDATE SET phone=excluded.phone,card_no=excluded.card_no,name=excluded.name,level=excluded.level,balance=excluded.balance,points=excluded.points,total_spent=excluded.total_spent,joined_at=excluded.joined_at,phone_rev=excluded.phone_rev,hash=excluded.hash,json=excluded.json');
++      F.upBill = F.L.__up.ctx.db.prepare('INSERT INTO big_bills(store_key,id,member_id,member_phone,ts,total,hash,json) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(store_key,id) DO UPDATE SET member_id=excluded.member_id,member_phone=excluded.member_phone,ts=excluded.ts,total=excluded.total,hash=excluded.hash,json=excluded.json');
++      F.upLedger = F.L.__up.ctx.db.prepare('INSERT INTO big_ledger(store_key,id,member_id,member_phone,ts,type,amount,hash,json) VALUES(?,?,?,?,?,?,?,?,?) ON CONFLICT(store_key,id) DO UPDATE SET member_id=excluded.member_id,member_phone=excluded.member_phone,ts=excluded.ts,type=excluded.type,amount=excluded.amount,hash=excluded.hash,json=excluded.json');
++}
++function __bigSkip(F,o,id){
++          if (F.field === 'members' && (id === '' || F.L.deadSet[id])) return 1;
++          if (F.field !== 'members' && F.L.cutoff && F.L.__up.rowTs(o) && F.L.__up.rowTs(o) < F.L.cutoff) return 1; // 已归档不回灌
++          return 0;
++}
++function __bigRunMember(F,o,id,h,json){
++          F.upMember.run(F.L.key, id, String(o.phone || ''), String(o.cardNo || ''), String(o.name || ''), String(o.level || ''), +o.balance || 0, +o.points || 0, +o.totalSpent || 0, String(o.joinedAt || ''), String(o.phone || '').split('').reverse().join(''), h, json);
++}
++function __bigRunBill(F,o,id,h,json){
++          F.upBill.run(F.L.key, id, F.L.__up.bigMemberId(F.L.key, o), String(o.memberPhone || ''), F.L.__up.rowTs(o), +(o.paid != null ? o.paid : (o.total || o.amount)) || 0, h, json);
++}
++function __bigRunLedger(F,o,id,h,json){
++          F.upLedger.run(F.L.key, id, F.L.__up.bigMemberId(F.L.key, o), String(o.phone || o.memberPhone || ''), F.L.__up.rowTs(o), String(o.type || ''), +o.amount || 0, h, json);
++}
++function __bigRow(F){
++          const o=F.L.o;
++          if (!o || typeof o !== 'object' || o.id == null) return;
++          const id = String(o.id);
++          if (__bigSkip(F,o,id)) return;
++          F.seen[id] = 1;
++          const json = JSON.stringify(o);
++          if (F.useCache && F.cache.get(id) === json) return; // 未变更: 免 sha256
++          const h = F.L.__up.sha256(Buffer.from(json, 'utf8'));
++          if (!F.useCache && F.existing[id] === h) return;
++          if (F.field === 'members') __bigRunMember(F,o,id,h,json);
++          else if (F.field === 'bills') __bigRunBill(F,o,id,h,json);
++          else __bigRunLedger(F,o,id,h,json);
++          if (F.useCache) F.pendingSets.push([id, json]);
++          F.up++;
++}
++function __bigDelete(F){
++        if (!F.L.truncOf(F.field) && F.field !== 'memberLedger') {
++          const delStmt = F.L.__up.ctx.db.prepare('DELETE FROM ' + F.table + ' WHERE store_key=? AND id=?');
++          const knownIds = F.useCache ? [...F.cache.keys()] : Object.keys(F.existing);
++          for (F.L.id of knownIds) if (!F.seen[F.L.id] && F.L.id !== '') { delStmt.run(F.L.key, F.L.id); if (F.useCache) F.pendingDels.push(F.L.id); F.del++; } // ''=哨兵不删
+         }
++}
++function __bigField(L,field){
++      const arr = L.parsed[field];
++      if (!Array.isArray(arr)) return;
++      if (L.changedFields && !L.changedFields[field] && L.__up.bigCount(L.key, L.__up.ctx.BIG_FIELDS[field]) > 0) {
++        L.stats[field] = { upserted: 0, deleted: 0, total: L.__up.bigCount(L.key, L.__up.ctx.BIG_FIELDS[field]), skipped: true };
++        return;
++      }
++      const F={L:L,field:field,arr:arr,table:L.__up.ctx.BIG_FIELDS[field],
++        cacheKey:L.key + '|' + field,existing:{},pendingSets:[],pendingDels:[],
++        seen:{},up:0,del:0};
++      F.cache = L.__up.ctx._bigRowCache[F.cacheKey];
++      F.useCache = arr.length > L.__up.ctx.BIG_LIMIT[field] || !!F.cache;
++      if (F.useCache) __bigLoadCache(F); else __bigLoadExisting(F);
++      __bigPrepare(F);
++      const tx = L.__up.writeTx(() => {
++        for (L.o of arr) __bigRow(F);
++        __bigDelete(F);
+       });
+       tx();
+-      if (useCache) { // 事务落库后才更新缓存
+-        for ([L.id,L.json] of pendingSets) cache.set(L.id, L.json);
+-        for (L.id of pendingDels) cache.delete(L.id);
++      if (F.useCache) { // 事务落库后才更新缓存
++        for ([L.id,L.json] of F.pendingSets) F.cache.set(L.id, L.json);
++        for (L.id of F.pendingDels) F.cache.delete(L.id);
+       }
+-      L.stats[field] = { upserted: up, deleted: del, total: L.__up.bigCount(L.key, table) };
+-    }
++      L.stats[field] = { upserted: F.up, deleted: F.del, total: L.__up.bigCount(L.key, F.table) };
++}
++function __fsc901(L){
++for (const field of Object.keys(L.__up.ctx.BIG_FIELDS)) __bigField(L,field);
+ }
+ function __fsc902(L){
+ return {__r:1,v:(L.stats)}

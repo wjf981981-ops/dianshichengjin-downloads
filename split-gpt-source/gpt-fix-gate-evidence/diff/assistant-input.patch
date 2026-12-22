@@ -1,0 +1,62 @@
+--- diff/original-assistant-input.js	2026-12-22 11:12:29.980924561 +0000
++++ app/renderer/modules/assistant/20-assistant-input/part-03.parts/part-02.js	2026-12-22 10:59:37.623468823 +0000
+@@ -108,20 +108,26 @@
+ if(!__fsL102018.o||typeof __fsL102018.o!=="object")return {__r:1,v:undefined};
+ if(Array.isArray(__fsL102018.o)){__fsL102018.o.forEach(sanitizeImport);return {__r:1,v:undefined};}
+ }
++function __sanImportA(o,k,v){
++    if(k==="__proto__"||k==="constructor"||k==="prototype"){delete o[k];return 1}
++    if(/^(price|member|qty|cost|balance|points|amount|paid|total|deposit|warn|seats|people)$/.test(k)
++      &&typeof v==="string"){o[k]=parseFloat(v)||0;return 1}
++    if(k==="status"&&typeof v==="string"
++      &&!/^[A-Za-z0-9_\-\u4e00-\u9fa5]+$/.test(v)){o[k]="free";return 1}
++    return 0}
++function __sanImportB(o,k,v){
++    if(k==="shape"&&typeof v==="string")o[k]=v.slice(0,4).replace(/[<>"']/g,"");
++    else if(k==="id"&&typeof v==="string")o[k]=v.replace(/[^A-Za-z0-9_\-]/g,"_");
++    else if(/color/i.test(k)&&typeof v==="string"&&!/^#[0-9a-fA-F]{3,8}$/.test(v))o[k]="#a97c3f";
++    else if(typeof v==="string"&&/^data:image\//i.test(v)&&!/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/i.test(v))o[k]=""; /* T682 SVG/非法base64清掉 */
++    else if(__sanImportImg(k,v))o[k]=""; /* T682 外链图不保留 */
++    else if(typeof v==="object")sanitizeImport(v)}
++function __sanImportImg(k,v){
++    return /(avatar|logo|qr|image|img|photo|pic|bgImage|serviceQr)$/i.test(k)&&typeof v==="string"&&!!v&&!/^(data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+|dscj-img:\/\/[a-f0-9]{64}\.(png|jpeg|gif|webp))$/i.test(v)}
+ function __fsc102024(__fsL102018){
+ Object.keys(__fsL102018.o).forEach(function(k){
+-    if(k==="__proto__"||k==="constructor"||k==="prototype"){delete __fsL102018.o[k];return}
+     var v=__fsL102018.o[k];
+-    if(/^(price|member|qty|cost|balance|points|amount|paid|total|deposit|warn|seats|people)$/.test(k)
+-      &&typeof v==="string")__fsL102018.o[k]=parseFloat(v)||0;
+-    else if(k==="status"&&typeof v==="string"
+-      &&!/^[A-Za-z0-9_\-\u4e00-\u9fa5]+$/.test(v))__fsL102018.o[k]="free";
+-    else if(k==="shape"&&typeof v==="string")__fsL102018.o[k]=v.slice(0,4).replace(/[<>"']/g,"");
+-    else if(k==="id"&&typeof v==="string")__fsL102018.o[k]=v.replace(/[^A-Za-z0-9_\-]/g,"_");
+-    else if(/color/i.test(k)&&typeof v==="string"&&!/^#[0-9a-fA-F]{3,8}$/.test(v))__fsL102018.o[k]="#a97c3f";
+-    else if(typeof v==="string"&&/^data:image\//i.test(v)&&!/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/i.test(v))__fsL102018.o[k]=""; /* T682 SVG/非法base64清掉 */
+-    else if(/(avatar|logo|qr|image|img|photo|pic|bgImage|serviceQr)$/i.test(k)&&typeof v==="string"&&v&&!/^(data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+|dscj-img:\/\/[a-f0-9]{64}\.(png|jpeg|gif|webp))$/i.test(v))__fsL102018.o[k]=""; /* T682 外链图不保留 */
+-    else if(typeof v==="object")sanitizeImport(v)})
++    if(!__sanImportA(__fsL102018.o,k,v))__sanImportB(__fsL102018.o,k,v)})
+ }
+ function __fsd102022(Lup,__this,__args,o){var __fsL102018={__up:Lup,__this:__this,__args:__args};__fsL102018.o=o;var __hs=[__fsc102023,__fsc102024];for(var __i=0;__i<__hs.length;__i++){var __o=__hs[__i](__fsL102018);if(__o&&__o.__r)return __o.v}}
+ function __fsp102021(__fsL102018){return (function sanitizeImport(o){return __fsd102022(__fsL102018,this,arguments,o)})}
+@@ -147,13 +153,15 @@
+ function __fsc102026(__fsL102018){
+ __fsL102018.data=(__fsL102018.parsed&&__fsL102018.parsed.data&&__fsL102018.parsed.backupType?__fsL102018.parsed.data:__fsL102018.parsed);
+ }
++function __badArr(x){return !!(x&&!Array.isArray(x))}
++function __badObj(x){return !!(x&&typeof x!=="object")}
++function __importDataBad(d){
++return !d||!d.store||typeof d.store!=="object"
++  ||!Array.isArray(d.tables)||!Array.isArray(d.dishes)
++  ||__badArr(d.bills)||__badObj(d.settings)
++  ||__badObj(d.theme)||__badArr(d.storeAccounts)}
+ function __fsc102027(__fsL102018){
+-if(!__fsL102018.data||!__fsL102018.data.store||typeof __fsL102018.data.store!=="object"
+-  ||!Array.isArray(__fsL102018.data.tables)||!Array.isArray(__fsL102018.data.dishes)
+-  ||(__fsL102018.data.bills&&!Array.isArray(__fsL102018.data.bills))
+-  ||(__fsL102018.data.settings&&typeof __fsL102018.data.settings!=="object")
+-  ||(__fsL102018.data.theme&&typeof __fsL102018.data.theme!=="object")
+-  ||(__fsL102018.data.storeAccounts&&!Array.isArray(__fsL102018.data.storeAccounts))){var __fso102020=__fsc102019(__fsL102018);if(__fso102020&&(__fso102020.__r||__fso102020.__b||__fso102020.__c))return __fso102020;}
++if(__importDataBad(__fsL102018.data)){var __fso102020=__fsc102019(__fsL102018);if(__fso102020&&(__fso102020.__r||__fso102020.__b||__fso102020.__c))return __fso102020;}
+ }
+ function __fsc102028(__fsL102018){
+ try{localStorage.setItem("pcpos_preimport_snapshot",
