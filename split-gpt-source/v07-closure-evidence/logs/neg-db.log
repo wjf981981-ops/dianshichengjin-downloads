@@ -1,0 +1,16 @@
+$ node /home/hatch/workspace/proactivity/v07-closure/staging/split-gpt-source/v07-closure-evidence/neg-db.cjs /home/hatch/workspace/proactivity/v07-closure/clone/split-gpt-source/app/database
+exit=0
+--- stdout ---
+PASS createDb ok
+PASS seed save ok
+PASS save malformed JSON rejected or not applied
+PASS stale rev save does not overwrite
+PASS restore path traversal rejected
+PASS restore missing backup rejected
+PASS restore corrupt backup rejected
+PASS data intact after corrupt restore
+PASS backupNow ok
+PASS reopen data intact
+TOTAL pass=10 fail=0
+
+--- stderr ---

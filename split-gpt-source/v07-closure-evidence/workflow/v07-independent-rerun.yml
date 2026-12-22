@@ -1,0 +1,13 @@
+name: v07-independent-rerun
+on: [workflow_dispatch, push]
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '24'}
+      - run: python3 split-gpt-source/v07-closure-evidence/rerun_v07.py --out rerun-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: v07-rerun-out, path: rerun-out}

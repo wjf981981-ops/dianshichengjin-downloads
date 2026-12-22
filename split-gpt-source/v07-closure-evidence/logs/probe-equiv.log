@@ -1,0 +1,198 @@
+$ node /home/hatch/workspace/proactivity/v07-closure/rerun-out/work/probe-equiv.cjs
+exit=0
+--- stdout ---
+EQUIV PASS
+{
+  "today": "2026-12-22",
+  "keys": [
+    "MM_ALLOW",
+    "MM_BOSS_ONLY",
+    "MM_EXCLUDE",
+    "MM_HOST_ONLY",
+    "SCHEMA_VERSION",
+    "archiveOld",
+    "backupDir",
+    "backupNow",
+    "bigDeleteMember",
+    "bigPage",
+    "bigSearch",
+    "bigStats",
+    "cleanupOrphanImages",
+    "close",
+    "dbPath",
+    "getField",
+    "imageData",
+    "imageFile",
+    "imgDir",
+    "indexBig",
+    "info",
+    "kds",
+    "kdsAckEvents",
+    "kdsAddEvent",
+    "kdsApproveDevice",
+    "kdsClaimEvents",
+    "kdsDeviceByToken",
+    "kdsGetDevice",
+    "kdsGetEmployee",
+    "kdsGetHistory",
+    "kdsGetItem",
+    "kdsGetMeta",
+    "kdsGetOrders",
+    "kdsInfo",
+    "kdsItemStatus",
+    "kdsListDevices",
+    "kdsPeekEvents",
+    "kdsPollEvents",
+    "kdsRejectDevice",
+    "kdsReleaseEvents",
+    "kdsRevokeDeviceToken",
+    "kdsSetMeta",
+    "kdsSetState",
+    "kdsUpsertEmployees",
+    "kdsUrge",
+    "load",
+    "mmApply",
+    "mmAuth",
+    "mmCrossInventorySummary",
+    "mmCrossInventoryTransfer",
+    "mmCrossMemberQuery",
+    "mmCrossMemberRedeem",
+    "mmDeviceValid",
+    "mmEnsureConfig",
+    "mmGetFields",
+    "mmHashes",
+    "mmPair",
+    "mmRevoke",
+    "mmRotateToken",
+    "mmSetPairing",
+    "nonceConsume",
+    "nonceStore",
+    "nonceTake",
+    "ok",
+    "pruneBackups",
+    "pruneEventTables",
+    "recoveredFromBackup",
+    "recoveredFromCorrupt",
+    "restoreBackup",
+    "restoreBackupImages",
+    "save",
+    "saveFields",
+    "saveRows",
+    "shardBackup",
+    "shardRestore",
+    "waiterAddOrder",
+    "waiterGetSnapshot",
+    "waiterOpAdd",
+    "waiterOpStatus",
+    "waiterPayCreate",
+    "waiterPayGet",
+    "waiterPayMarkPaid",
+    "waiterSetSnapshot"
+  ],
+  "save": {
+    "ok": true,
+    "rev": 1,
+    "changed": 6,
+    "big": {
+      "members": {
+        "upserted": 1,
+        "deleted": 0,
+        "total": 1
+      },
+      "bills": {
+        "upserted": 1,
+        "deleted": 0,
+        "total": 1
+      },
+      "memberLedger": {
+        "upserted": 0,
+        "deleted": 0,
+        "total": 0
+      }
+    },
+    "imagesRejected": 0,
+    "warnings": []
+  },
+  "loadRev": 1,
+  "loadMembers": [
+    {
+      "id": "m1",
+      "name": "张三",
+      "phone": "13800000001",
+      "cardNo": "100001",
+      "balance": 100,
+      "points": 500
+    }
+  ],
+  "saveFields": {
+    "ok": true,
+    "rev": 2,
+    "changed": 2,
+    "big": {},
+    "imagesRejected": 0,
+    "warnings": [],
+    "incremental": true
+  },
+  "getField": "[{\"id\":\"i1\",\"name\":\"米\",\"qty\":9,\"unit\":\"kg\"}]",
+  "bigStats": {
+    "ok": true,
+    "members": 1,
+    "memberBalance": 100,
+    "memberPoints": 500,
+    "bills": 1,
+    "ledger": 0,
+    "archiveBills": 0,
+    "archiveLedger": 0,
+    "archiveCutoff": 0
+  },
+  "mmHashesKeys": [
+    "bills",
+    "inventory",
+    "memberLedger",
+    "members"
+  ],
+  "kdsSet": {
+    "ok": true,
+    "orders": 1,
+    "items": 1,
+    "checkedOut": 0,
+    "skipped": 0,
+    "rejected": []
+  },
+  "kdsOrders": [
+    "o1"
+  ],
+  "nonce1": {
+    "ok": true
+  },
+  "nonce2": {
+    "ok": false,
+    "error": "nonce_replay"
+  },
+  "waiterSnap": {
+    "ok": true
+  },
+  "crossQuery": [
+    [
+      "张三",
+      100
+    ]
+  ],
+  "backupOk": true,
+  "info": {
+    "ok": true,
+    "schema": 2
+  },
+  "reopenMembers": [
+    {
+      "id": "m1",
+      "name": "张三",
+      "phone": "13800000001",
+      "cardNo": "100001",
+      "balance": 100,
+      "points": 500
+    }
+  ]
+}
+
+--- stderr ---

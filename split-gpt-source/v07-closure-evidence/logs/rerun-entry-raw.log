@@ -1,0 +1,10 @@
+$ python3 rerun_v07.py --out rerun-out --clone <repo>
+exit=0
+head.log exit 0
+status.log exit 0
+HEAD 8e831bf9387c0915377b1dc1798beefd52ab0761 match True status_lines 0
+probe-db.log exit 0
+probe-equiv.log exit 0
+neg-db.log exit 0
+RESULTS [('probe-db', 0), ('probe-equiv', 0), ('neg-db', 0)]
+

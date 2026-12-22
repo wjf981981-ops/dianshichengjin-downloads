@@ -1,0 +1,8 @@
+{
+  "gate": "V07",
+  "base": "8e831bf9387c0915377b1dc1798beefd52ab0761",
+  "scope": "DB transaction/save/rollback/backup-restore probes + equiv + negatives",
+  "rerun_exit": 0,
+  "boundary": "Linux node:sqlite headless, not Windows better-sqlite3/real machine",
+  "verdict": "evidence only, NO-GO maintained"
+}
