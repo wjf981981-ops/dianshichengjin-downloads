@@ -1,0 +1,5 @@
+/* 点食成金样式 33-dscj-cart-fee-align-20261221.css（原 index.html 80196 行 style#dscj-cart-fee-align-20261221，顺序即层叠顺序） */
+/* 餐具等费用行与菜品行对齐（老公2026-12-21）：已下单标统一在名字下面一行，不跟在名字后面 */
+.cart-badges{margin-top:2px;line-height:1.5}
+.order-side .cart-item .qty.fee-qty{flex:0 0 192px;width:192px;box-sizing:border-box;text-align:center;font-size:18px}
+@media(max-width:1400px){.order-side .cart-item .qty.fee-qty{flex-basis:172px}}

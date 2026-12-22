@@ -1,0 +1,217 @@
+/* 点食成金样式 06-login-reports-fix.css：登录门/报表/左栏/配色定版/修复层（原 index.html 3867-4734 行，顺序即层叠顺序，勿调换） */
+/* 商户登录门：商户ID + 账号 + 密码 */
+body.loginmode #top,body.loginmode #joinFab,body.loginmode #aiFab{display:none!important}
+body.loginmode #view{max-width:560px;padding-top:24px}
+body.loginmode #view.nop-has-rail>*{margin-left:0!important}
+.login-wrap{min-height:calc(100vh - 120px);display:flex;align-items:center;justify-content:center}
+.login-ver-btn{display:block;width:100%;margin:2px 0 14px;padding:13px 16px;font-size:16px;font-weight:800;border-radius:14px;border:1px solid rgba(201,168,106,.65);background:linear-gradient(150deg,#2b2c35,#141519);color:#f0e2c4;cursor:pointer}
+.login-ver-btn:hover{color:#fff;border-color:#e3c98f}
+body.glass-on .login-ver-btn{background:linear-gradient(150deg,#2b2c35,#141519)!important;color:#f0e2c4!important;-webkit-text-fill-color:#f0e2c4!important}
+
+.login-card{width:min(460px,100%);padding:34px 32px 28px;border-radius:26px;color:#f5f1e6;
+ background:radial-gradient(420px 220px at 90% -12%,rgba(201,168,106,.32),transparent 62%),linear-gradient(162deg,#2b2c35,#141519 62%,#1d1a13);
+ border:1px solid rgba(201,168,106,.62);box-shadow:0 30px 70px rgba(16,17,22,.45),inset 0 1px 0 rgba(255,255,255,.14)}
+.login-brand{display:flex;align-items:center;gap:13px;margin-bottom:6px}
+.login-brand .sb-seal{width:50px;height:50px;flex-basis:50px;font-size:25px;border-radius:15px}
+.login-brand b{font-family:var(--serif);font-size:27px;font-weight:900;letter-spacing:.12em;color:#fff;display:block;line-height:1.15}
+.login-brand small{color:rgba(245,241,230,.62);letter-spacing:.28em;font-size:11.5px}
+.login-card h2{margin:18px 0 4px;font-size:21px;color:#fff}
+.login-card .login-sub{color:rgba(245,241,230,.66);font-size:13.5px;margin:0 0 20px;line-height:1.6}
+.login-card label.f span{color:#e3c98f;font-size:13.5px}
+.login-card label.f input{background:rgba(255,255,255,.07);border:1.5px solid rgba(201,168,106,.45);
+ color:#fff;font-size:17px;padding:18px 20px;border-radius:14px}
+.login-card label.f input::placeholder{color:rgba(245,241,230,.38)}
+.login-card label.f input:focus{border-color:#e3c98f;outline:none;box-shadow:0 0 0 3px rgba(201,168,106,.25)}
+.login-err{min-height:24px;color:#ff9d94;font-size:14px;font-weight:800;margin:2px 0 10px}
+.login-go{width:100%;padding:16px;font-size:18px;border-radius:15px}
+.login-links{display:flex;align-items:center;gap:4px;margin-top:14px;flex-wrap:nowrap}
+.login-links>*{flex:1 1 0;min-width:0;text-align:center;white-space:nowrap}
+.login-links button,.login-links label{background:none;border:0;color:#e3c98f;font-size:13.5px;font-weight:800;cursor:pointer;padding:8px 0;line-height:1.2}
+.login-links button:hover,.login-links label:hover{color:#fff}
+.login-upgrade{width:100%;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#fff;color:#111;border:1.5px solid #d8d2c4;border-radius:15px;padding:13px 16px;font-size:16px;font-weight:800;cursor:pointer}
+.login-upgrade:hover{border-color:#b98a45}
+.login-upgrade .lu-ver{color:#111}
+.login-upgrade .lu-latest{color:#555;font-weight:700}
+.login-upgrade .lu-label{color:#b8860b;font-weight:900}
+.login-upgrade.has-new{border-color:#c9a86a;box-shadow:0 0 0 3px rgba(201,168,106,.28)}
+.login-hq{width:100%;margin-top:12px;padding:14px 16px;font-size:17px;font-weight:800;border-radius:15px;border:1.5px solid rgba(201,168,106,.75);background:rgba(201,168,106,.12);color:#f0e2c4;cursor:pointer}
+.login-hq:hover{color:#fff;border-color:#e3c98f}
+.login-remember{display:flex;align-items:center;gap:10px;margin:2px 0 14px;padding:12px 14px;
+ border:1px solid rgba(201,168,106,.45);border-radius:14px;background:rgba(201,168,106,.10);
+ color:#f5eeda;font-size:15px;font-weight:700;cursor:pointer}
+.login-remember input{width:21px;height:21px;min-height:21px;accent-color:#c9a86a;flex:none}
+.login-remember small{display:block;color:rgba(245,241,230,.62);font-size:12.5px;font-weight:700;margin-top:2px}
+.net-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.net-row .ms{font-variant-numeric:tabular-nums;font-weight:700}
+
+/* 按键系统收口：触控尺寸/焦点/禁用/吸底确认 */
+html,body{overflow-x:clip}
+button{min-height:44px}
+.btn{min-height:46px}
+.btn.big{min-height:52px;padding:12px 24px}
+.mini{min-height:44px;min-width:48px;padding:9px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.mini.red{border-color:#f3b8b0;background:#fff1ef}
+.tabs button,.cats button,.cx-tabs button{min-height:48px;padding:11px 20px}
+.qty button{width:44px;height:44px}
+input,select,textarea{min-height:48px;font-size:16px}
+input[type=checkbox],input[type=radio]{width:24px;height:24px;min-height:24px}
+.switch,.grp-store,.login-remember{min-height:48px}
+body.touch .tile-tools button{min-height:48px;padding:10px 14px}
+body.touch textarea{min-height:52px}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+button:disabled,input:disabled,select:disabled,textarea:disabled{opacity:.45;cursor:not-allowed}
+.modal .foot{position:sticky;bottom:-30px;background:var(--surface);padding:14px 0 4px;z-index:2}
+#toast{bottom:118px}
+.rep-table th{position:sticky;top:0;z-index:1}
+/* 报表格式统一放大：大表格大字体全宽（覆盖全局 th 小字与 stk-rep 小字） */
+table th{font-size:16px}
+#view table{font-size:17px;width:100%}
+#view td.muted,#view th.muted{font-size:16px}
+.rep-table th,.rep-table td{font-size:18px}
+.rep-head b{font-size:22px!important}
+[id^="repSec-"] .muted,#resReport .muted,#dlReport .muted,#mktReport .muted,#memberReport .muted,#stkReport2 .muted{font-size:15px}
+[id^="repSec-"]>h3{font-size:24px}
+.stk-rep{font-size:17px;padding:14px 0}
+.stk-rep-head{font-size:16px}
+.rep-wrap{width:100%;overflow-x:auto}
+@media(max-width:760px){.stk-rep{font-size:16px}.rep-table th,.rep-table td{padding:14px 16px}}
+/* 财务报表：横向铺满可用全屏，一屏看完（设置并排在上，报表占满剩余高度） */
+.finance-full{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ grid-template-rows:auto;gap:14px;width:100%;height:auto;min-height:0}
+@media(min-width:901px){.finance-full{position:relative;left:50%;
+ transform:translateX(-50%);width:calc(100vw - 250px);margin-left:0}}
+.finance-full>.card{margin-bottom:0;min-width:0}
+.finance-full>#finSplit,.finance-full>#finEReceipt{padding:16px 20px}
+.finance-full>#finSplit h3,.finance-full>#finEReceipt h3{font-size:20px;margin-bottom:8px}
+.finance-full .mp-form{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.finance-full>#repSec-finance{grid-column:1/-1;display:flex;flex-direction:column;
+ min-height:560px;padding:20px 24px;overflow:visible}
+.finance-full>[id^="gapPanel-"],.finance-full>[id^="gap2Panel-"],.finance-full>[id^="gap3Panel-"],.finance-full>[id^="opsPanel-"]{grid-column:1/-1;min-width:0}
+.finance-full>#repSec-finance>h3{font-size:30px;margin:0 0 12px}
+.finance-full>#repSec-finance .tabs button{font-size:17px;padding:11px 20px}
+.finance-full>#repSec-finance .rep-head b{font-size:26px!important}
+.finance-full>#repSec-finance .rep-head .muted{font-size:16px}
+.finance-full>#repSec-finance .rep-wrap{flex:1;min-height:0;overflow:auto}
+.finance-full>#repSec-finance .rep-table{display:table;width:100%;min-width:0;height:100%;
+ font-size:clamp(20px,1.35vw,24px)}
+.finance-full>#repSec-finance .rep-table th,
+.finance-full>#repSec-finance .rep-table td{font-size:clamp(20px,1.35vw,24px);
+ padding:20px 24px;white-space:normal;overflow-wrap:anywhere}
+@media(max-height:820px){.finance-full{height:auto;min-height:0}
+ .finance-full>#finSplit,.finance-full>#finEReceipt{padding:12px 16px}
+ .finance-full>#repSec-finance{padding:14px 18px}
+ .finance-full>#repSec-finance>h3{font-size:26px;margin-bottom:8px}
+ .finance-full>#repSec-finance .rep-table th,
+ .finance-full>#repSec-finance .rep-table td{padding:14px 18px}}
+@media(max-width:900px){.finance-full{height:auto;min-height:0}
+ .finance-full>#repSec-finance{min-height:480px}}
+@media(max-width:760px){.finance-full{grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto auto minmax(0,1fr)}
+ .finance-full .mp-form{grid-template-columns:minmax(0,1fr)}}
+/* 所有报表放大：横向铺满可用宽度，大标题大表格大数字 */
+[id^="repSec-"]:not(#repSec-finance),#resReport,#dlReport,#mktReport,
+#memberReport,#stkReport2,#repDiag{padding:24px 28px}
+@media(min-width:901px){
+ [id^="repSec-"]:not(#repSec-finance),#resReport,#dlReport,#mktReport,
+ #memberReport,#stkReport2,#repDiag,.cols:has(>.rep-big),#view>.rep-big{
+  position:relative;left:50%;transform:translateX(-50%);
+  width:calc(100vw - 250px);margin-left:0;margin-right:0}}
+[id^="repSec-"]:not(#repSec-finance){display:flex;flex-direction:column;
+ height:calc(100dvh - 190px);min-height:640px;overflow:hidden}
+[id^="repSec-"]>h3,#resReport>h3,#dlReport h3,#mktReport h3,
+#memberReport h3,#stkReport2 h3,#repDiag>h3,.rep-big>h3{font-size:30px!important}
+[id^="repSec-"] .rep-wrap{flex:1;min-height:0;overflow:auto}
+#view .rep-table,#view .rep-big table,#view #resReport table,#view #dlReport table,
+#view #mktReport table,#view #memberReport table,#view #stkReport2 table{
+ display:table;width:100%;min-width:1100px;
+ border-collapse:collapse;font-size:clamp(20px,1.3vw,24px)}
+[id^="repSec-"] .rep-table{min-width:0;height:100%}
+.rep-table th,.rep-table td,.rep-big th,.rep-big td,#resReport th,#resReport td,
+#dlReport th,#dlReport td,#mktReport th,#mktReport td,#memberReport th,
+#memberReport td,#stkReport2 th,#stkReport2 td{
+ font-size:clamp(20px,1.3vw,24px);padding:20px 24px;line-height:1.5}
+.rep-head b{font-size:26px!important}
+[id^="repSec-"] .muted,#resReport .muted,#dlReport .muted,#mktReport .muted,
+#memberReport .muted,#stkReport2 .muted,.rep-big .muted{font-size:16px}
+[id^="repSec-"] .tabs button,#resReport .tabs button{font-size:17px;padding:11px 20px}
+#dlReport .chip,#memberReport .chip,#stkReport2 .chip{font-size:17px;padding:11px 20px}
+.cols:has(>.rep-big){grid-template-columns:minmax(0,1fr)}
+.rep-big{padding:24px 28px;overflow-x:auto}
+.kpi .rep-big .v,#resReport .kpi .v,#dlReport .kpi .v,#mktReport .kpi .v,
+#memberReport .kpi .v,#stkReport2 .kpi .v,#repDiag .kpi .v{font-size:42px}
+.kpi .rep-big .l,#resReport .kpi .l,#dlReport .kpi .l,#mktReport .kpi .l,
+#memberReport .kpi .l,#stkReport2 .kpi .l,#repDiag .kpi .l{font-size:17px}
+.kpi .rep-big .s,#resReport .kpi .s,#dlReport .kpi .s,#mktReport .kpi .s,
+#memberReport .kpi .s,#stkReport2 .kpi .s{font-size:16px}
+#memberReport .info-grid .v,#stkReport2 .info-grid .v{font-size:28px}
+#memberReport .info-grid .l,#stkReport2 .info-grid .l{font-size:17px}
+#mktReport .bar-row{font-size:19px;padding:14px 0}
+.stk-rep{font-size:20px;padding:18px 0}
+.stk-rep-head{font-size:19px}
+@media(max-height:820px){[id^="repSec-"]:not(#repSec-finance){
+ height:calc(100dvh - 170px);min-height:560px}
+ .rep-table th,.rep-table td,.rep-big th,.rep-big td{padding:14px 18px}}
+/* 报表：表壳满宽，内容14px适中紧凑（罗夏澄清） */
+#view .rep-table,#view .rep-big table,#view #resReport table,#view #dlReport table,
+#view #mktReport table,#view #memberReport table,#view #stkReport2 table,
+.finance-full>#repSec-finance .rep-table{
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ margin:0!important;font-size:14px!important;height:auto!important}
+.rep-table th,.rep-table td,.rep-big th,.rep-big td,#resReport th,#resReport td,
+#dlReport th,#dlReport td,#mktReport th,#mktReport td,#memberReport th,
+#memberReport td,#stkReport2 th,#stkReport2 td,
+.finance-full>#repSec-finance .rep-table th,
+.finance-full>#repSec-finance .rep-table td{
+ font-size:14px!important;padding:7px 10px!important;line-height:1.35!important;
+ white-space:nowrap}
+.rep-total td{font-size:15px!important}
+.rep-head b{font-size:19px!important}
+.rep-head .muted{font-size:13.5px!important}
+[id^="repSec-"]>h3,#resReport>h3,#dlReport h3,#mktReport h3,
+#memberReport h3,#stkReport2 h3,#repDiag>h3,.rep-big>h3,
+.finance-full>#repSec-finance>h3{font-size:21px!important}
+[id^="repSec-"]:not(#repSec-finance),#resReport,#dlReport,#mktReport,
+#memberReport,#stkReport2,#repDiag{padding:18px 20px!important;
+ height:auto!important;min-height:0!important}
+@media(min-width:901px){
+ [id^="repSec-"]:not(#repSec-finance),#resReport,#dlReport,#mktReport,
+ #memberReport,#stkReport2,#repDiag,.cols:has(>.rep-big),#view>.rep-big,
+ .finance-full{left:auto!important;transform:none!important;width:auto!important}}
+.rep-wrap{overflow-x:auto;text-align:center}
+.stk-rep{font-size:14.5px!important;padding:8px 0!important}
+.stk-rep-head{font-size:14px!important}
+/* 模块内左栏类别 + 按钮统一大小 */
+.fold-rail{position:sticky;top:10px;float:left;width:224px;margin:0 14px 14px 0;
+ display:flex;flex-direction:column;gap:8px;z-index:4}
+.fold-rail button{height:52px;width:100%;font-size:14px;font-weight:700;text-align:left;
+ padding:6px 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fold-rail button.on{background:linear-gradient(135deg,#e8cf9e,#b98a45);color:#241a08}
+#view .btn{min-height:44px;font-size:14px}
+#view input,#view select{min-height:44px;font-size:14px}
+#view:has(>.fold-rail)>*:not(.fold-rail){margin-left:252px}
+#view:has(>.fold-rail)>.fold-bar{margin-left:252px}
+@media(max-width:760px){.fold-rail{float:none;width:auto;flex-direction:row;flex-wrap:wrap;position:static}
+#view:has(>.fold-rail)>*:not(.fold-rail){margin-left:0}}
+
+/* 预订左侧类别栏：从上到下，点类别展开子按钮，点按钮打开功能 */
+.res-menu-tabs{position:sticky;top:10px;float:left;width:224px;clear:left;
+ flex-direction:column!important;flex-wrap:nowrap!important;
+ margin:0 14px 14px 0;z-index:4}
+.res-menu-tabs>button{flex:0 0 52px!important;width:100%;max-width:100%!important;
+ min-width:178px!important;text-align:left!important;padding:6px 14px!important}
+.res-menu-tabs{display:flex;gap:6px}.res-menu-tabs>*{width:100%!important;box-sizing:border-box;align-self:stretch!important}.res-menu-tabs .cat-subs{flex-direction:column!important;width:100%!important}
+.res-menu-tabs button{width:100%!important;min-width:0!important;max-width:none!important;height:52px!important;min-height:52px!important;flex:0 0 52px!important;margin:0!important;box-sizing:border-box;align-self:stretch!important}
+.res-menu-tabs>button[data-act="res-jump"]{padding-left:28px!important}
+.res-menu-tabs>.menu-sort-toggle{margin-left:0!important;width:100%;max-width:100%!important;min-width:0!important;flex:0 0 52px!important}
+#view .res-sec,#view #repSec-reserve{margin-left:240px}
+#view #resReport #repSec-reserve{margin-left:0}
+.dl-plat-cards{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;align-items:stretch}
+.dl-plat-card{height:100%;box-sizing:border-box}
+.dl-plat-head{display:flex;align-items:center;gap:8px;flex-wrap:nowrap!important}
+.dl-plat-head h3{white-space:nowrap;flex:none}
+.dl-plat-head .badge{white-space:nowrap;flex:none}
+.dl-plat-head .dl-open-btn{margin-left:auto;flex:none;white-space:nowrap}
+.res-hero{--hero-fg:#f5eeda;--shine-base:#e8cf9e;background:#171410!important}
+.res-hero .h-store,body.fx-shine #view .hero.res-hero .h-store,body[data-glow] #view .hero.res-hero .h-store{color:#e8cf9e!important;-webkit-text-fill-color:#e8cf9e!important;background-image:none!important}
+.res-hero .hero-stats .v,body.fx-shine #view .hero.res-hero .hero-stats .v,body[data-glow] #view .hero.res-hero .hero-stats .v{color:#f5d98b!important;-webkit-text-fill-color:#f5d98b!important;background-image:none!important}
+.res-hero .hero-stats .l{color:#ffffff!important;opacity:1!important}

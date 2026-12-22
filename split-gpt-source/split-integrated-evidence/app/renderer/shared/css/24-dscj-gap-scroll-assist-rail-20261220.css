@@ -1,0 +1,92 @@
+/* 点食成金样式 24-dscj-gap-scroll-assist-rail-20261220.css（原 index.html 79481 行 style#dscj-gap-scroll-assist-rail-20261220，顺序即层叠顺序） */
+/* 缝隙/空白滚动隔离（老公2026-12-20）：点菜/快餐分栏各滚各的，滚到头/内容不满不串整页 */
+.order-main,.orderwrap>.order-side,.orderwrap>.order-side>.card.cart,
+.orderwrap>.card.cart,.fast3>.card.cart,.fast-cats,
+.mod-layout>.cat-rail,.mod-layout>.mod-main{overscroll-behavior:contain!important}
+/* 小助手小窗（老公2026-12-20「点开了这么大个窗口干嘛」）：右下角约420宽，高度随内容上限70%屏高 */
+#mask:has(>.modal.assist-modal){align-items:flex-end;justify-content:flex-end;
+ padding:16px;background:rgba(13,14,18,.22);
+ -webkit-backdrop-filter:none;backdrop-filter:none}
+.modal.assist-modal{width:min(calc(420px/var(--font-scale,1)),calc(100vw - 24px))!important;
+ max-width:min(calc(420px/var(--font-scale,1)),calc(100vw - 24px))!important;
+ max-height:min(calc(70dvh/var(--font-scale,1)),calc((100dvh - 32px)/var(--font-scale,1)))!important;
+ overflow-y:auto;overscroll-behavior:contain;padding:16px 18px;border-radius:20px}
+.modal.assist-modal h2{margin:0 36px 10px 0;font-size:19px}
+.modal.assist-modal .assist-tabs{grid-template-columns:1fr 1fr!important;gap:8px;margin-bottom:10px}
+.modal.assist-modal .assist-tab{padding:10px 12px;min-height:54px;border-radius:13px}
+.modal.assist-modal .assist-tab b{font-size:16.5px}
+.modal.assist-modal .assist-tab small{font-size:12.5px}
+.modal.assist-modal .chat-box{height:auto;min-height:96px;
+ max-height:calc(32dvh/var(--font-scale,1));gap:8px;padding:4px 2px 8px}
+.modal.assist-modal .msg{padding:9px 13px;font-size:14px;line-height:1.6}
+.modal.assist-modal .chip-row{gap:6px;margin-bottom:8px}
+.modal.assist-modal .chip-row button{padding:6px 11px;font-size:13px}
+.modal.assist-modal #assistantGuide{width:100%}
+.modal.assist-modal .assist-guide-step{width:100%;box-sizing:border-box;
+ display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.modal.assist-modal .assist-guide-step .grow{flex:1 1 170px;min-width:0}
+.modal.assist-modal .assist-guide-step .btn{flex:0 0 auto}
+/* 左栏母子不同色（老公2026-12-20「为啥子和母分类都一起变色」）：
+   有子分类选中时，母分类只加粗+金边+箭头向下，不金色填充；只有当前子分类金色。
+   没有子分类选中（母分类本身就是当前页）时母分类照常金色高亮。 */
+#view .cat-rail:has(.cat-sub.on) .cat-btn.on:not(.cat-sub),
+#view .fold-rail:has(.cat-sub.on) .fold-cat-btn.on:not(.cat-sub),
+#view .res-menu-tabs:has(.cat-sub.on)>button.on:not(.cat-sub),
+#view .mini2-menu:has(.cat-sub.on) .cat-btn.on:not(.cat-sub),
+#view .nop-rail:has(.cat-sub.on) .cat-btn.on:not(.cat-sub),
+#view .miniapp-rail:has(.cat-sub.on) .cat-btn.on:not(.cat-sub){
+ background:transparent!important;color:#2a1f08!important;
+ -webkit-text-fill-color:#2a1f08!important;
+ border:2px solid var(--primary)!important;box-shadow:none!important;
+ font-weight:900!important}
+/* 默认不上色（老公2026-12-20「每个界面都默认一个颜色」）：分类/筛选等内容项
+   没点不金色填充，点了才变色；模块/左栏/页签导航位置指示保留。
+   预订日历别动恢复原样（老公2026-12-20），只第一步市别行选中黑金。 */
+.cats button.on:not(.user-picked),.fast-cats button.on:not(.user-picked),
+.chip.on:not(.user-picked),button[data-act="area"].on:not(.user-picked){
+ background:linear-gradient(180deg,color-mix(in srgb,var(--primary) 10%,#fffaf0),color-mix(in srgb,var(--primary) 18%,#fffaf0))!important;
+ color:#2a1f08!important;-webkit-text-fill-color:#2a1f08!important;
+ border:2px solid var(--primary)!important;box-shadow:none!important}
+/* 市别选中与今天明天条同色棕色（老公2026-12-21纠正，不是黑金） */
+.cal-periods button.on{
+ background:var(--primary)!important;
+ color:#fff!important;border-color:var(--primary)!important}
+.cal-periods button.on span{color:#fff!important;opacity:.92}
+/* 月历日期点中变绿（老公2026-12-21），与上面星期条/市别棕色独立 */
+.cal-day.sel{background:#1b7a43!important;border-color:#1b7a43!important;color:#fff!important;
+ box-shadow:0 10px 24px rgba(27,122,67,.35)!important}
+/* 点击时间也变绿独立选择（老公2026-12-21） */
+.cal-slots button.on{background:#1b7a43!important;border-color:#1b7a43!important;color:#fff!important}
+
+/* 购物车整栏可滚（老公2026-12-21实机）：栏高扣掉顶部搜索行，底部合计/支付/取单清空
+   能滚上来不被小助手挡；内边距留白滚到底按钮在小助手上方 */
+@media(min-width:1101px){
+ .fast3>.card.cart,.orderwrap>.order-side,.orderwrap>.card.cart,.order-main,.fast-cats{
+  height:calc(var(--viewH,80dvh) - 148px)!important;max-height:calc(var(--viewH,80dvh) - 148px)!important}
+}
+.card.cart{overflow-y:auto!important;-webkit-overflow-scrolling:touch;scroll-padding-bottom:140px;padding-bottom:140px!important;overscroll-behavior:contain}
+.order-main,.fast-cats,.cat-rail,.fold-rail{scroll-behavior:auto!important;-webkit-overflow-scrolling:touch}
+.cart-item{content-visibility:auto;contain-intrinsic-size:auto 72px}
+@media(hover:none){.dish:hover{transform:none}}
+/* 报表列对齐统一（老公2026-12-21）：表头与内容同向，数字右、文字/电话左、序号中 */
+#view table th{text-align:left!important}
+#view table th.num{text-align:right!important}
+#view table th:first-child{text-align:center!important}
+#view table td.rep-phone,#view table th.rep-phone{text-align:left!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+#view table th .rep-th{width:100%;text-align:inherit}
+/* 左栏可滚+母子颜色统一（老公2026-12-21实机外卖左栏）：栏高不超屏幕底，
+   内容超高栏内滚；母分类只加粗不填充，子项选中才金色，全左栏同规则 */
+@media(min-width:761px){
+ #view>.fold-rail,#view>.res-menu-tabs,#view .mod-layout>.cat-rail,
+ #view .miniapp-layout>.miniapp-rail{
+  height:min(calc(var(--viewH,80dvh) - 56px),calc(100dvh - var(--railTop,293px) - 10px))!important;
+  overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}}
+#view .fold-rail .fold-cat-btn:not(.cat-sub),#view .cat-rail .cat-btn:not(.cat-sub),
+#view .res-menu-tabs>button:not(.cat-sub),#view .miniapp-rail .cat-btn:not(.cat-sub),
+#view .nop-rail .cat-btn:not(.cat-sub),#view .mini2-menu .cat-btn:not(.cat-sub){
+ background:transparent!important;font-weight:900!important;color:#2a1f08!important;
+ -webkit-text-fill-color:#2a1f08!important;border:1.5px solid #b98a45!important;box-shadow:none!important}
+#view .fold-rail .cat-sub.on,#view .cat-rail .cat-sub.on,#view .res-menu-tabs .cat-sub.on,
+#view .miniapp-rail .cat-sub.on,#view .nop-rail .cat-sub.on,#view .mini2-menu .cat-sub.on{
+ background:linear-gradient(180deg,#fff3cf,#e3c98f 55%,#b98a45)!important;
+ color:#2a1f08!important;-webkit-text-fill-color:#2a1f08!important;font-weight:850!important}

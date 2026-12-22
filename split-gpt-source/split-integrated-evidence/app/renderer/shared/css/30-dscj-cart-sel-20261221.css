@@ -1,0 +1,16 @@
+/* 点食成金样式 30-dscj-cart-sel-20261221.css（原 index.html 79827 行 style#dscj-cart-sel-20261221，顺序即层叠顺序） */
+/* 购物车勾选（老公2026-12-21）：菜品前勾选框、顶部全选 */
+.cart-sel-head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.cart-sel-head h3{margin:0}
+.cart-sel-all{display:flex;align-items:center;gap:6px;font-weight:800;font-size:17px;cursor:pointer;padding:6px 2px}
+.cart-sel-all input{width:26px;height:26px;accent-color:var(--primary);cursor:pointer}
+.cart-pick{width:26px;height:26px;flex:none;accent-color:var(--primary);cursor:pointer;margin:0 2px}
+.cart-pick-sp{width:28px;flex:none}
+.cart-sel-head>*{white-space:nowrap}
+.cart-sel-head h3{flex:none}
+#cartSelCount{flex:none}
+.order-side .cart-item{gap:4px}
+.order-side .cart-item .nm{min-width:0;flex:1 1 auto}
+.order-side .cart-item .qty button{width:34px}
+.order-side .cart-item .qty .qty-num{min-width:34px!important}
+.order-side .cart-item .money{width:62px!important}
