@@ -1,0 +1,476 @@
+root=/home/hatch/workspace/proactivity/gpt-fix-gate/app
+thresholds js<=500 html<=500 css<=600
+scanned_total=430 by_type={".md":40,".js":331,".html":3,".css":56}
+checked=390 excluded=40 failures=0
+EXCLUDED config/README.md type=.md lines=2 limit=- reason=non-code asset
+EXCLUDED database/CTX.md type=.md lines=284 limit=- reason=non-code asset
+EXCLUDED database/INDEX.md type=.md lines=12 limit=- reason=non-code asset
+EXCLUDED database/backup/README.md type=.md lines=3 limit=- reason=non-code asset
+PASS database/backup/backup-files.js type=.js lines=250 limit=500
+PASS database/backup/backup-restore.js type=.js lines=415 limit=500
+PASS database/db.js type=.js lines=87 limit=500
+EXCLUDED database/migrations/README.md type=.md lines=3 limit=- reason=non-code asset
+PASS database/migrations/migrate-constraints.js type=.js lines=125 limit=500
+EXCLUDED database/repositories/README.md type=.md lines=3 limit=- reason=non-code asset
+PASS database/repositories/images-big.parts/part-01.js type=.js lines=363 limit=500
+PASS database/repositories/images-big.parts/part-02.js type=.js lines=329 limit=500
+PASS database/repositories/kds.parts/part-01.js type=.js lines=381 limit=500
+PASS database/repositories/kds.parts/part-02.js type=.js lines=397 limit=500
+PASS database/repositories/mm-cross-inventory.js type=.js lines=235 limit=500
+PASS database/repositories/mm-cross-member.js type=.js lines=221 limit=500
+PASS database/repositories/mm-sync-apply.js type=.js lines=292 limit=500
+PASS database/repositories/mm-sync-core.js type=.js lines=263 limit=500
+PASS database/repositories/multi-machine.js type=.js lines=12 limit=500
+PASS database/repositories/waiter.js type=.js lines=387 limit=500
+EXCLUDED database/schema/README.md type=.md lines=3 limit=- reason=non-code asset
+PASS database/schema/schema-open.js type=.js lines=253 limit=500
+PASS database/shared/image-validate.js type=.js lines=57 limit=500
+EXCLUDED database/transactions/README.md type=.md lines=3 limit=- reason=non-code asset
+PASS database/transactions/busy-close.js type=.js lines=20 limit=500
+PASS database/transactions/state-save.parts/part-01.js type=.js lines=354 limit=500
+PASS database/transactions/state-save.parts/part-02.js type=.js lines=343 limit=500
+EXCLUDED main/INDEX.md type=.md lines=19 limit=- reason=non-code asset
+PASS main/app.js type=.js lines=46 limit=500
+PASS main/devices/control-drivers.js type=.js lines=207 limit=500
+PASS main/devices/device-ipc.js type=.js lines=122 limit=500
+PASS main/devices/devices.js type=.js lines=375 limit=500
+EXCLUDED main/ipc/README.md type=.md lines=3 limit=- reason=non-code asset
+PASS main/ipc/db-ipc.parts/part-01.js type=.js lines=264 limit=500
+PASS main/ipc/db-ipc.parts/part-02.js type=.js lines=259 limit=500
+PASS main/ipc/db-open.js type=.js lines=350 limit=500
+PASS main/ipc/pay-tools.js type=.js lines=427 limit=500
+EXCLUDED main/network/README.md type=.md lines=3 limit=- reason=non-code asset
+PASS main/network/kds-http.parts/part-01.js type=.js lines=449 limit=500
+PASS main/network/kds-http.parts/part-02.js type=.js lines=272 limit=500
+PASS main/network/kds-ipc.js type=.js lines=291 limit=500
+PASS main/network/kds-lan.parts/part-01.js type=.js lines=301 limit=500
+PASS main/network/kds-lan.parts/part-02.js type=.js lines=327 limit=500
+PASS main/network/multi-machine.js type=.js lines=312 limit=500
+PASS main/network/print-agent.js type=.js lines=210 limit=500
+EXCLUDED main/print/README.md type=.md lines=3 limit=- reason=non-code asset
+PASS main/print/print-raw.js type=.js lines=250 limit=500
+EXCLUDED main/security/README.md type=.md lines=3 limit=- reason=non-code asset
+PASS main/security/ipc-session.js type=.js lines=256 limit=500
+EXCLUDED main/update/README.md type=.md lines=3 limit=- reason=non-code asset
+PASS main/update/update.js type=.js lines=494 limit=500
+EXCLUDED main/window/README.md type=.md lines=3 limit=- reason=non-code asset
+PASS main/window/data-dir.js type=.js lines=245 limit=500
+PASS main/window/window.js type=.js lines=487 limit=500
+EXCLUDED preload/api/README.md type=.md lines=2 limit=- reason=non-code asset
+PASS preload/index.js type=.js lines=232 limit=500
+PASS renderer/app/loader.parts/part-01-idb.js type=.js lines=187 limit=500
+EXCLUDED renderer/components/README.md type=.md lines=2 limit=- reason=non-code asset
+EXCLUDED renderer/core/README.md type=.md lines=2 limit=- reason=non-code asset
+PASS renderer/index.html type=.html lines=77 limit=500
+PASS renderer/modules/assistant/20-assistant-input/part-01.parts/part-01.js type=.js lines=428 limit=500
+PASS renderer/modules/assistant/20-assistant-input/part-01.parts/part-02.js type=.js lines=202 limit=500
+PASS renderer/modules/assistant/20-assistant-input/part-01.parts/part-03.js type=.js lines=311 limit=500
+PASS renderer/modules/assistant/20-assistant-input/part-02.parts/part-01.js type=.js lines=445 limit=500
+PASS renderer/modules/assistant/20-assistant-input/part-02.parts/part-02.js type=.js lines=422 limit=500
+PASS renderer/modules/assistant/20-assistant-input/part-03.parts/part-01.js type=.js lines=385 limit=500
+PASS renderer/modules/assistant/20-assistant-input/part-03.parts/part-02.js type=.js lines=390 limit=500
+EXCLUDED renderer/modules/assistant/INDEX.md type=.md lines=85 limit=- reason=non-code asset
+PASS renderer/modules/cashier/06-order-checkout/part-01.parts/part-01.js type=.js lines=372 limit=500
+PASS renderer/modules/cashier/06-order-checkout/part-01.parts/part-02.js type=.js lines=365 limit=500
+PASS renderer/modules/cashier/06-order-checkout/part-02.parts/part-01.js type=.js lines=443 limit=500
+PASS renderer/modules/cashier/06-order-checkout/part-02.parts/part-02.js type=.js lines=430 limit=500
+PASS renderer/modules/cashier/06-order-checkout/part-03.js type=.js lines=446 limit=500
+PASS renderer/modules/cashier/06-order-checkout/part-04.parts/part-01.js type=.js lines=441 limit=500
+PASS renderer/modules/cashier/06-order-checkout/part-04.parts/part-02.js type=.js lines=258 limit=500
+PASS renderer/modules/cashier/08-fastfood-scan/part-01.parts/part-01.js type=.js lines=419 limit=500
+PASS renderer/modules/cashier/08-fastfood-scan/part-01.parts/part-02.js type=.js lines=422 limit=500
+PASS renderer/modules/cashier/08-fastfood-scan/part-02.parts/part-01.js type=.js lines=410 limit=500
+PASS renderer/modules/cashier/08-fastfood-scan/part-02.parts/part-02.js type=.js lines=411 limit=500
+PASS renderer/modules/cashier/08-fastfood-scan/part-03.parts/part-01.js type=.js lines=292 limit=500
+PASS renderer/modules/cashier/08-fastfood-scan/part-03.parts/part-02.js type=.js lines=286 limit=500
+PASS renderer/modules/cashier/21-actions-b/part-01.parts/part-01.js type=.js lines=369 limit=500
+PASS renderer/modules/cashier/21-actions-b/part-01.parts/part-02.js type=.js lines=364 limit=500
+PASS renderer/modules/cashier/21-actions-b/part-01.parts/part-03.js type=.js lines=371 limit=500
+PASS renderer/modules/cashier/21-actions-b/part-02.parts/part-01.js type=.js lines=419 limit=500
+PASS renderer/modules/cashier/21-actions-b/part-02.parts/part-02.js type=.js lines=419 limit=500
+PASS renderer/modules/cashier/21-actions-b/part-03.parts/part-01.js type=.js lines=320 limit=500
+PASS renderer/modules/cashier/21-actions-b/part-03.parts/part-02.js type=.js lines=335 limit=500
+PASS renderer/modules/cashier/21-actions-b/part-03.parts/part-03.js type=.js lines=320 limit=500
+PASS renderer/modules/cashier/21-actions-b/part-04.parts/part-01.js type=.js lines=452 limit=500
+PASS renderer/modules/cashier/21-actions-b/part-04.parts/part-02.js type=.js lines=439 limit=500
+PASS renderer/modules/cashier/21-actions-b/part-05.parts/part-01.js type=.js lines=356 limit=500
+PASS renderer/modules/cashier/21-actions-b/part-05.parts/part-02.js type=.js lines=370 limit=500
+PASS renderer/modules/cashier/21-actions-b/part-05.parts/part-03.js type=.js lines=363 limit=500
+PASS renderer/modules/cashier/21-actions-b/part-06.parts/part-01.js type=.js lines=407 limit=500
+PASS renderer/modules/cashier/21-actions-b/part-06.parts/part-02.js type=.js lines=427 limit=500
+PASS renderer/modules/cashier/21-actions-b/part-06.parts/part-03.js type=.js lines=437 limit=500
+PASS renderer/modules/cashier/21-actions-b/part-07.parts/part-01-01.js type=.js lines=363 limit=500
+PASS renderer/modules/cashier/21-actions-b/part-07.parts/part-01-02.js type=.js lines=382 limit=500
+PASS renderer/modules/cashier/21-actions-b/part-07.parts/part-01-03.js type=.js lines=366 limit=500
+PASS renderer/modules/cashier/22-actions-c/part-01.parts/part-01.js type=.js lines=392 limit=500
+PASS renderer/modules/cashier/22-actions-c/part-01.parts/part-02.js type=.js lines=399 limit=500
+PASS renderer/modules/cashier/22-actions-c/part-01.parts/part-03.js type=.js lines=399 limit=500
+PASS renderer/modules/cashier/22-actions-c/part-01.parts/part-04.js type=.js lines=392 limit=500
+PASS renderer/modules/cashier/22-actions-c/part-02.parts/part-01.js type=.js lines=436 limit=500
+PASS renderer/modules/cashier/22-actions-c/part-02.parts/part-02.js type=.js lines=439 limit=500
+PASS renderer/modules/cashier/22-actions-c/part-03.parts/part-01.js type=.js lines=377 limit=500
+PASS renderer/modules/cashier/22-actions-c/part-03.parts/part-02.js type=.js lines=376 limit=500
+PASS renderer/modules/cashier/22-actions-c/part-04.parts/part-01.js type=.js lines=398 limit=500
+PASS renderer/modules/cashier/22-actions-c/part-04.parts/part-02.js type=.js lines=400 limit=500
+PASS renderer/modules/cashier/22-actions-c/part-04.parts/part-03.js type=.js lines=403 limit=500
+PASS renderer/modules/cashier/22-actions-c/part-05.js type=.js lines=461 limit=500
+PASS renderer/modules/cashier/23-actions-d/part-01.parts/part-01.js type=.js lines=295 limit=500
+PASS renderer/modules/cashier/23-actions-d/part-01.parts/part-02.js type=.js lines=298 limit=500
+PASS renderer/modules/cashier/23-actions-d/part-02.parts/part-01.js type=.js lines=455 limit=500
+PASS renderer/modules/cashier/23-actions-d/part-02.parts/part-02.js type=.js lines=447 limit=500
+PASS renderer/modules/cashier/23-actions-d/part-02.parts/part-03.js type=.js lines=441 limit=500
+PASS renderer/modules/cashier/23-actions-d/part-03.parts/part-01.js type=.js lines=338 limit=500
+PASS renderer/modules/cashier/23-actions-d/part-03.parts/part-02.js type=.js lines=347 limit=500
+PASS renderer/modules/cashier/23-actions-d/part-03.parts/part-03.js type=.js lines=331 limit=500
+PASS renderer/modules/cashier/23-actions-d/part-04.parts/part-01.js type=.js lines=327 limit=500
+PASS renderer/modules/cashier/23-actions-d/part-04.parts/part-02.js type=.js lines=325 limit=500
+PASS renderer/modules/cashier/23-actions-d/part-04.parts/part-03.js type=.js lines=326 limit=500
+PASS renderer/modules/cashier/23-actions-d/part-05.js type=.js lines=419 limit=500
+EXCLUDED renderer/modules/cashier/INDEX.md type=.md lines=85 limit=- reason=non-code asset
+PASS renderer/modules/cashier/patch-04-patch-72205.parts/part-01.js type=.js lines=423 limit=500
+PASS renderer/modules/cashier/patch-04-patch-72205.parts/part-02.js type=.js lines=447 limit=500
+PASS renderer/modules/cashier/patch-04-patch-72205.parts/part-03.js type=.js lines=228 limit=500
+PASS renderer/modules/cashier/patch-05-patch-73144.parts/part-01.js type=.js lines=432 limit=500
+PASS renderer/modules/cashier/patch-05-patch-73144.parts/part-02.js type=.js lines=445 limit=500
+PASS renderer/modules/cashier/patch-05-patch-73144.parts/part-03.js type=.js lines=185 limit=500
+PASS renderer/modules/cashier/patch-06-patch-74071.parts/part-01.js type=.js lines=435 limit=500
+PASS renderer/modules/cashier/patch-06-patch-74071.parts/part-02.js type=.js lines=447 limit=500
+PASS renderer/modules/cashier/patch-06-patch-74071.parts/part-03.js type=.js lines=276 limit=500
+PASS renderer/modules/cashier/patch-07-patch-75075.parts/part-01.js type=.js lines=431 limit=500
+PASS renderer/modules/cashier/patch-07-patch-75075.parts/part-02.js type=.js lines=447 limit=500
+PASS renderer/modules/cashier/patch-07-patch-75075.parts/part-03.js type=.js lines=275 limit=500
+PASS renderer/modules/cashier/patch-08-patch-76056.parts/part-01.js type=.js lines=421 limit=500
+PASS renderer/modules/cashier/patch-08-patch-76056.parts/part-02.js type=.js lines=448 limit=500
+PASS renderer/modules/cashier/patch-08-patch-76056.parts/part-03.js type=.js lines=310 limit=500
+PASS renderer/modules/cashier/patch-09-patch-77069.parts/part-01.js type=.js lines=397 limit=500
+PASS renderer/modules/cashier/patch-09-patch-77069.parts/part-02.js type=.js lines=443 limit=500
+PASS renderer/modules/cashier/patch-09-patch-77069.parts/part-03.js type=.js lines=441 limit=500
+PASS renderer/modules/cashier/patch-09-patch-77069.parts/part-04.js type=.js lines=16 limit=500
+PASS renderer/modules/cashier/patch-17-dscj-cart-sel-js.js type=.js lines=8 limit=500
+PASS renderer/modules/cashier/patch-18-dscj-cart-rail-drag-js.js type=.js lines=357 limit=500
+PASS renderer/modules/cashier/patch-20-dscj-checkout-dish-dialog-js.js type=.js lines=345 limit=500
+PASS renderer/modules/collaboration/24-comm-supply/part-01.parts/part-01.js type=.js lines=343 limit=500
+PASS renderer/modules/collaboration/24-comm-supply/part-01.parts/part-02.js type=.js lines=343 limit=500
+PASS renderer/modules/collaboration/24-comm-supply/part-01.parts/part-03.js type=.js lines=347 limit=500
+PASS renderer/modules/collaboration/24-comm-supply/part-01.parts/part-04.js type=.js lines=339 limit=500
+PASS renderer/modules/collaboration/24-comm-supply/part-02.parts/part-01.js type=.js lines=303 limit=500
+PASS renderer/modules/collaboration/24-comm-supply/part-02.parts/part-02.js type=.js lines=329 limit=500
+PASS renderer/modules/collaboration/24-comm-supply/part-02.parts/part-03.js type=.js lines=311 limit=500
+PASS renderer/modules/collaboration/24-comm-supply/part-03.parts/part-01.js type=.js lines=408 limit=500
+PASS renderer/modules/collaboration/24-comm-supply/part-03.parts/part-02.js type=.js lines=399 limit=500
+PASS renderer/modules/collaboration/24-comm-supply/part-04.parts/part-01.js type=.js lines=346 limit=500
+PASS renderer/modules/collaboration/24-comm-supply/part-04.parts/part-02.js type=.js lines=346 limit=500
+PASS renderer/modules/collaboration/24-comm-supply/part-04.parts/part-03.js type=.js lines=349 limit=500
+PASS renderer/modules/collaboration/24-comm-supply/part-04.parts/part-04.js type=.js lines=345 limit=500
+EXCLUDED renderer/modules/collaboration/INDEX.md type=.md lines=85 limit=- reason=non-code asset
+PASS renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-01.js type=.js lines=439 limit=500
+PASS renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-02.js type=.js lines=446 limit=500
+PASS renderer/modules/collaboration/patch-12-dscj-multi-machine.parts/part-03.js type=.js lines=424 limit=500
+PASS renderer/modules/devices/16-devices-monitor/part-01.parts/part-01.js type=.js lines=432 limit=500
+PASS renderer/modules/devices/16-devices-monitor/part-01.parts/part-02.js type=.js lines=401 limit=500
+PASS renderer/modules/devices/16-devices-monitor/part-02.parts/part-01.js type=.js lines=445 limit=500
+PASS renderer/modules/devices/16-devices-monitor/part-02.parts/part-02.js type=.js lines=385 limit=500
+PASS renderer/modules/devices/16-devices-monitor/part-03.js type=.js lines=219 limit=500
+EXCLUDED renderer/modules/devices/INDEX.md type=.md lines=85 limit=- reason=non-code asset
+PASS renderer/modules/finance/09-bills-license-brand/part-01.parts/part-01.js type=.js lines=430 limit=500
+PASS renderer/modules/finance/09-bills-license-brand/part-01.parts/part-02.js type=.js lines=427 limit=500
+PASS renderer/modules/finance/09-bills-license-brand/part-02.parts/part-01.js type=.js lines=430 limit=500
+PASS renderer/modules/finance/09-bills-license-brand/part-02.parts/part-02.js type=.js lines=422 limit=500
+PASS renderer/modules/finance/09-bills-license-brand/part-03.parts/part-01.js type=.js lines=277 limit=500
+PASS renderer/modules/finance/09-bills-license-brand/part-03.parts/part-02.js type=.js lines=276 limit=500
+PASS renderer/modules/finance/11-reports-data/part-01.parts/part-01.js type=.js lines=348 limit=500
+PASS renderer/modules/finance/11-reports-data/part-01.parts/part-02.js type=.js lines=315 limit=500
+PASS renderer/modules/finance/11-reports-data/part-02.parts/part-01.js type=.js lines=449 limit=500
+PASS renderer/modules/finance/11-reports-data/part-02.parts/part-02.js type=.js lines=442 limit=500
+PASS renderer/modules/finance/11-reports-data/part-02.parts/part-03.js type=.js lines=94 limit=500
+PASS renderer/modules/finance/11-reports-data/part-03.parts/part-01-01.js type=.js lines=432 limit=500
+PASS renderer/modules/finance/11-reports-data/part-03.parts/part-01-02.js type=.js lines=429 limit=500
+PASS renderer/modules/finance/11-reports-data/part-04.parts/part-01.js type=.js lines=309 limit=500
+PASS renderer/modules/finance/11-reports-data/part-04.parts/part-02.js type=.js lines=303 limit=500
+PASS renderer/modules/finance/11-reports-data/part-04.parts/part-03.js type=.js lines=314 limit=500
+PASS renderer/modules/finance/11-reports-data/part-05.js type=.js lines=184 limit=500
+PASS renderer/modules/finance/11-reports-data/part-06.parts/part-01-01.js type=.js lines=402 limit=500
+PASS renderer/modules/finance/11-reports-data/part-06.parts/part-01-02.js type=.js lines=457 limit=500
+EXCLUDED renderer/modules/finance/INDEX.md type=.md lines=85 limit=- reason=non-code asset
+PASS renderer/modules/finance/patch-02-patch-71769.js type=.js lines=294 limit=500
+PASS renderer/modules/finance/patch-03-patch-72076.js type=.js lines=106 limit=500
+PASS renderer/modules/inventory/14-stock/part-01.parts/part-01.js type=.js lines=433 limit=500
+PASS renderer/modules/inventory/14-stock/part-01.parts/part-02.js type=.js lines=433 limit=500
+PASS renderer/modules/inventory/14-stock/part-02.parts/part-01.js type=.js lines=405 limit=500
+PASS renderer/modules/inventory/14-stock/part-02.parts/part-02.js type=.js lines=418 limit=500
+PASS renderer/modules/inventory/14-stock/part-03.parts/part-01.js type=.js lines=387 limit=500
+PASS renderer/modules/inventory/14-stock/part-03.parts/part-02.js type=.js lines=390 limit=500
+PASS renderer/modules/inventory/14-stock/part-04.parts/part-01.js type=.js lines=417 limit=500
+PASS renderer/modules/inventory/14-stock/part-04.parts/part-02.js type=.js lines=417 limit=500
+PASS renderer/modules/inventory/14-stock/part-05.js type=.js lines=261 limit=500
+PASS renderer/modules/inventory/14-stock/part-06.parts/part-01-01.js type=.js lines=443 limit=500
+PASS renderer/modules/inventory/14-stock/part-06.parts/part-01-02.js type=.js lines=410 limit=500
+EXCLUDED renderer/modules/inventory/INDEX.md type=.md lines=85 limit=- reason=non-code asset
+EXCLUDED renderer/modules/kitchen/INDEX.md type=.md lines=22 limit=- reason=non-code asset
+PASS renderer/modules/kitchen/kds-sync.js type=.js lines=456 limit=500
+PASS renderer/modules/marketing/12-marketing/part-01.parts/part-01.js type=.js lines=330 limit=500
+PASS renderer/modules/marketing/12-marketing/part-01.parts/part-02.js type=.js lines=328 limit=500
+PASS renderer/modules/marketing/12-marketing/part-01.parts/part-03.js type=.js lines=330 limit=500
+PASS renderer/modules/marketing/12-marketing/part-02.parts/part-01.js type=.js lines=448 limit=500
+PASS renderer/modules/marketing/12-marketing/part-02.parts/part-02.js type=.js lines=448 limit=500
+EXCLUDED renderer/modules/marketing/INDEX.md type=.md lines=85 limit=- reason=non-code asset
+PASS renderer/modules/members/13-members/part-01.parts/part-01.js type=.js lines=449 limit=500
+PASS renderer/modules/members/13-members/part-01.parts/part-02.js type=.js lines=448 limit=500
+PASS renderer/modules/members/13-members/part-02.parts/part-01.js type=.js lines=343 limit=500
+PASS renderer/modules/members/13-members/part-02.parts/part-02.js type=.js lines=291 limit=500
+PASS renderer/modules/members/13-members/part-02.parts/part-03.js type=.js lines=319 limit=500
+PASS renderer/modules/members/13-members/part-03.parts/part-01.js type=.js lines=381 limit=500
+PASS renderer/modules/members/13-members/part-03.parts/part-02.js type=.js lines=396 limit=500
+PASS renderer/modules/members/13-members/part-04.parts/part-01.js type=.js lines=336 limit=500
+PASS renderer/modules/members/13-members/part-04.parts/part-02.js type=.js lines=367 limit=500
+EXCLUDED renderer/modules/members/INDEX.md type=.md lines=85 limit=- reason=non-code asset
+PASS renderer/modules/members/patch-01-patch-71733.js type=.js lines=40 limit=500
+PASS renderer/modules/members/patch-19-patch-80222.js type=.js lines=3 limit=500
+EXCLUDED renderer/modules/payment/INDEX.md type=.md lines=85 limit=- reason=non-code asset
+PASS renderer/modules/payment/patch-21-dscj-checkout-mempay-js.js type=.js lines=311 limit=500
+PASS renderer/modules/print/07-params-receipt/part-01.parts/part-01.js type=.js lines=400 limit=500
+PASS renderer/modules/print/07-params-receipt/part-01.parts/part-02.js type=.js lines=397 limit=500
+PASS renderer/modules/print/07-params-receipt/part-02.js type=.js lines=474 limit=500
+PASS renderer/modules/print/15-print-pay-tools/part-01.parts/part-01.js type=.js lines=426 limit=500
+PASS renderer/modules/print/15-print-pay-tools/part-01.parts/part-02.js type=.js lines=422 limit=500
+PASS renderer/modules/print/15-print-pay-tools/part-02.parts/part-01.js type=.js lines=419 limit=500
+PASS renderer/modules/print/15-print-pay-tools/part-02.parts/part-02.js type=.js lines=419 limit=500
+PASS renderer/modules/print/15-print-pay-tools/part-03.parts/part-01.js type=.js lines=447 limit=500
+PASS renderer/modules/print/15-print-pay-tools/part-03.parts/part-02.js type=.js lines=444 limit=500
+PASS renderer/modules/print/15-print-pay-tools/part-04.parts/part-01.js type=.js lines=372 limit=500
+PASS renderer/modules/print/15-print-pay-tools/part-04.parts/part-02.js type=.js lines=391 limit=500
+PASS renderer/modules/print/15-print-pay-tools/part-05.parts/part-01.js type=.js lines=276 limit=500
+PASS renderer/modules/print/15-print-pay-tools/part-05.parts/part-02.js type=.js lines=229 limit=500
+EXCLUDED renderer/modules/print/INDEX.md type=.md lines=85 limit=- reason=non-code asset
+EXCLUDED renderer/modules/products/INDEX.md type=.md lines=32 limit=- reason=non-code asset
+PASS renderer/modules/products/closure-extracted/bfAddDish.js type=.js lines=12 limit=500
+PASS renderer/modules/products/closure-extracted/bfAddDishes.js type=.js lines=6 limit=500
+PASS renderer/modules/products/closure-extracted/bkDishBatchBadge.js type=.js lines=7 limit=500
+PASS renderer/modules/products/closure-extracted/bkIsDrinkDish.js type=.js lines=1 limit=500
+PASS renderer/modules/products/closure-extracted/fc2OptDish.js type=.js lines=1 limit=500
+PASS renderer/modules/products/closure-extracted/rtFindDish.js type=.js lines=5 limit=500
+PASS renderer/modules/products/from-cashier-06-order-checkout-part-01.js type=.js lines=127 limit=500
+PASS renderer/modules/products/from-cashier-06-order-checkout-part-02.js type=.js lines=31 limit=500
+PASS renderer/modules/products/from-cashier-21-actions-b-part-01.js type=.js lines=235 limit=500
+PASS renderer/modules/products/from-cashier-23-actions-d-part-01.js type=.js lines=435 limit=500
+PASS renderer/modules/products/from-finance-11-reports-data-part-01.js type=.js lines=27 limit=500
+PASS renderer/modules/products/from-inventory-14-stock-part-02.js type=.js lines=5 limit=500
+PASS renderer/modules/products/from-members-13-members-part-01.js type=.js lines=5 limit=500
+PASS renderer/modules/products/from-print-07-params-receipt-part-01.js type=.js lines=52 limit=500
+PASS renderer/modules/products/from-settings-17-store-miniapp-system-part-04.js type=.js lines=135 limit=500
+PASS renderer/modules/products/from-shared-01-core-state-part-01.js type=.js lines=3 limit=500
+PASS renderer/modules/products/from-shared-03-topbar-search-part-02.js type=.js lines=38 limit=500
+PASS renderer/modules/products/from-shared-03-topbar-search-part-03.js type=.js lines=81 limit=500
+PASS renderer/modules/products/from-shared-05-i18n-part-08.js type=.js lines=38 limit=500
+PASS renderer/modules/products/from-shared-19-actions-a-part-03.js type=.js lines=2 limit=500
+PASS renderer/modules/products/from-shared-26-format-nop-part-01.js type=.js lines=9 limit=500
+PASS renderer/modules/products/from-staff-02-login-cloud-kds-part-03.js type=.js lines=2 limit=500
+PASS renderer/modules/products/from-staff-18-group-staff-part-01.js type=.js lines=59 limit=500
+PASS renderer/modules/products/from-tables-04-biz-tables-part-03.js type=.js lines=10 limit=500
+PASS renderer/modules/products/from-tables-10-home-reserve-delivery-part-03.js type=.js lines=10 limit=500
+PASS renderer/modules/settings/17-store-miniapp-system/part-01.parts/part-01.js type=.js lines=411 limit=500
+PASS renderer/modules/settings/17-store-miniapp-system/part-01.parts/part-02.js type=.js lines=395 limit=500
+PASS renderer/modules/settings/17-store-miniapp-system/part-02.parts/part-01.js type=.js lines=446 limit=500
+PASS renderer/modules/settings/17-store-miniapp-system/part-02.parts/part-02.js type=.js lines=393 limit=500
+PASS renderer/modules/settings/17-store-miniapp-system/part-03.parts/part-01.js type=.js lines=382 limit=500
+PASS renderer/modules/settings/17-store-miniapp-system/part-03.parts/part-02.js type=.js lines=381 limit=500
+PASS renderer/modules/settings/17-store-miniapp-system/part-04.parts/part-01.js type=.js lines=408 limit=500
+PASS renderer/modules/settings/17-store-miniapp-system/part-04.parts/part-02.js type=.js lines=176 limit=500
+EXCLUDED renderer/modules/settings/INDEX.md type=.md lines=85 limit=- reason=non-code asset
+PASS renderer/modules/shared/01-core-state/part-01.parts/part-01.js type=.js lines=442 limit=500
+PASS renderer/modules/shared/01-core-state/part-01.parts/part-02.js type=.js lines=442 limit=500
+PASS renderer/modules/shared/01-core-state/part-02.parts/part-01.js type=.js lines=323 limit=500
+PASS renderer/modules/shared/01-core-state/part-02.parts/part-02.js type=.js lines=318 limit=500
+PASS renderer/modules/shared/01-core-state/part-02.parts/part-03.js type=.js lines=327 limit=500
+PASS renderer/modules/shared/01-core-state/part-03.parts/part-01.js type=.js lines=375 limit=500
+PASS renderer/modules/shared/01-core-state/part-03.parts/part-02.js type=.js lines=379 limit=500
+PASS renderer/modules/shared/03-topbar-search/part-01.parts/part-01.js type=.js lines=415 limit=500
+PASS renderer/modules/shared/03-topbar-search/part-01.parts/part-02.js type=.js lines=430 limit=500
+PASS renderer/modules/shared/03-topbar-search/part-02.parts/part-01.js type=.js lines=411 limit=500
+PASS renderer/modules/shared/03-topbar-search/part-02.parts/part-02.js type=.js lines=408 limit=500
+PASS renderer/modules/shared/03-topbar-search/part-03.parts/part-01.js type=.js lines=392 limit=500
+PASS renderer/modules/shared/03-topbar-search/part-03.parts/part-02.js type=.js lines=385 limit=500
+PASS renderer/modules/shared/03-topbar-search/part-04.parts/part-01.js type=.js lines=363 limit=500
+PASS renderer/modules/shared/03-topbar-search/part-04.parts/part-02.js type=.js lines=366 limit=500
+PASS renderer/modules/shared/05-i18n/part-01.js type=.js lines=149 limit=500
+PASS renderer/modules/shared/05-i18n/part-02.parts/part-01.js type=.js lines=403 limit=500
+PASS renderer/modules/shared/05-i18n/part-02.parts/part-02.js type=.js lines=402 limit=500
+PASS renderer/modules/shared/05-i18n/part-03.parts/part-01.js type=.js lines=403 limit=500
+PASS renderer/modules/shared/05-i18n/part-03.parts/part-02.js type=.js lines=402 limit=500
+PASS renderer/modules/shared/05-i18n/part-04.parts/part-01.js type=.js lines=403 limit=500
+PASS renderer/modules/shared/05-i18n/part-04.parts/part-02.js type=.js lines=402 limit=500
+PASS renderer/modules/shared/05-i18n/part-05.parts/part-01.js type=.js lines=403 limit=500
+PASS renderer/modules/shared/05-i18n/part-05.parts/part-02.js type=.js lines=402 limit=500
+PASS renderer/modules/shared/05-i18n/part-06.parts/part-01.js type=.js lines=260 limit=500
+PASS renderer/modules/shared/05-i18n/part-06.parts/part-02.js type=.js lines=258 limit=500
+PASS renderer/modules/shared/05-i18n/part-07.parts/part-01.js type=.js lines=447 limit=500
+PASS renderer/modules/shared/05-i18n/part-07.parts/part-02.js type=.js lines=450 limit=500
+PASS renderer/modules/shared/05-i18n/part-08.js type=.js lines=359 limit=500
+PASS renderer/modules/shared/19-actions-a/part-01.parts/part-01.js type=.js lines=383 limit=500
+PASS renderer/modules/shared/19-actions-a/part-01.parts/part-02.js type=.js lines=384 limit=500
+PASS renderer/modules/shared/19-actions-a/part-01.parts/part-03.js type=.js lines=382 limit=500
+PASS renderer/modules/shared/19-actions-a/part-02.parts/part-01.js type=.js lines=345 limit=500
+PASS renderer/modules/shared/19-actions-a/part-02.parts/part-02.js type=.js lines=349 limit=500
+PASS renderer/modules/shared/19-actions-a/part-02.parts/part-03.js type=.js lines=350 limit=500
+PASS renderer/modules/shared/19-actions-a/part-03.parts/part-01.js type=.js lines=375 limit=500
+PASS renderer/modules/shared/19-actions-a/part-03.parts/part-02.js type=.js lines=371 limit=500
+PASS renderer/modules/shared/19-actions-a/part-04.js type=.js lines=468 limit=500
+PASS renderer/modules/shared/19-actions-a/part-05.parts/part-01.js type=.js lines=495 limit=500
+PASS renderer/modules/shared/26-format-nop/part-01.parts/part-01.js type=.js lines=434 limit=500
+PASS renderer/modules/shared/26-format-nop/part-01.parts/part-02.js type=.js lines=434 limit=500
+PASS renderer/modules/shared/26-format-nop/part-02.parts/part-01.js type=.js lines=379 limit=500
+PASS renderer/modules/shared/26-format-nop/part-02.parts/part-02.js type=.js lines=395 limit=500
+PASS renderer/modules/shared/26-format-nop/part-03.js type=.js lines=169 limit=500
+EXCLUDED renderer/modules/shared/INDEX.md type=.md lines=85 limit=- reason=non-code asset
+PASS renderer/modules/shared/patch-10-dscj-scroll-isolation-js.js type=.js lines=20 limit=500
+PASS renderer/modules/shared/patch-11-dscj-top-settings-js.js type=.js lines=2 limit=500
+PASS renderer/modules/shared/patch-13-dscj-gap-scroll-js.js type=.js lines=60 limit=500
+PASS renderer/modules/shared/patch-14-dscj-table-hscroll-js.js type=.js lines=72 limit=500
+PASS renderer/modules/shared/patch-15-dscj-small-screen-js.js type=.js lines=15 limit=500
+PASS renderer/modules/shared/patch-16-dscj-small-screen-sweep-js.js type=.js lines=15 limit=500
+PASS renderer/modules/staff/02-login-cloud-kds/part-01.parts/part-01.js type=.js lines=344 limit=500
+PASS renderer/modules/staff/02-login-cloud-kds/part-01.parts/part-02.js type=.js lines=319 limit=500
+PASS renderer/modules/staff/02-login-cloud-kds/part-03.parts/part-01.js type=.js lines=323 limit=500
+PASS renderer/modules/staff/02-login-cloud-kds/part-03.parts/part-02.js type=.js lines=324 limit=500
+PASS renderer/modules/staff/02-login-cloud-kds/part-03.parts/part-03.js type=.js lines=323 limit=500
+PASS renderer/modules/staff/02-login-cloud-kds/part-04.js type=.js lines=166 limit=500
+PASS renderer/modules/staff/18-group-staff/part-01.parts/part-01.js type=.js lines=407 limit=500
+PASS renderer/modules/staff/18-group-staff/part-01.parts/part-02.js type=.js lines=329 limit=500
+PASS renderer/modules/staff/18-group-staff/part-02.parts/part-01.js type=.js lines=307 limit=500
+PASS renderer/modules/staff/18-group-staff/part-02.parts/part-02.js type=.js lines=312 limit=500
+PASS renderer/modules/staff/18-group-staff/part-02.parts/part-03.js type=.js lines=308 limit=500
+PASS renderer/modules/staff/25-supply-security/part-02.parts/part-01.js type=.js lines=370 limit=500
+PASS renderer/modules/staff/25-supply-security/part-02.parts/part-02.js type=.js lines=364 limit=500
+PASS renderer/modules/staff/25-supply-security/part-02.parts/part-03.js type=.js lines=366 limit=500
+PASS renderer/modules/staff/25-supply-security/part-02.parts/part-04.js type=.js lines=367 limit=500
+PASS renderer/modules/staff/25-supply-security/part-03.parts/part-01.js type=.js lines=380 limit=500
+PASS renderer/modules/staff/25-supply-security/part-03.parts/part-02.js type=.js lines=380 limit=500
+PASS renderer/modules/staff/25-supply-security/part-03.parts/part-03.js type=.js lines=382 limit=500
+PASS renderer/modules/staff/25-supply-security/part-04.js type=.js lines=460 limit=500
+EXCLUDED renderer/modules/staff/INDEX.md type=.md lines=85 limit=- reason=non-code asset
+EXCLUDED renderer/modules/supply/INDEX.md type=.md lines=55 limit=- reason=non-code asset
+PASS renderer/modules/supply/supply.parts/part-01.js type=.js lines=386 limit=500
+PASS renderer/modules/supply/supply.parts/part-02.js type=.js lines=399 limit=500
+PASS renderer/modules/tables/04-biz-tables/part-01.parts/part-01.js type=.js lines=429 limit=500
+PASS renderer/modules/tables/04-biz-tables/part-01.parts/part-02.js type=.js lines=439 limit=500
+PASS renderer/modules/tables/04-biz-tables/part-02.parts/part-01.js type=.js lines=410 limit=500
+PASS renderer/modules/tables/04-biz-tables/part-02.parts/part-02.js type=.js lines=411 limit=500
+PASS renderer/modules/tables/04-biz-tables/part-03.js type=.js lines=305 limit=500
+PASS renderer/modules/tables/10-home-reserve-delivery/part-01.parts/part-01.js type=.js lines=393 limit=500
+PASS renderer/modules/tables/10-home-reserve-delivery/part-01.parts/part-02.js type=.js lines=383 limit=500
+PASS renderer/modules/tables/10-home-reserve-delivery/part-02.parts/part-01.js type=.js lines=299 limit=500
+PASS renderer/modules/tables/10-home-reserve-delivery/part-02.parts/part-02.js type=.js lines=305 limit=500
+PASS renderer/modules/tables/10-home-reserve-delivery/part-02.parts/part-03.js type=.js lines=308 limit=500
+PASS renderer/modules/tables/10-home-reserve-delivery/part-03.parts/part-01.js type=.js lines=380 limit=500
+PASS renderer/modules/tables/10-home-reserve-delivery/part-03.parts/part-02.js type=.js lines=363 limit=500
+PASS renderer/modules/tables/10-home-reserve-delivery/part-04.parts/part-01.js type=.js lines=449 limit=500
+PASS renderer/modules/tables/10-home-reserve-delivery/part-04.parts/part-02.js type=.js lines=324 limit=500
+EXCLUDED renderer/modules/tables/INDEX.md type=.md lines=85 limit=- reason=non-code asset
+EXCLUDED renderer/modules/waiter/INDEX.md type=.md lines=81 limit=- reason=non-code asset
+PASS renderer/modules/waiter/waiter.parts/part-01.html type=.html lines=341 limit=500
+PASS renderer/modules/waiter/waiter.parts/part-02.html type=.html lines=341 limit=500
+PASS renderer/shared/00-qrcode.js type=.js lines=3 limit=500
+PASS renderer/shared/css/01-base-tables.parts/01-base-tables-part-01.css type=.css lines=347 limit=600
+PASS renderer/shared/css/01-base-tables.parts/01-base-tables-part-02.css type=.css lines=342 limit=600
+PASS renderer/shared/css/02-klm-fix.css type=.css lines=165 limit=600
+PASS renderer/shared/css/02-nav-home.parts/02-nav-home-part-01.css type=.css lines=331 limit=600
+PASS renderer/shared/css/02-nav-home.parts/02-nav-home-part-02.css type=.css lines=331 limit=600
+PASS renderer/shared/css/03-dscj-leftrail-blackgold-restore.css type=.css lines=8 limit=600
+PASS renderer/shared/css/03-order-member.parts/03-order-member-part-01.css type=.css lines=257 limit=600
+PASS renderer/shared/css/03-order-member.parts/03-order-member-part-02.css type=.css lines=269 limit=600
+PASS renderer/shared/css/03-order-member.parts/03-order-member-part-03.css type=.css lines=257 limit=600
+PASS renderer/shared/css/04-dscj-rep-fullwidth.css type=.css lines=22 limit=600
+PASS renderer/shared/css/04-theme-keyboard-a.parts/04-theme-keyboard-a-part-01.css type=.css lines=221 limit=600
+PASS renderer/shared/css/04-theme-keyboard-a.parts/04-theme-keyboard-a-part-02.css type=.css lines=213 limit=600
+PASS renderer/shared/css/04-theme-keyboard-b.parts/04-theme-keyboard-b-part-01.css type=.css lines=216 limit=600
+PASS renderer/shared/css/04-theme-keyboard-b.parts/04-theme-keyboard-b-part-02.css type=.css lines=217 limit=600
+PASS renderer/shared/css/05-dscj-top-settings.css type=.css lines=2 limit=600
+PASS renderer/shared/css/05-miniapp-glass-a.parts/05-miniapp-glass-a-part-01.css type=.css lines=212 limit=600
+PASS renderer/shared/css/05-miniapp-glass-a.parts/05-miniapp-glass-a-part-02.css type=.css lines=219 limit=600
+PASS renderer/shared/css/05-miniapp-glass-b.parts/05-miniapp-glass-b-part-01.css type=.css lines=223 limit=600
+PASS renderer/shared/css/05-miniapp-glass-b.parts/05-miniapp-glass-b-part-02.css type=.css lines=208 limit=600
+PASS renderer/shared/css/06-dscj-top-compact.css type=.css lines=28 limit=600
+PASS renderer/shared/css/06-login-reports-fix-a.parts/06-login-reports-fix-a-part-01.css type=.css lines=217 limit=600
+PASS renderer/shared/css/06-login-reports-fix-a.parts/06-login-reports-fix-a-part-02.css type=.css lines=218 limit=600
+PASS renderer/shared/css/06-login-reports-fix-b.parts/06-login-reports-fix-b-part-01.css type=.css lines=222 limit=600
+PASS renderer/shared/css/06-login-reports-fix-b.parts/06-login-reports-fix-b-part-02.css type=.css lines=212 limit=600
+PASS renderer/shared/css/07-dscj-alltables-scroll.css type=.css lines=8 limit=600
+PASS renderer/shared/css/08-dscj-optimize-20261220.css type=.css lines=13 limit=600
+PASS renderer/shared/css/09-dscj-table-full-expand.css type=.css lines=11 limit=600
+PASS renderer/shared/css/10-dscj-rail-width.css type=.css lines=13 limit=600
+PASS renderer/shared/css/11-dscj-font-bold-20261221.css type=.css lines=12 limit=600
+PASS renderer/shared/css/12-dscj-fix-20261219-css.css type=.css lines=51 limit=600
+PASS renderer/shared/css/13-dscj-catcolor-restore.css type=.css lines=16 limit=600
+PASS renderer/shared/css/14-dscj-merge-1075-css.css type=.css lines=21 limit=600
+PASS renderer/shared/css/15-dscj-leftrail-gold-unify.css type=.css lines=5 limit=600
+PASS renderer/shared/css/16-dscj-leftrail-topgold.css type=.css lines=3 limit=600
+PASS renderer/shared/css/17-dscj-leftrail-bottom.css type=.css lines=13 limit=600
+PASS renderer/shared/css/18-dscj-scroll-isolation-20261220.css type=.css lines=15 limit=600
+PASS renderer/shared/css/19-dscj-ui-fullcheck-20261220-css.css type=.css lines=89 limit=600
+PASS renderer/shared/css/20-dscj-assistant-size-20261220.css type=.css lines=9 limit=600
+PASS renderer/shared/css/21-dscj-assistant-stretch-20261220.css type=.css lines=6 limit=600
+PASS renderer/shared/css/22-dscj-gate-rail-20261220.css type=.css lines=22 limit=600
+PASS renderer/shared/css/23-dscj-hardfix-ui-20261220.css type=.css lines=54 limit=600
+PASS renderer/shared/css/24-dscj-gap-scroll-assist-rail-20261220.css type=.css lines=92 limit=600
+PASS renderer/shared/css/25-dscj-table-hscroll.css type=.css lines=11 limit=600
+PASS renderer/shared/css/26-dscj-small-screen-20261221.css type=.css lines=15 limit=600
+PASS renderer/shared/css/27-dscj-small-screen-sweep-20261221.css type=.css lines=30 limit=600
+PASS renderer/shared/css/28-dscj-cart-fixed-20261221.css type=.css lines=13 limit=600
+PASS renderer/shared/css/29-dscj-cart-rail-20261221.css type=.css lines=27 limit=600
+PASS renderer/shared/css/30-dscj-cart-sel-20261221.css type=.css lines=16 limit=600
+PASS renderer/shared/css/31-dscj-cart-rail-ops-20261221.css type=.css lines=16 limit=600
+PASS renderer/shared/css/32-dscj-cart-rail-drag-20261221.css type=.css lines=21 limit=600
+PASS renderer/shared/css/33-dscj-cart-fee-align-20261221.css type=.css lines=5 limit=600
+PASS renderer/shared/css/34-dscj-remove-x-20261221.css type=.css lines=15 limit=600
+PASS renderer/shared/css/35-dscj-cart-sel-head-20261221.css type=.css lines=3 limit=600
+PASS renderer/shared/css/36-dscj-checkout-dish-dialog-20261221.css type=.css lines=12 limit=600
+PASS renderer/shared/css/37-dscj-checkout-join-bar-20261221.css type=.css lines=8 limit=600
+PASS renderer/shared/css/38-dscj-checkout-mempay-20261221.css type=.css lines=27 limit=600
+EXCLUDED tests/e2e/README.md type=.md lines=2 limit=- reason=non-code asset
+EXCLUDED tests/integration/README.md type=.md lines=2 limit=- reason=non-code asset
+EXCLUDED tests/regression/README.md type=.md lines=2 limit=- reason=non-code asset
+EXCLUDED tests/unit/README.md type=.md lines=2 limit=- reason=non-code asset
+PASS tools-agent/tools-agent.parts/part-01.js type=.js lines=437 limit=500
+PASS tools-agent/tools-agent.parts/part-02.js type=.js lines=388 limit=500
+EXCLUDED config/README.md type=.md lines=2 reason=non-code asset, no line threshold
+EXCLUDED database/CTX.md type=.md lines=284 reason=non-code asset, no line threshold
+EXCLUDED database/INDEX.md type=.md lines=12 reason=non-code asset, no line threshold
+EXCLUDED database/backup/README.md type=.md lines=3 reason=non-code asset, no line threshold
+EXCLUDED database/migrations/README.md type=.md lines=3 reason=non-code asset, no line threshold
+EXCLUDED database/repositories/README.md type=.md lines=3 reason=non-code asset, no line threshold
+EXCLUDED database/schema/README.md type=.md lines=3 reason=non-code asset, no line threshold
+EXCLUDED database/transactions/README.md type=.md lines=3 reason=non-code asset, no line threshold
+EXCLUDED main/INDEX.md type=.md lines=19 reason=non-code asset, no line threshold
+EXCLUDED main/ipc/README.md type=.md lines=3 reason=non-code asset, no line threshold
+EXCLUDED main/network/README.md type=.md lines=3 reason=non-code asset, no line threshold
+EXCLUDED main/print/README.md type=.md lines=3 reason=non-code asset, no line threshold
+EXCLUDED main/security/README.md type=.md lines=3 reason=non-code asset, no line threshold
+EXCLUDED main/update/README.md type=.md lines=3 reason=non-code asset, no line threshold
+EXCLUDED main/window/README.md type=.md lines=3 reason=non-code asset, no line threshold
+EXCLUDED preload/api/README.md type=.md lines=2 reason=non-code asset, no line threshold
+EXCLUDED renderer/components/README.md type=.md lines=2 reason=non-code asset, no line threshold
+EXCLUDED renderer/core/README.md type=.md lines=2 reason=non-code asset, no line threshold
+EXCLUDED renderer/modules/assistant/INDEX.md type=.md lines=85 reason=non-code asset, no line threshold
+EXCLUDED renderer/modules/cashier/INDEX.md type=.md lines=85 reason=non-code asset, no line threshold
+EXCLUDED renderer/modules/collaboration/INDEX.md type=.md lines=85 reason=non-code asset, no line threshold
+EXCLUDED renderer/modules/devices/INDEX.md type=.md lines=85 reason=non-code asset, no line threshold
+EXCLUDED renderer/modules/finance/INDEX.md type=.md lines=85 reason=non-code asset, no line threshold
+EXCLUDED renderer/modules/inventory/INDEX.md type=.md lines=85 reason=non-code asset, no line threshold
+EXCLUDED renderer/modules/kitchen/INDEX.md type=.md lines=22 reason=non-code asset, no line threshold
+EXCLUDED renderer/modules/marketing/INDEX.md type=.md lines=85 reason=non-code asset, no line threshold
+EXCLUDED renderer/modules/members/INDEX.md type=.md lines=85 reason=non-code asset, no line threshold
+EXCLUDED renderer/modules/payment/INDEX.md type=.md lines=85 reason=non-code asset, no line threshold
+EXCLUDED renderer/modules/print/INDEX.md type=.md lines=85 reason=non-code asset, no line threshold
+EXCLUDED renderer/modules/products/INDEX.md type=.md lines=32 reason=non-code asset, no line threshold
+EXCLUDED renderer/modules/settings/INDEX.md type=.md lines=85 reason=non-code asset, no line threshold
+EXCLUDED renderer/modules/shared/INDEX.md type=.md lines=85 reason=non-code asset, no line threshold
+EXCLUDED renderer/modules/staff/INDEX.md type=.md lines=85 reason=non-code asset, no line threshold
+EXCLUDED renderer/modules/supply/INDEX.md type=.md lines=55 reason=non-code asset, no line threshold
+EXCLUDED renderer/modules/tables/INDEX.md type=.md lines=85 reason=non-code asset, no line threshold
+EXCLUDED renderer/modules/waiter/INDEX.md type=.md lines=81 reason=non-code asset, no line threshold
+EXCLUDED tests/e2e/README.md type=.md lines=2 reason=non-code asset, no line threshold
+EXCLUDED tests/integration/README.md type=.md lines=2 reason=non-code asset, no line threshold
+EXCLUDED tests/regression/README.md type=.md lines=2 reason=non-code asset, no line threshold
+EXCLUDED tests/unit/README.md type=.md lines=2 reason=non-code asset, no line threshold
+csv=/home/hatch/workspace/proactivity/gpt-fix-gate/logs/file-gate.csv rows=430
+FILE-GATE PASS oversize=0

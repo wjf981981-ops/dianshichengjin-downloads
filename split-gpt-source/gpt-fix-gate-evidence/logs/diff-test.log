@@ -1,0 +1,63 @@
+PASS not async/generator diff/original-images-big.js
+PASS not async/generator app/database/repositories/images-big.parts/part-01.js
+PASS not async/generator diff/original-assistant-input.js
+PASS not async/generator app/renderer/modules/assistant/20-assistant-input/part-03.parts/part-02.js
+PASS sanitizeImport case0
+PASS sanitizeImport case1
+PASS sanitizeImport case2
+PASS sanitizeImport case3
+PASS sanitizeImport case4
+PASS sanitizeImport case5
+PASS sanitizeImport case6
+PASS sanitizeImport case7
+PASS sanitizeImport case8
+PASS sanitizeImport case9
+PASS sanitizeImport no proto pollution
+PASS importDataBad case0 [{"__r":1,"v":false},{"__r":1,"v":false}]
+PASS importDataBad case1 [{"__r":1,"v":false},{"__r":1,"v":false}]
+PASS importDataBad case2 [{"__r":1,"v":false},{"__r":1,"v":false}]
+PASS importDataBad case3 [{"__r":1,"v":false},{"__r":1,"v":false}]
+PASS importDataBad case4 [null,null]
+PASS importDataBad case5 [{"__r":1,"v":false},{"__r":1,"v":false}]
+PASS importDataBad case6 [null,null]
+PASS importDataBad case7 [{"__r":1,"v":false},{"__r":1,"v":false}]
+PASS importDataBad case8 [null,null]
+PASS importDataBad case9 [{"__r":1,"v":false},{"__r":1,"v":false}]
+PASS importDataBad case10 [{"__r":1,"v":false},{"__r":1,"v":false}]
+PASS importDataBad case11 [{"__r":1,"v":false},{"__r":1,"v":false}]
+PASS importDataBad case12 [{"__r":1,"v":false},{"__r":1,"v":false}]
+PASS big901 members+bills+ledger basic stats [{"members":{"upserted":2,"deleted":0,"total":0},"bills":{"upserted":1,"deleted":0,"total":0},"memberLedger":{"upserted":1,"deleted":0,"total":0}},{"members":{"upserted":2,"deleted":0,"total":0},"bills":{"upserted":1,"deleted":0,"total":0},"memberLedger":{"upserted":1,"deleted":0,"total":0}}]
+PASS big901 members+bills+ledger basic sql runs 4 vs 4
+PASS big901 members+bills+ledger basic selects
+PASS big901 members+bills+ledger basic cache
+PASS big901 dead+empty+invalid rows stats [{"members":{"upserted":1,"deleted":0,"total":0},"bills":{"upserted":0,"deleted":0,"total":0},"memberLedger":{"upserted":0,"deleted":0,"total":0}},{"members":{"upserted":1,"deleted":0,"total":0},"bills":{"upserted":0,"deleted":0,"total":0},"memberLedger":{"upserted":0,"deleted":0,"total":0}}]
+PASS big901 dead+empty+invalid rows sql runs 1 vs 1
+PASS big901 dead+empty+invalid rows selects
+PASS big901 dead+empty+invalid rows cache
+PASS big901 cutoff archive skip stats [{"members":{"upserted":1,"deleted":0,"total":0},"bills":{"upserted":1,"deleted":0,"total":0},"memberLedger":{"upserted":0,"deleted":0,"total":0}},{"members":{"upserted":1,"deleted":0,"total":0},"bills":{"upserted":1,"deleted":0,"total":0},"memberLedger":{"upserted":0,"deleted":0,"total":0}}]
+PASS big901 cutoff archive skip sql runs 2 vs 2
+PASS big901 cutoff archive skip selects
+PASS big901 cutoff archive skip cache
+PASS big901 unchanged hash skip + delete stale stats [{"members":{"upserted":1,"deleted":1,"total":0}},{"members":{"upserted":1,"deleted":1,"total":0}}]
+PASS big901 unchanged hash skip + delete stale sql runs 2 vs 2
+PASS big901 unchanged hash skip + delete stale selects
+PASS big901 unchanged hash skip + delete stale cache
+PASS big901 changedFields skip stats [{"members":{"upserted":0,"deleted":0,"total":7,"skipped":true},"bills":{"upserted":1,"deleted":0,"total":0}},{"members":{"upserted":0,"deleted":0,"total":7,"skipped":true},"bills":{"upserted":1,"deleted":0,"total":0}}]
+PASS big901 changedFields skip sql runs 1 vs 1
+PASS big901 changedFields skip selects
+PASS big901 changedFields skip cache
+PASS big901 cache path (limit 0) + stale delete stats [{"members":{"upserted":1,"deleted":1,"total":0}},{"members":{"upserted":1,"deleted":1,"total":0}}]
+PASS big901 cache path (limit 0) + stale delete sql runs 2 vs 2
+PASS big901 cache path (limit 0) + stale delete selects
+PASS big901 cache path (limit 0) + stale delete cache
+PASS big901 truncated members stats [{"members":{"upserted":1,"deleted":0,"total":0}},{"members":{"upserted":1,"deleted":0,"total":0}}]
+PASS big901 truncated members sql runs 1 vs 1
+PASS big901 truncated members selects
+PASS big901 truncated members cache
+PASS big901 empty parsed stats [{},{}]
+PASS big901 empty parsed sql runs 0 vs 0
+PASS big901 empty parsed selects
+PASS big901 empty parsed cache
+PASS big901 exception propagation old
+PASS big901 exception propagation new
+diff-test 62/62 PASS

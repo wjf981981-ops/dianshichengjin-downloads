@@ -1,0 +1,11 @@
+PASS file-gate 500-line js passes exit=0
+PASS file-gate 501-line js fails exit=1
+PASS file-gate 601-line css fails exit=1
+PASS exception valid passes exit=0
+PASS exception sha tamper fails exit=2
+PASS exception size tamper fails exit=2
+PASS exception license removed fails exit=2
+PASS exception file content tamper fails exit=2
+INFO no-global-acorn
+PASS engine acorn vendor fallback parses exit=0 
+neg-test-gate 9/9 PASS

@@ -1,0 +1,39 @@
+name: gpt-fix-gate-independent-rerun
+# Prepared for GPT to install at repo root .github/workflows/ on an audit
+# branch (maintainer integration cannot write workflows). Fail-closed:
+# any step failure fails the job; logs uploaded as artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: fixed SHA to verify
+        required: true
+jobs:
+  rerun:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: gates and tests
+        working-directory: split-gpt-source/gpt-fix-gate-evidence
+        run: |
+          set -euo pipefail
+          mkdir -p rerun-logs
+          python3 verify-hashes.py . | tee rerun-logs/hash-verify.log
+          python3 neg-test-hashes.py | tee rerun-logs/hash-neg.log
+          node check-ast.cjs --root app --out rerun-logs/functions.csv --summary rerun-logs/summary.json --gate | tee rerun-logs/ast.log
+          node check-file-size.cjs --root app --csv rerun-logs/file-gate.csv | tee rerun-logs/file-gate.log
+          node neg-test-gate.cjs | tee rerun-logs/gate-neg.log
+          node diff-test.cjs | tee rerun-logs/diff-test.log
+          node build.cjs | tee rerun-logs/build.log
+          node verify.cjs | tee rerun-logs/verify.log
+          node probes/probe-db.cjs | tee rerun-logs/probe-db.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gpt-fix-gate-rerun-logs
+          path: split-gpt-source/gpt-fix-gate-evidence/rerun-logs

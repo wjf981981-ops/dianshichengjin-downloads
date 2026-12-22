@@ -1,0 +1,22 @@
+EXCEPTION-OK renderer/shared/00-qrcode.js bytes=20052 sha256=92fe6d8683873454d6f3c02021e764603349555459fd0bc8df4b472c1b08e113 license=MIT
+root=/home/hatch/workspace/proactivity/gpt-fix-gate/app
+files=331 parse_failures=0 functions=25214 by_kind={"FunctionDeclaration":12393,"ArrowFunctionExpression":940,"FunctionExpression":11881}
+max_lines=90 (limit 100)
+AST over_limit(subtree cx)=6 over_limit_own=3
+  OVER main/print/print-raw.js:125 __fsc101824 lines=71 cx=20 cx_own=1 own
+  OVER renderer/shared/00-qrcode.js:3 <anon> lines=1 cx=222 cx_own=4 third-party-qrcode
+  OVER renderer/shared/00-qrcode.js:3 setupPositionProbePattern lines=1 cx=18 cx_own=18 third-party-qrcode
+  OVER renderer/shared/00-qrcode.js:3 getLengthInBits lines=1 cx=17 cx_own=17 third-party-qrcode
+  OVER renderer/shared/00-qrcode.js:3 getLostPoint lines=1 cx=42 cx_own=42 third-party-qrcode
+  OVER renderer/shared/00-qrcode.js:3 <anon> lines=1 cx=16 cx_own=3 third-party-qrcode
+old checker functions=23955 over_limit=7 verdicts={"false-positive":2,"third-party":5}
+  RESIDUAL renderer/modules/print/15-print-pay-tools/part-04.parts/part-01.js lanBlocked checker=115/38 ast=lanBlocked@124 2/3 own=3 => false-positive
+  RESIDUAL renderer/modules/staff/02-login-cloud-kds/part-03.parts/part-03.js safeLink checker=41/41 ast=safeLink@284 1/2 own=2 => false-positive
+  RESIDUAL renderer/shared/00-qrcode.js <anon> checker=1/222 ast=<anon>@3 1/222 own=4 => third-party
+  RESIDUAL renderer/shared/00-qrcode.js <anon> checker=1/18 ast=setupPositionProbePattern@3 1/18 own=18 => third-party
+  RESIDUAL renderer/shared/00-qrcode.js <anon> checker=1/17 ast=getLengthInBits@3 1/17 own=17 => third-party
+  RESIDUAL renderer/shared/00-qrcode.js <anon> checker=1/42 ast=getLostPoint@3 1/42 own=42 => third-party
+  RESIDUAL renderer/shared/00-qrcode.js <anon> checker=1/16 ast=<anon>@3 1/16 own=3 => third-party
+csv=/home/hatch/workspace/proactivity/gpt-fix-gate/functions.csv sha256=d183ef9b4c4fc6382b639b5e07a097c553e04728510311acadcbedc0b7b6b319
+summary=/home/hatch/workspace/proactivity/gpt-fix-gate/summary.json
+GATE PASS
