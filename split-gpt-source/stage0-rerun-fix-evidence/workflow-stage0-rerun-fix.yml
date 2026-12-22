@@ -1,0 +1,38 @@
+name: stage0-rerun-fix-independent
+on:
+  workflow_dispatch:
+    inputs:
+      sha: {description: fixed SHA, required: true}
+jobs:
+  rerun:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ inputs.sha }}"}
+      - name: env and assert SHA (logged)
+        run: |
+          set -euo pipefail
+          mkdir -p split-gpt-source/stage0-rerun-fix-evidence/rerun-logs/workflow
+          { uname -a; node --version; python3 --version; git rev-parse HEAD; } | tee split-gpt-source/stage0-rerun-fix-evidence/rerun-logs/workflow/env.log
+          test "$(git rev-parse HEAD)" = "${{ inputs.sha }}"
+      - name: verify hashes (logged, fail-closed)
+        working-directory: split-gpt-source/stage0-rerun-fix-evidence
+        run: |
+          set -o pipefail
+          python3 verify-hashes.py . 2>&1 | tee rerun-logs/workflow/verify-hashes.log
+      - name: install chromium (logged)
+        run: |
+          set -euo pipefail
+          npm i playwright-core@1.66.1 2>&1 | tee split-gpt-source/stage0-rerun-fix-evidence/rerun-logs/workflow/npm.log
+          npx -y playwright@1.66.1 install chromium --with-deps 2>&1 | tee split-gpt-source/stage0-rerun-fix-evidence/rerun-logs/workflow/chromium.log
+      - name: rerun probes incl IPC fixture (logged)
+        working-directory: split-gpt-source/stage0-rerun-fix-evidence
+        run: |
+          set -o pipefail
+          node rerun.cjs 2>&1 | tee rerun-logs/workflow/rerun-stdout.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stage0-rerun-fix-logs
+          path: split-gpt-source/stage0-rerun-fix-evidence/rerun-logs
+          if-no-files-found: error
