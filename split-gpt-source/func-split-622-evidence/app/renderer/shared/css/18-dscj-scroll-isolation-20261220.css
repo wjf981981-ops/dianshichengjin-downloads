@@ -1,0 +1,15 @@
+/* 点食成金样式 18-dscj-scroll-isolation-20261220.css（原 index.html 78209 行 style#dscj-scroll-isolation-20261220，顺序即层叠顺序） */
+/* 滚动隔离（老公2026-12-20「隔离」）：报表左栏原为卡内sticky且栏高=容器高，
+   主区一滚左栏整个跟着滚出屏幕。改fixed钉在实测自然位置，位置/宽高与原来
+   一模一样（高度仍=mod-layout高公式），主区滚动不再带动左栏。 */
+.mini2-menu,.fast-cats{overscroll-behavior:contain}
+@media(min-width:761px){
+ html.rep-rail-fixed #view .card[id^="repSec-"] .mod-layout>.cat-rail{
+  position:fixed!important;top:var(--repRailTop,208px)!important;
+  left:var(--repRailLeft,53px)!important;width:224px!important;z-index:6!important;
+  height:calc(var(--viewH,80dvh) - 234px)!important;
+  max-height:calc(var(--viewH,80dvh) - 234px)!important;
+  overflow-y:auto!important;overscroll-behavior:contain}
+ /* 左栏钉住脱离排版流后，右侧内容保持原左偏移，不钻到左栏下面 */
+ html.rep-rail-fixed #view .card[id^="repSec-"] .mod-main{margin-left:240px!important}
+}

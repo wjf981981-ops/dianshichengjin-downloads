@@ -1,0 +1,13 @@
+/* 点食成金样式 17-dscj-leftrail-bottom.css（原 index.html 78195 行 style#dscj-leftrail-bottom，顺序即层叠顺序） */
+/* 左栏滚到底（老公2026-12-20实机：报表左栏底部截断）：报表左栏高度=父容器100%，不被fixed左栏高度规则撑出屏幕；全部左栏去掉底部渐隐遮罩，末项完整显示 */
+.cat-rail,.fold-rail,.res-menu-tabs,.miniapp-rail,.mini2-menu,.nop-rail{-webkit-mask-image:none!important;mask-image:none!important;padding-bottom:16px!important;scroll-padding-bottom:16px}
+@media(min-width:761px){
+ #view .card[id^="repSec-"] .mod-layout>.cat-rail{height:100%!important;max-height:100%!important;min-height:0!important}
+ #view .card[id^="repSec-"] .mod-layout{height:calc(var(--viewH,80dvh) - 234px)!important;min-height:160px!important}
+ #view .nop-rail{max-height:calc(100dvh/var(--font-scale,1) - var(--railTop,293px) - 12px)!important;overflow-y:auto!important;overscroll-behavior:contain}
+ /* 左栏滚轮修复2026-12-20：fixed左栏高度按zoom换算封顶，底部不出屏幕，滚轮能滚到首尾 */
+ #view>.fold-rail,#view>.res-menu-tabs,#view .mod-layout>.cat-rail,#view .miniapp-layout>.miniapp-rail{
+  height:calc((100dvh - 12px)/var(--font-scale,1) - var(--railTop,293px))!important;
+  max-height:calc((100dvh - 12px)/var(--font-scale,1) - var(--railTop,293px))!important;
+  overflow-y:auto!important;overscroll-behavior:contain}
+}

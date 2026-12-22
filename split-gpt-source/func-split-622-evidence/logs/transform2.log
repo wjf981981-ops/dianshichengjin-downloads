@@ -1,0 +1,125 @@
+pass1 merged transformed renderer/modules/cashier/patch-04-patch-72205.js over 8 -> 0
+pass1 merged transformed renderer/modules/cashier/patch-05-patch-73144.js over 8 -> 0
+pass1 merged transformed renderer/modules/cashier/patch-06-patch-74071.js over 10 -> 0
+pass1 merged transformed renderer/modules/cashier/patch-07-patch-75075.js over 9 -> 0
+pass1 merged transformed renderer/modules/cashier/patch-08-patch-76056.js over 11 -> 0
+pass1 merged transformed renderer/modules/cashier/patch-09-patch-77069.js over 9 -> 0
+pass1 merged transformed renderer/modules/collaboration/patch-12-dscj-multi-machine.js over 20 -> 0
+pass1 merged transformed renderer/modules/finance/11-reports-data/part-02.js over 2 -> 0
+pass1 merged transformed tools-agent/tools-agent.js over 9 -> 0
+pass1 merged transformed renderer/modules/tables/10-home-reserve-delivery/part-04.js over 1 -> 0
+pass1 merged transformed main/network/kds-http.js over 2 -> 0
+pass1 merged transformed renderer/modules/marketing/12-marketing/part-02.js over 2 -> 0
+pass1 merged transformed renderer/modules/settings/17-store-miniapp-system/part-04.js over 1 -> 0
+pass1 merged transformed renderer/modules/cashier/06-order-checkout/part-04.js over 3 -> 0
+pass1 merged transformed renderer/modules/devices/16-devices-monitor/part-02.js over 1 -> 0
+pass1 merged transformed renderer/app/loader.js over 2 -> 0
+pass1 transformed main/devices/control-drivers.js over 1 -> 0
+pass1 transformed main/devices/device-ipc.js over 1 -> 0
+pass1 transformed main/devices/devices.js over 6 -> 0
+pass1 transformed main/ipc/db-ipc.js over 4 -> 0
+pass1 transformed main/ipc/db-open.js over 5 -> 0
+pass1 transformed main/ipc/pay-tools.js over 1 -> 0
+pass1 transformed main/network/kds-ipc.js over 1 -> 0
+pass1 transformed main/network/kds-lan.js over 11 -> 0
+pass1 transformed main/network/multi-machine.js over 2 -> 0
+pass1 transformed main/network/print-agent.js over 4 -> 0
+pass1 transformed main/print/print-raw.js over 1 -> 0
+pass1 transformed main/security/ipc-session.js over 0 -> 0
+pass1 transformed main/update/update.js over 4 -> 0
+pass1 transformed main/window/data-dir.js over 2 -> 0
+pass1 transformed main/window/window.js over 2 -> 0
+pass1 transformed renderer/modules/assistant/20-assistant-input/part-01.js over 1 -> 0
+pass1 transformed renderer/modules/assistant/20-assistant-input/part-02.js over 14 -> 0
+pass1 transformed renderer/modules/assistant/20-assistant-input/part-03.js over 8 -> 0
+pass1 transformed renderer/modules/cashier/06-order-checkout/part-01.js over 7 -> 0
+pass1 transformed renderer/modules/cashier/06-order-checkout/part-02.js over 8 -> 0
+pass1 transformed renderer/modules/cashier/06-order-checkout/part-03.js over 9 -> 0
+pass1 transformed renderer/modules/cashier/08-fastfood-scan/part-01.js over 7 -> 0
+pass1 transformed renderer/modules/cashier/08-fastfood-scan/part-02.js over 5 -> 0
+pass1 transformed renderer/modules/cashier/08-fastfood-scan/part-03.js over 4 -> 0
+pass1 transformed renderer/modules/cashier/patch-18-dscj-cart-rail-drag-js.js over 3 -> 0
+pass1 transformed renderer/modules/cashier/patch-20-dscj-checkout-dish-dialog-js.js over 5 -> 0
+pass1 transformed renderer/modules/collaboration/24-comm-supply/part-01.js over 3 -> 0
+pass1 transformed renderer/modules/collaboration/24-comm-supply/part-02.js over 2 -> 0
+pass1 transformed renderer/modules/collaboration/24-comm-supply/part-03.js over 1 -> 0
+pass1 transformed renderer/modules/collaboration/24-comm-supply/part-04.js over 3 -> 0
+pass1 transformed renderer/modules/devices/16-devices-monitor/part-01.js over 5 -> 0
+pass1 transformed renderer/modules/finance/09-bills-license-brand/part-01.js over 8 -> 0
+pass1 transformed renderer/modules/finance/09-bills-license-brand/part-02.js over 10 -> 0
+pass1 transformed renderer/modules/finance/09-bills-license-brand/part-03.js over 0 -> 0
+pass1 transformed renderer/modules/finance/11-reports-data/part-01.js over 3 -> 0
+pass1 transformed renderer/modules/finance/patch-02-patch-71769.js over 7 -> 0
+pass1 transformed renderer/modules/finance/patch-03-patch-72076.js over 3 -> 0
+pass1 transformed renderer/modules/inventory/14-stock/part-01.js over 12 -> 0
+pass1 transformed renderer/modules/inventory/14-stock/part-02.js over 5 -> 0
+pass1 transformed renderer/modules/inventory/14-stock/part-03.js over 7 -> 0
+pass1 transformed renderer/modules/inventory/14-stock/part-04.js over 5 -> 0
+pass1 transformed renderer/modules/inventory/14-stock/part-05.js over 1 -> 0
+pass1 transformed renderer/modules/kitchen/kds-sync.js over 7 -> 0
+pass1 transformed renderer/modules/marketing/12-marketing/part-01.js over 14 -> 0
+pass1 transformed renderer/modules/members/13-members/part-01.js over 5 -> 0
+pass1 transformed renderer/modules/members/13-members/part-02.js over 1 -> 0
+pass1 transformed renderer/modules/members/13-members/part-03.js over 7 -> 0
+pass1 transformed renderer/modules/members/13-members/part-04.js over 5 -> 0
+pass1 transformed renderer/modules/members/patch-01-patch-71733.js over 1 -> 0
+pass1 transformed renderer/modules/payment/patch-21-dscj-checkout-mempay-js.js over 5 -> 0
+pass1 transformed renderer/modules/print/07-params-receipt/part-01.js over 8 -> 0
+pass1 transformed renderer/modules/print/07-params-receipt/part-02.js over 7 -> 0
+pass1 transformed renderer/modules/print/15-print-pay-tools/part-01.js over 9 -> 0
+pass1 transformed renderer/modules/print/15-print-pay-tools/part-02.js over 18 -> 0
+pass1 transformed renderer/modules/print/15-print-pay-tools/part-03.js over 11 -> 0
+pass1 transformed renderer/modules/print/15-print-pay-tools/part-04.js over 3 -> 2
+pass1 transformed renderer/modules/print/15-print-pay-tools/part-05.js over 2 -> 0
+pass1 transformed renderer/modules/products/from-settings-17-store-miniapp-system-part-04.js over 1 -> 0
+pass1 transformed renderer/modules/products/from-shared-03-topbar-search-part-02.js over 1 -> 0
+pass1 transformed renderer/modules/products/from-shared-03-topbar-search-part-03.js over 2 -> 0
+pass1 transformed renderer/modules/products/from-shared-05-i18n-part-08.js over 1 -> 0
+pass1 transformed renderer/modules/products/from-staff-18-group-staff-part-01.js over 1 -> 0
+pass1 transformed renderer/modules/settings/17-store-miniapp-system/part-01.js over 8 -> 0
+pass1 transformed renderer/modules/settings/17-store-miniapp-system/part-02.js over 6 -> 0
+pass1 transformed renderer/modules/settings/17-store-miniapp-system/part-03.js over 4 -> 0
+pass1 transformed renderer/modules/shared/01-core-state/part-01.js over 0 -> 0
+pass1 transformed renderer/modules/shared/01-core-state/part-02.js over 16 -> 0
+pass1 transformed renderer/modules/shared/01-core-state/part-03.js over 6 -> 0
+pass1 transformed renderer/modules/shared/03-topbar-search/part-01.js over 6 -> 0
+pass1 transformed renderer/modules/shared/03-topbar-search/part-02.js over 5 -> 0
+pass1 transformed renderer/modules/shared/03-topbar-search/part-03.js over 3 -> 0
+pass1 transformed renderer/modules/shared/03-topbar-search/part-04.js over 7 -> 0
+pass1 transformed renderer/modules/shared/05-i18n/part-07.js over 6 -> 0
+pass1 transformed renderer/modules/shared/05-i18n/part-08.js over 4 -> 0
+pass1 transformed renderer/modules/shared/19-actions-a/part-02.js over 6 -> 0
+pass1 transformed renderer/modules/shared/19-actions-a/part-03.js over 4 -> 0
+pass1 transformed renderer/modules/shared/19-actions-a/part-04.js over 3 -> 0
+pass1 transformed renderer/modules/shared/26-format-nop/part-01.js over 10 -> 0
+pass1 transformed renderer/modules/shared/26-format-nop/part-02.js over 12 -> 0
+pass1 transformed renderer/modules/shared/26-format-nop/part-03.js over 1 -> 0
+pass1 transformed renderer/modules/shared/patch-13-dscj-gap-scroll-js.js over 2 -> 0
+pass1 transformed renderer/modules/shared/patch-14-dscj-table-hscroll-js.js over 1 -> 0
+pass1 transformed renderer/modules/staff/02-login-cloud-kds/part-01.js over 8 -> 0
+pass1 transformed renderer/modules/staff/02-login-cloud-kds/part-03.js over 27 -> 1
+pass1 transformed renderer/modules/staff/02-login-cloud-kds/part-04.js over 5 -> 0
+pass1 transformed renderer/modules/staff/18-group-staff/part-01.js over 4 -> 0
+pass1 transformed renderer/modules/staff/18-group-staff/part-02.js over 3 -> 0
+pass1 transformed renderer/modules/staff/25-supply-security/part-02.js over 2 -> 0
+pass1 transformed renderer/modules/staff/25-supply-security/part-03.js over 11 -> 0
+pass1 transformed renderer/modules/staff/25-supply-security/part-04.js over 9 -> 0
+pass1 transformed renderer/modules/supply/supply.js over 3 -> 0
+pass1 transformed renderer/modules/tables/04-biz-tables/part-01.js over 11 -> 0
+pass1 transformed renderer/modules/tables/04-biz-tables/part-02.js over 7 -> 0
+pass1 transformed renderer/modules/tables/04-biz-tables/part-03.js over 1 -> 0
+pass1 transformed renderer/modules/tables/10-home-reserve-delivery/part-01.js over 3 -> 0
+pass1 transformed renderer/modules/tables/10-home-reserve-delivery/part-02.js over 12 -> 0
+pass1 transformed renderer/modules/tables/10-home-reserve-delivery/part-03.js over 3 -> 0
+PASS 1 files 113 functions 411
+PASS 2 files 0 functions 0
+done total 411 fail 1 skipped 2 warnings 9
+WARN loop let capture kept inline database/repositories/images-big.js:__fsc901
+WARN nested extraction blocked by block var arr
+WARN let/const for-of head converted main/ipc/db-open.js:register
+WARN let/const for-of head converted main/network/kds-ipc.js:register
+WARN let/const for-of head converted main/network/kds-lan.js:register
+WARN let/const for-of head converted main/update/update.js:register
+FAIL renderer/shared/00-qrcode.js:<anon> syntax Unexpected token (4:171)
+SKIP database/repositories/images-big.js:__fsc901 helper-no-progress
+SKIP renderer/modules/assistant/20-assistant-input/part-03.js:__fsc102027 helper-no-progress

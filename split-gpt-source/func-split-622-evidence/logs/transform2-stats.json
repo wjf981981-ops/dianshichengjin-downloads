@@ -1,0 +1,41 @@
+{
+ "stats": {
+  "passes": [
+   {
+    "pass": 1,
+    "filesChanged": 113,
+    "functionsDone": 411
+   },
+   {
+    "pass": 2,
+    "filesChanged": 0,
+    "functionsDone": 0
+   }
+  ],
+  "doneCount": 411,
+  "fail": [
+   "renderer/shared/00-qrcode.js:<anon> syntax Unexpected token (4:171)"
+  ],
+  "skipped": [
+   "database/repositories/images-big.js:__fsc901 helper-no-progress",
+   "renderer/modules/assistant/20-assistant-input/part-03.js:__fsc102027 helper-no-progress"
+  ],
+  "blacklist": [
+   "database/repositories/images-big.js|__fsc901|83|64|499f4da2cc33",
+   "renderer/modules/assistant/20-assistant-input/part-03.js|__fsc102027|8|18|ca7f97194b1e",
+   "renderer/shared/00-qrcode.js|<anon>|1|222|c31de9343bfb"
+  ],
+  "noRetryFs": []
+ },
+ "warnings": [
+  "loop let capture kept inline database/repositories/images-big.js:__fsc901",
+  "nested extraction blocked by block var arr in database/repositories/images-big.js:__fsc901",
+  "let/const for-of head converted main/ipc/db-open.js:register",
+  "let/const for-of head converted main/network/kds-ipc.js:register",
+  "let/const for-of head converted main/network/kds-lan.js:register",
+  "let/const for-of head converted main/network/kds-lan.js:register",
+  "let/const for-of head converted main/network/kds-lan.js:register",
+  "let/const for-of head converted main/network/kds-lan.js:register",
+  "let/const for-of head converted main/update/update.js:register"
+ ]
+}

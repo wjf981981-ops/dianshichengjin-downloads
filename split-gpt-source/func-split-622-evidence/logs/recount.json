@@ -1,0 +1,74 @@
+{
+ "before": {
+  "files": 241,
+  "total": 17749,
+  "over": 623
+ },
+ "after": {
+  "files": 241,
+  "total": 23380,
+  "over": 9,
+  "cats": {
+   "switch": 0,
+   "data": 1,
+   "view": 0,
+   "other": 8
+  }
+ },
+ "residual": [
+  {
+   "file": "database/repositories/images-big.js",
+   "name": "__fsc901",
+   "lines": 79,
+   "cx": 64
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-04.js",
+   "name": "lanBlocked",
+   "lines": 260,
+   "cx": 81
+  },
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-04.js",
+   "name": "qrGenContent",
+   "lines": 151,
+   "cx": 50
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.js",
+   "name": "safeLink",
+   "lines": 41,
+   "cx": 41
+  },
+  {
+   "file": "renderer/shared/00-qrcode.js",
+   "name": "<anon>",
+   "lines": 1,
+   "cx": 222
+  },
+  {
+   "file": "renderer/shared/00-qrcode.js",
+   "name": "<anon>",
+   "lines": 1,
+   "cx": 18
+  },
+  {
+   "file": "renderer/shared/00-qrcode.js",
+   "name": "<anon>",
+   "lines": 1,
+   "cx": 17
+  },
+  {
+   "file": "renderer/shared/00-qrcode.js",
+   "name": "<anon>",
+   "lines": 1,
+   "cx": 42
+  },
+  {
+   "file": "renderer/shared/00-qrcode.js",
+   "name": "<anon>",
+   "lines": 1,
+   "cx": 16
+  }
+ ]
+}
