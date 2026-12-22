@@ -1,0 +1,381 @@
+'use strict';
+/* split-deep: 原 db.js 第2208-2869行逐字切分 (KDS 订单/事件/设备/员工)
+   跨模块函数经 ctx 转发, 共享变量在 ctx 上; 函数体未改写。 */
+function __fsc963(L){
+if (!L.it || typeof L.it !== 'object') { L.__up.__up.skipped++; return {__r:1,v:undefined} }
+L.iid=(L.__up.__up.__up.kdsItemId(L.it, L.__up.oid, L.idx));
+L.__up.seenItems.push(L.iid);
+L.st=(String(L.it.status || 'pending'));
+L.qtyRaw=(L.it.qty != null ? L.it.qty : L.it.quantity);
+L.qty=(L.qtyRaw == null || L.qtyRaw === '' ? 0 : +L.qtyRaw);
+if (!L.__up.__up.__up.ctx.KDS_ITEM_STATUSES[L.st] || !isFinite(L.qty) || L.qty < 0) {
+              L.__up.__up.skipped++;
+              if (L.__up.__up.rejected.length < 50) L.__up.__up.rejected.push({ client_order_id: L.__up.oid, client_item_id: L.iid,
+                status: L.st, qty: L.qtyRaw, error: !L.__up.__up.__up.ctx.KDS_ITEM_STATUSES[L.st] ? 'bad_item_status' : 'bad_qty' });
+              return {__r:1,v:undefined}
+            }
+L.prev=(L.__up.__up.qItem.get(L.__up.oid, L.iid));
+if (L.prev && L.__up.__up.__up.ctx.KDS_RANK[L.prev.status] != null && L.__up.__up.__up.ctx.KDS_RANK[L.st] != null
+              && L.__up.__up.__up.ctx.KDS_RANK[L.prev.status] > L.__up.__up.__up.ctx.KDS_RANK[L.st]) L.st = L.prev.status;
+L.prevItemJson=(L.prev ? L.__up.__up.__up.kdsParse(L.prev.json, {}) : {});
+L.ic=(Object.assign({}, L.it, { client_order_id: L.__up.oid, client_item_id: L.iid, status: L.st }));
+}
+function __fsc964(L){
+if (L.__up.orderUrged || L.it.urged || (L.it.data && L.it.data.urged)
+              || L.prevItemJson.urged || (L.prevItemJson.data && L.prevItemJson.data.urged)) L.__up.__up.__up.kdsMarkItemUrged(L.ic);
+L.__up.__up.upItem.run(L.__up.oid, L.iid, String(L.it.name || L.it.dish_name || L.it.title || ''),
+              L.qty, L.st, JSON.stringify(L.ic), L.__up.__up.now);
+L.__up.__up.nItems++;
+}
+function __fsd962(Lup,__this,__args,it,idx){var L={__up:Lup,__this:__this,__args:__args};L.it=it;L.idx=idx;var __hs=[__fsc963,__fsc964];for(var __i=0;__i<__hs.length;__i++){var __o=__hs[__i](L);if(__o&&__o.__r)return __o.v}}
+function __fsp961(L){return ((it,idx)=>__fsd962(L,L.__this,L.__args,it,idx))}
+function __fsc965(L){
+if (!L.o || typeof L.o !== 'object') { L.__up.skipped++; return {__c:1} }
+L.oid=(L.__up.__up.kdsOrderId(L.o));
+if (!L.oid) { L.__up.skipped++; return {__c:1} }
+L.__up.seenOrders[L.oid] = 1;
+L.status=(String(L.o.status || 'open'));
+if (!L.__up.__up.ctx.KDS_ORDER_STATUSES[L.status]) {
+            L.__up.skipped++;
+            if (L.__up.rejected.length < 50) L.__up.rejected.push({ client_order_id: L.oid, status:L.status, error: 'bad_order_status' });
+            return {__c:1}
+          }
+L.copy=(Object.assign({}, L.o, { client_order_id: L.oid, status:L.status }));
+L.prevOrder=(L.__up.qOrder.get(L.oid));
+L.prevOrderJson=(L.prevOrder ? L.__up.__up.kdsParse(L.prevOrder.json, {}) : {});
+L.orderUrged=(L.__up.__up.kdsIsUrged(L.o, L.prevOrder && L.prevOrder.urge_count, L.prevOrder && L.prevOrder.urged_at)
+            || L.__up.__up.kdsIsUrged(L.prevOrderJson));
+}
+function __fsc966(L){
+if (L.orderUrged) {
+            L.copy.urged = true; L.copy.urgent = true;
+            L.copy.urge_count = Math.max(L.o.urge_count || 0, (L.prevOrder && L.prevOrder.urge_count) || 0, L.prevOrderJson.urge_count || 0);
+            const urgedAt = L.o.urged_at || (L.prevOrder && L.prevOrder.urged_at) || L.prevOrderJson.urged_at;
+            if (urgedAt) L.copy.urged_at = urgedAt;
+            const f0 = L.__up.__up.kdsItemsOf(L.copy);
+            if (f0.items) L.copy[f0.key] = f0.items.map(it => L.__up.__up.kdsMarkItemUrged(Object.assign({}, it)));
+          }
+}
+function __fsc967(L){
+L.__up.upOrder.run(L.oid, L.status,
+            String(L.o.table_name || L.o.tableName || L.o.table || ''), L.__up.storeName,
+            JSON.stringify(L.copy), L.__up.now, L.__up.now, L.status === 'checked_out' ? L.__up.now : null);
+L.__up.nOrders++;
+L.found=(L.__up.__up.kdsItemsOf(L.o));
+if (!L.found.items) return {__c:1}
+L.seenItems=([]);
+void((L.found.items).forEach(__fsp961(L)));
+if (L.seenItems.length) {
+            const ph = L.seenItems.map(() => '?').join(',');
+            L.__up.__up.ctx.db.prepare('UPDATE kds_local_items SET present=0, updated_at=? WHERE client_order_id=? AND client_item_id NOT IN (' + ph + ')')
+              .run(L.__up.now, L.oid, ...L.seenItems);
+          } else {
+            L.__up.__up.ctx.db.prepare('UPDATE kds_local_items SET present=0, updated_at=? WHERE client_order_id=?').run(L.__up.now, L.oid);
+          }
+}
+function __fsc971(L){
+L.__up.applyMeta();
+for(L.o of L.__up.orders){var __fshs969=[__fsc965,__fsc966,__fsc967],__fso968=null;for(var __fsi970=0;__fsi970<__fshs969.length;__fsi970++){__fso968=__fshs969[__fsi970](L);if(__fso968)break}if(__fso968){if(__fso968.__r)return __fso968;if(__fso968.__b)break;if(__fso968.__c)continue;}}
+L.active=(L.__up.__up.ctx.db.prepare("SELECT client_order_id,json FROM kds_local_orders WHERE status<>'checked_out'").all());
+L.mark=(L.__up.__up.ctx.db.prepare("UPDATE kds_local_orders SET status='checked_out', checked_out_at=?, updated_at=?, json=? WHERE client_order_id=?"));
+for (L.r of L.active) {
+          if (L.__up.seenOrders[L.r.client_order_id]) continue;
+          const j = L.__up.__up.kdsParse(L.r.json, { client_order_id: L.r.client_order_id });
+          j.status = 'checked_out';
+          L.mark.run(L.__up.now, L.__up.now, JSON.stringify(j), L.r.client_order_id);
+          L.__up.checkedOut++;
+        }
+}
+function __fsd960(Lup,__this,__args){var L={__up:Lup,__this:__this,__args:__args};var __hs=[__fsc971];for(var __i=0;__i<__hs.length;__i++){var __o=__hs[__i](L);if(__o&&__o.__r)return __o.v}}
+function __fsp959(L){return (()=>__fsd960(L,L.__this,L.__args))}
+function __fsc972(L){
+L.hasOrders=(Array.isArray(L.state) || !!(L.state && Array.isArray(L.state.orders)));
+L.orders=(Array.isArray(L.state) ? L.state : (L.hasOrders ? L.state.orders : []));
+L.applyMeta=(() => {
+        if (L.state && !Array.isArray(L.state)) {
+          L.__up.kdsSetMeta(L.state.pos_id, L.state.store_name);
+          if (L.state.waiter_snapshot) L.__up.waiterSetSnapshot(L.state.waiter_snapshot);
+        }
+      });
+if (!L.hasOrders) {
+        const mtx = L.__up.writeTx(L.applyMeta); mtx();
+        return {__r:1,v:({ ok: true, orders: 0, items: 0, checkedOut: 0, skipped: 0, metaOnly: true })}
+      }
+L.now=(Date.now());
+L.storeName=(L.state && !Array.isArray(L.state) && L.state.store_name ? String(L.state.store_name) : '');
+L.upOrder=(L.__up.ctx.db.prepare(`INSERT INTO kds_local_orders(client_order_id,status,table_name,store_name,urge_count,urged_at,json,created_at,updated_at,checked_out_at)
+        VALUES(?,?,?,?,0,NULL,?,?,?,?) ON CONFLICT(client_order_id) DO UPDATE SET
+        status=excluded.status, table_name=excluded.table_name,
+        store_name=CASE WHEN excluded.store_name<>'' THEN excluded.store_name ELSE kds_local_orders.store_name END,
+        json=excluded.json, updated_at=excluded.updated_at,
+        checked_out_at=CASE WHEN excluded.status='checked_out'
+          THEN COALESCE(kds_local_orders.checked_out_at, excluded.checked_out_at) ELSE NULL END`));
+L.upItem=(L.__up.ctx.db.prepare(`INSERT INTO kds_local_items(client_order_id,client_item_id,name,qty,status,present,json,updated_at)
+        VALUES(?,?,?,?,?,1,?,?) ON CONFLICT(client_order_id,client_item_id) DO UPDATE SET
+        name=excluded.name, qty=excluded.qty, status=excluded.status, present=1,
+        json=excluded.json, updated_at=excluded.updated_at`));
+L.qItem=(L.__up.ctx.db.prepare('SELECT status,json FROM kds_local_items WHERE client_order_id=? AND client_item_id=?'));
+L.qOrder=(L.__up.ctx.db.prepare('SELECT urge_count,urged_at,json FROM kds_local_orders WHERE client_order_id=?'));
+L.nOrders=(0);L.nItems=(0);L.checkedOut=(0);L.skipped=(0);
+L.rejected=([]);
+L.seenOrders=({});
+L.tx=((L.__up.writeTx)(__fsp959(L)));
+L.tx();
+return {__r:1,v:({ ok: true, orders: L.nOrders, items: L.nItems, checkedOut:L.checkedOut, skipped:L.skipped, rejected:L.rejected })}
+}
+function __fsc977(L){
+return {__r:1,v:({ ok: false, error: String((L.e && L.e.message) || L.e) })}
+}
+function __fsc981(L){
+try{var __fshs974=[__fsc972],__fso973=null;for(var __fsi975=0;__fsi975<__fshs974.length;__fsi975++){__fso973=__fshs974[__fsi975](L);if(__fso973)break}if(__fso973){if(__fso973.__r)return __fso973;}}catch(__fse976){L.e=__fse976;var __fshs979=[__fsc977],__fso978=null;for(var __fsi980=0;__fsi980<__fshs979.length;__fsi980++){__fso978=__fshs979[__fsi980](L);if(__fso978)break}if(__fso978){if(__fso978.__r)return __fso978;}}
+}
+function __fsd958(Lup,__this,__args,state){var L={__up:Lup,__this:__this,__args:__args};L.state=state;var __hs=[__fsc981];for(var __i=0;__i<__hs.length;__i++){var __o=__hs[__i](L);if(__o&&__o.__r)return __o.v}}
+function __fsc983(L){
+L.rows=(L.__up.ctx.db.prepare("SELECT * FROM kds_local_orders WHERE status<>'checked_out' ORDER BY created_at ASC, client_order_id ASC").all());
+L.qItems=(L.__up.ctx.db.prepare('SELECT * FROM kds_local_items WHERE client_order_id=? AND present=1 ORDER BY rowid ASC'));
+L.orders=(L.rows.map(r => {
+        const o = L.__up.kdsParse(r.json, { client_order_id: r.client_order_id });
+        o.client_order_id = r.client_order_id;
+        o.status = r.status;
+        if (r.table_name && !o.table_name) o.table_name = r.table_name;
+        o.urge_count = r.urge_count || 0;
+        if (r.urged_at) o.urged_at = r.urged_at;
+        /* 回包注入 urged: 库里已有 urge_count 的旧单轮询后徽标也保留 */
+        const orderUrged = L.__up.kdsIsUrged(o, r.urge_count, r.urged_at);
+        if (orderUrged) { o.urged = true; o.urgent = true; }
+        const items = L.qItems.all(r.client_order_id).map(ir => {
+          const it = L.__up.kdsParse(ir.json, {});
+          it.client_order_id = ir.client_order_id;
+          it.client_item_id = ir.client_item_id;
+          it.status = ir.status;
+          if (orderUrged || it.urged || (it.data && it.data.urged)) L.__up.kdsMarkItemUrged(it);
+          return it;
+        });
+        const found = L.__up.kdsItemsOf(o);
+        o.items = items;
+        if (found.key !== 'items') o[found.key] = items;
+        return o;
+      }));
+return {__r:1,v:({ ok: true, orders:L.orders })}
+}
+function __fsc988(L){
+return {__r:1,v:({ ok: false, error: String((L.e && L.e.message) || L.e), orders: [] })}
+}
+function __fsc992(L){
+try{var __fshs985=[__fsc983],__fso984=null;for(var __fsi986=0;__fsi986<__fshs985.length;__fsi986++){__fso984=__fshs985[__fsi986](L);if(__fso984)break}if(__fso984){if(__fso984.__r)return __fso984;}}catch(__fse987){L.e=__fse987;var __fshs990=[__fsc988],__fso989=null;for(var __fsi991=0;__fsi991<__fshs990.length;__fsi991++){__fso989=__fshs990[__fsi991](L);if(__fso989)break}if(__fso989){if(__fso989.__r)return __fso989;}}
+}
+function __fsd982(Lup,__this,__args){var L={__up:Lup,__this:__this,__args:__args};var __hs=[__fsc992];for(var __i=0;__i<__hs.length;__i++){var __o=__hs[__i](L);if(__o&&__o.__r)return __o.v}}
+function __fsc994(L){
+L.opts = L.opts || {};
+L.limit=(Math.max(1, Math.min(200, parseInt(L.opts.limit, 10) || 50)));
+L.offset=(Math.max(0, parseInt(L.opts.offset, 10) || 0));
+L.since=(Math.max(0, parseInt(L.opts.since, 10) || 0));
+L.where=(L.since
+        ? "status='checked_out' AND COALESCE(checked_out_at,updated_at,0)>=?"
+        : "status='checked_out'");
+L.args=(L.since ? [L.since] : []);
+L.station=(String(L.opts.station || ''));
+if (L.station) {
+        L.where += " AND EXISTS (SELECT 1 FROM kds_local_items i"
+          + " WHERE i.client_order_id=kds_local_orders.client_order_id AND i.present=1"
+          + " AND (COALESCE(json_extract(i.json,'$.station'),"
+          + " json_extract(i.json,'$.data.station'),'')='' "
+          + " OR COALESCE(json_extract(i.json,'$.station'),"
+          + " json_extract(i.json,'$.data.station'),'')=?))";
+        L.args.push(L.station);
+      }
+L.totalRow=(L.__up.ctx.db.prepare('SELECT COUNT(*) AS n FROM kds_local_orders WHERE ' + L.where).get(...L.args));
+L.rows=(L.__up.ctx.db.prepare('SELECT * FROM kds_local_orders WHERE ' + L.where
+        + ' ORDER BY COALESCE(checked_out_at,updated_at,created_at) DESC, client_order_id DESC LIMIT ? OFFSET ?')
+        .all(...L.args, L.limit, L.offset));
+L.qItems=(L.__up.ctx.db.prepare('SELECT * FROM kds_local_items WHERE client_order_id=? AND present=1 ORDER BY rowid ASC'));
+L.orders=(L.rows.map(r => {
+        const o = L.__up.kdsParse(r.json, { client_order_id: r.client_order_id });
+        o.client_order_id = r.client_order_id;
+        o.status = r.status;
+        if (r.table_name && !o.table_name) o.table_name = r.table_name;
+        o.urge_count = r.urge_count || 0;
+        o.created_at = r.created_at || null;
+        o.checked_out_at = r.checked_out_at || null;
+        const items = L.qItems.all(r.client_order_id).map(ir => {
+          const it = L.__up.kdsParse(ir.json, {});
+          it.client_order_id = ir.client_order_id;
+          it.client_item_id = ir.client_item_id;
+          it.status = ir.status;
+          return it;
+        });
+        const found = L.__up.kdsItemsOf(o);
+        o.items = items;
+        if (found.key !== 'items') o[found.key] = items;
+        return o;
+      }));
+}
+function __fsc995(L){
+return {__r:1,v:({ ok: true, orders:L.orders, total: (L.totalRow && L.totalRow.n) || 0, limit:L.limit, offset:L.offset })}
+}
+function __fsc1000(L){
+return {__r:1,v:({ ok: false, error: String((L.e && L.e.message) || L.e), orders: [], total: 0 })}
+}
+function __fsc1004(L){
+try{var __fshs997=[__fsc994,__fsc995],__fso996=null;for(var __fsi998=0;__fsi998<__fshs997.length;__fsi998++){__fso996=__fshs997[__fsi998](L);if(__fso996)break}if(__fso996){if(__fso996.__r)return __fso996;}}catch(__fse999){L.e=__fse999;var __fshs1002=[__fsc1000],__fso1001=null;for(var __fsi1003=0;__fsi1003<__fshs1002.length;__fsi1003++){__fso1001=__fshs1002[__fsi1003](L);if(__fso1001)break}if(__fso1001){if(__fso1001.__r)return __fso1001;}}
+}
+function __fsd993(Lup,__this,__args,opts){var L={__up:Lup,__this:__this,__args:__args};L.opts=opts;var __hs=[__fsc1004];for(var __i=0;__i<__hs.length;__i++){var __o=__hs[__i](L);if(__o&&__o.__r)return __o.v}}
+function __fsc1006(L){
+L.payload = L.payload && typeof L.payload === 'object' ? L.payload : {};
+L.ev=(Object.assign({}, L.payload, { type: String(L.type || L.payload.type || ''), ts: L.payload.ts || Date.now() }));
+if (L.ev.type === 'item-status' &&
+          !['pending','cooking','done','served','returned'].includes(String(L.ev.status || '')))
+        return {__r:1,v:({ ok: false, error: 'bad_status' })}
+L.r=(L.__up.ctx.db.prepare('INSERT INTO kds_local_events(type,client_order_id,client_item_id,device_id,json,created_at,read_at) VALUES(?,?,?,?,?,?,NULL)')
+        .run(L.ev.type, String(L.ev.client_order_id || ''), String(L.ev.client_item_id || ''),
+          String(L.ev.device_id || ''), JSON.stringify(L.ev), L.ev.ts));
+}
+function __fsc1007(L){
+if (++L.__up.ctx._evSincePrune >= 1000) {
+        L.__up.ctx._evSincePrune = 0;
+        try {
+          const c = L.__up.ctx.db.prepare('SELECT COUNT(*) c FROM kds_local_events WHERE read_at IS NULL').get().c || 0;
+          L.__up.pruneEventTables(c > L.__up.ctx.KDS_UNREAD_CAP);
+        } catch (e) {}
+      }
+return {__r:1,v:({ ok: true, id: Number(L.r.lastInsertRowid), event: Object.assign({ id: Number(L.r.lastInsertRowid) }, L.ev) })}
+}
+function __fsc1012(L){
+return {__r:1,v:({ ok: false, error: String((L.e && L.e.message) || L.e) })}
+}
+function __fsc1016(L){
+try{var __fshs1009=[__fsc1006,__fsc1007],__fso1008=null;for(var __fsi1010=0;__fsi1010<__fshs1009.length;__fsi1010++){__fso1008=__fshs1009[__fsi1010](L);if(__fso1008)break}if(__fso1008){if(__fso1008.__r)return __fso1008;}}catch(__fse1011){L.e=__fse1011;var __fshs1014=[__fsc1012],__fso1013=null;for(var __fsi1015=0;__fsi1015<__fshs1014.length;__fsi1015++){__fso1013=__fshs1014[__fsi1015](L);if(__fso1013)break}if(__fso1013){if(__fso1013.__r)return __fso1013;}}
+}
+function __fsd1005(Lup,__this,__args,type,payload){var L={__up:Lup,__this:__this,__args:__args};L.type=type;L.payload=payload;var __hs=[__fsc1016];for(var __i=0;__i<__hs.length;__i++){var __o=__hs[__i](L);if(__o&&__o.__r)return __o.v}}
+function __fsc1020(L){
+L.row=(L.__up.__up.ctx.db.prepare('SELECT json,status FROM kds_local_items WHERE client_order_id=? AND client_item_id=?').get(L.__up.oid, L.__up.iid));
+if (!L.row) { L.__up.out = { ok: false, error: 'unknown_item' }; return {__r:1,v:undefined} }
+L.curSt=(String(L.row.status || (L.__up.__up.kdsParse(L.row.json, {}) || {}).status || 'pending'));
+if (L.curSt === L.__up.st) { L.__up.out = { ok: true, duplicate: true, status: L.curSt }; return {__r:1,v:undefined} }
+L.RANK=({ pending: 0, cooking: 1, done: 2, served: 3 });
+L.regress=(L.__up.st === 'returned' ? L.curSt === 'served'
+          : L.curSt === 'returned' ? L.__up.st === 'served'
+          : (L.RANK[L.__up.st] != null && L.RANK[L.curSt] != null && L.RANK[L.__up.st] < L.RANK[L.curSt]));
+if (L.regress) { L.__up.out = { ok: false, error: 'status_regression', status: L.curSt }; return {__r:1,v:undefined} }
+L.now=(Date.now());
+L.j=(L.__up.__up.kdsParse(L.row.json, { client_order_id: L.__up.oid, client_item_id: L.__up.iid }));
+L.j.status = L.__up.st;
+L.__up.__up.ctx.db.prepare('UPDATE kds_local_items SET status=?, json=?, updated_at=? WHERE client_order_id=? AND client_item_id=?')
+          .run(L.__up.st, JSON.stringify(L.j), L.now, L.__up.oid, L.__up.iid);
+L.ev=(L.__up.__up.kdsAddEvent('item-status', { client_order_id: L.__up.oid, client_item_id: L.__up.iid, status: L.__up.st, device_id: String(L.__up.deviceId || ''), emp_no: String(L.__up.empNo || ''), ts: L.now }));
+if (!L.ev.ok) throw new Error(L.ev.error || 'event_write_failed');
+}
+function __fsc1021(L){
+L.__up.out = { ok: true, event_id: L.ev.id || 0 };
+}
+function __fsd1019(Lup,__this,__args){var L={__up:Lup,__this:__this,__args:__args};var __hs=[__fsc1020,__fsc1021];for(var __i=0;__i<__hs.length;__i++){var __o=__hs[__i](L);if(__o&&__o.__r)return __o.v}}
+function __fsp1018(L){return (()=>__fsd1019(L,L.__this,L.__args))}
+function __fsc1022(L){
+L.oid=(String(L.clientOrderId || ''));L.iid=(String(L.clientItemId || ''));L.st=(String(L.status || ''));
+if (!L.oid || !L.iid || !L.st) return {__r:1,v:({ ok: false, error: 'missing client_order_id/client_item_id/status' })}
+if (!['pending','cooking','done','served','returned'].includes(L.st))
+        return {__r:1,v:({ ok: false, error: 'bad_status' })}
+L.out=(null);
+L.tx=((L.__up.writeTx)(__fsp1018(L)));
+L.tx();
+return {__r:1,v:(L.out)}
+}
+function __fsc1027(L){
+return {__r:1,v:({ ok: false, error: String((L.e && L.e.message) || L.e) })}
+}
+function __fsc1031(L){
+try{var __fshs1024=[__fsc1022],__fso1023=null;for(var __fsi1025=0;__fsi1025<__fshs1024.length;__fsi1025++){__fso1023=__fshs1024[__fsi1025](L);if(__fso1023)break}if(__fso1023){if(__fso1023.__r)return __fso1023;}}catch(__fse1026){L.e=__fse1026;var __fshs1029=[__fsc1027],__fso1028=null;for(var __fsi1030=0;__fsi1030<__fshs1029.length;__fsi1030++){__fso1028=__fshs1029[__fsi1030](L);if(__fso1028)break}if(__fso1028){if(__fso1028.__r)return __fso1028;}}
+}
+function __fsd1017(Lup,__this,__args,clientOrderId,clientItemId,status,deviceId,empNo){var L={__up:Lup,__this:__this,__args:__args};L.clientOrderId=clientOrderId;L.clientItemId=clientItemId;L.status=status;L.deviceId=deviceId;L.empNo=empNo;var __hs=[__fsc1031];for(var __i=0;__i<__hs.length;__i++){var __o=__hs[__i](L);if(__o&&__o.__r)return __o.v}}
+function __fsc1033(L){
+L.oid=(String(L.clientOrderId || ''));
+if (!L.oid) return {__r:1,v:({ ok: false, error: 'missing client_order_id' })}
+L.out=(null);
+L.tx=(L.__up.writeTx(() => {
+        const row = L.__up.ctx.db.prepare('SELECT json,urge_count FROM kds_local_orders WHERE client_order_id=?').get(L.oid);
+        if (!row) { L.out = { ok: false, error: 'unknown_order' }; return; }
+        const now = Date.now();
+        const count = (row.urge_count || 0) + 1;
+        const j = L.__up.kdsParse(row.json, { client_order_id: L.oid });
+        j.urge_count = count; j.urged_at = now; j.urgent = true; j.urged = true;
+        const jf = L.__up.kdsItemsOf(j);
+        if (jf.items) jf.items.forEach(it => L.__up.kdsMarkItemUrged(it));
+        L.__up.ctx.db.prepare('UPDATE kds_local_orders SET urge_count=?, urged_at=?, json=?, updated_at=? WHERE client_order_id=?')
+          .run(count, now, JSON.stringify(j), now, L.oid);
+        /* 菜品行 payload 同步 data.urged=true, KDS 轮询 GET /kds/orders 带徽标 */
+        const upItemJson = L.__up.ctx.db.prepare('UPDATE kds_local_items SET json=?, updated_at=? WHERE client_order_id=? AND client_item_id=?');
+        for (L.ir of L.__up.ctx.db.prepare('SELECT client_item_id,json FROM kds_local_items WHERE client_order_id=?').all(L.oid)) {
+          const ij = L.__up.kdsParse(L.ir.json, {});
+          L.__up.kdsMarkItemUrged(ij);
+          upItemJson.run(JSON.stringify(ij), now, L.oid, L.ir.client_item_id);
+        }
+        const ev = L.__up.kdsAddEvent('urge', { client_order_id: L.oid, device_id: String(L.deviceId || ''), emp_no: String(L.empNo || ''), urge_count: count, ts: now });
+        if (!ev.ok) throw new Error(ev.error || 'event_write_failed');
+        L.out = { ok: true, event_id: ev.id || 0, urge_count: count, urged: true };
+      }));
+L.tx();
+return {__r:1,v:(L.out)}
+}
+function __fsc1038(L){
+return {__r:1,v:({ ok: false, error: String((L.e && L.e.message) || L.e) })}
+}
+function __fsc1042(L){
+try{var __fshs1035=[__fsc1033],__fso1034=null;for(var __fsi1036=0;__fsi1036<__fshs1035.length;__fsi1036++){__fso1034=__fshs1035[__fsi1036](L);if(__fso1034)break}if(__fso1034){if(__fso1034.__r)return __fso1034;}}catch(__fse1037){L.e=__fse1037;var __fshs1040=[__fsc1038],__fso1039=null;for(var __fsi1041=0;__fsi1041<__fshs1040.length;__fsi1041++){__fso1039=__fshs1040[__fsi1041](L);if(__fso1039)break}if(__fso1039){if(__fso1039.__r)return __fso1039;}}
+}
+function __fsd1032(Lup,__this,__args,clientOrderId,deviceId,empNo){var L={__up:Lup,__this:__this,__args:__args};L.clientOrderId=clientOrderId;L.deviceId=deviceId;L.empNo=empNo;var __hs=[__fsc1042];for(var __i=0;__i<__hs.length;__i++){var __o=__hs[__i](L);if(__o&&__o.__r)return __o.v}}
+function __fsc1044(L){
+L.id=(String(L.deviceId || ''));
+if (!L.id) return {__r:1,v:({ ok: false, error: 'missing device_id' })}
+L.now=(Date.now());
+L.prev=(L.__up.kdsGetDevice(L.id).device);
+if (!L.empNo && L.prev && L.prev.status === 'approved' && L.prev.token_hash) {
+        if (L.name) L.__up.ctx.db.prepare('UPDATE kds_local_devices SET name=?, updated_at=? WHERE device_id=?').run(String(L.name), L.now, L.id);
+        return {__r:1,v:({ ok: true, device: L.__up.kdsGetDevice(L.id).device, already: true })}
+      }
+if (!L.token) { // 收银审核批准: 只把已存在设备状态改 approved, 不发token(设备重新PIN登录签发)
+        if (!L.prev) return {__r:1,v:({ ok: false, error: 'device_not_found' })}
+        L.__up.ctx.db.prepare("UPDATE kds_local_devices SET status='approved', approved_at=?, updated_at=? WHERE device_id=?")
+          .run(L.now, L.now, L.id);
+        return {__r:1,v:({ ok: true, device: L.__up.kdsGetDevice(L.id).device })}
+      }
+}
+function __fsc1045(L){
+L.__up.ctx.db.prepare(`INSERT INTO kds_local_devices(device_id,name,token,status,approved_at,created_at,updated_at,emp_no,station)
+        VALUES(?,?,?,'approved',?,?,?,?,?) ON CONFLICT(device_id) DO UPDATE SET
+        name=excluded.name, token=excluded.token, status='approved',
+        approved_at=excluded.approved_at, updated_at=excluded.updated_at,
+        emp_no=CASE WHEN excluded.emp_no<>'' THEN excluded.emp_no ELSE kds_local_devices.emp_no END,
+        station=CASE WHEN excluded.station<>'' THEN excluded.station ELSE kds_local_devices.station END`)
+        .run(L.id, String(L.name || (L.prev && L.prev.name) || L.id), L.__up.kdsTokenHash(L.token), L.now, L.now, L.now,
+          String(L.empNo || ''), String(L.station || ''));
+return {__r:1,v:({ ok: true, device: L.__up.kdsGetDevice(L.id).device })}
+}
+function __fsc1050(L){
+return {__r:1,v:({ ok: false, error: String((L.e && L.e.message) || L.e) })}
+}
+function __fsc1054(L){
+try{var __fshs1047=[__fsc1044,__fsc1045],__fso1046=null;for(var __fsi1048=0;__fsi1048<__fshs1047.length;__fsi1048++){__fso1046=__fshs1047[__fsi1048](L);if(__fso1046)break}if(__fso1046){if(__fso1046.__r)return __fso1046;}}catch(__fse1049){L.e=__fse1049;var __fshs1052=[__fsc1050],__fso1051=null;for(var __fsi1053=0;__fsi1053<__fshs1052.length;__fsi1053++){__fso1051=__fshs1052[__fsi1053](L);if(__fso1051)break}if(__fso1051){if(__fso1051.__r)return __fso1051;}}
+}
+function __fsd1043(Lup,__this,__args,deviceId,name,token,empNo,station){var L={__up:Lup,__this:__this,__args:__args};L.deviceId=deviceId;L.name=name;L.token=token;L.empNo=empNo;L.station=station;var __hs=[__fsc1054];for(var __i=0;__i<__hs.length;__i++){var __o=__hs[__i](L);if(__o&&__o.__r)return __o.v}}
+function __fsc1058(L){
+if (!L.e || typeof L.e !== 'object') return {__c:1}
+L.empNo=(String(L.e.emp_no != null ? L.e.emp_no : '').trim());
+if (!L.empNo) return {__c:1}
+L.__up.seen.push(L.empNo);
+L.hasPin=(!!(String(L.e.pin_hash || '') || String(L.e.login_key || '')));
+L.finalHasPin.set(L.empNo, L.hasPin);
+L.dis=(L.e.disabled ? 1 : 0);
+L.old=(L.oldRows[L.empNo]);
+if (L.dis) L.kick.add(L.empNo);
+}
+function __fsc1059(L){
+if (L.old && (L.old.login_key || L.old.pin_hash)
+              && (String(L.old.login_key || '') !== String(L.e.login_key || '')
+               || String(L.old.pin_hash || '') !== String(L.e.pin_hash || ''))) L.kick.add(L.empNo);
+}
+function __fsc1060(L){
+L.stmt.run(L.empNo, String(L.e.name || ''), String(L.e.title || ''), String(L.e.dept || ''),
+            String(L.e.pin_hash || ''), String(L.e.salt || ''), L.__up.now,
+            String(L.e.login_salt || ''), String(L.e.login_key || ''), L.dis);
+L.__up.up++;
+}

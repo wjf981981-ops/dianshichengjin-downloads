@@ -1,0 +1,9 @@
+[
+ {
+  "path": "app/renderer/shared/00-qrcode.js",
+  "reason": "third-party qrcodejs 1.0.0 MIT minified",
+  "sha256": "92fe6d8683873454d6f3c02021e764603349555459fd0bc8df4b472c1b08e113",
+  "bytes": 20052,
+  "review": "GPT approve"
+ }
+]
