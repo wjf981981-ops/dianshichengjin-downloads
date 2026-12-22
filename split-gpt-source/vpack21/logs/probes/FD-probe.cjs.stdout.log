@@ -1,0 +1,15 @@
+PASS T557 {"bad":"invalid_data: members[m1].balance=\"abc\" 不是数字，已拒绝保存，数据未改动","good":true,"bal":100.5,"st":{"ok":true,"members":3,"memberBalance":152.5,"memberPoints":12.5,"bills":1,"ledger":0,"archiveBills":0,"archiveLedger":0,"archiveCutoff":0}}
+PASS T558 {"noId":{"name":"无id会员","balance":50,"id":"m-auto-d413933e012e"},"stMembers":3}
+PASS T566 {"dup":[{"id":"dup","name":"乙","balance":2}]}
+PASS T562-app {"ghost":"invalid_data: bills[bg] 会员不存在:ghost，已拒绝保存，数据未改动"}
+PASS T559 {"meta_null":"拒","field_null":"拒","all_null":"拒","bal_text":"拒","orphan_item":"拒","orphan_bill":"拒"}
+PASS T558-ddl {"tables":22,"cols":150,"notnull":137}
+PASS T562-ddl {"fk":9,"tries":{"meta_null":"拒","field_null":"拒","all_null":"拒","bal_text":"拒","orphan_item":"拒","orphan_bill":"拒"}}
+PASS T567 {"uniq":1000,"pages":10}
+PASS T577 {"loadOk":false,"err":"field_corrupt:members 数据库字段损坏，已停止用残缺数据营业，请恢复备份或联系维护","fields":["_rev","_schemaVersion","dishes","members","store"],"warn":["字段 members 原数据损坏，本次空值未覆盖，已保留待恢复"]}
+PASS T581 {"staleSame":{"ok":false,"conflict":true,"rev":2,"error":"save_conflict: 数据已被其他窗口更新(rev 2)，本窗口基于旧版本(rev 1)，已拒绝覆盖，请刷新后重试"},"staleDiff":{"ok":false,"conflict":true},"forceRev":3,"afterRev":3,"store":"强制导入"}
+PASS T589 {"rows":{"naive":1797784200000,"iso":1797784200000,"strsec":1766334600000,"sec":1766334600000,"ms":1766334600000},"bad":"invalid_data: bills[invalid] 日期无效:\"不是日期 99:99\"，已拒绝保存，数据未改动","zero":false,"feb30":false}
+PASS T590-local {"naive":1797784200000,"iso":1797784200000}
+PASS T590 {"UTC":1797784200000,"Asia/Shanghai":1797784200000,"America/New_York":1797784200000}
+PASS T591 {"del":{"ok":true,"removedFromState":1,"detached":4,"tombstone":true},"stMembers":1,"billsOf":0,"ledgerOf":0,"allBills":1}
+PASS T619 {"idBacked":true,"payBacked":false,"idRestored":true,"identity":{"dir":"/tmp/fd-uinYNr/备份/身份文件-最新","files":["multi-machine.json",".dscj-backup-key"],"excluded":["pay-channel.json","remember-login.enc"]},"restoreIdentity":{"restored":["multi-machine.json"],"skippedExisting":[".dscj-backup-key"],"rejected":[],"excluded":["pay-channel.json","remember-login.enc"],"warning":""}}

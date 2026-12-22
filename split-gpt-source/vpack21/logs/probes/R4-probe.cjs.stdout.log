@@ -1,0 +1,2 @@
+T424 {"tries":["403/pairing_disabled","403/pairing_disabled","403/pairing_disabled","403/pairing_disabled","403/pairing_disabled"],"lockedGood":"403/pairing_disabled","retryAfterSec":0,"note":"同源IP=同NAT下合法副机一并被锁"}
+pair {"A":403,"B":403,"expDays":null}

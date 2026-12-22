@@ -1,0 +1,30 @@
+boot {"testMode":true,"hasS":"object","dishes":25,"tables":18,"rev":2,"lastRev":2}
+PASS T029-disable btn=true disabled undefined->1 toast=已停用 FA员工，账号保留、不能登录、已登录设备下线
+SHOT FA-T029-disable.png
+PASS T044-ops-date 列表含日期2026-12-22=true
+SHOT FA-T044-ops.png
+PASS T076-reopen-busy people=3 deposit=50 openedAt=10:00 order=1 toast=A1 已开台（3人，10:00开台），不能重复开台；改人数请用桌台「改人数」，原订单/押金/开台时间没动
+SHOT FA-T076-reopen.png
+PASS T077-zero-people 0人拦截 status=busy modalOpen=true toast后改2人开台 people=2
+PASS T055-dish-sort 招牌菜 招牌水煮鱼,毛血旺 ->下移 毛血旺,招牌水煮鱼 ->上移恢复 招牌水煮鱼,毛血旺 按钮数=25
+SHOT FA-T055-dish-sort.png
+PASS T060-long-name 41字拦截 dishes=25 toast=菜名太长（41字），最多40字，改短再保存
+PASS T059-price-round price=12.35 member=10.01 分=1235
+PASS T069-ext-img 占位=true 缺图清单=[{"name":"FA小数价菜","why":"外链/失效图片，点菜页不显示"}] 设置页清单框=true
+SHOT FA-R009-missing-img.png
+PASS R009-dscj-img-missing [{"name":"FA小数价菜","why":"本机图片文件丢失"}] onerror占位=true
+PASS T146-archive-page 内存单数=1600? added=1600 info={"total":1600,"fetched":1600,"added":1600,"from":"2025-01-01","to":"2025-12-31"} 金额和=16000
+PASS T157-missing-sign 缺签名拦=支付响应缺签名，已拦下不落账，联系服务商核对（服务商确不签响应时，把签名方式改「不签名」再收款） | 有签名放行=true | 不签名模式放行=true
+PASS T159-amount-missing verified=false rec={"id":"paymxy8kqsrsj1thot","time":"2026-12-22 05:01","bizDate":"2026-12-22","outTradeNo":"FA-OT-1","tradeNo":"","method":"wechat","amount":80,"amountFen":8000,"status":"金额异常待核对","label":"FA桌","note":"渠道响应缺金额字段，冻结金额分 8000"}
+PASS T185-manual-card input=true 查重拦截=true toast=卡号 100002 已被会员「李女士」占用，换一个卡号 | 指定后卡号=900001 流水=true
+SHOT FA-T185-manual-card.png
+PASS T181-recon total=3 matched=1 diff=3 kinds=金额不一致,平台有本地无,本地有平台无
+PASS T181-recon-ui card=true file=true box=true
+SHOT FA-T181-recon.png
+T108 B base {"order":["回锅肉","回锅肉"],"rev":23,"lastRev":23,"writer":"wmxy8kx942l2c8o","rkey":"{\"rev\":23,\"writer\":\"wmxy8kx942l2c8o\"}"}
+T108 A saved {"ok":true,"rev":25,"lastRev":25,"writer":"wmxy8kdpyy6z196","rkey":"{\"rev\":25,\"writer\":\"wmxy8kdpyy6z196\"}","order":["回锅肉","冰粉","回锅肉"],"toast":"另一窗口刚保存了新数据，已自动合并（补回 1 条订单行/账单等），没有覆盖丢菜；请核对桌台订单再继续"}
+T108 B save {"pre":{"rev":23,"lastRev":23,"rkey":"{\"rev\":25,\"writer\":\"wmxy8kdpyy6z196\"}"},"flushOk":true,"order":["回锅肉","回锅肉","麻婆豆腐","冰粉"],"toast":"另一窗口刚保存了新数据，已自动合并（补回 1 条订单行/账单等），没有覆盖丢菜；请核对桌台订单再继续","banner":false,"bannerText":""}
+SHOT FA-T108-conflict.png
+PASS T108-dual-add B={"pre":{"rev":23,"lastRev":23,"rkey":"{\"rev\":25,\"writer\":\"wmxy8kdpyy6z196\"}"},"flushOk":true,"order":["回锅肉","回锅肉","麻婆豆腐","冰粉"],"toast":"另一窗口刚保存了新数据，已自动合并（补回 1 条订单行/账单等），没有覆盖丢菜；请核对桌台订单再继续","banner":false,"bannerText":""} A重载最终=["回锅肉","冰粉","回锅肉","麻婆豆腐"]
+
+SUMMARY 16 / 16 pageerrors A=0 B=0 []

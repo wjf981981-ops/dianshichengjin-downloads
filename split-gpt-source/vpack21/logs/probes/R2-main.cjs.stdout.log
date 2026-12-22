@@ -1,0 +1,583 @@
+boot {"testMode":true,"hasS":"object","bills":175,"members":12,"tables":18}
+== G05cash {"ERROR":"{\"exceptionId\":1,\"text\":\"Uncaught (in promise) TypeError: Cannot set properties of null (setting 'value')\",\"lineNumber\":46,\"columnNumber\":26,\"scriptId\":\"30\",\"stackTrace\":{\"callFrames\":[{\"functionName\":\"\",\"scriptId\":\"30\",\"url\":\"\",\"lineNumber\":45,\"columnNumber\":25}]},\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"TypeError\",\"description\":\"TypeError: Cannot set properties of null (setting 'value')\\n    at <anonymous>:46:26\",\"objectId\":\"-2131792265718989190.2.1\"}}"}
+== G05bill {"T131":{"firstAfterRollback":"BQL4-8","seqNo":"LSQL4000008","unique101":101,"term":"QL4"},"T143":{"file":"账单导出.xlsx","cols":26,"header":["单号","流水号","日期","营业日","时间","桌台","渠道","状态","收银员","会员","会员卡号","手机号","菜品明细","原价","优惠","应收","实收","退款","支付方式","组合明细","余额抵扣","积分抵扣","挂账","实收现金","找零","交易号"],"rowIds":["R2E1","R2E3"],"row1":["R2E1","LS1","2026-12-22","2026-12-22","10:00","A1","table","正常","","张三",100001,"13800001111","回锅肉×2",90,10,80,80,0,"现金","",0,0,0,100,20,""],"toast":"账单已导出 Excel（按当前筛选 2 单）"},"T146":{"added":1000,"inMemory":1000,"toastAfter":"账单已导出 Excel（按当前筛选 2 单）"}}
+== G07 {"T185":{"oldNo":"100778","newNo":"100779","cardModalInputs":["mc-new-cardno"],"hasManualInput":true,"searchOld":0,"searchNew":1,"toast":"已遗损补办，新卡号 100779，旧卡作废","ledger":["卡遗损补办 100778 → 100779（旧卡作废）"]},"T188":{"addrAdd":"鞍山市铁东区R2路1号","detailEcho":"鞍山市铁东区R2路1号","addrSaved":"鞍山市立山区R2新址2号","cardNo":"100778"},"T225":{"balAfterRefund":66,"status":"已退款","toast1":"已退款 66 到余额","balAfterRepeat":66,"toastRepeat":"这张卡已退款，不能重复退款","toastCancelled":"这张卡已注销，不能退款","ledgerCount":1}}
+== G08 {"T231":{"formAmt":"10","formLv":"金卡","amount":12,"threshold":80,"days":45,"stock":0,"issued":7,"used":3,"sameName":1,"issuedCouponAmtUnchanged":10,"issuedAmtBefore":10,"toast":"优惠券已修改：R2等级券（已发出的券按发放时规则不变）"},"T241":{"normalAmt":0,"normalReason":"R2等级券：仅限金卡会员使用","goldAmt":12,"normalNoLevelAmt":0,"normalNoLevelReason":"R2等级券：仅限金卡会员使用"},"T242":{"cFirstAmt":20,"cFirstPayable":80,"cReason":"叠B：本单已用不可叠加券，不能再叠加其他优惠券","abFirstAmt":25,"abFirstPayable":75},"T249":{"promoOff":30,"payable":70,"after":{"billId":"BQL4-1179","paid":70,"used":1,"dt":30,"rev":70,"mpUsed":1,"mpOff":5,"mpRev":70,"bal":5,"pts":12
+== G09 {"T258":{"renamed":{"warehouses":["后厨仓","冷藏仓","冷冻仓","干货仓","吧台仓","R2新仓"],"invWh":"R2新仓","batchWh":"R2新仓","ledgerWh":"R2新仓"},"dupNameBlocked":true,"toast":"已有这个仓库"},"T259":{"occupiedBlocked":true,"occupiedToast":"R2新仓 还有 1 种原料库存（R2仓肉 3斤），先调拨或出库清仓再删","emptyDeleted":true,"invDefaultWh":"后厨仓","warehouses":["后厨仓","冷藏仓","冷冻仓","干货仓","吧台仓"]},"T261":{"qty":20,"cost":15,"ledgerAmt":200,"ledgerBal":20,"batches":["10@10","10@20"]},"T280":{"availExpiredOnly":0,"afterConsume":{"batchQty":5,"qty":3,"debt":2},"afterReplenish":{"qty":5,"debt":0},"mixedBatches":[5,3],"checkoutBlockedNewBills":0,"checkoutToast":"
+== G06cfg {"cfg":{"enabled":true,"apiUrl":"https://127.0.0.1:19412","mchId":"MCH-R2","signType":"md5"}}
+== T151 {"payable":80,"panelShown":true,"newBills":0,"bill":null,"record":{"status":"待查单","amount":80,"amountFen":8000,"note":"支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥","outTradeNo":"DSCJMXY8QLQWN6LZQY"},"panelStatus":"下单结果不确定，已冻结金额。先点查询付款状态，不要重复扫码收款。","toast":"仓库已删除：R2新仓","payOrderOpen":true,"payVerified":false}
+== T156 {"payable":80,"panelShown":true,"newBills":0,"bill":null,"record":{"status":"待查单","amount":80,"amountFen":8000,"note":"支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥","outTradeNo":"DSCJMXY8QPO0FTAAU2"},"panelStatus":"下单结果不确定，已冻结金额。先点查询付款状态，不要重复扫码收款。","toast":"真支付处理中，先查付款状态或取消支付，不能直接关窗，避免已付未记账","payOrderOpen":true,"payVerified":false}
+== T157 {"payable":80,"panelShown":true,"newBills":0,"bill":null,"record":{"status":"待查单","amount":80,"amountFen":8000,"note":"支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥","outTradeNo":"DSCJMXY8QTL160GX1X"},"panelStatus":"下单结果不确定，已冻结金额。先点查询付款状态，不要重复扫码收款。","toast":"打印失败已进补打队列：结账单 BQL4-1176（这台打印机已断开（打印页点连接））","payOrderOpen":true,"payVerified":false}
+== T158 {"payable":80,"panelShown":true,"newBills":0,"bill":null,"record":{"status":"待查单","amount":80,"amountFen":8000,"note":"支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥","outTradeNo":"DSCJMXY8QXI32AI91M"},"panelStatus":"下单结果不确定，已冻结金额。先点查询付款状态，不要重复扫码收款。","toast":"打印失败已进补打队列：结账单 BQL4-1177（这台打印机已断开（打印页点连接））","payOrderOpen":true,"payVerified":false}
+== T159a {"payable":80,"panelShown":true,"newBills":0,"bill":null,"record":{"status":"待查单","amount":80,"amountFen":8000,"note":"支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥","outTradeNo":"DSCJMXY8R1F2U0CH1S"},"panelStatus":"下单结果不确定，已冻结金额。先点查询付款状态，不要重复扫码收款。","toast":"真支付处理中，先查付款状态或取消支付，不能直接关窗，避免已付未记账","payOrderOpen":true,"payVerified":false}
+== T159b {"payable":80,"panelShown":true,"newBills":0,"bill":null,"record":{"status":"待查单","amount":80,"amountFen":8000,"note":"支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥","outTradeNo":"DSCJMXY8R5C4DVQU7T"},"panelStatus":"下单结果不确定，已冻结金额。先点查询付款状态，不要重复扫码收款。","toast":"打印失败已进补打队列：结账单 BQL4-1179（这台打印机已断开（打印页点连接））","payOrderOpen":true,"payVerified":false}
+== T160 {"payable":80,"panelShown":true,"newBills":0,"bill":null,"record":{"status":"待查单","amount":80,"amountFen":8000,"note":"支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥","outTradeNo":"DSCJMXY8R9BYACHW65"},"panelStatus":"下单结果不确定，已冻结金额。先点查询付款状态，不要重复扫码收款。","toast":"真支付处理中，先查付款状态或取消支付，不能直接关窗，避免已付未记账","payOrderOpen":true,"payVerified":false}
+== T174create {"payable":80,"panelShown":true,"newBills":0,"bill":null,"record":{"status":"待查单","amount":80,"amountFen":8000,"note":"支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥","outTradeNo":"DSCJMXY8RDBIK5FD3S"},"panelStatus":"下单结果不确定，已冻结金额。先点查询付款状态，不要重复扫码收款。","toast":"真支付处理中，先查付款状态或取消支付，不能直接关窗，避免已付未记账","payOrderOpen":true,"payVerified":false}
+== T150ref {"payable":80,"panelShown":true,"newBills":0,"bill":null,"record":{"status":"待查单","amount":80,"amountFen":8000,"note":"支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥","outTradeNo":"DSCJMXY8RHB8362MEC"},"panelStatus":"下单结果不确定，已冻结金额。先点查询付款状态，不要重复扫码收款。","toast":"打印失败已进补打队列：结账单 BQL4-1176（这台打印机已断开（打印页点连接））","payOrderOpen":true,"payVerified":false}
+== G06refund {"T170":{"errs":{"0":"退款金额 0.00 超过这单可退金额 80.00，已拦下没发通道","9999":"退款金额 9999.00 超过这单可退金额 80.00，已拦下没发通道","-5":"退款金额 -5.00 超过这单可退金额 80.00，已拦下没发通道","80.01":"退款金额 80.01 超过这单可退金额 80.00，已拦下没发通道"}},"T175":{"recBefore":0,"afterRefund":{"paid":80,"voided":false,"refundRecords":[],"toast":"退款失败：支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥"},"afterDup":{"toast":"退款失败：支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥","refundRecords":0,"paid":80}},"T181":{"note":"支付汇总（非平台对账）：真支付未接通。会员余额消费计入实收单列（充值时不计营业额）；挂账还款按还款方式计入实收，与现金流同口径；积分/挂账新增/储值充值单列，不进实收合计。","hasPlatformDownload":false,"payRecordsShown":0}}
+== T174refund {"paid":80,"voided":false,"toast":"打印失败已进补打队列：结账单 BQL4-1177（这台打印机已断开（打印页点连接））","refundRecords":0,"pendingKeyKept":true}
+== T134setup {"tableId":"tmxy8q54ks7ofmv9","tableName":"A1","lsPayRecords":["R2OT-RESTART:已支付未记账"],"lsTableOrder":[{"key":"r2restart","dishId":"","name":"R2重启菜","price":80,"qty":1,"note":"","status":"sent"}]}
+== T134 {"before":{"payRecords":["R2OT-RESTART:已支付未记账"],"tableOrder":["R2重启菜:80"]},"note":"已恢复真支付到账 80.00（单号 R2OT-RESTART），金额已冻结，核对无误点确认记账，不要重复收款。","btn":"确认记账（已真支付）","verified":{"amount":80,"amountFen":8000,"outTradeNo":"R2OT-RESTART"},"dbg":{"checkoutKey":"tmxy8q54ks7ofmv9|2026-12-22T05:26:45.116Z","payable":80,"method":"微信","matchBills":[],"toastAfter":"结账成功 80.00（微信），结账单已送打印机（收银台打印机），打印结果看提示"},"after":{"newBills":1,"bill":{"id":"BQL4-1180","paid":80,"method":"微信","payChannel":"真支付","payTradeNo":"TR-RESTART"},"record":["已支付已记账:BQL4-1180"]},"againVerified":false,"persist":{"memberAddress":"鞍山市立山区R2新
+{
+ "boot": {
+  "testMode": true,
+  "hasS": "object",
+  "bills": 175,
+  "members": 12,
+  "tables": 18
+ },
+ "G05cash": {
+  "ERROR": "{\"exceptionId\":1,\"text\":\"Uncaught (in promise) TypeError: Cannot set properties of null (setting 'value')\",\"lineNumber\":46,\"columnNumber\":26,\"scriptId\":\"30\",\"stackTrace\":{\"callFrames\":[{\"functionName\":\"\",\"scriptId\":\"30\",\"url\":\"\",\"lineNumber\":45,\"columnNumber\":25}]},\"exception\":{\"type\":\"object\",\"subtype\":\"error\",\"className\":\"TypeError\",\"description\":\"TypeError: Cannot set properties of null (setting 'value')\\n    at <anonymous>:46:26\",\"objectId\":\"-2131792265718989190.2.1\"}}"
+ },
+ "G05bill": {
+  "T131": {
+   "firstAfterRollback": "BQL4-8",
+   "seqNo": "LSQL4000008",
+   "unique101": 101,
+   "term": "QL4"
+  },
+  "T143": {
+   "file": "账单导出.xlsx",
+   "cols": 26,
+   "header": [
+    "单号",
+    "流水号",
+    "日期",
+    "营业日",
+    "时间",
+    "桌台",
+    "渠道",
+    "状态",
+    "收银员",
+    "会员",
+    "会员卡号",
+    "手机号",
+    "菜品明细",
+    "原价",
+    "优惠",
+    "应收",
+    "实收",
+    "退款",
+    "支付方式",
+    "组合明细",
+    "余额抵扣",
+    "积分抵扣",
+    "挂账",
+    "实收现金",
+    "找零",
+    "交易号"
+   ],
+   "rowIds": [
+    "R2E1",
+    "R2E3"
+   ],
+   "row1": [
+    "R2E1",
+    "LS1",
+    "2026-12-22",
+    "2026-12-22",
+    "10:00",
+    "A1",
+    "table",
+    "正常",
+    "",
+    "张三",
+    100001,
+    "13800001111",
+    "回锅肉×2",
+    90,
+    10,
+    80,
+    80,
+    0,
+    "现金",
+    "",
+    0,
+    0,
+    0,
+    100,
+    20,
+    ""
+   ],
+   "toast": "账单已导出 Excel（按当前筛选 2 单）"
+  },
+  "T146": {
+   "added": 1000,
+   "inMemory": 1000,
+   "toastAfter": "账单已导出 Excel（按当前筛选 2 单）"
+  }
+ },
+ "G07": {
+  "T185": {
+   "oldNo": "100778",
+   "newNo": "100779",
+   "cardModalInputs": [
+    "mc-new-cardno"
+   ],
+   "hasManualInput": true,
+   "searchOld": 0,
+   "searchNew": 1,
+   "toast": "已遗损补办，新卡号 100779，旧卡作废",
+   "ledger": [
+    "卡遗损补办 100778 → 100779（旧卡作废）"
+   ]
+  },
+  "T188": {
+   "addrAdd": "鞍山市铁东区R2路1号",
+   "detailEcho": "鞍山市铁东区R2路1号",
+   "addrSaved": "鞍山市立山区R2新址2号",
+   "cardNo": "100778"
+  },
+  "T225": {
+   "balAfterRefund": 66,
+   "status": "已退款",
+   "toast1": "已退款 66 到余额",
+   "balAfterRepeat": 66,
+   "toastRepeat": "这张卡已退款，不能重复退款",
+   "toastCancelled": "这张卡已注销，不能退款",
+   "ledgerCount": 1
+  }
+ },
+ "G08": {
+  "T231": {
+   "formAmt": "10",
+   "formLv": "金卡",
+   "amount": 12,
+   "threshold": 80,
+   "days": 45,
+   "stock": 0,
+   "issued": 7,
+   "used": 3,
+   "sameName": 1,
+   "issuedCouponAmtUnchanged": 10,
+   "issuedAmtBefore": 10,
+   "toast": "优惠券已修改：R2等级券（已发出的券按发放时规则不变）"
+  },
+  "T241": {
+   "normalAmt": 0,
+   "normalReason": "R2等级券：仅限金卡会员使用",
+   "goldAmt": 12,
+   "normalNoLevelAmt": 0,
+   "normalNoLevelReason": "R2等级券：仅限金卡会员使用"
+  },
+  "T242": {
+   "cFirstAmt": 20,
+   "cFirstPayable": 80,
+   "cReason": "叠B：本单已用不可叠加券，不能再叠加其他优惠券",
+   "abFirstAmt": 25,
+   "abFirstPayable": 75
+  },
+  "T249": {
+   "promoOff": 30,
+   "payable": 70,
+   "after": {
+    "billId": "BQL4-1179",
+    "paid": 70,
+    "used": 1,
+    "dt": 30,
+    "rev": 70,
+    "mpUsed": 1,
+    "mpOff": 5,
+    "mpRev": 70,
+    "bal": 5,
+    "pts": 120,
+    "coupons": 0
+   },
+   "half": {
+    "used": 1,
+    "dt": 15,
+    "rev": 35,
+    "mpUsed": 1,
+    "mpOff": 2.5,
+    "mpRev": 35
+   },
+   "full": {
+    "used": 0,
+    "dt": 0,
+    "rev": 0,
+    "mpUsed": 0,
+    "mpOff": 0,
+    "mpRev": 0,
+    "bal": 0,
+    "pts": 0,
+    "coupons": 0,
+    "promoCounts": 0
+   }
+  }
+ },
+ "G09": {
+  "T258": {
+   "renamed": {
+    "warehouses": [
+     "后厨仓",
+     "冷藏仓",
+     "冷冻仓",
+     "干货仓",
+     "吧台仓",
+     "R2新仓"
+    ],
+    "invWh": "R2新仓",
+    "batchWh": "R2新仓",
+    "ledgerWh": "R2新仓"
+   },
+   "dupNameBlocked": true,
+   "toast": "已有这个仓库"
+  },
+  "T259": {
+   "occupiedBlocked": true,
+   "occupiedToast": "R2新仓 还有 1 种原料库存（R2仓肉 3斤），先调拨或出库清仓再删",
+   "emptyDeleted": true,
+   "invDefaultWh": "后厨仓",
+   "warehouses": [
+    "后厨仓",
+    "冷藏仓",
+    "冷冻仓",
+    "干货仓",
+    "吧台仓"
+   ]
+  },
+  "T261": {
+   "qty": 20,
+   "cost": 15,
+   "ledgerAmt": 200,
+   "ledgerBal": 20,
+   "batches": [
+    "10@10",
+    "10@20"
+   ]
+  },
+  "T280": {
+   "availExpiredOnly": 0,
+   "afterConsume": {
+    "batchQty": 5,
+    "qty": 3,
+    "debt": 2
+   },
+   "afterReplenish": {
+    "qty": 5,
+    "debt": 0
+   },
+   "mixedBatches": [
+    5,
+    3
+   ],
+   "checkoutBlockedNewBills": 0,
+   "checkoutToast": "库存不够，结账先停一下：R2过期肉 剩 5斤、这单要 2斤。补入库再结，或去库存设置开「允许负库存」",
+   "expiredBatchAfterCheckout": 5
+  },
+  "T281": {
+   "qtyAfterExpiredIn": 20,
+   "toast": "R2入库肉已过期不能入库",
+   "quickQty": 20,
+   "quickMsg": "选供应商；R2入库肉已过期不能入库"
+  },
+  "T286": {
+   "qty": 0,
+   "loss": 5,
+   "ledgerType": "损耗",
+   "ledgerQty": -5,
+   "ledgerAmt": -50,
+   "saveCalls": 2,
+   "lockedQty": 5,
+   "lockedToast": "损耗已登记",
+   "lockCalled": 1
+  },
+  "T289": {
+   "recipeGone": true,
+   "costCardGone": true,
+   "costCardHas": false
+  },
+  "T291": {
+   "qty": 18.5,
+   "restored": 0.5,
+   "ledgerType": "退菜回库",
+   "ledgerQty": 0.5
+  },
+  "T292": {
+   "qtyAfter6Restores": 20,
+   "restoredTotal": 2,
+   "realFlowQty": 20,
+   "realFlowRestored": 2
+  }
+ },
+ "G06cfg": {
+  "cfg": {
+   "enabled": true,
+   "apiUrl": "https://127.0.0.1:19412",
+   "mchId": "MCH-R2",
+   "signType": "md5"
+  }
+ },
+ "T151": {
+  "payable": 80,
+  "panelShown": true,
+  "newBills": 0,
+  "bill": null,
+  "record": {
+   "status": "待查单",
+   "amount": 80,
+   "amountFen": 8000,
+   "note": "支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥",
+   "outTradeNo": "DSCJMXY8QLQWN6LZQY"
+  },
+  "panelStatus": "下单结果不确定，已冻结金额。先点查询付款状态，不要重复扫码收款。",
+  "toast": "仓库已删除：R2新仓",
+  "payOrderOpen": true,
+  "payVerified": false,
+  "mockReqs": []
+ },
+ "T156": {
+  "payable": 80,
+  "panelShown": true,
+  "newBills": 0,
+  "bill": null,
+  "record": {
+   "status": "待查单",
+   "amount": 80,
+   "amountFen": 8000,
+   "note": "支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥",
+   "outTradeNo": "DSCJMXY8QPO0FTAAU2"
+  },
+  "panelStatus": "下单结果不确定，已冻结金额。先点查询付款状态，不要重复扫码收款。",
+  "toast": "真支付处理中，先查付款状态或取消支付，不能直接关窗，避免已付未记账",
+  "payOrderOpen": true,
+  "payVerified": false,
+  "mockReqs": []
+ },
+ "T157": {
+  "payable": 80,
+  "panelShown": true,
+  "newBills": 0,
+  "bill": null,
+  "record": {
+   "status": "待查单",
+   "amount": 80,
+   "amountFen": 8000,
+   "note": "支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥",
+   "outTradeNo": "DSCJMXY8QTL160GX1X"
+  },
+  "panelStatus": "下单结果不确定，已冻结金额。先点查询付款状态，不要重复扫码收款。",
+  "toast": "打印失败已进补打队列：结账单 BQL4-1176（这台打印机已断开（打印页点连接））",
+  "payOrderOpen": true,
+  "payVerified": false,
+  "mockReqs": []
+ },
+ "T158": {
+  "payable": 80,
+  "panelShown": true,
+  "newBills": 0,
+  "bill": null,
+  "record": {
+   "status": "待查单",
+   "amount": 80,
+   "amountFen": 8000,
+   "note": "支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥",
+   "outTradeNo": "DSCJMXY8QXI32AI91M"
+  },
+  "panelStatus": "下单结果不确定，已冻结金额。先点查询付款状态，不要重复扫码收款。",
+  "toast": "打印失败已进补打队列：结账单 BQL4-1177（这台打印机已断开（打印页点连接））",
+  "payOrderOpen": true,
+  "payVerified": false,
+  "mockReqs": []
+ },
+ "T159a": {
+  "payable": 80,
+  "panelShown": true,
+  "newBills": 0,
+  "bill": null,
+  "record": {
+   "status": "待查单",
+   "amount": 80,
+   "amountFen": 8000,
+   "note": "支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥",
+   "outTradeNo": "DSCJMXY8R1F2U0CH1S"
+  },
+  "panelStatus": "下单结果不确定，已冻结金额。先点查询付款状态，不要重复扫码收款。",
+  "toast": "真支付处理中，先查付款状态或取消支付，不能直接关窗，避免已付未记账",
+  "payOrderOpen": true,
+  "payVerified": false,
+  "mockReqs": []
+ },
+ "T159b": {
+  "payable": 80,
+  "panelShown": true,
+  "newBills": 0,
+  "bill": null,
+  "record": {
+   "status": "待查单",
+   "amount": 80,
+   "amountFen": 8000,
+   "note": "支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥",
+   "outTradeNo": "DSCJMXY8R5C4DVQU7T"
+  },
+  "panelStatus": "下单结果不确定，已冻结金额。先点查询付款状态，不要重复扫码收款。",
+  "toast": "打印失败已进补打队列：结账单 BQL4-1179（这台打印机已断开（打印页点连接））",
+  "payOrderOpen": true,
+  "payVerified": false,
+  "mockReqs": []
+ },
+ "T160": {
+  "payable": 80,
+  "panelShown": true,
+  "newBills": 0,
+  "bill": null,
+  "record": {
+   "status": "待查单",
+   "amount": 80,
+   "amountFen": 8000,
+   "note": "支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥",
+   "outTradeNo": "DSCJMXY8R9BYACHW65"
+  },
+  "panelStatus": "下单结果不确定，已冻结金额。先点查询付款状态，不要重复扫码收款。",
+  "toast": "真支付处理中，先查付款状态或取消支付，不能直接关窗，避免已付未记账",
+  "payOrderOpen": true,
+  "payVerified": false,
+  "mockReqs": []
+ },
+ "T174create": {
+  "payable": 80,
+  "panelShown": true,
+  "newBills": 0,
+  "bill": null,
+  "record": {
+   "status": "待查单",
+   "amount": 80,
+   "amountFen": 8000,
+   "note": "支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥",
+   "outTradeNo": "DSCJMXY8RDBIK5FD3S"
+  },
+  "panelStatus": "下单结果不确定，已冻结金额。先点查询付款状态，不要重复扫码收款。",
+  "toast": "真支付处理中，先查付款状态或取消支付，不能直接关窗，避免已付未记账",
+  "payOrderOpen": true,
+  "payVerified": false,
+  "mockReqs": []
+ },
+ "T150ref": {
+  "payable": 80,
+  "panelShown": true,
+  "newBills": 0,
+  "bill": null,
+  "record": {
+   "status": "待查单",
+   "amount": 80,
+   "amountFen": 8000,
+   "note": "支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥",
+   "outTradeNo": "DSCJMXY8RHB8362MEC"
+  },
+  "panelStatus": "下单结果不确定，已冻结金额。先点查询付款状态，不要重复扫码收款。",
+  "toast": "打印失败已进补打队列：结账单 BQL4-1176（这台打印机已断开（打印页点连接））",
+  "payOrderOpen": true,
+  "payVerified": false,
+  "mockReqs": []
+ },
+ "G06refund": {
+  "T170": {
+   "errs": {
+    "0": "退款金额 0.00 超过这单可退金额 80.00，已拦下没发通道",
+    "9999": "退款金额 9999.00 超过这单可退金额 80.00，已拦下没发通道",
+    "-5": "退款金额 -5.00 超过这单可退金额 80.00，已拦下没发通道",
+    "80.01": "退款金额 80.01 超过这单可退金额 80.00，已拦下没发通道"
+   }
+  },
+  "T175": {
+   "recBefore": 0,
+   "afterRefund": {
+    "paid": 80,
+    "voided": false,
+    "refundRecords": [],
+    "toast": "退款失败：支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥"
+   },
+   "afterDup": {
+    "toast": "退款失败：支付密钥未配置或主进程签名不可用，已拦下没发通道，联系服务商核对密钥",
+    "refundRecords": 0,
+    "paid": 80
+   }
+  },
+  "T181": {
+   "note": "支付汇总（非平台对账）：真支付未接通。会员余额消费计入实收单列（充值时不计营业额）；挂账还款按还款方式计入实收，与现金流同口径；积分/挂账新增/储值充值单列，不进实收合计。",
+   "hasPlatformDownload": false,
+   "payRecordsShown": 0
+  },
+  "refundCallsDelta": 0,
+  "refundKeys": []
+ },
+ "T174refund": {
+  "paid": 80,
+  "voided": false,
+  "toast": "打印失败已进补打队列：结账单 BQL4-1177（这台打印机已断开（打印页点连接））",
+  "refundRecords": 0,
+  "pendingKeyKept": true,
+  "refundCallsDelta": 0
+ },
+ "T134setup": {
+  "tableId": "tmxy8q54ks7ofmv9",
+  "tableName": "A1",
+  "lsPayRecords": [
+   "R2OT-RESTART:已支付未记账"
+  ],
+  "lsTableOrder": [
+   {
+    "key": "r2restart",
+    "dishId": "",
+    "name": "R2重启菜",
+    "price": 80,
+    "qty": 1,
+    "note": "",
+    "status": "sent"
+   }
+  ]
+ },
+ "T134": {
+  "before": {
+   "payRecords": [
+    "R2OT-RESTART:已支付未记账"
+   ],
+   "tableOrder": [
+    "R2重启菜:80"
+   ]
+  },
+  "note": "已恢复真支付到账 80.00（单号 R2OT-RESTART），金额已冻结，核对无误点确认记账，不要重复收款。",
+  "btn": "确认记账（已真支付）",
+  "verified": {
+   "amount": 80,
+   "amountFen": 8000,
+   "outTradeNo": "R2OT-RESTART"
+  },
+  "dbg": {
+   "checkoutKey": "tmxy8q54ks7ofmv9|2026-12-22T05:26:45.116Z",
+   "payable": 80,
+   "method": "微信",
+   "matchBills": [],
+   "toastAfter": "结账成功 80.00（微信），结账单已送打印机（收银台打印机），打印结果看提示"
+  },
+  "after": {
+   "newBills": 1,
+   "bill": {
+    "id": "BQL4-1180",
+    "paid": 80,
+    "method": "微信",
+    "payChannel": "真支付",
+    "payTradeNo": "TR-RESTART"
+   },
+   "record": [
+    "已支付已记账:BQL4-1180"
+   ]
+  },
+  "againVerified": false,
+  "persist": {
+   "memberAddress": "鞍山市立山区R2新址2号",
+   "memberCardNo": "100779",
+   "coupon": [
+    "12/80/金卡"
+   ],
+   "warehouseKept": true,
+   "bill117Kept": true
+  }
+ },
+ "pageErrors": [],
+ "mockReqSummary": {
+  "total": 0,
+  "signOk": 0,
+  "paths": []
+ }
+}

@@ -1,0 +1,29 @@
+boot {"testMode":true,"hasS":"object","dishes":25,"tables":18}
+PASS R012-merge 100-20-30=50 双扣10=980 超扣钳=0 conf=members.m1.balance(合并超扣/超卖 -30,已钳制为0,超额30已挂账追回) 分核10010-1005-2007=6998实际6998分
+PASS R013-coupon conf=members.m1.coupons.c1.used(同一优惠券两台同时核销,后单已自动退单追回);members.m1.coupons.c1.usedBillId(两边都改,以主机为准) flagged=1 dupUse=true anomaly=同一优惠券两台同时核销（BB / BA）
+PASS R014-card 3各用1=1 剩1各用1=0 conf=members.m1.cards.k1.usesLeft(权益卡次数超额核销 合并后-1次,已钳制为0,超额1次已记应补偿) 同重置=5
+PASS R021-bizday 02:00->2026-12-20 05:00->2026-12-21 03:59->2026-12-20 元旦01:00->2026-12-31 排序=true cutoff23:59 bizToday=2026-12-21 自然=2026-12-22
+PASS R022-ledger 主表=30000 归档=5 全量去重=30005 金额和=30005
+FAIL R005-refundkey calls=[{"p":"/refund","outRefundNo":"BR1-Rfixed","amountFen":3300},{"p":"/query","outRefundNo":"BR1-Rfixed"},{"p":"/refund","outRefundNo":"BR1-Rfixed","amountFen":3300},{"p":"/query","outRefundNo":"BR1-Rfixed"}] 超额拦=退款金额 34.00 超过这单可退金额 33.00，已拦下没发通道 e1=通道退款状态未确认（success），退款单号 BR1-Rfixed e2=通道退款状态未确认（success），退款单号 BR1-Rfixed
+PASS T041-pin 3位=false 4位=true 清=true
+PASS T044-oplog {"id":"opmxy8oxs1xpid6n2","ts":1797915877633,"date":"2026-12-22","time":"05:04:37","person":"张三","role":"收银员","type":"结账","table":"R1桌","amount":33,"detail":"复测"}
+PASS T055-sort 分类 招牌菜,热菜,素菜 ->下移 热菜,招牌菜,素菜 ->恢复 招牌菜,热菜,素菜 菜品排序按钮数=50
+PASS T057-barcode n1=1 n2=1 toast=条码 r1code1 已被「R1码菜A」占用，换个条码再保存 弹窗仍开=true
+PASS T058-empty-neg-zero 空名toast=填菜名 弹窗开=true 负价toast=刚才填的数字不对，先改对再保存，先改对再保存 负价已建=false 零价已建=0 菜数26->27
+PASS T059-decimal-big 12.345存=12.35 分=1235 1000000toast=刚才填的数字不对，先改对再保存，先改对再保存 已建=false 999999.99存=999999.99
+FAIL T060-special-long 存名长=undefined 页面文本显示=false 未转义注入=false
+PASS T069-badimg 存img=https://invalid.example.com/gone.png 点菜页外链图显示=false 编辑URL保留=https://invalid.example.com/gone.png 占位提示=有图片字样
+PASS T063-rename 新名配方=1 旧名配方=0 改价=55
+PASS T029-disable-ui 员工=李建国 按钮=true(停用账号) disabled false->true->false 停用按钮总数=6 canManage=true 页面含员工名=true people数=10 toast1=已停用 李建国，账号保留、不能登录、已登录设备下线
+PASS T076-repeat-open 人数3->3 押金50->50 openedAt10:00->10:00 订单道数=1 toast=A1 已开台（3人，10:00开台），不能重复开台；改人数请用桌台「改人数」，原订单/押金/开台时间没动
+FAIL T077-zero-empty 0人开台后人数=0 状态=free 开台自动入单= 空单结账窗开=false toast=订单为空
+PASS R019-switch-table A单=回锅肉 B单=麻婆豆腐 串单=false
+PASS T089-T091-checkout roomFee=30 minTopup=297 payable=330 明细含包间费=true 低消补差=true 账单paid=330分=33000 桌后=free
+PASS T098-split calc sub=70 payable=30 depositUsed=40 账单paid=70 depositUsed=40 split=true 桌剩=米饭 押金剩=0 状态=busy
+FAIL R021-bill-bizdate bill.date=2026-12-22 bizDate=2026-12-22 paid=3
+PASS RELOAD-persist 重载后同码菜=1 新名配方=1 包间账单=330
+PASS T107-two-page-seq A加回锅肉保存 B重载同桌订单=["回锅肉","回锅肉"]
+PASS T108-dual-add B保存后B单={"order":["回锅肉","回锅肉","麻婆豆腐","冰粉"],"toast":"另一窗口刚保存了新数据，已自动合并（补回 1 条订单行/账单等），没有覆盖丢菜；请核对桌台订单再继续","banner":true} A重载最终=["回锅肉","冰粉","回锅肉","麻婆豆腐"]
+PASS T110-reload 加米饭save后立即重载订单=["回锅肉","冰粉","回锅肉","麻婆豆腐","米饭"]
+
+SUMMARY 22 / 26 pageerrors A=0 B=0 []

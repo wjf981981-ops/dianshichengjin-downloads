@@ -1,0 +1,104 @@
+{
+ "dbOpen": true,
+ "save": {
+  "ok": true,
+  "rev": 1,
+  "changed": 5,
+  "big": {
+   "bills": {
+    "upserted": 1600,
+    "deleted": 0,
+    "total": 1600
+   }
+  },
+  "imagesRejected": 0,
+  "warnings": []
+ },
+ "archiveOld": {
+  "ok": true,
+  "bills": 1600,
+  "ledger": 0,
+  "cutoff": 1797915932824
+ },
+ "T146": {
+  "archiveTotal": 1600,
+  "page1Rows": 1000,
+  "page2Rows": 600,
+  "mainTotal": 0,
+  "page1First": "R2ARC-1599",
+  "sumPage1": 10000,
+  "sumAll1600": 16000,
+  "afterReopenTotal": 1600
+ },
+ "T159": {
+  "createNull": {
+   "ok": true,
+   "duplicate": false,
+   "out_trade_no": "R2W-NULL",
+   "status": "pending",
+   "amount_fen": 8000,
+   "table_id": "t1",
+   "emp_no": "001"
+  },
+  "markNull": {
+   "ok": false,
+   "error": "amount_missing",
+   "changed": false,
+   "amount_fen": 8000
+  },
+  "getNull": {
+   "ok": true,
+   "order": {
+    "out_trade_no": "R2W-NULL",
+    "table_id": "t1",
+    "table_name": "A1",
+    "amount_fen": 8000,
+    "status": "pending",
+    "channel": "wechat",
+    "trade_no": "",
+    "emp_no": "001",
+    "json": "{}",
+    "created_at": 1797915932843,
+    "paid_at": null
+   }
+  },
+  "markMismatch": {
+   "ok": false,
+   "error": "amount_mismatch",
+   "changed": false,
+   "amount_fen": 8000
+  },
+  "markCorrect": {
+   "ok": true,
+   "changed": true,
+   "amount_fen": 8000
+  },
+  "markDup": {
+   "ok": true,
+   "changed": false,
+   "already_paid": true,
+   "amount_fen": 8000
+  },
+  "markOrphan": {
+   "ok": false,
+   "error": "order_not_found",
+   "changed": false
+  }
+ },
+ "T134db": {
+  "reopenOk": true,
+  "payRecords": [
+   {
+    "outTradeNo": "R2OT-RESTART",
+    "tradeNo": "TR-RESTART",
+    "method": "wechat",
+    "amount": 80,
+    "amountFen": 8000,
+    "status": "已支付未记账",
+    "label": "A1",
+    "tableId": "tbl-r2"
+   }
+  ],
+  "billsInState": 1600
+ }
+}

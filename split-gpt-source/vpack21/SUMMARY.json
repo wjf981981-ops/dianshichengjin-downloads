@@ -1,0 +1,30 @@
+{
+ "pack": "vpack21",
+ "baseline_sha": "d6707540b2dfc5cd9dfc1849fd568154296c0337",
+ "approved_by_user": true,
+ "bound_to_committed_source": true,
+ "probes_run": 38,
+ "probe_exit_counts": {
+  "0": 29,
+  "2": 2,
+  "1": 6,
+  "-9": 1
+ },
+ "historical": {
+  "通过": 749,
+  "阻塞": 75,
+  "未测试": 5,
+  "失败（局域网明文，商家已接受风险）": 3,
+  "失败（性能P95未达标，FG部分通过）": 2
+ },
+ "item_verdicts": {
+  "BLOCKED_no_executable_probe": 611,
+  "FAIL_item": 14,
+  "PASS_item": 86,
+  "BLOCKED_suite_no_item_verdict": 122,
+  "EXPECTED_REJECTION": 1
+ },
+ "evidence_files": 98,
+ "method": "38 probes rerun 2026-12-22 against source-app/ committed in this pack (DSCJ_APP), pre-run hash verified; raw logs/probes submitted; per-item PASS/FAIL only where output explicitly names id; T747 EXPECTED_REJECTION parsed from result JSON",
+ "boundaries": "headless node:sqlite/Chromium; not real device/production better-sqlite3/real payment/real dual-machine; blocked items remain blocked; NO-GO maintained; no pack/deploy/overwrite"
+}

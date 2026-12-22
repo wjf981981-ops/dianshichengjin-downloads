@@ -1,0 +1,109 @@
+{
+ "baseline_sha": "d6707540b2dfc5cd9dfc1849fd568154296c0337",
+ "node": "v24.22.1",
+ "python": "Python 3.12.3",
+ "dependencies": "node builtins only (node:sqlite etc.) + local Chromium via CDP for ui/cdp probes; no npm install",
+ "build_command": "no build step: source-app/ is byte-identical copy of tested core source; copy + sha256 recorded in source-binding.json",
+ "probe_command_template": "DSCJ_APP=<pack>/source-app node probes/<probe>.cjs (cwd=work copy of probes/)",
+ "artifacts": [
+  {
+   "path": "source-app/index.html",
+   "bytes": 5671310,
+   "sha256": "c29354804afd6b48982a96a3a73f713903c6c1edcd50b80fefbc1baabb6b93fd",
+   "committed_as_parts": [
+    {
+     "path": "source-app/index-parts/index.html.part01",
+     "bytes": 700000,
+     "sha256": "a383f21d53c40804d724ceadb5460ca29a610b63757cb4ae4ad3fd23745345fe"
+    },
+    {
+     "path": "source-app/index-parts/index.html.part02",
+     "bytes": 700000,
+     "sha256": "d2c146e013131d9cc8f708f1425c22bffa15def208e54350d7650da031d01683"
+    },
+    {
+     "path": "source-app/index-parts/index.html.part03",
+     "bytes": 700000,
+     "sha256": "5488d0891e4f904207c74214af12068213e093e5284342d343b6313a9f42ec8c"
+    },
+    {
+     "path": "source-app/index-parts/index.html.part04",
+     "bytes": 700000,
+     "sha256": "feb4de9894f3aca7fa6d4967b877156afe0188ea69010e49026f2ba563dd6b62"
+    },
+    {
+     "path": "source-app/index-parts/index.html.part05",
+     "bytes": 700000,
+     "sha256": "d82ec25007a37d34e5b5bf5e97868df20ff57e94ef12bc3ca309706b2b02d981"
+    },
+    {
+     "path": "source-app/index-parts/index.html.part06",
+     "bytes": 700000,
+     "sha256": "0d96c12cc514f6301e4c218b30fca48e767c35f10234fbe3b5aaf562095e8d26"
+    },
+    {
+     "path": "source-app/index-parts/index.html.part07",
+     "bytes": 700000,
+     "sha256": "e432567f1b937a9cf27f4aae756aaaa56533ecdd87ab973a275ee1fb2009a9e5"
+    },
+    {
+     "path": "source-app/index-parts/index.html.part08",
+     "bytes": 700000,
+     "sha256": "b40eddc6c9226c408ac95901c2ce60793db2f6d4e8d5a868f59c038a7ad6a958"
+    },
+    {
+     "path": "source-app/index-parts/index.html.part09",
+     "bytes": 71310,
+     "sha256": "ae06f062ccb918d45b1ef3cfc3e63b25d05246987668da852a061ca8e8813ac4"
+    }
+   ],
+   "note": "single-file push rejected HTTP413; committed as byte-identical shards, concatenation sha256 must equal sha256 above; gate verifies reassembly"
+  },
+  {
+   "path": "source-app/main.js",
+   "bytes": 276565,
+   "sha256": "93f8a139f6b59e4082ab32ad2786c8c4f265d2bc1a768d305b17238b6a987ceb"
+  },
+  {
+   "path": "source-app/db.js",
+   "bytes": 253246,
+   "sha256": "4c7ce7576faa7af942f1290bf2fe5cdd44c46b1ab69c6d98e561316c32f953be"
+  },
+  {
+   "path": "source-app/preload.js",
+   "bytes": 13848,
+   "sha256": "1d3539b4afa39cb4c833f6816caa1c9e5fa36485c7a4460658a1b749fcfddfed"
+  },
+  {
+   "path": "source-app/waiter.html",
+   "bytes": 53909,
+   "sha256": "696636853012bc53369d9cec3dfe52b29ac15b3aade3c60a0773bd8c4fba4157"
+  },
+  {
+   "path": "source-app/devices.js",
+   "bytes": 20012,
+   "sha256": "6680988d57732738eed626ae12abe501865ce5b8f797a8214f325ac318de1afd"
+  },
+  {
+   "path": "source-app/tools-agent.js",
+   "bytes": 42976,
+   "sha256": "e8ae2b2860c60a2e96fabcb7f43297d1eaf920e00cd82fd0170784a76eecdaec"
+  },
+  {
+   "path": "source-app/hot-update.js",
+   "bytes": 11877,
+   "sha256": "f7b4eaca93cdc2524c6283815f5be2dc63fdbaf9cf3efc7cc2edac8c526b77b6"
+  },
+  {
+   "path": "source-app/setup-fallback.js",
+   "bytes": 8987,
+   "sha256": "eaa0a529a41d78046dfe3729ceb5824a3d4ac246059f304a94c9b887369c3c91"
+  },
+  {
+   "path": "source-app/package.json",
+   "bytes": 196,
+   "sha256": "9a012f64eafe7255d2ef04faab57ea80397b8e70f343c92c6d01e44f9b253f85"
+  }
+ ],
+ "evidence_files": 98
+}

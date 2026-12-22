@@ -1,0 +1,6 @@
+PASS archive+delete {"arch":{"ok":true,"bills":1,"ledger":1,"cutoff":1750000000000},"archPage":1,"archAfter":0,"archAll":1}
+PASS shard {"shard":{"ok":true,"written":192},"rs":true,"counts":{"members":0,"bills":1,"ledger":0}}
+PASS force-normalize {"ok":true,"warnings":["members[mx].balance=\"abc\" 非数字已置0","bills[bx].total=\"zz\" 非数字已置0","bills[bx] 日期无效(\"不是日期\"), ts 置0待人工核对","bills[bx] 会员不存在(ghost)，已断开关联保留账目"]}
+PASS kds-cascade {"itemsBefore":1,"itemsAfter":0}
+PASS big-load {"saveMs":403,"totals":{"members":20005,"bills":0,"memberLedger":0},"cached":2000}
+TOTAL2 pass=5 fail=0

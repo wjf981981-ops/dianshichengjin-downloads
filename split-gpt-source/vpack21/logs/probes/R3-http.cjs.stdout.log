@@ -1,0 +1,51 @@
+ping {"ok":true,"app":"dianshichengjin-pos","pos_id":"pos-c674de2a95e8bb18","store_name":""}
+seed {"ok":true,"pos_id":"R3POS","store_name":"R3测试店","http_port":19422,"udp_port":19424,"orders":3,"items":7,"checkedOut":0,"employees":3,"db":true}
+PASS T365 服务员登录拿token | 200/tokenLen64
+PASS T365 退出前menu200 | 200
+PASS T365 logout200 | 200 {"ok":true}
+FAIL T365 退出后旧token失效401 | 200 {"ok":true,"store_name":"R3测试店","snapshot_at":1797916022047,"mode":"dine","tables":[{"id":"T1","name":"1号桌","area":"大厅","status":"busy","amount":82,"people":2,"openedAt":"2026-12-21 10:00","items":[{"key":"k-a","name":"宫保鸡丁","qty":2,"price":38,"status":"sent"}]},{"id":"T2","name":"2号桌","area":"大厅","status":"busy","amount":50,"people":2,"openedAt":"2026-12-21 10:05","items":[]},{"id":"T3","name":"3号桌","area":"大厅","status":"busy","amount":30,"people":1,"openedAt":"2026-12-21 10:10","items":[]}],"cats":["热菜"],"dishes":[{"id":"d1","name":"宫保鸡丁","price":38,"cat":"热菜"},{"id":"d2","name":"麻婆豆腐","price":28,"cat":"热菜"}],"noteGroups":[],"channel":{"lan":true,"cloud":false},"me":{"emp_no":"001","name":"甲","title":"服务员","perms":{"order":true,"checkout":false,"returnDish":true,"discount":false},"limits":{},"areas":[],"tables":[]}}
+PASS T365 重新登录可用 | 200/200
+PASS T372 无理由退菜400回理由表 | 400 {"ok":false,"error":"missing reason","reasons":["客人不要了","点错菜","上错菜","菜品质量问题","等太久","重复下单","其他"]}
+PASS T372 部分退1份200 | 200 {"ok":true,"op_id":"r3-ret-1","duplicate":false,"event_id":1,"stage":1}
+PASS T372 同op重复duplicate不重复退 | 200 {"ok":true,"op_id":"r3-ret-1","duplicate":true,"event_id":1,"stage":1}
+PASS T372 退菜事件只落1条 | events=1 [{"item_key":"k-a","reason":"客人不要了","qty":1,"type":"waiter-return","op_id":"r3-ret-1","tableId":"T1","table_no":"1号桌","emp_no":"001","emp_name":"甲","id":1,"clie
+PASS T377 无结账权建支付403 | 403 {"ok":false,"error":"no_perm","perm":"checkout"}
+PASS T377 mock建单pending出码金额5000分如实标mock | 200 {"ok":true,"duplicate":false,"reused_pending":false,"out_trade_no":"DSCJW5B02031B145B9D88C7F7C111","amount_fen":5000,"discount_pct":100,"table_name":"2号桌","status":"pending","qr_image_url":"","code_url":"MOCK-PAY:DSCJW5B02031B145B9D88C7F7C111","mock":true}
+PASS T379 同idem复用同单 | 200 DSCJW5B02031B145B9D88C7F7C111 vs DSCJW5B02031B145B9D88C7F7C111
+PASS T379 异idem同桌同额pending不建第二笔 | 200 {"ok":true,"duplicate":true,"reused_pending":true,"out_trade_no":"DSCJW5B02031B145B9D88C7F7C111","amount_fen":5000,"discount_pct":100,"table_name":"2号桌","status":"pending","qr_image_url":"","code_url":"MOCK-PAY:DSCJW5B02031B145B9D88C7F7C111","mock":true}
+PASS T379 同桌异额pending时409不建第二笔 | 409 {"ok":false,"error":"pay_pending_exists","out_trade_no":"DSCJW5B02031B145B9D88C7F7C111","amount_fen":5000,"status":"pending"}
+PASS T377 mock付款码付清status paid金额3000 | 200 {"ok":true,"duplicate":false,"reused_pending":false,"out_trade_no":"DSCJWDD580140F7F3B1CD6CF93B61","amount_fen":3000,"discount_pct":100,"table_name":"3号桌","status":"paid","qr_image_url":"","code_url":"MOCK-PAY:DSCJWDD580140F7F3B1CD6CF93B61","mock":true}
+PASS T379 paid后同键duplicate=paid | 200 {"ok":true,"duplicate":true,"out_trade_no":"DSCJWDD580140F7F3B1CD6CF93B61","amount_fen":3000,"discount_pct":100,"table_name":"3号桌","status":"paid"}
+PASS T379 paid后换新键同桌同额不新建pending | 409 {"ok":false,"error":"already_paid","out_trade_no":"DSCJWDD580140F7F3B1CD6CF93B61","amount_fen":3000,"table_name":"3号桌","status":"paid"}
+PASS T388 首次记账200金额82 | 200 {"ok":true,"op_id":"r3-co-1","duplicate":false,"event_id":3,"stage":1}
+PASS T388 同桌同开台重复记账409拦截 | 409 {"ok":false,"error":"already_recorded","op_id":"r3-co-2"}
+PASS T388 新开台可再记账 | 200 {"ok":true,"op_id":"r3-co-3","duplicate":false,"event_id":4,"stage":1}
+PASS T388 记账事件2条(首记+新开台,重复未落) | events=2
+PASS T381 乙查甲op-status为空 | 200 {"ok":true,"ops":[]}
+PASS T412 KDS双屏登录 | 200/200
+PASS T412 热菜屏只见热菜+无档口 | 锅包肉@热菜,无档口菜@无,地三鲜@热菜,溜肉段@热菜
+PASS T412 凉菜屏只见凉菜+无档口 | 凉拌菜@凉菜,无档口菜@无,拍黄瓜@凉菜
+PASS T412 凉菜屏跨档口划热菜403 | 403 {"ok":false,"error":"station_not_assigned","station":"热菜"}
+PASS T412 凉菜屏催纯热菜单403 | 403 {"ok":false,"error":"station_not_assigned"}
+PASS T407 同状态重复duplicate且事件1条 | 200/200 dup=true events=1
+PASS T408 done回退cooking409 | 409 {"ok":false,"error":"status_regression","status":"done"}
+PASS T408 served回退pending409 | 409 {"ok":false,"error":"status_regression","status":"served"}
+PASS T408 读回仍served | served
+PASS T411 同菜并发cooking/done最终done不回退 | codes=200,200 final=done
+PASS T411 凉菜屏划菜成功且热菜屏隔离不见(档口口径) | 200
+FAIL T398 改PIN后旧token失效401 | 200 {"ok":true,"orders":[{"client_order_id":"o1","table_name":"A1","status":"open","total":59,"items":[{"client_item_id":"i1","name":"锅包肉","qty":1,"price":38,"station":"热菜","status":"served","client_order_id":"o1"},{"client_item_id":"i4","name":"无档口菜","qty":1,"price":9,"station":"","status":"pending","client_order_id":"o1"}],"urge_count":0},{"client_order_id":"o2","table_name":"A2","status":"open","total":40,"items":[{"client_item_id":"j1","name":"地三鲜","qty":1,"price":20,"station":"热菜","status":"done","client_order_id":"o2"},{"client_item_id":"j2","name":"溜肉段","qty":1,"price":20,"station":"热菜","status":"pending","client_order_id":"o2"}],"urge_count":0}],"pos_id":"R3POS","store_name":"R3测试店","ts":1797916022366}
+FAIL T398 旧PIN登录401 | 200
+FAIL T398 新PIN登录可用 | 401/401
+PASS T415 结账后orders不含o2 | 
+FAIL T415 历史查询接口可用 | 401 {"ok":false,"error":"unauthorized"}
+PASS T415 库行保留checked_out留痕 | files=点石成金.db row={"status":"checked_out","checked_out_at":1797916022387}
+PASS T369 waiter真登录进桌台 | 
+PASS T369 菜名搜宫保命中 | "宫保鸡丁\n38.00\n口味\n+"
+PASS T369 拼音首字母gbjd命中 | "宫保鸡丁\n38.00\n口味\n+"
+PASS T369 全拼gongbao命中 | "宫保鸡丁\n38.00\n口味\n+"
+PASS T381 换乙登录看不到甲未下单购物车 | 甲cart={"001|T1":{"lines":[{"key":"wimxy8s4x8ox798x","dishId":"d1","name":"宫保鸡丁","price":38,"qty":2,"spec":"","note":"","waitCall":false}],"orderNote":"","people":0}} 乙bar="1号桌 · 待下单 0 份 · 0.00\n结账\n选好了（0）" 乙菜="宫保鸡丁\n38.00\n口味\n+" logged2=true
+PASS T385 唤醒(visibilitychange)即时刷新 | before含82=15 1.2s后含99=15
+PASS T385 定时器最终刷新(≤12s) | 耗时约1201ms
+PASS T377 无真通道配置回503不假装收款 | 503 {"ok":false,"error":"pay_not_configured"}
+FAIL T408 重启后状态仍served(DB持久) | login401 orders401 undefined {"ok":false,"error":"unauthorized"}
+TOTAL 42 PASS / 6 FAIL

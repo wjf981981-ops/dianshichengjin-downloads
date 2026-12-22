@@ -1,0 +1,98 @@
+{
+ "T463_enqueue": {
+  "status": "failed",
+  "err": "打印机状态：缺纸"
+ },
+ "T463": {
+  "fault": "缺纸",
+  "on": true,
+  "note": "状态：缺纸，请处理后自动恢复",
+  "toast": "前台A 打印机缺纸，单据保留在补打队列，处理后自动补打",
+  "queue": [
+   "failed"
+  ]
+ },
+ "T464": {
+  "fault": "正常",
+  "on": true,
+  "note": "已自动重连，状态正常",
+  "queue": [
+   "done"
+  ],
+  "records": [
+   "已补打成功"
+  ]
+ },
+ "T466": {
+  "fault": "卡纸",
+  "note": "状态：卡纸，请处理后自动恢复",
+  "toast": "前台A 打印机卡纸，单据保留在补打队列，处理后自动补打"
+ },
+ "T467": {
+  "fault": "正常",
+  "on": true,
+  "note": "已自动重连，状态正常"
+ },
+ "T469": {
+  "hasCtrl01": true,
+  "hasCtrl02": false,
+  "injectedEscP": false
+ },
+ "T485": {
+  "inp": "5",
+  "toast": "电子秤负重 -3.00 斤：先清零/去皮再称，已拦截不入单",
+  "read": "负重报警 -3.00 斤"
+ },
+ "T486": {
+  "inpAfterOverFrame": "1998",
+  "overToast": "称重超上限 1998.00 斤（上限 600 斤），已拦截，检查秤或分开称",
+  "weighToast": "称重超上限 1998 斤（上限 600 斤），已拦截不入单",
+  "cartUnchanged": true
+ },
+ "T484": {
+  "cmds": [
+   "tare"
+  ],
+  "beforeReadback": "5",
+  "afterReadback": "0",
+  "toast": "归零已确认（回读 0.00 斤）"
+ },
+ "T490_T492": {
+  "qty1": 1,
+  "qtyDup": 1,
+  "dupToast": "重复扫码已拦截：6901234567892（1秒内同码只加一次）",
+  "qtyAfterWait": 2
+ },
+ "T491": {
+  "cartLenBefore": 1,
+  "cartLenAfter": 1,
+  "qty": 2,
+  "modalText": "扫到相近菜品，确认是哪一个扫码内容：回锅，不是精确条码，不会自动加入回锅肉 ¥42取消，不加",
+  "qtyAfterConfirm": 3
+ },
+ "T493": {
+  "unknownScans": [
+   {
+    "code": "UNKNOWN999",
+    "src": "扫码枪",
+    "view": "data",
+    "at": "2026/12/22 05:02:40"
+   }
+  ],
+  "logDelta": 1,
+  "toast": "没找到这个条码/菜品：UNKNOWN999，已记录；到菜品设置给菜品绑条码后再扫"
+ },
+ "T494": {
+  "scanRoute": false,
+  "toast": "条码太长（300位，上限256），已拦截",
+  "toastLen": 20,
+  "fastToast": "条码太长（300位，上限256），已拦截，请检查扫码枪"
+ },
+ "agentReceived": [
+  {
+   "url": "/print",
+   "title": "结账单",
+   "bytes": 70
+  }
+ ]
+}

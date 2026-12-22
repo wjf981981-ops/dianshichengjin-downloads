@@ -1,0 +1,15 @@
+stringify payload 0
+parse payload ms 269
+full save ms 8158 true {
+  members: { upserted: 1000, deleted: 0, total: 1000 },
+  bills: { upserted: 100000, deleted: 0, total: 100000 }
+}
+incr 0 stringify 271 save 883 ok true big {"members":{"upserted":0,"deleted":0,"total":1000,"skipped":true},"bills":{"upserted":2,"deleted":0,"total":100001}}
+incr 1 stringify 236 save 849 ok true big {"members":{"upserted":0,"deleted":0,"total":1000,"skipped":true},"bills":{"upserted":2,"deleted":0,"total":100002}}
+incr 2 stringify 240 save 820 ok true big {"members":{"upserted":0,"deleted":0,"total":1000,"skipped":true},"bills":{"upserted":2,"deleted":0,"total":100003}}
+incr 3 stringify 270 save 876 ok true big {"members":{"upserted":0,"deleted":0,"total":1000,"skipped":true},"bills":{"upserted":2,"deleted":0,"total":100004}}
+incr 4 stringify 352 save 813 ok true big {"members":{"upserted":0,"deleted":0,"total":1000,"skipped":true},"bills":{"upserted":2,"deleted":0,"total":100005}}
+incr 5 stringify 387 save 964 ok true big {"members":{"upserted":0,"deleted":0,"total":1000,"skipped":true},"bills":{"upserted":2,"deleted":0,"total":100006}}
+incr 6 stringify 309 save 766 ok true big {"members":{"upserted":0,"deleted":0,"total":1000,"skipped":true},"bills":{"upserted":2,"deleted":0,"total":100007}}
+incr 7 stringify 251 save 763 ok true big {"members":{"upserted":0,"deleted":0,"total":1000,"skipped":true},"bills":{"upserted":2,"deleted":0,"total":100008}}
+load ms 118 payloadMB 5.06

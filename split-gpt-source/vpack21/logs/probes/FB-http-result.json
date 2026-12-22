@@ -1,0 +1,152 @@
+[
+ {
+  "id": "T379",
+  "n": "乙(有结账权)登录",
+  "ok": true,
+  "x": "200"
+ },
+ {
+  "id": "T379",
+  "n": "mock付款码付清30",
+  "ok": true,
+  "x": "200 {\"ok\":true,\"duplicate\":false,\"reused_pending\":false,\"out_trade_no\":\"DSCJW065FB74F449824823688A118\",\"amount_fen\":3000,\"discount_pct\":100,\"table_name\":\"3号桌\",\"status\":\"paid\",\"qr_image_url\":\"\",\"code_url\":\"MOCK-PAY:DSCJW065FB74F449824823688A118\",\"mock\":true}"
+ },
+ {
+  "id": "T379",
+  "n": "paid后同键duplicate=paid(回归)",
+  "ok": true,
+  "x": "200 {\"ok\":true,\"duplicate\":true,\"out_trade_no\":\"DSCJW065FB74F449824823688A118\",\"amount_fen\":3000,\"discount_pct\":100,\"table_name\":\"3号桌\",\"status\":\"paid\"}"
+ },
+ {
+  "id": "T379",
+  "n": "paid后换新键同桌同额409 already_paid不新建pending",
+  "ok": true,
+  "x": "409 {\"ok\":false,\"error\":\"already_paid\",\"out_trade_no\":\"DSCJW065FB74F449824823688A118\",\"amount_fen\":3000,\"table_name\":\"3号桌\",\"status\":\"paid\"}"
+ },
+ {
+  "id": "T379",
+  "n": "paid后无键同桌同额409 already_paid",
+  "ok": true,
+  "x": "409 {\"ok\":false,\"error\":\"already_paid\",\"out_trade_no\":\"DSCJW065FB74F449824823688A118\",\"amount_fen\":3000,\"table_name\":\"3号桌\",\"status\":\"paid\"}"
+ },
+ {
+  "id": "T379",
+  "n": "已记账桌建支付单409 already_paid",
+  "ok": true,
+  "x": "409 {\"ok\":false,\"error\":\"already_paid\",\"amount_fen\":5000,\"table_name\":\"2号桌\",\"status\":\"paid\"}"
+ },
+ {
+  "id": "T379",
+  "n": "新开台同额可再收款paid",
+  "ok": true,
+  "x": "200 {\"ok\":true,\"duplicate\":false,\"reused_pending\":false,\"out_trade_no\":\"DSCJWDB0181F9700EDB650086CC10\",\"amount_fen\":3000,\"discount_pct\":100,\"table_name\":\"3号桌\",\"status\":\"paid\",\"qr_image_url\":\"\",\"code_url\":\"MOCK-PAY:DSCJWDB0181F9700EDB650086CC10\",\"mock\":true}"
+ },
+ {
+  "id": "T415",
+  "n": "KDS双屏登录",
+  "ok": true,
+  "x": "200/200"
+ },
+ {
+  "id": "T415",
+  "n": "无鉴权history401",
+  "ok": true,
+  "x": "401 {\"ok\":false,\"error\":\"unauthorized\"}"
+ },
+ {
+  "id": "T415",
+  "n": "结账后orders不含o2(回归)",
+  "ok": true,
+  "x": "o1"
+ },
+ {
+  "id": "T415",
+  "n": "history含已结o2+菜品+checked_out_at",
+  "ok": true,
+  "x": "200 total=1 o2={\"client_order_id\":\"o2\",\"table_name\":\"A2\",\"status\":\"checked_out\",\"total\":40,\"items\":[{\"client_item_id\":\"j1\",\"name\":\"地三鲜\",\"qty\":1,\"price\":20,\"station\":\"热菜\",\"status\":\"pending\",\"client_order_id\":\"o2\"},{\"client_item_id\":\"j2\""
+ },
+ {
+  "id": "T415",
+  "n": "history分页limit/offset/total",
+  "ok": true,
+  "x": "total=2 p1=o1 p2=o2"
+ },
+ {
+  "id": "T415",
+  "n": "history since未来窗为空",
+  "ok": true,
+  "x": "200 total=0"
+ },
+ {
+  "id": "T415",
+  "n": "凉菜屏history按档口过滤(不见纯热菜o2/热菜品)",
+  "ok": true,
+  "x": "coldIds=o3,o1 items=拍黄瓜,凉拌菜,无档口菜"
+ },
+ {
+  "id": "T369",
+  "n": "waiter真登录进桌台",
+  "ok": true,
+  "x": ""
+ },
+ {
+  "id": "T369",
+  "n": "菜名搜宫保命中",
+  "ok": true,
+  "x": "\"宫保鸡丁\\n38.00\\n口味\\n+\""
+ },
+ {
+  "id": "T369",
+  "n": "拼音首字母gbjd命中宫保鸡丁",
+  "ok": true,
+  "x": "\"宫保鸡丁\\n38.00\\n口味\\n+\""
+ },
+ {
+  "id": "T369",
+  "n": "全拼gongbao命中宫保鸡丁",
+  "ok": true,
+  "x": "\"宫保鸡丁\\n38.00\\n口味\\n+\""
+ },
+ {
+  "id": "T369",
+  "n": "首字母mpdf命中麻婆豆腐",
+  "ok": true,
+  "x": "\"麻婆豆腐\\n28.00\\n口味\\n+\""
+ },
+ {
+  "id": "T381",
+  "n": "甲购物车2份76且按工号存键",
+  "ok": true,
+  "x": "bar=\"1号桌 · 待下单 2 份 · 76.00\\n结账\\n选好了（2）\" cart={\"001|T1\":{\"lines\":[{\"key\":\"wimxy8lmnkpvvf1t\",\"dishId\":\"d1\",\"name\":\"宫保鸡丁\",\"price\":38,\"qty\":2,\"spec\":\"\",\"note\":\"\",\"waitCall\":false}],\"orderNote\":\"\",\"people\":0}}"
+ },
+ {
+  "id": "T381",
+  "n": "乙登录",
+  "ok": true,
+  "x": ""
+ },
+ {
+  "id": "T381",
+  "n": "乙看不到甲未下单购物车",
+  "ok": true,
+  "x": "乙bar=\"1号桌 · 待下单 0 份 · 0.00\\n结账\\n选好了（0）\" 乙菜=\"宫保鸡丁\\n38.00\\n口味\\n+\""
+ },
+ {
+  "id": "T381",
+  "n": "甲重新登录",
+  "ok": true,
+  "x": ""
+ },
+ {
+  "id": "T381",
+  "n": "甲本人购物车仍在2份76",
+  "ok": true,
+  "x": "\"1号桌 · 待下单 2 份 · 76.00\\n结账\\n选好了（2）\""
+ },
+ {
+  "id": "T385",
+  "n": "唤醒visibilitychange 1.2s内刷新到99",
+  "ok": true,
+  "x": "before含82idx=15 after含99idx=15 elapsed=1204ms"
+ }
+]

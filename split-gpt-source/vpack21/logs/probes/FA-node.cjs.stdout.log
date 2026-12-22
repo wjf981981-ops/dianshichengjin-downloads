@@ -1,0 +1,5 @@
+PASS R020-dianbao-dedupe start={"ok":true,"msg":"点菜宝监听已开，端口 19511：安卓/WiFi点菜宝把服务器填本机IP:19511，基站网口模式连这个端口。只收白名单 I 收到3单 ids=["DB-FA-001","DB-FA-002","(无单号:add)"] state订单=3
+PASS T159-waiter-amount-null null={"ok":false,"error":"amount_missing","changed":false,"amount_fen":8000} 状态=undefined 正确金额={"ok":true,"changed":true,"amount_fen":8000} 重复={"ok":true,"changed":false,"already_paid":true,"amount_fen":8000}
+PASS T034-ipc-admin 未登录dscj-db-backup=拒 | 未登录dscj-db-shard-backup=拒 | 未登录dscj-db-open-folder=拒 | 未登录dscj-shot-open-folder=拒 | 未登录dscj-update-apply=拒 | 未登录dscj-update-auto-set=拒 | 未登录dscj-db-restore=拒 | 服务员dscj-db-backup=拒 | 服务员dscj-db-shard-backup=拒 | 服务员dscj-db-open-folder=拒 | 服务员dscj-shot-open-folder=拒 | 服务员dscj-update-apply=拒 | 服务员dscj-update-auto-set=拒 | 服务员dscj-db-restore=拒 | 老板dscj-db-backup=拒 | 老板dscj-db-shard-backup=拒 | 老板dscj-db-open-folder=拒 | 老板dscj-shot-open-folder=拒 | 老板dscj-update-apply=拒 | 老板dscj-update-auto-set=拒 | 老板dscj-db-restore=拒 | 自报老板后db-backup=拒(verified会话门禁) {"ok":false,"error":"ipc_not_allowed"} 注:真老板verified登录需主进程读库验passHash,本桩db不可用未验放行路径
+
+SUMMARY 3 / 3

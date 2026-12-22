@@ -1,0 +1,161 @@
+{
+ "before": {
+  "bills": 175,
+  "calc": {
+   "sub": 99.99,
+   "items": [
+    {
+     "key": "cb1",
+     "dishId": "",
+     "name": "组合菜",
+     "price": 99.99,
+     "qty": 1,
+     "note": "",
+     "status": "sent"
+    }
+   ],
+   "disc": 100,
+   "discAmt": 0,
+   "discOff": 0,
+   "coupon": 0,
+   "memberCouponAmt": 0,
+   "memberCouponReason": "",
+   "memberCouponUsed": [],
+   "promoOff": 0,
+   "promoId": "",
+   "promoList": [],
+   "promoName": "",
+   "memberSave": 0,
+   "memberPromoAmt": 0,
+   "memberPromoId": "",
+   "memberPromoName": "",
+   "balUsed": 0,
+   "giftUsed": 0,
+   "serviceFee": 0,
+   "servicePct": 0,
+   "taxFee": 0,
+   "taxPct": 0,
+   "tablewareFee": 0,
+   "packFee": 0,
+   "deliveryFee": 0,
+   "tipFee": 0,
+   "otherFee": 0,
+   "roomFee": 0,
+   "minTopup": 0,
+   "tableMin": 0,
+   "tableType": "散台",
+   "pointsUsed": 0,
+   "pointsAmt": 0,
+   "prepaid": 0,
+   "prepaidAcctId": "",
+   "prepaidError": "",
+   "depositUsed": 0,
+   "depositRefund": 0,
+   "depositRemain": 0,
+   "roundOff": 0,
+   "roundMode": "none",
+   "aaN": 1,
+   "aaEach": 99.99,
+   "aaRest": 99.99,
+   "aaRemN": 0,
+   "comboOn": true,
+   "comboPays": [
+    {
+     "method": "现金",
+     "amount": 50
+    },
+    {
+     "method": "刷卡",
+     "amount": 49.99
+    }
+   ],
+   "comboSum": 99.99,
+   "pointsBase": 99.99,
+   "payable": 99.99
+  },
+  "method": "微信",
+  "toast": "",
+  "m1": "现金",
+  "a1": "50",
+  "m2": "刷卡",
+  "a2": "49.99",
+  "received": "50"
+ },
+ "after": {
+  "bills": 176,
+  "toast": "结账成功 99.99（组合支付），结账单已送打印机（收银台打印机），打印结果看提示",
+  "bill": {
+   "paid": 99.99,
+   "method": "组合支付",
+   "label": "A2",
+   "comboPays": [
+    {
+     "method": "现金",
+     "amount": 50
+    },
+    {
+     "method": "刷卡",
+     "amount": 49.99
+    }
+   ]
+  }
+ },
+ "refund": {
+  "paid": 0,
+  "refundAmt": 99.99,
+  "refundPays": [
+   {
+    "method": "现金",
+    "amount": 50
+   },
+   {
+    "method": "刷卡",
+    "amount": 49.99
+   }
+  ],
+  "comboPays": [],
+  "voided": true,
+  "toast": "已退单，退款 99.99，退菜单已自动打印，报表已冲回"
+ },
+ "second": {
+  "delta": 1,
+  "toast": "结账成功 99.99（组合支付），结账单已送打印机（收银台打印机），打印结果看提示",
+  "paid": 99.99,
+  "method": "组合支付",
+  "comboPays": [
+   {
+    "method": "现金",
+    "amount": 50
+   },
+   {
+    "method": "刷卡",
+    "amount": 49.99
+   }
+  ],
+  "afterRefund": {
+   "paid": 66.66,
+   "refundAmt": 33.33,
+   "refundPays": [
+    {
+     "method": "现金",
+     "amount": 16.67
+    },
+    {
+     "method": "刷卡",
+     "amount": 16.66
+    }
+   ],
+   "comboPays": [
+    {
+     "method": "现金",
+     "amount": 33.33
+    },
+    {
+     "method": "刷卡",
+     "amount": 33.33
+    }
+   ],
+   "toast": "已退单，退款 33.33，退菜单已自动打印，报表已冲回"
+  }
+ }
+}

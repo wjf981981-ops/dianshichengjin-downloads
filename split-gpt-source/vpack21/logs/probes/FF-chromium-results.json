@@ -1,0 +1,32 @@
+[
+ {
+  "name": "T666-pbkdf2",
+  "pass": true,
+  "info": "{\"PW_ITER\":120000,\"iterNow\":6000,\"hashMs\":62,\"fmt\":\"p2$6000\",\"verifyOk\":true,\"verifyBad\":false,\"saltDiff\":true,\"legacyFmt\":\"p2w$6000\",\"legacyVerify\":true,\"hVerify\":true,\"lowVerify\":true,\"lowNeedsUpgrade\":true}"
+ },
+ {
+  "name": "T665-log",
+  "pass": true,
+  "info": "{\"id\":\"logmxy8mk7nwqwbdz7\",\"t\":\"2026/12/22 05:02:46\",\"act\":\"储值\",\"detail\":\"会员138****1111 ****** token***\"} exportHasPhone=false exportHasSecret=false"
+ },
+ {
+  "name": "T682-import-sanitize",
+  "pass": true,
+  "info": "ok=true [\"\",\"\",\"\",\"data:image/png;base64,iVBORw0KGgo=\"]"
+ },
+ {
+  "name": "T685-duplicate",
+  "pass": true,
+  "info": "{\"first\":true,\"nameAfterFirst\":\"重复店\",\"second\":false,\"dupErr\":\"duplicate\",\"nameAfterSecond\":\"导入后改名\",\"third\":true,\"nameAfterThird\":\"重复店\"}"
+ },
+ {
+  "name": "T691-xlsx",
+  "pass": true,
+  "info": "{\"sheetCount\":2,\"rowCount\":3,\"notice\":\"这个 Excel 有 2 个工作表，已全部读取\",\"bigErr\":\"Excel 内容太大了（单表超限），请拆分后再导入\",\"junkErr\":\"不是有效的 Excel 文件\"}"
+ },
+ {
+  "name": "T679-T670-ui",
+  "pass": true,
+  "info": "pairToggle=true missingImagesCode=true"
+ }
+]

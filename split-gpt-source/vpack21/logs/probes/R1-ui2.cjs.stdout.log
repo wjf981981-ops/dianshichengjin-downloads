@@ -1,0 +1,17 @@
+T009-readonly modal= "数据目录只读，数据库打不开\n\n本机数据库现在读不到原营业数据，页面上看到的可能不是原数据，先别营业记账。\n\n原因：attempt to write a readonly database\n\n处理：关掉占用数据的其他程序、给数据目录开通写入权限、清理磁盘空间后，重启软件再看。\n\n知道了，先不营业"
+T010-diskfull modal= "磁盘空间不足，数据库打不开\n\n本机数据库现在读不到原营业数据，页面上看到的可能不是原数据，先别营业记账。\n\n原因：ENOSPC: no space left on device\n\n处理：关掉占用数据的其他程序、给数据目录开通写入权限、清理磁盘空间后，重启软件再看。\n\n知道了，先不营业"
+T014-config modal= "数据路径配置有问题\n\n数据路径配置文件损坏，已临时改用默认数据目录，原数据可能不在这里。先别营业记账。\n\n知道了，先不营业"
+T044/R009 {
+ "impBad": false,
+ "impTamper": false,
+ "impErr": "checksum",
+ "storeKept": true,
+ "dateShown": true,
+ "opsSnippet": "操作记录\n人员报表\n人员设置\n计件薪酬\n排班建议\n培训考核\n例会记录\n操作记录\n时间\t人员\t操作\t详情\n2026-12-22 05:05:31\t张三\t结账\t日期显示复测\n05:03:14\t小王\t点菜\t手机点菜 3 件\n05:02:21\tA1 桌客人\t点菜\t扫码加菜 2 件\n05:00:35\t小李\t点菜\t手机加菜 5 件\n04:57:56\tB2包间客人\t点菜\t扫码点菜 6 件\n04:53:24\t陈店长\t改价\t招牌水煮鱼 85 → 88\n04:50:45\t小王\t赠菜\t赠冰粉 x1\n04:46:13\t小李\t退菜\t退凉拌黄瓜 x1\n04:41:48\t小张\t结账\t微信支付结账\n04:39:02\t小刘\t点",
+ "missingImages": 0,
+ "imageCount": 0,
+ "pErr": "",
+ "importFns": [
+  "applyImportedBackup"
+ ]
+}

@@ -1,0 +1,8 @@
+PASS baseline_gate_pass exit=0
+PASS neg_delete_fail_evidence exit=1
+PASS neg_forge_pass_evidence_hash exit=1
+PASS neg_change_exit_code exit=1
+PASS neg_t747_semantics_flip exit=1
+PASS neg_tamper_source_app exit=1
+PASS neg_delete_evidence_manifest_row exit=1
+RESULT PASS pass=7 fail=0

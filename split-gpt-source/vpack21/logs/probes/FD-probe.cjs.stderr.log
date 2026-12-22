@@ -1,0 +1,6 @@
+TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received undefined
+    at Object.join (node:path:1336:7)
+    at /home/hatch/workspace/proactivity/vpack21-bound/work/FD-probe.cjs:201:19
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  code: 'ERR_INVALID_ARG_TYPE'
+}

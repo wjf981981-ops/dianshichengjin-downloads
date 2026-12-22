@@ -1,0 +1,16 @@
+PASS items834 
+PASS ids_unique 
+PASS verdict_counts {"BLOCKED_no_executable_probe":611,"FAIL_item":14,"PASS_item":86,"BLOCKED_suite_no_item_verdict":122,"EXPECTED_REJECTION":1}
+PASS no_unbound_pass 
+PASS bound_true 
+PASS source_app_hashes 10/10
+PASS evidence_manifest_exact 98/98
+PASS evidence_files_verified 98/98
+PASS pass_fail_expected_evidence_bound ok=101/101
+PASS command_exit_consistent ok=101/101
+PASS t747_expected_rejection_json 
+PASS manifest_exact_HASHES.csv 69/69
+PASS manifest_hash_HASHES.csv 69/69
+PASS manifest_exact_LOG-SHA256.csv 106/106
+PASS manifest_hash_LOG-SHA256.csv 106/106
+RESULT PASS pass=15 fail=0

@@ -1,0 +1,9 @@
+$ git rev-parse HEAD
+exit=0
+d6707540b2dfc5cd9dfc1849fd568154296c0337
+
+$ git status --porcelain --untracked-files=all
+exit=0
+
+baseline_clone_head=d6707540b2dfc5cd9dfc1849fd568154296c0337
+note=clone created fresh in build.py: git clone --filter=blob:none --sparse, sparse-checkout split-gpt-source, checkout d6707540b2dfc5cd9dfc1849fd568154296c0337, status_before_lines=0
