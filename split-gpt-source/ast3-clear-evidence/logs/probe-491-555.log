@@ -1,0 +1,16 @@
+PASS 491 handler registered
+PASS 491 unauth refused ipc_not_allowed
+PASS 491 unauth leaks no config fields
+PASS 491 unauth payload has no secret
+PASS 491 unauth pay-sign refused
+PASS 491 auth returns status
+PASS 491 auth payload has no secret body
+PASS 491 auth pay-sign works
+PASS 491 auth pay-verify roundtrip
+PASS 491 proof revoked refused again
+PASS 555 createDb refused
+PASS 555 error is schema_too_new
+PASS 555 error not masked by backup failure
+PASS 555 schema_version untouched (=3)
+PASS 555 control fresh db opens
+INDEPENDENT-491-555 15/15 PASS

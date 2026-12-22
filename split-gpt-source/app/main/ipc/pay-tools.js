@@ -217,12 +217,7 @@ try{var __fso101602=await __fsc101601(__fsL101589);if(__fso101602&&(__fso101602.
 }
 async function __fsd101600(Lup,__this,__args,e,dataUrl,name){var __fsL101589={__up:Lup,__this:__this,__args:__args};__fsL101589.e=e;__fsL101589.dataUrl=dataUrl;__fsL101589.name=name;var __hs=[__fsc101606];for(var __i=0;__i<__hs.length;__i++){var __o=await __hs[__i](__fsL101589);if(__o&&__o.__r)return __o.v}}
 function __fsp101599(__fsL101589){return (async (e,dataUrl,name)=>__fsd101600(__fsL101589,__fsL101589.__this,__fsL101589.__args,e,dataUrl,name))}
-function __fsc101607(__fsL101589){
-({BrowserWindow:__fsL101589.BrowserWindow,app:__fsL101589.app,dialog:__fsL101589.dialog,execFile:__fsL101589.execFile,fs:__fsL101589.fs,ipcMain:__fsL101589.ipcMain,path:__fsL101589.path,shell:__fsL101589.shell}=(__fsL101589.ctx));
-__fsL101589.diskFreeBytes=((...a) => __fsL101589.ctx.diskFreeBytes(...a));
-__fsL101589.diskTotalBytes=((...a) => __fsL101589.ctx.diskTotalBytes(...a));
-__fsL101589.getDb=((...a) => __fsL101589.ctx.getDb(...a));
-__fsL101589.ipcMain.handle('dscj-pay-sign', async (event, params) => {
+function __paySignHandler(__fsL101589){return async (event, params) => {
   if (!__fsL101589.payParamsOk(params)) return { ok: false, error: 'bad_params' };
   if (__fsL101589.ctx.DSCJ_DB_BLOCKED) return { ok: false, blocked: true, error: __fsL101589.ctx.DSCJ_DB_BLOCKED };
   const cfg = __fsL101589.paySecretFromDb();
@@ -230,8 +225,8 @@ __fsL101589.ipcMain.handle('dscj-pay-sign', async (event, params) => {
   if (cfg.signType !== 'md5') return { ok: false, error: 'sign_type_not_md5' };
   if (!(__fsL101589.ctx.ipcProofOk && __fsL101589.ctx.ipcProofOk())) return { ok: false, error: 'ipc_not_allowed' };
   return { ok: true, sign: __fsL101589.paySignMain(params, cfg.secret) };
-});
-__fsL101589.ipcMain.handle('dscj-pay-verify', async (event, params) => {
+}}
+function __payVerifyHandler(__fsL101589){return async (event, params) => {
   if (!__fsL101589.payParamsOk(params)) return { ok: false, error: 'bad_params' };
   const cfg = __fsL101589.paySecretFromDb();
   if (!cfg) return { ok: false, error: 'pay_not_configured' };
@@ -242,13 +237,21 @@ __fsL101589.ipcMain.handle('dscj-pay-verify', async (event, params) => {
   const verified = got.length === expect.length &&
     require('crypto').timingSafeEqual(Buffer.from(got), Buffer.from(expect));
   return { ok: true, verified };
-});
-__fsL101589.ipcMain.handle('dscj-pay-config-status', async () => {
+}}
+function __payConfigStatusHandler(__fsL101589){return async () => {
   if (!(__fsL101589.ctx.ipcProofOk && __fsL101589.ctx.ipcProofOk())) return { ok: false, error: 'ipc_not_allowed' }; // V06-491: 配置状态不向未验真会话披露
   const cfg = __fsL101589.paySecretFromDb();
   return { ok: true, configured: !!cfg, enabled: !!(cfg && cfg.enabled),
     signType: cfg ? cfg.signType : '', hasSecret: !!cfg };
-});
+}}
+function __fsc101607(__fsL101589){
+({BrowserWindow:__fsL101589.BrowserWindow,app:__fsL101589.app,dialog:__fsL101589.dialog,execFile:__fsL101589.execFile,fs:__fsL101589.fs,ipcMain:__fsL101589.ipcMain,path:__fsL101589.path,shell:__fsL101589.shell}=(__fsL101589.ctx));
+__fsL101589.diskFreeBytes=((...a) => __fsL101589.ctx.diskFreeBytes(...a));
+__fsL101589.diskTotalBytes=((...a) => __fsL101589.ctx.diskTotalBytes(...a));
+__fsL101589.getDb=((...a) => __fsL101589.ctx.getDb(...a));
+__fsL101589.ipcMain.handle('dscj-pay-sign', __paySignHandler(__fsL101589));
+__fsL101589.ipcMain.handle('dscj-pay-verify', __payVerifyHandler(__fsL101589));
+__fsL101589.ipcMain.handle('dscj-pay-config-status', __payConfigStatusHandler(__fsL101589));
 __fsL101589.__dscjTmp2190=(require('../../tools-agent/tools-agent'));
 __fsL101589.ctx.createToolsAgent = __fsL101589.__dscjTmp2190.createToolsAgent;
 }

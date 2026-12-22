@@ -1,0 +1,19 @@
+EXCEPTION-OK renderer/shared/00-qrcode.js bytes=19906 sha256=302fb3f640f21d35e4d47c351093ecf9d326e38a7580aa9b83b39b9db7746fd2 license=MIT
+root=/home/hatch/workspace/proactivity/gpt-fix-gate/app
+files=331 parse_failures=0 functions=25233 by_kind={"FunctionDeclaration":12409,"ArrowFunctionExpression":940,"FunctionExpression":11884}
+max_lines=90 (limit 100)
+AST over_limit(subtree cx)=4 over_limit_own=0
+  OVER renderer/shared/00-qrcode.js:3 <anon> lines=1 cx=209 cx_own=4 third-party-qrcode
+  OVER renderer/shared/00-qrcode.js:3 setupPositionProbePattern lines=1 cx=18 cx_own=7 third-party-qrcode
+  OVER renderer/shared/00-qrcode.js:3 getLostPoint lines=1 cx=42 cx_own=1 third-party-qrcode
+  OVER renderer/shared/00-qrcode.js:3 <anon> lines=1 cx=16 cx_own=3 third-party-qrcode
+old checker functions=23967 over_limit=6 verdicts={"false-positive":2,"third-party":4}
+  RESIDUAL renderer/modules/print/15-print-pay-tools/part-04.parts/part-01.js lanBlocked checker=115/38 ast=lanBlocked@124 2/3 own=3 => false-positive
+  RESIDUAL renderer/modules/staff/02-login-cloud-kds/part-03.parts/part-03.js safeLink checker=41/41 ast=safeLink@284 1/2 own=2 => false-positive
+  RESIDUAL renderer/shared/00-qrcode.js <anon> checker=1/209 ast=<anon>@3 1/209 own=4 => third-party
+  RESIDUAL renderer/shared/00-qrcode.js <anon> checker=1/18 ast=setupPositionProbePattern@3 1/18 own=7 => third-party
+  RESIDUAL renderer/shared/00-qrcode.js <anon> checker=1/42 ast=getLostPoint@3 1/42 own=1 => third-party
+  RESIDUAL renderer/shared/00-qrcode.js <anon> checker=1/16 ast=<anon>@3 1/16 own=3 => third-party
+csv=/home/hatch/workspace/proactivity/ast3-clear/logs/functions.csv sha256=036977646ab9bfa4bdfbff34623ba55f05d154d5ede143244773abbdaf27c076
+summary=/home/hatch/workspace/proactivity/ast3-clear/logs/ast-summary.json
+GATE PASS

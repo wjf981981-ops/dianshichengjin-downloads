@@ -1,0 +1,11 @@
+[
+ {
+  "path": "app/renderer/shared/00-qrcode.js",
+  "reason": "third-party qrcodejs 1.0.0 MIT minified; 3 over-limit functions decomposed 2026-12-22 (setupPositionProbePattern/getLengthInBits/getLostPoint), matrix equivalence tested",
+  "sha256": "302fb3f640f21d35e4d47c351093ecf9d326e38a7580aa9b83b39b9db7746fd2",
+  "bytes": 19906,
+  "review": "pending GPT re-approve (hash changed)",
+  "license": "MIT",
+  "version": "1.0.0"
+ }
+]

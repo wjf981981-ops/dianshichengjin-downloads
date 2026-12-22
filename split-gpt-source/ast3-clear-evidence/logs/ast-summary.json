@@ -1,0 +1,159 @@
+{
+ "root": "/home/hatch/workspace/proactivity/gpt-fix-gate/app",
+ "thresholds": {
+  "max_lines": 100,
+  "max_complexity": 15
+ },
+ "files": 331,
+ "parse_failures": [],
+ "functions": 25233,
+ "functions_by_kind": {
+  "FunctionDeclaration": 12409,
+  "ArrowFunctionExpression": 940,
+  "FunctionExpression": 11884
+ },
+ "max_lines": 90,
+ "over_limit": [
+  {
+   "file": "renderer/shared/00-qrcode.js",
+   "name": "<anon>",
+   "kind": "FunctionExpression",
+   "start_line": 3,
+   "start_column": 12,
+   "end_line": 3,
+   "lines": 1,
+   "complexity": 209,
+   "complexity_own": 4,
+   "over_limit": 1,
+   "over_limit_own": 0,
+   "category": "third-party-qrcode"
+  },
+  {
+   "file": "renderer/shared/00-qrcode.js",
+   "name": "setupPositionProbePattern",
+   "kind": "FunctionExpression",
+   "start_line": 3,
+   "start_column": 2725,
+   "end_line": 3,
+   "lines": 1,
+   "complexity": 18,
+   "complexity_own": 7,
+   "over_limit": 1,
+   "over_limit_own": 0,
+   "category": "third-party-qrcode"
+  },
+  {
+   "file": "renderer/shared/00-qrcode.js",
+   "name": "getLostPoint",
+   "kind": "FunctionExpression",
+   "start_line": 3,
+   "start_column": 8355,
+   "end_line": 3,
+   "lines": 1,
+   "complexity": 42,
+   "complexity_own": 1,
+   "over_limit": 1,
+   "over_limit_own": 0,
+   "category": "third-party-qrcode"
+  },
+  {
+   "file": "renderer/shared/00-qrcode.js",
+   "name": "<anon>",
+   "kind": "FunctionExpression",
+   "start_line": 3,
+   "start_column": 15804,
+   "end_line": 3,
+   "lines": 1,
+   "complexity": 16,
+   "complexity_own": 3,
+   "over_limit": 1,
+   "over_limit_own": 0,
+   "category": "third-party-qrcode"
+  }
+ ],
+ "over_limit_own": [],
+ "checker": {
+  "functions": 23967,
+  "over_limit": 6
+ },
+ "residual_classification": [
+  {
+   "file": "renderer/modules/print/15-print-pay-tools/part-04.parts/part-01.js",
+   "name": "lanBlocked",
+   "checker_lines": 115,
+   "checker_cx": 38,
+   "ast_name": "lanBlocked",
+   "ast_start_line": 124,
+   "ast_lines": 2,
+   "ast_complexity": 3,
+   "ast_complexity_own": 3,
+   "verdict": "false-positive"
+  },
+  {
+   "file": "renderer/modules/staff/02-login-cloud-kds/part-03.parts/part-03.js",
+   "name": "safeLink",
+   "checker_lines": 41,
+   "checker_cx": 41,
+   "ast_name": "safeLink",
+   "ast_start_line": 284,
+   "ast_lines": 1,
+   "ast_complexity": 2,
+   "ast_complexity_own": 2,
+   "verdict": "false-positive"
+  },
+  {
+   "file": "renderer/shared/00-qrcode.js",
+   "name": "<anon>",
+   "checker_lines": 1,
+   "checker_cx": 209,
+   "ast_name": "<anon>",
+   "ast_start_line": 3,
+   "ast_lines": 1,
+   "ast_complexity": 209,
+   "ast_complexity_own": 4,
+   "verdict": "third-party"
+  },
+  {
+   "file": "renderer/shared/00-qrcode.js",
+   "name": "<anon>",
+   "checker_lines": 1,
+   "checker_cx": 18,
+   "ast_name": "setupPositionProbePattern",
+   "ast_start_line": 3,
+   "ast_lines": 1,
+   "ast_complexity": 18,
+   "ast_complexity_own": 7,
+   "verdict": "third-party"
+  },
+  {
+   "file": "renderer/shared/00-qrcode.js",
+   "name": "<anon>",
+   "checker_lines": 1,
+   "checker_cx": 42,
+   "ast_name": "getLostPoint",
+   "ast_start_line": 3,
+   "ast_lines": 1,
+   "ast_complexity": 42,
+   "ast_complexity_own": 1,
+   "verdict": "third-party"
+  },
+  {
+   "file": "renderer/shared/00-qrcode.js",
+   "name": "<anon>",
+   "checker_lines": 1,
+   "checker_cx": 16,
+   "ast_name": "<anon>",
+   "ast_start_line": 3,
+   "ast_lines": 1,
+   "ast_complexity": 16,
+   "ast_complexity_own": 3,
+   "verdict": "third-party"
+  }
+ ],
+ "residual_verdict_counts": {
+  "false-positive": 2,
+  "third-party": 4
+ },
+ "csv": "/home/hatch/workspace/proactivity/ast3-clear/logs/functions.csv",
+ "csv_sha256": "036977646ab9bfa4bdfbff34623ba55f05d154d5ede143244773abbdaf27c076"
+}
