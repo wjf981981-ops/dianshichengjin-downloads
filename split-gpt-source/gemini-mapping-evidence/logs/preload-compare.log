@@ -1,0 +1,5 @@
+formal_bridges=18 split_bridges=18 bridge_diff=[]
+formal_channels=87 split_channels=87
+only_formal=[]
+only_split=[]
+generic_passthrough_formal=False split=False
