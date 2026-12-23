@@ -2078,9 +2078,41 @@ ipcMain.on('dscj-upgrade-bridge', async (event, msg) => {
   }
 });
 
+function rbMarkHelperVerified() {
+  const root = rbRoot();
+  const dir = path.join(root, 'rollback-helper');
+  const readyFile = path.join(dir, 'ready.json');
+  if (!fs.existsSync(readyFile)) return false;
+  const ready = JSON.parse(fs.readFileSync(readyFile, 'utf8'));
+  if (!ready || !Number.isInteger(ready.pid) || ready.pid <= 0)
+    throw new Error('rollback_helper_ready_invalid');
+  const target = path.dirname(process.execPath);
+  const verified = rbGuard.verifyStable(root, target);
+  if (!verified.ok) throw new Error('rollback_helper_stable_manifest_invalid:' +
+    (verified.mismatches || []).join(','));
+  const state = rbGuard.readState(root);
+  if (!state || !state.stable || state.stable.version !== currentVersion() ||
+      !/^[0-9a-f]{64}$/.test(String(state.stable.digest || '')))
+    throw new Error('rollback_helper_stable_version_invalid');
+  const marker = { pid: process.pid, helperPid: ready.pid,
+    version: currentVersion(), digest: state.stable.digest, at: Date.now() };
+  const out = path.join(dir, 'verified.json');
+  const tmp = out + '.tmp-' + process.pid;
+  fs.writeFileSync(tmp, JSON.stringify(marker));
+  fs.renameSync(tmp, out);
+  return true;
+}
+
 if (gotSingleLock) {
   app.whenReady().then(async () => {
     if (await rbBootCheck()) return; // V09 U04/S06
+    try { rbMarkHelperVerified(); }
+    catch (e) {
+      writeCrashLog('rollback-helper-boot-verification-failed',
+        String((e && e.stack) || e));
+      app.quit();
+      return;
+    }
     createWindow();
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();
