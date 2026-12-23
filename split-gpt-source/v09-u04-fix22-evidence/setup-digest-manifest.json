@@ -1,0 +1,102 @@
+{
+ "generatedBy": "recalc-setup-digests.py + recalc-setup-digests.cjs + sha256sum (three implementations agree)",
+ "note": "真实已发布豪华版 Setup 原始文件复算; 分片与下载 setup-parts 逐片一致; signed=false 如实, 无 Authenticode 发布方验证",
+ "setups": [
+  {
+   "filename": "DianshichengjinPC-win-Setup.exe",
+   "partSize": 22000000,
+   "parts": [
+    {
+     "sha256": "7c8998a08ef9ebe54c3a844e886b7670a2e9f24435e3f42b39c5581c7f0e8aab",
+     "size": 22000000
+    },
+    {
+     "sha256": "b9365673a455f0488cd1cdd14a1ac7589fee5d83fba490696d906faede76848b",
+     "size": 22000000
+    },
+    {
+     "sha256": "8b8daca5eb3931f734dc974bda1ef00af981eafb3639d501a0b1896f35b852ac",
+     "size": 22000000
+    },
+    {
+     "sha256": "d9fec73d57eb1a6cca003647f98b89f6add84f7658db251e223974e551d8049b",
+     "size": 22000000
+    },
+    {
+     "sha256": "750e9b1b9455a6bd914ccbf3c5195c9c796ff48d18fd12363efe4683582ecc63",
+     "size": 22000000
+    },
+    {
+     "sha256": "f4cc01a685c00c675dd342fcc88169639a9aed54f04dc9121aa2f5b6c8b54fc8",
+     "size": 22000000
+    },
+    {
+     "sha256": "166717be2e6396c141a7cedeb716c156b503150947fe07e51b8dcdfe39e43ad4",
+     "size": 17810493
+    }
+   ],
+   "sha256": "1f6e1f30c814019cee61e204a6b13dddcf32a134cc155fd69392e5386bce64cc",
+   "sha512": "1a14a49969fedbdb4383cd53da5f548e99717c9d67652aaaa1eab084e42e2acb1f8a849d2ac91c8bd647d58fc00e3b1abb372fb4f056fe0e4e9e878bdb468037",
+   "size": 149810493,
+   "version": "1.0.88",
+   "pe": {
+    "fileVersion": "1.0.88",
+    "productName": "点食成金",
+    "signed": false
+   },
+   "implementations": [
+    "python-hashlib",
+    "node-crypto",
+    "coreutils-sha256sum"
+   ]
+  },
+  {
+   "filename": "DianshichengjinPC-win-Setup.exe",
+   "partSize": 22000000,
+   "parts": [
+    {
+     "sha256": "4f3fa1174bf5b58fd99dd72357e9318a72520a266c84b3db055611f035d79f45",
+     "size": 22000000
+    },
+    {
+     "sha256": "0b202b45f1ae8fcbdb8f6f413668f8bb499c49642e2451b0c631ad3c8afab973",
+     "size": 22000000
+    },
+    {
+     "sha256": "89600a19a194447029648ed82843d039ba730c5d63fa04bb14716b43f113dad0",
+     "size": 22000000
+    },
+    {
+     "sha256": "d2944838051f4152e1a9d03053cc15dd63421fb6ae30d92c25b739938d1f5751",
+     "size": 22000000
+    },
+    {
+     "sha256": "c9b13d80d419948de30852c7be4dd8066e7f7c4e06ee3379035ee46b0779331d",
+     "size": 22000000
+    },
+    {
+     "sha256": "e0241600a60fce2d7e5f8cd86a96ca57b4ad79ea886f45121342c5f055a5dfa7",
+     "size": 22000000
+    },
+    {
+     "sha256": "ecdcce1e3c72232ff8781eaa807e671d63b3d08f4c9beb197756e577dccc72af",
+     "size": 17920972
+    }
+   ],
+   "sha256": "d20ef9c48cdf40f3574b2d061b2a5702b20582cd03db511dac117e26a91db5d7",
+   "sha512": "331eac46157116fbe392c447547b01e4d9479ed294e955347a3aa4d967aa959fb51765d628f7574d9ee6990884e0049d13bb712b16d4c6ffb0af3c77870f7b53",
+   "size": 149920972,
+   "version": "1.0.89",
+   "pe": {
+    "fileVersion": "1.0.89",
+    "productName": "点食成金",
+    "signed": false
+   },
+   "implementations": [
+    "python-hashlib",
+    "node-crypto",
+    "coreutils-sha256sum"
+   ]
+  }
+ ]
+}

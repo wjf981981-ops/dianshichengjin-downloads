@@ -1,0 +1,15 @@
+fix22 vs fix21 正式源改动: 无
+- app/setup-trust.json 与 fix21 一致(1.0.88/1.0.89 两条真实锚)
+- 本轮仅证据/workflow 跨平台失败整改(GPT fix20 Actions
+  Run 51255835742 FAILURE): unit read_text 显式 utf-8
+  (Windows cp1252 读中文 JSON 崩, T08-T12/U10-U12 根因)、
+  workflow checkout 前关 autocrlf + 证据 .gitattributes
+  -text(Win hash 67/68 mismatch 根因, 不改期望哈希)、
+  probe15 Git bash 解析/无则 SKIP、probe10 verify 窗口
+  与合成 exe sleep 时序(Ubuntu 历史 1 FAIL)、分片步
+  独立于探针步 + final gate 双步 outcome。
+- 安装输入清单沿用整树385 diff=0(正式源未改)。
+探针适配(注明): fix14-fix21 探针 workflow/审计分支名改指
+fix22; fix15 X01 run 块数 5->7(autocrlf+gate 步);
+fix18 S08 表达式计数上限 8->12(gate outcome 经 env)。
+其余断言不变。
