@@ -1,0 +1,16 @@
+PASS T-SWAPPING 旧journal拒绝新stage不覆盖
+PASS T-DONE 旧journal拒绝新stage不覆盖
+PASS T-FAILED 旧journal拒绝新stage不覆盖
+PASS T-corrupt 损坏journal拒绝新stage不覆盖
+PASS T-badtx 坏transactionId journal拒绝不覆盖
+PASS T-target 目标不匹配journal拒绝不覆盖
+PASS T-staged-mismatch STAGED不一致拒绝不覆盖
+PASS T-resume STAGED全一致续跑同ID终结后新事务新ID
+PASS T-finalize 标记三项一致写入回读后清journal
+PASS T-mismatch 标记不一致拒绝且journal保留
+PASS T-writefail 标记写失败保journal排除后重试终结
+PASS T-nojournal 无journal空ID可写非空冒充拒绝
+PASS T-clearfail clearJournal失败抛错
+PASS T-main 标记终结失败fail-closed不吞错清journal
+PASS T-boot DONE journal启动强制终结重试
+TOTAL 15/15
