@@ -1165,7 +1165,7 @@ async function rbBootCheck(force){
       }
     }
     if (rbDeferred) {
-      const rec = rbDeferred.recoverDeferredRollback(rbRoot());
+      const rec = rbDeferred.recoverDeferredRollback(rbRoot(), { expectedTargetDir: path.dirname(process.execPath) });
       if (!rec.ok) {
         return rbFailClosed('版本回退交换未完成，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
       }
