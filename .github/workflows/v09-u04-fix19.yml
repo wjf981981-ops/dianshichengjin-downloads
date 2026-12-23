@@ -17,6 +17,9 @@ jobs:
   rerun:
     env:
       FIXED_SHA: '9056706545a2864300efdc9860c2f4545f60abcf'
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: "false"
     strategy:
       fail-fast: false
       matrix:
@@ -62,12 +65,11 @@ jobs:
         continue-on-error: true
         shell: bash
         env:
-          DSCJ_PYTHON: python
           DSCJ_RUNNER_OUT: u04-runner-out
         run: |
           E=split-gpt-source/v09-u04-fix19-evidence
-          export DSCJ_PYTHON="$(python -c 'import sys; print(sys.executable)')"
-          printf 'DSCJ_PYTHON=%s\n' "$DSCJ_PYTHON"
+          export DSCJ_PYTHON="$(python -c 'import sys; print(sys.executable)' | tr -d '\\r\\n')"
+          printf 'DSCJ_PYTHON=%q\n' "$DSCJ_PYTHON"
           node "$E/run-probes.cjs" "$E" 2>&1 | tee u04-runner-out-wrapper.log
           test "${PIPESTATUS[0]}" -eq 0
       - name: Diagnose first published shard response
