@@ -99,8 +99,13 @@ function runHelper(s, verifyMs) {
       "}\n");
     env.NODE_OPTIONS = '--require="' + preload.replace(/\\/g, '/') + '"';
   }
+  const dead = spawnSync(process.execPath, ['-e', 'process.exit(0)'],
+    { timeout: 5000, encoding: 'utf8' });
+  if (!Number.isInteger(dead.pid) || dead.status !== 0) {
+    throw new Error('could_not_create_dead_helper_wait_pid');
+  }
   const run = spawnSync(runtimeExe,
-    [path.join(helperDir, 'rollback-helper.js'), s.root, '999999',
+    [path.join(helperDir, 'rollback-helper.js'), s.root, String(dead.pid),
      path.join(s.target, 'Dianshichengjin.exe'),
      path.join(helperDir, 'ready.json')],
     { env, timeout: 30000, encoding: 'utf8' });
