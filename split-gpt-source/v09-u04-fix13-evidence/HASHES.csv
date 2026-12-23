@@ -1,4 +1,4 @@
-./REPORT.md,626df282b52c75a8489cdaf499a4852c9b30a6c49555650c8500b6ee6ff1c055,6789
+./REPORT.md,aeb77f8503ad1a4d13fe4f4f7480e7cb317afac76ca6f4c19148da1dde20dbde,7262
 ./gen-setup-trust.py,134bf074bb7db38f106b5b64b85848e9ac98a49419c671f546437aa0d241a368,1978
 ./logs/install-list-payload.txt,6ae6a5420e0ff9017b1f3ef2c09e7fbd8fce2637b4dada1a8ea6c6f181d827fd,41255
 ./logs/install-list-slim-stage.txt,6ae6a5420e0ff9017b1f3ef2c09e7fbd8fce2637b4dada1a8ea6c6f181d827fd,41255
@@ -18,7 +18,7 @@
 ./logs/verify-hashes-dual.log,bbf7778b62127f8bb9d197d4f74c414f322dd2b3c80fcba712a9cbf4da6e684f,44
 ./probes/probe-regression-fix2.cjs,a9b2a6906000311d3283518e49883532bc18f2ca0d65237a25122e0e09ebe046,15539
 ./probes/probe-regression-fix3.cjs,e0573441f0cb81f51d3275be7daaba56047778c6dcd5707c3c88120e51e5ae20,10495
-./probes/probe-regression-fix4.cjs,2455778b5e99fdc7a8fa59630c686f34fb4a2b788875139ddbc42a1f6f797256,13667
+./probes/probe-regression-fix4.cjs,14b600c4a5581a60960d8f8ece35cbff96e7a2a68aa0aeaa8a34971da08fb093,13876
 ./probes/probe-regression-fix5.cjs,64000f87a9b9db94f9a470fb6c580c930906f605239d13a29c108a34de608c6e,7394
 ./probes/probe-regression-fix7.cjs,befb472578d43d225c274d539cc3d7ccae840e57442a750faf228d2afc78d99d,3640
 ./probes/probe-v09-u04-fix10.cjs,ea225525ee25ae59b26ca7ac2f390c1b0cdebf9b22c1c472093fdb3cdfd2c666,13001
@@ -29,7 +29,7 @@
 ./probes/probe-v09-u04-fix9.cjs,36451042ce2fa457be1f4f38fd158688dff2750c222d9ca5b83a4a35b987396b,8643
 ./source/app/main.js,f0eb6726b278ee514e1fb9e06ca779a4a82cfbf910b0dffce87951d0f438bc36,300199
 ./source/app/pe-identity.js,1f991d6534748aa5b3d41476a6039bdf56b6c7ee700c3ee3bee97af243a61cb9,13355
-./source/app/rollback-deferred.js,690b5ebfd33a0a4bd3bbec8394172bdbc87dbba59284946c912dc8a0ce146068,19118
+./source/app/rollback-deferred.js,9fcf6dfad6ce58a8a22db8d1a5bb06699836941acf0e4f0ab0609066faeedda0,19119
 ./source/app/rollback-guard.js,c4ecafedc5fe848f7300bd10dcfd69a3c28eae77b2d37f91cc89d2e6e4bef70f,23424
 ./source/app/rollback-helper.js,04b9d5d3455637cc48e559dc78e8f1ca473226cda551449fd73276b12507f94b,7087
 ./source/app/rollback-manifest.js,d7e68506eecfa280f4816242d733f4efca45809b6be26d2d8384cc7d5d2c5b60,11217

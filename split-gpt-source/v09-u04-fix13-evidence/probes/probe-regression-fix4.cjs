@@ -209,7 +209,7 @@ function toV90(t) {
     return originalFsync.call(fs, fd);
   };
   fs.closeSync = function (fd) { try { return originalClose.call(fs, fd); } finally { modes.delete(fd); } };
-  let backupOk = false, restoreOk = false, error = '';
+  let backupOk = false, restoreOk = false, stageOk = false, error = '';
   try {
     const b = guard.prepareStableBackup(root, '1.0.1', [{ name: 'main.js', path: src }]);
     backupOk = fs.existsSync(path.join(b.dir, 'main.js'));
@@ -217,10 +217,13 @@ function toV90(t) {
       { stableFiles: b.files, backupDir: b.dir, backupRel: b.rel });
     const restored = guard.restoreStableFiles(root, b.dir, target);
     restoreOk = restored.ok && fs.readFileSync(path.join(target, 'main.js'), 'utf8') === 'stable';
+    const staged = D.stageDeferredRollback(root, b.dir, target, b.files, '1.0.1');
+    stageOk = staged.ok;
   } catch (e) { error = e.message; }
   finally { fs.openSync = originalOpen; fs.fsyncSync = originalFsync; fs.closeSync = originalClose; }
   ok('F01 prepareStableBackup 在只读fsync被拒时仍成功', backupOk, error);
   ok('F02 restoreStableFiles 在只读fsync被拒时仍成功', restoreOk, error);
+  ok('F03 stageDeferredRollback 在只读fsync被拒时仍成功', stageOk, error);
   fs.rmSync(base, { recursive: true, force: true });
 }
 

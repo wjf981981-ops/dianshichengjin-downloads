@@ -95,3 +95,9 @@ NO-GO 维持，未打包、未部署、未覆盖正式版，未合并 main。经
 - 第一次复跑的工作流临时 `package.json` 转义错误已修复；随后 Ubuntu 语法检查通过。
 - Windows runner 默认 Git 换行转换会改写证据文件字节，导致 41 个哈希项不匹配；集成工作流现于 checkout 前关闭 `core.autocrlf`，checkout 后再次关闭并 `reset --hard HEAD`，再进行双实现哈希复核。
 - Ubuntu fix10 探针在硬链接跨设备失败后复制正在运行的 Node ELF，触发 `ETXTBSY`；现改用小型 POSIX shell wrapper 调用当前 Node 可执行文件，不再复制或链接运行中的 ELF。该调整只修探针启动方式，不改变生产代码。
+
+
+## Windows 暂存 fsync 阻塞修正
+
+- fix14 集成分支的 Windows Actions 暴露 `rollback-deferred.js` 的 `stageDeferredRollback()` 仍以只读 `r` 打开已复制的 staging 文件再调用 `fsyncSync`，Windows runner 返回 `EPERM`。现改为可写 `r+`，与 `rollback-guard.js` 的备份/恢复句柄修复一致。
+- 回归探针新增 F03：在只读文件句柄 fsync 被模拟拒绝时实际执行 `stageDeferredRollback()`，防止暂存路径遗漏。
