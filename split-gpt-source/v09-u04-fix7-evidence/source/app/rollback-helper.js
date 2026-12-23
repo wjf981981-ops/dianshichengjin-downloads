@@ -11,7 +11,7 @@
    (spawn 异步错误/快速退出都记日志非零退出, journal DONE
    保留给稳定版启动复验)。交换失败不重启失败版。
    用法: rollback-helper.js <userDataRoot> <waitPid> <exePath>
-         [readyFile] [previousVersion] */
+         [readyFile] [previousVersion] [expectedTargetDir] */
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -21,7 +21,7 @@ const root = process.argv[2];
 const waitPid = parseInt(process.argv[3], 10);
 const exePath = process.argv[4] || '';
 const readyFile = process.argv[5] || '';
-const previousVersion = process.argv[6] || '';
+const previousVersion = process.argv[6] || '';\nconst expectedTargetDir = process.argv[7] || '';
 function alive(pid) {
   if (!pid || pid === process.pid) return false;
   try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
@@ -71,7 +71,7 @@ const deadline = Date.now() + 120000;
     });
   }
   let r;
-  try { r = D.commitDeferredRollback(root); }
+  try { r = D.commitDeferredRollback(root, { expectedTargetDir }); }
   catch (e) { setupFallback('throw:' + (e && e.message)); return; }
   if (!r.ok) { setupFallback(r.error); return; }
   log('commit-ok target=' + r.journal.targetDir);
