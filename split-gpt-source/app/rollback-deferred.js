@@ -24,7 +24,9 @@ const PHASES = ['STAGED', 'SWAPPING', 'DONE', 'FAILED'];
    main 写标记必须带同一 ID, helper 要求 ID+version+digest
    全一致; stage 前先清旧标记, 清除失败 fail-closed 不
    stage。STAGED 续跑同一事务复用原 ID(标记已清, 必须由
-   本事务稳定版重新写入), 其余情况一律新 ID。 */
+   本事务稳定版重新写入); 旧 journal 未终结(SWAPPING/
+   DONE/FAILED/损坏/不一致)一律拒绝新 stage, 不覆盖旧
+   事务证据(第十一轮)。 */
 const TRANSACTION_ID_RE = /^[0-9a-f]{32}$/;
 const STABLE_VERSION_RE = /^\d+(\.\d+){1,3}$/;
 function validTransactionId(v) {
@@ -53,8 +55,13 @@ function writeJournal(root, j) {
 }
 function readJournal(root, expectedTargetDir) {
   let raw;
-  try { raw = fs.readFileSync(journalFile(root), 'utf8'); }
-  catch (e) {
+  try {
+    const lst = fs.lstatSync(journalFile(root));
+    if (lst.isSymbolicLink() || !lst.isFile()) {
+      return { ok: false, error: 'journal_corrupt' };
+    }
+    raw = fs.readFileSync(journalFile(root), 'utf8');
+  } catch (e) {
     if (e && e.code === 'ENOENT') return { ok: true, journal: null };
     return { ok: false, error: 'journal_unreadable' };
   }
@@ -128,8 +135,76 @@ function validJournalPaths(root, j, expectedTargetDir) {
   }
   return true;
 }
+/* 清 journal 必须确认真的没了(GPT U04 第十一轮): 删除失败
+   抛错, 调用方不得假报事务已终结。 */
 function clearJournal(root) {
-  try { fs.rmSync(journalFile(root), { force: true }); } catch (e) {}
+  fs.rmSync(journalFile(root), { force: true });
+  if (fs.existsSync(journalFile(root))) {
+    throw new Error('journal_clear_failed');
+  }
+}
+/* 复验标记可靠写入(GPT U04 第十一轮): 原子写+fsync 后
+   回读逐字段核对, 任一步失败抛错。旧实现 main 空 catch
+   吞掉写失败仍 clearJournal, helper 等不到标记且恢复
+   证据(journal)被删, 事务无从重试。 */
+function writeVerifiedMarker(root, marker) {
+  if (!marker || typeof marker !== 'object' ||
+      !(marker.transactionId === '' ||
+        validTransactionId(marker.transactionId)) ||
+      typeof marker.version !== 'string' ||
+      !STABLE_VERSION_RE.test(marker.version) ||
+      typeof marker.digest !== 'string' ||
+      !(marker.digest === '' || /^[0-9a-f]{64}$/.test(marker.digest))) {
+    throw new Error('verified_marker_invalid');
+  }
+  const body = { transactionId: marker.transactionId,
+    version: marker.version, digest: marker.digest,
+    at: typeof marker.at === 'number' ? marker.at : Date.now() };
+  const f = verifiedMarkerFile(root), tmp = f + '.tmp-' + process.pid;
+  try {
+    const fd = fs.openSync(tmp, 'w');
+    try { fs.writeSync(fd, JSON.stringify(body)); fs.fsyncSync(fd); }
+    finally { fs.closeSync(fd); }
+    fs.renameSync(tmp, f);
+    try {
+      const d = fs.openSync(root, 'r');
+      try { fs.fsyncSync(d); } finally { fs.closeSync(d); }
+    } catch (e) {}
+  } catch (e) {
+    try { fs.rmSync(tmp, { force: true }); } catch (_) {}
+    throw new Error('verified_marker_write_failed:' +
+      String((e && e.message) || e));
+  }
+  let back;
+  try { back = JSON.parse(fs.readFileSync(f, 'utf8')); }
+  catch (e) { throw new Error('verified_marker_readback_failed'); }
+  if (!back || back.transactionId !== body.transactionId ||
+      back.version !== body.version || back.digest !== body.digest) {
+    throw new Error('verified_marker_readback_mismatch');
+  }
+  return body;
+}
+/* 事务终结唯一入口: 标记与 journal 三项全一致才写标记,
+   标记写入+回读核验成功后才清 journal; 任一步失败抛错
+   且 journal 原样保留, 下次启动 DONE 终结流程可重试。
+   无 journal(Setup 覆盖路径)标记 transactionId 必须为空,
+   不许冒充延迟交换事务。 */
+function finalizeVerifiedRollback(root, expectedTargetDir, marker) {
+  const r = readJournal(root, expectedTargetDir);
+  if (!r.ok) throw new Error('journal_unresolved:' + r.error);
+  const j = r.journal;
+  if (j) {
+    if (!marker || marker.transactionId !== j.transactionId ||
+        marker.version !== j.stableVersion ||
+        marker.digest !== j.digest) {
+      throw new Error('verified_marker_journal_mismatch');
+    }
+  } else if (!marker || marker.transactionId !== '') {
+    throw new Error('verified_marker_journal_mismatch');
+  }
+  const written = writeVerifiedMarker(root, marker);
+  if (j) clearJournal(root);
+  return { ok: true, marker: written, journalCleared: !!j };
 }
 function sibling(targetDir, tag, digest) {
   return targetDir + '.rb-' + tag + '-' + String(digest || '').slice(0, 8);
@@ -151,18 +226,32 @@ function stageDeferredRollback(root, backupDir, targetDir, files, stableVersion)
       !validJournalPaths(root, probe, target)) {
     return { ok: false, error: 'unsafe_target' };
   }
-  /* 事务 ID: 仅当已有合法 STAGED journal 与本次目标/备份/
-     摘要/版本全一致(STAGED 续跑同一事务)才复用原 ID;
-     DONE/FAILED/损坏/不一致一律新随机 ID, 旧标记永不
-     能冒充本事务。 */
+  /* 旧事务未终结拒绝新 stage(GPT U04 第十一轮 P0): 旧
+     journal 为 SWAPPING/DONE/FAILED/损坏/目标不匹配/
+     STAGED 但与本次不一致时, 旧实现生成新 ID 直接覆盖
+     journal, 旧事务恢复证据丢失且 staging/failed 树成
+     孤儿。一律拒绝新 stage 且不碰旧 journal/标记/staging,
+     旧事务必须先经明确恢复/终结流程(SWAPPING 走
+     recover 续完、DONE 走稳定版复验标记终结、FAILED/
+     损坏 fail-closed 联系售后), 不许新事务顶掉。
+     唯一例外: 合法 STAGED 且目标/备份/摘要/版本与本次
+     全一致 = 同一事务续跑, 复用原 transactionId。 */
   let transactionId = crypto.randomBytes(16).toString('hex');
   const existing = readJournal(root, target);
-  if (existing.ok && existing.journal &&
-      existing.journal.phase === 'STAGED' &&
-      existing.journal.digest === digest0 &&
-      existing.journal.stableVersion === stableVersion &&
-      samePath(existing.journal.backupDir, backup)) {
-    transactionId = existing.journal.transactionId;
+  if (!existing.ok) {
+    return { ok: false, error: 'existing_journal_unresolved',
+      detail: existing.error };
+  }
+  if (existing.journal) {
+    const j = existing.journal;
+    const resume = j.phase === 'STAGED' && j.digest === digest0 &&
+      j.stableVersion === stableVersion &&
+      samePath(j.backupDir, backup) && samePath(j.targetDir, target);
+    if (!resume) {
+      return { ok: false, error: 'existing_journal_unresolved',
+        phase: j.phase, transactionId: j.transactionId };
+    }
+    transactionId = j.transactionId;
   }
   /* stage 前清除旧复验标记(GPT U04 第十轮): 清除失败
      fail-closed, 不 stage、不写 journal、不碰目标树。 */
@@ -278,5 +367,5 @@ function recoverDeferredRollback(root, opts) {
 }
 module.exports = { stageDeferredRollback, commitDeferredRollback, validJournalPaths,
   hasInstallMarkers, validTransactionId, verifiedMarkerFile,
-  clearVerifiedMarker,
+  clearVerifiedMarker, writeVerifiedMarker, finalizeVerifiedRollback,
   recoverDeferredRollback, readJournal, clearJournal, journalFile };

@@ -1002,31 +1002,39 @@ async function rbExecuteRollback(r){
     const entries = rbVerifyEntries();
     const done = entries && rbGuard.completeRollbackEntries(root, entries);
     if (done && done.ok) {
-      /* 稳定版复验标记(GPT U04 第八/十轮): helper 等此标记
-         (transactionId+版本+清单摘要三项全一致)才报回滚
-         成功, 不以存活秒数判定。transactionId 只从合法
-         journal 读(版本须与 previous 一致); 无 journal/
-         journal 损坏/版本不符时写空 ID 覆盖 stale 标记,
-         helper 不接受空 ID。原子写防 helper 读到半截。 */
+      /* 稳定版复验标记(GPT U04 第八/十/十一轮): helper 等
+         此标记(transactionId+版本+清单摘要三项全一致)才
+         报回滚成功, 不以存活秒数判定。transactionId 只从
+         合法 journal 读(版本须与 previous 一致); 无
+         journal 写空 ID 覆盖 stale 标记, helper 不接受
+         空 ID。标记写入+回读核验成功后才清 journal:
+         写失败绝不吞错清 journal(旧实现空 catch 后清
+         journal, 恢复证据丢失), journal 保留、fail-closed,
+         下次启动 DONE 终结流程重试。 */
       try {
+        if (!rbDeferred) throw new Error('rollback-deferred missing');
         const stv = rbGuard.readState(root);
         let transactionId = '';
-        if (rbDeferred) {
-          const jr = rbDeferred.readJournal(root, rbInstallDir());
-          if (jr.ok && jr.journal &&
-              jr.journal.stableVersion === r.previous) {
-            transactionId = jr.journal.transactionId;
+        let digest = stv.stable
+          ? rbGuard.manifestDigest(stv.stable.files) : '';
+        const jr = rbDeferred.readJournal(root, rbInstallDir());
+        if (!jr.ok) throw new Error('journal_unresolved:' + jr.error);
+        if (jr.journal) {
+          if (jr.journal.stableVersion !== r.previous) {
+            throw new Error('journal_version_mismatch');
           }
+          if (digest !== jr.journal.digest) {
+            throw new Error('journal_digest_mismatch');
+          }
+          transactionId = jr.journal.transactionId;
         }
-        const markerFile = path.join(root, 'rollback-verified.json');
-        const markerTmp = markerFile + '.tmp-' + process.pid;
-        fs.writeFileSync(markerTmp,
-          JSON.stringify({ transactionId, version: r.previous,
-            digest: stv.stable ? rbGuard.manifestDigest(stv.stable.files) : '',
-            at: Date.now() }));
-        fs.renameSync(markerTmp, markerFile);
-      } catch(e){}
-      if (rbDeferred) rbDeferred.clearJournal(root);
+        rbDeferred.finalizeVerifiedRollback(root, rbInstallDir(),
+          { transactionId, version: r.previous, digest,
+            at: Date.now() });
+      } catch(e){
+        writeCrashLog('version-rollback-marker-failed', e);
+        return rbFailClosed('版本回退复验标记写入失败，已保留恢复记录并阻止启动（数据保存在本机）。请联系售后处理。');
+      }
       if (rbSetup) rbSetup.clearSetupAttempt(root);
       writeCrashLog('version-rollback-verified', new Error('已回退稳定版 v' + r.previous + '，完整集合复验通过'));
       return false;
@@ -1196,6 +1204,7 @@ async function rbBootCheck(force){
       }
     }
     let rbStagedJournal = null;
+    let rbDoneJournal = null;
     if (rbDeferred) {
       /* expectedTargetDir 由自身 __dirname 推导真实安装根,
          journal 指向别处一律 corrupt fail-closed, journal
@@ -1206,6 +1215,21 @@ async function rbBootCheck(force){
         return rbFailClosed('版本回退交换未完成，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
       }
       if (rec.action === 'staged') rbStagedJournal = rec.journal;
+      if (rec.action === 'done') rbDoneJournal = rec.journal;
+    }
+    if (rbDoneJournal) {
+      /* DONE journal 未终结(GPT U04 第十一轮): 交换已完成
+         但复验标记可能上次写失败被保留。强制走稳定版
+         完整集合复验+标记终结重试, 不等守卫状态(守卫
+         可能已 COMMITTED), 终结成功才清 journal 放行;
+         当前版本与稳定版不符时 rbExecuteRollback 落
+         Setup 兜底/fail-closed, journal 不被新 stage 覆盖。 */
+      writeCrashLog('version-rollback-done-finalize',
+        new Error('检出 DONE 延迟回滚事务未终结, 强制复验终结 v' +
+          rbDoneJournal.stableVersion));
+      return await rbExecuteRollback(
+        { failed: currentVersion(),
+          previous: rbDoneJournal.stableVersion });
     }
     if (rbStagedJournal) {
       /* helper ready 后异常退出/重试耗尽留下的 STAGED 事务:
