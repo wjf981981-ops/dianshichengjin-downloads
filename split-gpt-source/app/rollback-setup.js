@@ -154,7 +154,7 @@ function peIdentity(buf) {
       }
       return -1;
     }
-    const root = rvaOffset(resRva, Math.min(resSize, 16));
+    const root = rvaOffset(resRva, resSize);
     if (root < 0 || root + resSize > buf.length) return empty;
     const limit = root + resSize;
     const fileVersions = new Set(), productNames = new Set();
@@ -174,10 +174,11 @@ function peIdentity(buf) {
         if (key.length > 128) return false;
       }
       if (!terminated) return false;
+      if (depth === 0 && key !== 'VS_VERSION_INFO') return false;
       p = align4(p);
       const valueBytes = type === 1 ? valueLength * 2 : valueLength;
       if (p + valueBytes > blockEnd) return false;
-      if (type === 1 && (key === 'FileVersion' || key === 'ProductName')) {
+      if (type === 1 && depth >= 3 && (key === 'FileVersion' || key === 'ProductName')) {
         const value = buf.toString('utf16le', p, p + valueBytes).replace(/\\0+$/, '').trim();
         if (value) (key === 'FileVersion' ? fileVersions : productNames).add(value);
       }
