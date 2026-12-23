@@ -1,0 +1,7 @@
+fix32 vs fix31 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(Actions 剩余失败): probe10/probe8 runtime
+  已存在复用不覆盖(ETXTBSY/EBUSY); probe4 W04 win32
+  SKIP(大小写不敏感无法存在重复, W03 清单层真跑);
+  新增 probe32; workflow/INSTALL/run-probes 同步 fix32。
