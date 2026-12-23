@@ -86,7 +86,7 @@ function mkSetup(version, body) {
     fs.writeFileSync(p, notPe);
     S.writeSetupSidecar(t.dir, { version: '1.0.88', filename: t.name,
       size: notPe.length, sha256: sha(notPe) });
-    ok('S06 非PE文件拒绝', S.verifyPreviousSetup(t.root, '1.0.88').error === 'invalid_pe_version_resource');
+    ok('S06 非PE文件拒绝', S.verifyPreviousSetup(t.root, '1.0.88').error === 'not_pe');
     S.writeSetupSidecar(t.dir, { version: '1.0.88', filename: '../evil.exe',
       size: orig.length, sha256: sha(orig) });
     ok('S07 sidecar文件名穿越拒绝',
