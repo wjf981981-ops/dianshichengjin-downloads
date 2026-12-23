@@ -1,7 +1,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
-const base = path.resolve(__dirname, '..', '..', 'app');
+const base = path.resolve(__dirname, '..', 'app');
 const read = n => fs.readFileSync(path.join(base, n), 'utf8');
 const main = read('main.js');
 const helper = read('rollback-helper.js');
