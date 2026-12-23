@@ -66,3 +66,13 @@ M03/S06 未动，等 U04 复审。
 
 下一步：新 SHA 发 GPT 复审 U04 并请其装审计分支触发
 Actions（输入该 SHA），通过后再 M03。
+
+
+## GPT 独立集成补丁（基于 fix15）
+
+- 基线：main fix15 `5727594fb48ce4327d20dde434c30d6dc053740f`。全部改动位于独立审计分支，未修改 main。
+- `rollback-guard.js`：`prepareStableBackup` 与 `restoreStableFiles` 的文件 fsync 句柄改为 `r+`。
+- `rollback-deferred.js`：`stageDeferredRollback` 复制 staging 文件后的 fsync 句柄改为 `r+`。Windows runner 曾实测原代码在此返回 `EPERM`。
+- fix4 探针：W04 采用 Linux 真大小写双文件 / Windows NTFS readdir 别名注入；新增 F01/F02/F03，分别模拟只读句柄 fsync 拒绝并实跑备份、恢复、暂存三条路径。
+- fix10 探针：Linux runner 用 shell wrapper 调用当前 Node，不复制正在运行的 ELF，避免 `ETXTBSY`。
+- 待在本 fix15 集成 SHA 上通过 Ubuntu 24.04 与 Windows 2022 的 fix15 `run-probes.cjs` 全套独立复跑。Actions 通过仍不等同于 Windows 真机安装/回滚验收。

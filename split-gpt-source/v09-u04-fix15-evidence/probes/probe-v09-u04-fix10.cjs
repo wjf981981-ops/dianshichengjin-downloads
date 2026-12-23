@@ -53,8 +53,14 @@ function runHelper(s, verifyMs) {
       'rollback-manifest.js'])
     fs.copyFileSync(path.join(APP, n), path.join(helperDir, n));
   const runtimeExe = path.join(helperDir, 'runtime', 'Dianshichengjin.exe');
-  try { fs.linkSync(process.execPath, runtimeExe); }
-  catch (e) { fs.copyFileSync(process.execPath, runtimeExe); }
+  if (process.platform === 'win32') {
+    try { fs.linkSync(process.execPath, runtimeExe); }
+    catch (e) { fs.copyFileSync(process.execPath, runtimeExe); }
+  } else {
+    /* Linux runner: wrapper delegates to active Node; never copy running ELF. */
+    const nodePath = process.execPath.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    fs.writeFileSync(runtimeExe, '#!/bin/sh\nexec "' + nodePath + '" "$@"\n', { mode: 0o755 });
+  }
   fs.chmodSync(runtimeExe, 0o755);
   const env = Object.assign({}, process.env, {
     ELECTRON_RUN_AS_NODE: '1', DSCJ_RB_RETRY_MS: '100',

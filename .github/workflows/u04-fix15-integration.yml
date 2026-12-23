@@ -1,0 +1,57 @@
+name: v09-u04-fix15-integration-independent-rerun
+on:
+  push:
+    branches:
+      - audit/u04-fix15-integration-fsync-w04
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rerun:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Disable Git line-ending conversion before checkout
+        shell: bash
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Disable Windows checkout conversion
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          git config core.autocrlf false
+          git reset --hard HEAD
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run fix15 independent probe runner
+        shell: bash
+        env:
+          DSCJ_RUNNER_OUT: ${{ github.workspace }}/u04-runner-out
+          DSCJ_PYTHON: python3
+        run: |
+          E=split-gpt-source/v09-u04-fix15-evidence
+          node "$E/run-probes.cjs" "$E" 2>&1 | tee u04-runner.log
+          test ${PIPESTATUS[0]} -eq 0
+      - name: Syntax checks on assembled evidence app
+        shell: bash
+        run: |
+          APP=u04-runner-out/u04app
+          for f in pe-identity.js rollback-deferred.js rollback-guard.js rollback-helper.js rollback-manifest.js rollback-setup.js setup-trust.js setup-fallback.js main.js; do
+            node --check "$APP/$f"
+          done
+      - name: Upload raw runner logs and summaries
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v09-u04-fix15-${{ matrix.os }}-logs
+          path: |
+            u04-runner.log
+            u04-runner-out/**
+          if-no-files-found: error
