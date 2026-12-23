@@ -1,0 +1,25 @@
+--- a/app/rollback-deferred.js
++++ b/app/rollback-deferred.js
+@@ -188,12 +188,21 @@
+    标记写入+回读核验成功后才清 journal; 任一步失败抛错
+    且 journal 原样保留, 下次启动 DONE 终结流程可重试。
+    无 journal(Setup 覆盖路径)标记 transactionId 必须为空,
+-   不许冒充延迟交换事务。 */
++   不许冒充延迟交换事务。
++   阶段门禁(GPT U04 第十二轮 P0): 有 journal 时只许
++   phase=DONE(整树交换已完成并复验)终结。STAGED 交换
++   尚未执行、SWAPPING 交换未判定、FAILED 已判定失败,
++   三者即使三项身份字段全匹配也不许写 verified 标记或
++   清 journal, 否则未回滚/已失败事务会被误报成功且
++   恢复证据被删。拒绝时不写标记、journal 字节原样。 */
+ function finalizeVerifiedRollback(root, expectedTargetDir, marker) {
+   const r = readJournal(root, expectedTargetDir);
+   if (!r.ok) throw new Error('journal_unresolved:' + r.error);
+   const j = r.journal;
+   if (j) {
++    if (j.phase !== 'DONE') {
++      throw new Error('journal_phase_not_done:' + j.phase);
++    }
+     if (!marker || marker.transactionId !== j.transactionId ||
+         marker.version !== j.stableVersion ||
+         marker.digest !== j.digest) {
