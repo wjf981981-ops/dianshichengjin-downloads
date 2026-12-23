@@ -172,12 +172,59 @@ function toV90(t) {
     { name: 'main.js', sha256: 'b'.repeat(64), size: 1 }];
   ok('W03 清单大小写重复拒绝', !M.validManifest(dup));
   const t = mkInstall('velopack');
-  fs.writeFileSync(path.join(t.app, 'MAIN.js'), 'dup');
   let threw = '';
-  try { guard.collectInstallEntries(t.app); } catch (e) { threw = e.message; }
+  if (process.platform === 'win32') {
+    /* NTFS 通常不能并存大小写不同的目录项; 注入 readdir 别名,
+       让 collector 在路径可解析时命中重复项防线。 */
+    const originalReadDir = fs.readdirSync;
+    fs.readdirSync = function (dir, ...args) {
+      const names = originalReadDir.call(fs, dir, ...args);
+      return path.resolve(dir) === path.resolve(t.app) ? names.concat('MAIN.js') : names;
+    };
+    try { guard.collectInstallEntries(t.app); } catch (e) { threw = e.message; }
+    finally { fs.readdirSync = originalReadDir; }
+  } else {
+    /* Linux 大小写敏感: 创建真实 MAIN.js, 避免重复检测前 lstat ENOENT。 */
+    fs.writeFileSync(path.join(t.app, 'MAIN.js'), 'dup');
+    try { guard.collectInstallEntries(t.app); } catch (e) { threw = e.message; }
+  }
   ok('W04 收集时大小写重复文件抛错阻止升级',
     /windows_duplicate_path/.test(threw), threw);
-  /* verify-hashes Windows 语义负例 */
+  /* 项4: Windows fsync 句柄语义。模拟 Windows 对只读文件句柄
+   的 fsync 拒绝，确保备份写入与恢复临时文件都使用可写句柄。 */
+{
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'u04-fsync-'));
+  const root = path.join(base, 'userData'), srcDir = path.join(base, 'src');
+  const target = path.join(base, 'install');
+  fs.mkdirSync(srcDir, { recursive: true }); fs.mkdirSync(target, { recursive: true });
+  const src = path.join(srcDir, 'main.js');
+  fs.writeFileSync(src, 'stable'); fs.writeFileSync(path.join(target, 'main.js'), 'updated');
+  const modes = new Map();
+  const originalOpen = fs.openSync, originalFsync = fs.fsyncSync, originalClose = fs.closeSync;
+  fs.openSync = function (file, flags, ...args) {
+    const fd = originalOpen.call(fs, file, flags, ...args); modes.set(fd, flags); return fd;
+  };
+  fs.fsyncSync = function (fd) {
+    if (modes.get(fd) === 'r') { const e = new Error('simulated_windows_readonly_fsync'); e.code = 'EBADF'; throw e; }
+    return originalFsync.call(fs, fd);
+  };
+  fs.closeSync = function (fd) { try { return originalClose.call(fs, fd); } finally { modes.delete(fd); } };
+  let backupOk = false, restoreOk = false, error = '';
+  try {
+    const b = guard.prepareStableBackup(root, '1.0.1', [{ name: 'main.js', path: src }]);
+    backupOk = fs.existsSync(path.join(b.dir, 'main.js'));
+    guard.recordPending(root, '1.0.1', '1.0.2',
+      { stableFiles: b.files, backupDir: b.dir, backupRel: b.rel });
+    const restored = guard.restoreStableFiles(root, b.dir, target);
+    restoreOk = restored.ok && fs.readFileSync(path.join(target, 'main.js'), 'utf8') === 'stable';
+  } catch (e) { error = e.message; }
+  finally { fs.openSync = originalOpen; fs.fsyncSync = originalFsync; fs.closeSync = originalClose; }
+  ok('F01 prepareStableBackup 在只读fsync被拒时仍成功', backupOk, error);
+  ok('F02 restoreStableFiles 在只读fsync被拒时仍成功', restoreOk, error);
+  fs.rmSync(base, { recursive: true, force: true });
+}
+
+/* verify-hashes Windows 语义负例 */
   const vh = process.env.DSCJ_VERIFY_HASHES ||
     path.join(__dirname, 'verify-hashes.py');
   function vhCase(mutate) {
