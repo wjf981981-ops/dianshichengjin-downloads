@@ -97,6 +97,10 @@ function runHelper(s, verifyMs) {
      path.join(s.target, 'Dianshichengjin.exe'),
      path.join(helperDir, 'ready.json')],
     { env, timeout: 30000, encoding: 'utf8' });
+  /* Windows 测试 exe 是 Node.exe 副本; 等 detached 稳定版进程
+     结束后再清理其安装目录, 避免删除仍被占用的 exe。 */
+  if (WIN) spawnSync(process.execPath, ['-e', 'setTimeout(() => {}, 2600)'],
+    { timeout: 4000 });
   let log = '';
   try { log = fs.readFileSync(path.join(s.root, 'rollback-helper.log'), 'utf8'); }
   catch (e) {}
