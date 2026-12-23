@@ -4,7 +4,7 @@ const fs = require('fs'), os = require('os'), path = require('path');
 const { spawnSync } = require('child_process');
 const HERE = __dirname;
 const ROOT = fs.existsSync(path.join(HERE, 'workflow-u04-fix19.yml')) ? HERE : path.join(HERE, '..');
-const py = process.env.DSCJ_PYTHON || 'python3';
+const py = process.env.DSCJ_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
 let pass = 0, fail = 0;
 function t(name, cond) { cond ? pass++ : fail++; console.log((cond ? 'PASS ' : 'FAIL ') + name); }
 const read = (n) => fs.readFileSync(path.join(ROOT, n), 'utf8');

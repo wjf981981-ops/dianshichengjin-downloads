@@ -95,23 +95,29 @@ def download(url, dest, expected_size):
                 url, headers={'User-Agent': 'v09-u04-fix19-independent-rerun'})
             total = 0
             opener = urllib.request.build_opener(NoRedirect)
-            with opener.open(req, timeout=180) as res, open(tmp, 'wb') as out:
+            with opener.open(req, timeout=180) as res:
+                content_type = res.headers.get_content_type()
                 if res.geturl() != url:
                     raise OSError('final url mismatch ' + res.geturl())
                 if getattr(res, 'status', 200) != 200:
                     raise OSError('HTTP %s' % res.status)
-                while True:
-                    chunk = res.read(CHUNK)
-                    if not chunk:
-                        break
-                    total += len(chunk)
-                    if total > expected_size:
-                        raise OSError('shard larger than manifest')
-                    out.write(chunk)
-                out.flush()
-                os.fsync(out.fileno())
+                preview = bytearray()
+                with open(tmp, 'wb') as out:
+                    while True:
+                        chunk = res.read(CHUNK)
+                        if not chunk:
+                            break
+                        total += len(chunk)
+                        if len(preview) < 256:
+                            preview.extend(chunk[:256 - len(preview)])
+                        if total > expected_size:
+                            raise OSError('shard larger than manifest')
+                        out.write(chunk)
+                    out.flush()
+                    os.fsync(out.fileno())
             if total != expected_size:
-                raise OSError('shard size %s != %s' % (total, expected_size))
+                raise OSError('shard size %s != %s content-type=%s preview=%r' %
+                              (total, expected_size, content_type, bytes(preview)))
             os.replace(tmp, dest)
             return
         except Exception as e:  # retry transient network failures only
