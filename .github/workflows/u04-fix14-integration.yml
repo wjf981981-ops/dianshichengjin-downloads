@@ -28,9 +28,9 @@ jobs:
           mkdir -p u04app
           cp "$E"/source/app/*.js "$E"/source/app/*.json u04app/
           for f in index.html waiter.html preload.js db.js devices.js tools-agent.js hot-update.js icon.ico; do
-            [ -f "u04app/$f" ] || printf 'stub\\n' > "u04app/$f"
+            [ -f "u04app/$f" ] || printf 'stub\n' > "u04app/$f"
           done
-          printf '{}\\n' > u04app/package.json
+          printf '{}\n' > u04app/package.json
       - name: Verify evidence hashes with independent Python and Node implementations
         shell: bash
         run: |
