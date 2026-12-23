@@ -108,6 +108,31 @@ function toV90(t) {
   ok('D09 journal损坏fail-closed', !rec.ok && rec.action === 'fail-closed');
 }
 {
+  /* journal target 必须绑定调用方实际安装根, 不能被本地篡改重定向 */
+  const t = mkInstall('velopack');
+  guard.recordPending(t.data, '1.0.88', '1.0.90',
+    { stableEntries: guard.collectInstallEntries(t.app) });
+  toV90(t);
+  const st = guard.readState(t.data);
+  D.stageDeferredRollback(t.data, t.backup, t.inst, st.stable.files);
+  const wrong = D.readJournal(t.data, { installTargetDir: path.join(t.root, 'attacker-target') });
+  ok('D11 journal目标目录绑定可信安装根', !wrong.ok);
+}
+{
+  /* journal backup 只能指向 userData/stable-backup/<version>, 拒绝外部路径 */
+  const t = mkInstall('velopack');
+  guard.recordPending(t.data, '1.0.88', '1.0.90',
+    { stableEntries: guard.collectInstallEntries(t.app) });
+  toV90(t);
+  const st = guard.readState(t.data);
+  D.stageDeferredRollback(t.data, t.backup, t.inst, st.stable.files);
+  const jf = path.join(t.data, 'rollback-deferred.json');
+  const j = JSON.parse(fs.readFileSync(jf, 'utf8'));
+  j.backupDir = path.join(t.root, 'outside-backup');
+  fs.writeFileSync(jf, JSON.stringify(j));
+  ok('D12 journal备份路径越权拒绝', !D.readJournal(t.data).ok);
+}
+{
   /* helper 真跑: 等假pid退出后交换(无exe重启) */
   const t = mkInstall('velopack');
   guard.recordPending(t.data, '1.0.88', '1.0.90',
