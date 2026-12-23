@@ -88,3 +88,10 @@ NO-GO 维持，未打包、未部署、未覆盖正式版，未合并 main。经
 - `probe-regression-fix4.cjs`：W04 按平台区分：Linux 创建真实大小写不同文件；Windows/NTFS 通过临时包装 `readdirSync` 注入大小写别名，恢复后立即还原原函数。
 - 新增 F01/F02：将只读文件句柄的 fsync 模拟为 Windows EBADF，实际运行 `prepareStableBackup` 与 `restoreStableFiles`，验证两个文件写入路径都不再使用只读句柄。
 - 待在本集成 SHA 上重新运行 fix13 全套 Ubuntu 24.04 / Windows 2022 Actions；CI 通过也不等同于真实 Windows 安装器验证。
+
+
+## 独立复跑脚本修正记录
+
+- 第一次复跑的工作流临时 `package.json` 转义错误已修复；随后 Ubuntu 语法检查通过。
+- Windows runner 默认 Git 换行转换会改写证据文件字节，导致 41 个哈希项不匹配；集成工作流现于 checkout 前关闭 `core.autocrlf`，checkout 后再次关闭并 `reset --hard HEAD`，再进行双实现哈希复核。
+- Ubuntu fix10 探针的 Node 可执行文件硬链接跨设备失败后直接复制，触发 `ETXTBSY`；现增加符号链接作为复制前的回退，避免复制正在执行的 ELF。该调整只修探针启动方式，不改变生产代码。
