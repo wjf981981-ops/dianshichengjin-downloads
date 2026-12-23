@@ -39,7 +39,9 @@ function copyU04Modules(sourceDir, appDir) {
   const plan = REQUIRED.map(name => {
     const from = path.join(source, name);
     const to = path.join(target, name);
-    const st = fs.lstatSync(from);
+    let st;
+    try { st = fs.lstatSync(from); }
+    catch (e) { throw new Error('missing_or_unsafe_u04_module:' + name); }
     if (!st.isFile() || st.isSymbolicLink()) throw new Error('missing_or_unsafe_u04_module:' + name);
     return { name, from, to, size: st.size, sha256: hashFile(from) };
   });
