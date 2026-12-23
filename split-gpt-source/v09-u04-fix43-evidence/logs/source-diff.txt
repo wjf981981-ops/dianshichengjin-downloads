@@ -1,0 +1,22 @@
+fix43 vs fix42 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT fix42 静态 NO-GO 四项):
+  1) S04 fake executable 原用 sh 脚本, Windows 无法
+     执行会假阳性。现双平台真能执行: Windows .cmd
+     (cmd.exe /c 真跑)、POSIX sh 直跑; 先证明 fake
+     真执行并输出确切非 ASCII 版本串、该串确被双
+     模块 verify 正则拒绝, 才要求 verify 路径拒绝,
+     执行失败不算拒绝; ASCII fake 正对照。
+  2) S01 递归扫描全部 .py/.cjs (含 probes/), 只排除
+     自身探针 scan-pattern 标记的测试字符串行, 不
+     排除整个探针; probe15 残留 \w 改 [A-Za-z0-9_]。
+  3) S02 加 Python _pick_candidate 与 JS pickCandidate
+     同输入同候选来源同最终结果断言 (5 情形: 仅
+     Unicode/混合/无匹配/空/Python 混合)。
+  4) MAIN-GOVERNANCE.md 父 SHA 误写 fix40 已纠正为
+     fix41 3108c543; fix43 父断言 fix42 cc2d9600。
+  新增 probe43 T01-T06 对应四项+workflow+ASCII 回归。
+  fix41 A/B 维持 (timeout70), main protected=true
+  历史区分, 21:41 日志永久缺失不计 PASS, 提交
+  unsigned 如实记录。
