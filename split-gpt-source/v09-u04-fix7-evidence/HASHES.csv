@@ -8,12 +8,12 @@
 ./logs/verify-hashes-dual.log,4228bfea5e8f6fc4a42211ec0a016ccb61ccaec2c6a6a3ca39a4606c881727bd,58
 ./probes/probe-regression-fix2.cjs,a9b2a6906000311d3283518e49883532bc18f2ca0d65237a25122e0e09ebe046,15539
 ./probes/probe-regression-fix3.cjs,e0573441f0cb81f51d3275be7daaba56047778c6dcd5707c3c88120e51e5ae20,10495
-./probes/probe-regression-fix4.cjs,a757d95ea1c054974c10911345d0544d7a6b3c59b341a1d8b600330974315d1c,11723
+./probes/probe-regression-fix4.cjs,2eab49a698344fe718d7957c0d474c215af756d2b72d4795e67372e87c26723c,12208
 ./probes/probe-regression-fix5.cjs,c33ea15b6e51f111762f9084b5756790d296b3f935c073b4711935ce19abbe32,9282
 ./probes/probe-v09-u04-fix7.cjs,f693a3cdd03be61e3675f3ddbf7780119a5765b2aa4e69be1e01f33cbe090378,8318
 ./source/app/main.js,c5783fca06d3889ab5fd5ef1ee12304d1928d86dfcaf752473be045a6e2cd5f7,296809
 ./source/app/rollback-deferred.js,0ec0724caaca6ff000bcce6cb1078ce56031ea310b60d16e8ebcd2338af35078,10588
-./source/app/rollback-guard.js,178e2ebc8ff054309ab3009a01923f730155dc2b6c16ccea97ae07660a8eb84b,23423
+./source/app/rollback-guard.js,d9584ed97ab7eb9da93261a3d95bbcaeeb6529c2e20c42ddcd7d0502e179659c,23424
 ./source/app/rollback-helper.js,38a0fa0aa988f281b9ecca5e1f200a2069c0c177d2d3d30a39b6d6d6b4ff05d9,5179
 ./source/app/rollback-manifest.js,693730bde072ffef8af4d62ef1815031a36abfed63e36da0006c6378974746ee,11159
 ./source/app/rollback-setup.js,75e0cdfb6824481bfe9665fa525b3568d5a4091a87901f8b4db3089539f54c57,13497
