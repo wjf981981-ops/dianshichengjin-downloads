@@ -13,9 +13,11 @@ NO-GO 维持，未打包、未部署、未覆盖正式版，未合并 main。经
 ## GPT 独立整改记录（分支 fix/u04-fix7-attempt-path-hash；未合并）
 
 - `rollback-setup.js`：损坏/非法 setup-attempt 记录改为抛错 fail-closed；仅 ENOENT 视为首次；次数限定 1..2；写临时记录使用 wx；清理时除 ENOENT 外不吞异常。
+- `rollback-guard.js` 与 `rollback-deferred.js`：同步备份文件前将只读句柄改为 `r+`，修复 Windows Runner 实测 `EPERM fsync`。产品源码与证据镜像同步。
 - Setup 目录校验新增从可信 root 到 setup-download/version 的逐级 lstat/realpath 检查，拒绝 symlink/junction/reparse-like 路径（仍需 Windows 原生验证）。
 - Node 哈希验证器改为严格 CSV 行解析、NFC+大小写别名去重、路径限制、symlink/特殊文件拒绝、完整 EXTRA/MISSING/MISMATCH 检查。
 - 新增损坏标记、负数尝试次数、Setup 父目录重解析点负测。
+- Actions `51213493224`（修改 fsync 前）Ubuntu 全部探针通过：fix7 21/21、fix5 27/27、fix4 22/22、fix3 30/30；Windows 在 fix4 探针暴露 `rollback-guard.js` 只读句柄 `EPERM fsync`，随后已把两处 fsync 修复带入本分支。
 
 ## 验证（Linux/Windows Actions 待独立执行；以下原始维护者结果不是本轮独立结果）
 - 新探针 `probe-v09-u04-fix7.cjs` **21/21 PASS**：PE 身份放行/错版本拒绝/产品名拒绝/.0 后缀、真实 Setup 包身份+未签名、尝试标记记/重置/清/损坏、main 接线、win32 路径 7 例拒绝（尾点/尾空格/CON.txt/lpt1/ADS/反斜杠/控制字符）。
