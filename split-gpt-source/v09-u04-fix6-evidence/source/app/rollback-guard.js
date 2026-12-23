@@ -176,7 +176,7 @@ function prepareStableBackup(root, version, entries) {
       const dst = path.join(tmp, e.name);
       fs.mkdirSync(path.dirname(dst), { recursive: true });
       fs.copyFileSync(e.path, dst);
-      const fd = fs.openSync(dst, 'r');
+      const fd = fs.openSync(dst, 'r+');
       try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
     }
     const v = verifyManifest(files, tmp);
