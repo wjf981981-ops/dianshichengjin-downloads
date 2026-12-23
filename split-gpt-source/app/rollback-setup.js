@@ -45,10 +45,30 @@ function writeSetupSidecar(dir, manifest) {
 
 /* 核对缓存 Setup 就是 previous 版且完整。返回 {ok,path,version}
    或 {ok:false,error}; 不抛错, 调用方据此 fail-closed。 */
+function verifyDirectoryChain(root, dir) {
+  try {
+    if (!path.isAbsolute(root) || !path.isAbsolute(dir)) return false;
+    const rootStat = fs.lstatSync(root);
+    if (!rootStat.isDirectory() || rootStat.isSymbolicLink()) return false;
+    const relative = path.relative(root, dir);
+    if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) return false;
+    let current = root;
+    for (const part of relative.split(path.sep)) {
+      if (!part || part === '.' || part === '..') return false;
+      current = path.join(current, part);
+      const st = fs.lstatSync(current);
+      if (!st.isDirectory() || st.isSymbolicLink()) return false;
+      if (fs.realpathSync(current) !== current) return false;
+    }
+    return true;
+  } catch (e) { return false; }
+}
+
 function verifyPreviousSetup(root, previous) {
   try {
     if (!root || !isVer(previous)) return { ok: false, error: 'bad_previous' };
     const dir = path.join(root, 'setup-download', previous);
+    if (!verifyDirectoryChain(root, dir)) return { ok: false, error: 'unsafe_setup_directory' };
     let rec;
     try { rec = JSON.parse(fs.readFileSync(path.join(dir, SIDECAR), 'utf8')); }
     catch (e) { return { ok: false, error: 'sidecar_missing' }; }
@@ -123,25 +143,39 @@ function peIdentity(buf) {
    同一 previous 已试 2 次仍没装上, 不再循环打开, fail-closed。 */
 const ATTEMPT = 'setup-attempt.json';
 function readSetupAttempt(root) {
-  try {
-    const r = JSON.parse(fs.readFileSync(path.join(root, ATTEMPT), 'utf8'));
-    if (r && isVer(r.previous) && Number.isInteger(r.attempts)) return r;
-  } catch (e) {}
-  return null;
+  const p = path.join(root, ATTEMPT);
+  let st;
+  try { st = fs.lstatSync(p); }
+  catch (e) { if (e && e.code === 'ENOENT') return null; throw e; }
+  if (!st.isFile() || st.isSymbolicLink() || st.size > 4096)
+    throw new Error('setup_attempt_unsafe_record');
+  let r;
+  try { r = JSON.parse(fs.readFileSync(p, 'utf8')); }
+  catch (e) { throw new Error('setup_attempt_corrupt_record'); }
+  if (!r || typeof r !== 'object' || Array.isArray(r) ||
+      Object.keys(r).sort().join(',') !== 'at,attempts,previous' ||
+      !isVer(r.previous) || !Number.isSafeInteger(r.attempts) ||
+      r.attempts < 1 || r.attempts > 2 ||
+      typeof r.at !== 'string' || !Number.isFinite(Date.parse(r.at)))
+    throw new Error('setup_attempt_invalid_record');
+  return r;
 }
 function noteSetupAttempt(root, previous) {
+  if (!isVer(previous)) throw new Error('setup_attempt_bad_previous');
   const cur = readSetupAttempt(root);
-  const rec = { previous, attempts: (cur && cur.previous === previous ? cur.attempts : 0) + 1,
-    at: new Date().toISOString() };
+  const count = cur && cur.previous === previous ? cur.attempts : 0;
+  if (count >= 2) throw new Error('setup_attempts_exhausted');
+  const rec = { previous, attempts: count + 1, at: new Date().toISOString() };
   const p = path.join(root, ATTEMPT), tmp = p + '.tmp-' + process.pid;
-  const fd = fs.openSync(tmp, 'w');
+  const fd = fs.openSync(tmp, 'wx', 0o600);
   try { fs.writeFileSync(fd, JSON.stringify(rec), 'utf8'); fs.fsyncSync(fd); }
   finally { fs.closeSync(fd); }
   fs.renameSync(tmp, p);
   return rec;
 }
 function clearSetupAttempt(root) {
-  try { fs.unlinkSync(path.join(root, ATTEMPT)); } catch (e) {}
+  try { fs.unlinkSync(path.join(root, ATTEMPT)); }
+  catch (e) { if (!e || e.code !== 'ENOENT') throw e; }
 }
 
 /* 启动安装包并确认结果: Electron shell.openPath 返回 Promise<string>,
