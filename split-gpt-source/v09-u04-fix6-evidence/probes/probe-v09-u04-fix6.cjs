@@ -240,9 +240,14 @@ async function helperRun(exeContent, exeName, chmodExe, relaunchArgs, breakStage
   ok('H10 main把Setup模块和previous版本传给helper',
     block.includes("'rollback-setup.js'") && block.includes('String(r.previous)'));
   const helper = fs.readFileSync(path.join(APP, 'rollback-helper.js'), 'utf8');
-  ok('H11 helper在ready后自行处理交换/启动失败和Setup兜底',
+  ok('H11 helper在ready后自行处理交换/启动失败和提权Setup兜底',
     helper.includes('trySetupFallback') && helper.includes('original-stable-relaunch-ok') &&
-    helper.includes('setup-fallback-relaunch-ok'));
+    helper.includes('setup-fallback-relaunch-ok') &&
+    helper.includes('Start-Process -FilePath') && helper.includes('-Verb RunAs'));
+  ok('H12 main仅在启动门禁通过后写verified握手',
+    main.includes('function rbMarkHelperVerified') &&
+    main.includes("path.join(dir, 'verified.json')") &&
+    main.includes('if (await rbBootCheck()) return;'));
   /* build-gpt 每次会删除并重建 app; U04 canonical modules 必须完整恢复。 */
   {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'u04-build-copy-'));
