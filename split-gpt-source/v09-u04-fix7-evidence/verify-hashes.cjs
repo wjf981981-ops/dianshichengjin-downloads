@@ -6,7 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const rootArg = process.argv[2];
 if (!rootArg) { console.error('usage: node verify-hashes.cjs <evidence-dir>'); process.exit(2); }
-const root = fs.realpathSync(rootArg);
+const rootInput = path.resolve(rootArg);\nconst rootStat = fs.lstatSync(rootInput);\nif (!rootStat.isDirectory() || rootStat.isSymbolicLink()) { console.error('MISMATCH evidence root unsafe'); process.exit(1); }\nconst root = fs.realpathSync(rootInput);
 const manifest = path.join(root, 'HASHES.csv');
 const fail = m => { console.error(m); process.exitCode = 1; };
 const safeRel = rel => {
@@ -40,7 +40,7 @@ for (const line of rows) {
   }
   const key = keyOf(rel.slice(2));
   if (listed.has(key)) { console.error('DUPLICATE', rel); bad++; continue; }
-  listed.set(key, { rel: rel.slice(2), hash, size: Number(sizeText) });
+  const size = Number(sizeText);\n  if (!Number.isSafeInteger(size)) { console.error('MALFORMED size', rel); bad++; continue; }\n  listed.set(key, { rel: rel.slice(2), hash, size });
 }
 const actual = new Map();
 function walk(dir, rel) {
