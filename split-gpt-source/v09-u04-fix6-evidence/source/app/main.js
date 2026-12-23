@@ -2087,7 +2087,7 @@ function rbMarkHelperVerified() {
   try { ready = JSON.parse(fs.readFileSync(readyFile, 'utf8')); }
   catch (e) { throw new Error('rollback_helper_ready_invalid'); }
   if (!ready || !Number.isInteger(ready.pid) || ready.pid <= 0 ||
-      !Number.isFinite(ready.at) || Date.now() - ready.at > 120000 ||
+      !Number.isFinite(ready.at) || Date.now() - ready.at > 300000 ||
       ready.at > Date.now() + 5000)
     { try { fs.rmSync(readyFile, { force: true }); } catch (e) {}
       try { fs.rmSync(path.join(dir, 'verified.json'), { force: true }); } catch (e) {}
