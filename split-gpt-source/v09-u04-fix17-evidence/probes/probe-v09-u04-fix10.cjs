@@ -88,7 +88,7 @@ function runHelper(s, verifyMs) {
     fs.writeFileSync(preload,
       "'use strict';\n" +
       "const fs = require('fs');\n" +
-      "if (!process.argv[1]) {\n" +
+      "if (!process.argv.some(a => String(a).toLowerCase().endsWith('rollback-helper.js'))) {\n" +
       "  const template = " + JSON.stringify(template) + ";\n" +
       "  if (template !== null) {\n" +
       "    const body = template.replace(/\$DSCJ_TX/g, process.env.DSCJ_TX || '')" +
