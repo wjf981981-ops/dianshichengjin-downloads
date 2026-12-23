@@ -1,0 +1,28 @@
+PASS S01 无sidecar拒绝(任意exe不打开)
+PASS S02 sidecar自洽无锚拒绝(fix9锚门禁取代旧放行)
+PASS S03 版本不符拒绝
+PASS S04 同大小篡改哈希拒绝
+PASS S05 截断包大小拒绝
+PASS S06 非PE文件拒绝
+PASS S07 sidecar文件名穿越拒绝
+PASS S08 符号链接拒绝
+PASS S09 previous非法拒绝
+PASS L01 openPath空串成功
+PASS L02 openPath错误字符串报失败
+PASS L03 openPath抛错报失败
+PASS L04 launchSetup真await不提前返回
+PASS L05 await完成后才返回
+PASS D01 分片下载整包校验成功
+PASS D02 sidecar已落盘
+PASS D03 下载包无锚回滚核验拒绝(fix9)
+PASS D04 断点恢复路径同样落sidecar
+PASS M01 rbBootCheck/rbExecuteRollback异步
+PASS M02 回滚链await openPath启动结果
+PASS M03 不再有未await的shell.openPath(setup)
+PASS M04 Setup校验/启动失败落fail-closed尾部
+PASS M05 守卫缺失fail-closed
+PASS M06 延迟模块缺失+journal在fail-closed
+PASS M07 whenReady await rbBootCheck
+PASS M08 崩溃回退按钮等rbBootCheck结果
+PASS M09 findPreviousSetup旧未核路径已弃用
+TOTAL pass=27 fail=0

@@ -43,11 +43,20 @@ function clearVerifiedMarker(root) {
   fs.rmSync(f, { force: true });
   if (fs.existsSync(f)) throw new Error('verified_marker_still_exists');
 }
+function writeAllSync(fd, text) {
+  const buf = Buffer.from(text, 'utf8');
+  let off = 0;
+  while (off < buf.length) {
+    const n = fs.writeSync(fd, buf, off, buf.length - off);
+    if (!(n > 0)) throw new Error('short_write');
+    off += n;
+  }
+}
 function writeJournal(root, j) {
   fs.mkdirSync(root, { recursive: true });
   const f = journalFile(root), tmp = f + '.tmp-' + process.pid;
   const fd = fs.openSync(tmp, 'w');
-  try { fs.writeSync(fd, JSON.stringify(j)); fs.fsyncSync(fd); }
+  try { writeAllSync(fd, JSON.stringify(j)); fs.fsyncSync(fd); }
   finally { fs.closeSync(fd); }
   fs.renameSync(tmp, f);
   try { const d = fs.openSync(root, 'r'); try { fs.fsyncSync(d); } finally { fs.closeSync(d); } } catch (e) {}
@@ -163,7 +172,7 @@ function writeVerifiedMarker(root, marker) {
   const f = verifiedMarkerFile(root), tmp = f + '.tmp-' + process.pid;
   try {
     const fd = fs.openSync(tmp, 'w');
-    try { fs.writeSync(fd, JSON.stringify(body)); fs.fsyncSync(fd); }
+    try { writeAllSync(fd, JSON.stringify(body)); fs.fsyncSync(fd); }
     finally { fs.closeSync(fd); }
     fs.renameSync(tmp, f);
     try {
@@ -178,8 +187,12 @@ function writeVerifiedMarker(root, marker) {
   let back;
   try { back = JSON.parse(fs.readFileSync(f, 'utf8')); }
   catch (e) { throw new Error('verified_marker_readback_failed'); }
-  if (!back || back.transactionId !== body.transactionId ||
-      back.version !== body.version || back.digest !== body.digest) {
+  if (!back || typeof back !== 'object' || Array.isArray(back) ||
+      Object.keys(back).sort().join(',') !==
+        'at,digest,transactionId,version' ||
+      back.transactionId !== body.transactionId ||
+      back.version !== body.version || back.digest !== body.digest ||
+      back.at !== body.at) {
     throw new Error('verified_marker_readback_mismatch');
   }
   return body;

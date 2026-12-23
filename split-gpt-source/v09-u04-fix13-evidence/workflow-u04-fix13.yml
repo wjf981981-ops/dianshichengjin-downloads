@@ -1,0 +1,42 @@
+# GPT 独立复跑用: 装到审计分支 .github/workflows/ 后触发。
+# 证据探针在干净 runner 上跑(ubuntu+windows), 原始日志 artifact。
+# fix13: PE严格边界+标记回读故障负测; 不跑需本地 stage 树的 fix8/fix2 探针。
+name: v09-u04-fix13-independent-rerun
+on: [workflow_dispatch]
+jobs:
+  rerun:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Assemble probe app from evidence source
+        shell: bash
+        run: |
+          E=split-gpt-source/v09-u04-fix13-evidence
+          mkdir -p u04app
+          cp $E/source/app/*.js $E/source/app/*.json u04app/
+          for f in index.html waiter.html preload.js db.js devices.js tools-agent.js hot-update.js icon.ico; do
+            [ -f u04app/$f ] || echo stub > u04app/$f
+          done
+          echo '{}' > u04app/package.json
+          python3 $E/verify-hashes.py $E | tee verify-hashes.log
+      - name: Run probes
+        shell: bash
+        env:
+          DSCJ_APP: ${{ github.workspace }}/u04app
+          DSCJ_VERIFY_HASHES: split-gpt-source/v09-u04-fix13-evidence/verify-hashes.py
+        run: |
+          E=split-gpt-source/v09-u04-fix13-evidence
+          for p in probe-v09-u04-fix13 probe-v09-u04-fix11 probe-v09-u04-fix10 probe-v09-u04-fix9 probe-regression-fix7 probe-regression-fix5 probe-regression-fix4 probe-regression-fix3; do
+            echo "== $p =="; node $E/probes/$p.cjs 2>&1 | tee $p.log; test ${PIPESTATUS[0]} -eq 0
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v09-u04-fix13-${{ matrix.os }}-logs
+          path: '*.log'
+          if-no-files-found: error
