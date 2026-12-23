@@ -1,0 +1,10 @@
+fix18 vs fix17 正式源改动: 无
+- app/setup-trust.json 与 fix17 一致(1.0.88/1.0.89 两条真实锚)
+- 本轮仅证据/workflow: setup-sources.json(14 个真实分片源)、
+  fetch-recalc-setup-shards.py、probe-v09-u04-fix18.cjs;
+  gen-digest-manifest.py 改相对路径; workflow 增加真实分片
+  下载复算步; INSTALL/run-probes 同步 fix18。
+- 安装输入清单沿用整树385 diff=0(正式源未改)。
+探针适配(注明): fix14/fix15/fix16/fix17 探针 workflow 文件名
+改指 fix18; fix15 run 块计数 4->5(新增真实分片步)。
+其余断言不变。

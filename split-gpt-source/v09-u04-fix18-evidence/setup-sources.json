@@ -1,0 +1,87 @@
+{
+ "note": "真实已发布豪华版 Setup 22MB 原始分片公开下载源; workflow 逐片下载后按 setup-digest-manifest.json 复算, 任一 HTTP/大小/摘要不符 job 失败",
+ "setups": [
+  {
+   "version": "1.0.88",
+   "filename": "DianshichengjinPC-win-Setup.exe",
+   "shards": [
+    {
+     "index": 1,
+     "name": "setup-1.0.88.part01",
+     "url": "https://dianshichengjin-setup1.pages.dev/setup-1.0.88.part01"
+    },
+    {
+     "index": 2,
+     "name": "setup-1.0.88.part02",
+     "url": "https://dianshichengjin-setup2.pages.dev/setup-1.0.88.part02"
+    },
+    {
+     "index": 3,
+     "name": "setup-1.0.88.part03",
+     "url": "https://dianshichengjin-setup3.pages.dev/setup-1.0.88.part03"
+    },
+    {
+     "index": 4,
+     "name": "setup-1.0.88.part04",
+     "url": "https://dianshichengjin-setup4.pages.dev/setup-1.0.88.part04"
+    },
+    {
+     "index": 5,
+     "name": "setup-1.0.88.part05",
+     "url": "https://dianshichengjin-setup5.pages.dev/setup-1.0.88.part05"
+    },
+    {
+     "index": 6,
+     "name": "setup-1.0.88.part06",
+     "url": "https://dianshichengjin-setup6.pages.dev/setup-1.0.88.part06"
+    },
+    {
+     "index": 7,
+     "name": "setup-1.0.88.part07",
+     "url": "https://dianshichengjin-setup7.pages.dev/setup-1.0.88.part07"
+    }
+   ]
+  },
+  {
+   "version": "1.0.89",
+   "filename": "DianshichengjinPC-win-Setup.exe",
+   "shards": [
+    {
+     "index": 1,
+     "name": "setup-1.0.89.part01",
+     "url": "https://dianshichengjin-setup1.pages.dev/setup-1.0.89.part01"
+    },
+    {
+     "index": 2,
+     "name": "setup-1.0.89.part02",
+     "url": "https://dianshichengjin-setup2.pages.dev/setup-1.0.89.part02"
+    },
+    {
+     "index": 3,
+     "name": "setup-1.0.89.part03",
+     "url": "https://dianshichengjin-setup3.pages.dev/setup-1.0.89.part03"
+    },
+    {
+     "index": 4,
+     "name": "setup-1.0.89.part04",
+     "url": "https://dianshichengjin-setup4.pages.dev/setup-1.0.89.part04"
+    },
+    {
+     "index": 5,
+     "name": "setup-1.0.89.part05",
+     "url": "https://dianshichengjin-setup5.pages.dev/setup-1.0.89.part05"
+    },
+    {
+     "index": 6,
+     "name": "setup-1.0.89.part06",
+     "url": "https://dianshichengjin-setup6.pages.dev/setup-1.0.89.part06"
+    },
+    {
+     "index": 7,
+     "name": "setup-1.0.89.part07",
+     "url": "https://dianshichengjin-setup7.pages.dev/setup-1.0.89.part07"
+    }
+   ]
+  }
+ ]
+}
