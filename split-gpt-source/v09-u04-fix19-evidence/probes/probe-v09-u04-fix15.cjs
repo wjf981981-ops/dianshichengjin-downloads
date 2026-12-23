@@ -1,12 +1,12 @@
 'use strict';
-/* U04 fix17 探针: workflow 输入处理加固(GPT fix14 复审)。
+/* U04 fix19 探针: workflow 输入处理加固(GPT fix14 复审)。
    run shell 内零表达式插值, inputs.sha 只经 env 传递并严格
    校验; 恶意输入真跑校验片段负测(不执行注入)。
    Linux headless, 非 Windows 真机, 不冒充独立 PASS。 */
 const fs = require('fs'), os = require('os'), path = require('path');
 const { spawnSync } = require('child_process');
 const HERE = __dirname;
-const ROOT = fs.existsSync(path.join(HERE, 'workflow-u04-fix17.yml'))
+const ROOT = fs.existsSync(path.join(HERE, 'workflow-u04-fix19.yml'))
   ? HERE : path.join(HERE, '..');
 const EVID = process.env.DSCJ_EVIDENCE || ROOT;
 let pass = 0, fail = 0;
@@ -17,7 +17,7 @@ function read(name) {
       return fs.readFileSync(path.join(d, name), 'utf8');
   return '';
 }
-const wf = read('workflow-u04-fix17.yml');
+const wf = read('workflow-u04-fix19.yml');
 /* 提取全部 run: | 块(按缩进), 块内不得有表达式插值 */
 function runBlocks(yaml) {
   const lines = yaml.split('\n'), blocks = [];
@@ -36,7 +36,7 @@ function runBlocks(yaml) {
   return blocks;
 }
 const blocks = runBlocks(wf);
-t('X01 workflow 存在且 run 块齐全', wf.length > 0 && blocks.length === 4);
+t('X01 workflow 存在且 run 块齐全', wf.length > 0 && blocks.length === 5); /* fix19: +真实分片复算步 */
 t('X02 run shell 内零表达式插值',
   blocks.every(b => !b.includes('${{')));
 t('X03 inputs.sha 只出现在 env/with 非 shell 处',
@@ -55,7 +55,7 @@ t('X07 双runner/固定版本/artifact 不回退',
   /ubuntu-24\.04/.test(wf) && /windows-2022/.test(wf) &&
   /node-version: '20'/.test(wf) && /python-version: '3\.12'/.test(wf) &&
   /upload-artifact@v4/.test(wf) && /if-no-files-found: error/.test(wf) &&
-  /v09-u04-fix17-evidence/.test(wf));
+  /v09-u04-fix19-evidence/.test(wf));
 /* 真跑校验片段: env 传值, 恶意输入只被拒绝不被执行 */
 const validate = 'if [[ ! "$FIXED_SHA" =~ ^[0-9a-f]{40}$ ]]; then ' +
   'echo "bad sha input"; exit 1; fi; echo ok';
@@ -83,8 +83,8 @@ t('X11 大写/长度不对/空/换行拒绝',
   runValidate('') === 1 &&
   runValidate('a'.repeat(40) + '\n' + 'b'.repeat(40)) === 1);
 const inst = read('INSTALL-ACTIONS.md');
-t('X12 安装说明指向fix17审计分支与env输入',
-  /v09-u04-fix17\.yml/.test(inst) && /audit\//.test(inst) &&
+t('X12 安装说明指向fix19审计分支与env输入',
+  /v09-u04-fix19\.yml/.test(inst) && /audit\//.test(inst) &&
   /不修改 main/.test(inst) && /env/.test(inst));
 console.log('TOTAL ' + pass + '/' + (pass + fail));
 process.exit(fail ? 1 : 0);
