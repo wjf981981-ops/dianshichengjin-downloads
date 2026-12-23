@@ -1002,6 +1002,15 @@ async function rbExecuteRollback(r){
     const entries = rbVerifyEntries();
     const done = entries && rbGuard.completeRollbackEntries(root, entries);
     if (done && done.ok) {
+      /* 稳定版复验标记(GPT U04 第八轮): helper 等此标记
+         (版本+清单摘要)才报回滚成功, 不以存活秒数判定。 */
+      try {
+        const stv = rbGuard.readState(root);
+        fs.writeFileSync(path.join(root, 'rollback-verified.json'),
+          JSON.stringify({ version: r.previous,
+            digest: stv.stable ? rbGuard.manifestDigest(stv.stable.files) : '',
+            at: Date.now() }));
+      } catch(e){}
       if (rbDeferred) rbDeferred.clearJournal(root);
       if (rbSetup) rbSetup.clearSetupAttempt(root);
       writeCrashLog('version-rollback-verified', new Error('已回退稳定版 v' + r.previous + '，完整集合复验通过'));
@@ -1036,7 +1045,7 @@ async function rbExecuteRollback(r){
     const backupDir = path.join(root, st.stable.backup);
     const targetDir = rbInstallDir();
     const staged = rbDeferred && rbDeferred.stageDeferredRollback(
-      root, backupDir, targetDir, st.stable.files);
+      root, backupDir, targetDir, st.stable.files, st.stable.version);
     if (staged && staged.ok) {
       try {
         /* helper 自锁整改(GPT U04 第六轮): 不用 process.execPath
@@ -1171,11 +1180,29 @@ async function rbBootCheck(force){
         return rbFailClosed('版本校验异常，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
       }
     }
+    let rbStagedJournal = null;
     if (rbDeferred) {
-      const rec = rbDeferred.recoverDeferredRollback(rbRoot());
+      /* expectedTargetDir 由自身 __dirname 推导真实安装根,
+         journal 指向别处一律 corrupt fail-closed, journal
+         不能自己决定可被 rename/删除的目录。 */
+      const rec = rbDeferred.recoverDeferredRollback(rbRoot(),
+        { expectedTargetDir: rbInstallDir() });
       if (!rec.ok) {
         return rbFailClosed('版本回退交换未完成，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
       }
+      if (rec.action === 'staged') rbStagedJournal = rec.journal;
+    }
+    if (rbStagedJournal) {
+      /* helper ready 后异常退出/重试耗尽留下的 STAGED 事务:
+         回滚已判定, 本次启动强制续跑回滚链, 不等崩溃计数,
+         不留无人处理事务。 */
+      const stj = rbGuard.readState(rbRoot());
+      const prev = (stj.stable && stj.stable.version) ||
+        rbStagedJournal.stableVersion || '';
+      writeCrashLog('version-rollback-staged-resume',
+        new Error('检出未完成延迟回滚事务, 强制续跑回退 v' + prev));
+      return await rbExecuteRollback(
+        { failed: currentVersion(), previous: prev });
     }
     const r = force ? rbGuard.forceRollback(rbRoot(), currentVersion())
       : rbGuard.checkBoot(rbRoot(), currentVersion());

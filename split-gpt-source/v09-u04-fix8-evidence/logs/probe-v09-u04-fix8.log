@@ -1,0 +1,25 @@
+PASS stage to non-install dir refused
+PASS stage to real install tree ok
+PASS commit without expected target refused
+PASS commit expected mismatch refused
+PASS target untouched after refusals
+PASS forged journal target refused
+PASS victim intact after forged journal
+PASS forged journal recover fail-closed
+PASS system dir journal refused
+PASS busy commit leaves STAGED
+PASS recover reports staged for resume
+PASS resume commit ok + stable tree
+PASS copied-exe helper swap+verified exit0
+PASS no verified marker -> helper nonzero, DONE kept
+PASS main recover binds expected install root
+PASS main staged journal force resume
+PASS main writes verified marker
+PASS main helper uses copied runtime exe
+PASS helper retry busy + verified marker poll
+PASS slim-stage total382 app359 runtime23
+PASS slim-stage rollback modules present
+PASS payload total382 app359 runtime23
+PASS payload rollback modules present
+PASS slim app == current source collectEntries (diff0)
+TOTAL 24/24

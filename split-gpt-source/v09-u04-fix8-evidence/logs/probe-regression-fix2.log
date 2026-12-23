@@ -1,0 +1,61 @@
+PASS R01 PREPARED+清单+摘要+备份
+PASS R02 升级前崩溃回稳定版
+PASS R03 半成品第3启ROLLBACK
+PASS R04 恢复并删新版独有文件
+PASS R05 回滚完整集合复验COMMITTED
+PASS R06 迁移崩溃达阈值回滚
+PASS R07 回滚中崩溃续回滚幂等
+PASS R08 续回滚完成
+PASS R09 VERIFIED绑摘要lastGood旧
+PASS R10 健康后COMMITTED+新清单一致
+PASS V01 PREPARED markVerified拒绝
+PASS V02 PREPARED markGood拒绝
+PASS V03 markPhase跳VERIFIED拒绝
+PASS V04 markPhase跳COMMITTED拒绝
+PASS V05 已进MIGRATING
+PASS V06 MIGRATING直达COMMITTED拒绝
+PASS V07 无清单markVerified拒绝
+PASS V08 markVerified错版本拒绝
+PASS V09 拒绝后仍MIGRATING+lastGood旧
+PASS V10 重复markVerified同摘要幂等
+PASS V11 验证后改文件markGood摘要不符拒绝
+PASS V12 验证后改文件重复markVerified拒绝
+PASS V13 摘要一致才COMMITTED
+PASS V14 无摘要VERIFIED markGood拒绝
+PASS V15 补绑摘要后可提交
+PASS V16 verifiedDigest非法判损坏fail-closed
+PASS C01 递归含子目录全部文件
+PASS C02 排除编辑备份/瞬时文件
+PASS C03 清单文件数=必需+子目录
+PASS C04 热版界面override映射
+PASS C05 缺必需文件收集抛错
+PASS C06 符号链接收集抛错
+PASS C07 稳定清单为完整集合
+PASS C08 恢复删子目录独有文件
+PASS C09 恢复不删编辑备份
+PASS C10 完整集合复验COMMITTED
+PASS C11 真实程序目录递归收集
+PASS C12 真实目录无备份文件混入
+INFO real app entries=359
+PASS B01 恢复被阻不抛错整体报失败
+PASS B02 恢复失败保持ROLLBACK不误报
+PASS B03 续恢复幂等成功
+PASS B04 entries复验不一致fail-closed
+PASS B05 entries复验一致COMMITTED
+PASS M01 清单走collectEntries递归
+PASS M02 无11核心文件旧清单
+PASS M03 健康确认先markVerified后markGood
+PASS M04 rbBootCheck走真实回滚链
+PASS M05 回滚链调restoreStableFiles
+PASS M06 回滚链调completeRollback复验
+PASS M07 已回稳定版entries复验放行
+PASS M08 无恢复路径fail-closed退出
+PASS M09 三路升级检查返回值
+PASS M10 无裸rbRecordPending调用
+PASS K01 无清单recordPending抛错
+PASS K02 阻止后无pending残留
+PASS K03 额外文件算不一致
+PASS K04 编辑备份不算额外文件
+PASS K05 非法状态fail-closed
+
+V09-U04-FIX2 58 PASS / 0 FAIL

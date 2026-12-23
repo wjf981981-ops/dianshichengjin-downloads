@@ -42,15 +42,35 @@ if (readyFile) {
 }
 log('helper-ready pid=' + process.pid + ' waitPid=' + waitPid);
 const deadline = Date.now() + 120000;
-(function waitExit() {
+function waitExit() {
   if (alive(waitPid) && Date.now() < deadline) {
     setTimeout(waitExit, 250); return;
   }
   if (alive(waitPid)) { log('wait-timeout pid=' + waitPid); process.exit(2); }
-  let r;
-  try { r = D.commitDeferredRollback(root); }
-  catch (e) { log('commit-throw ' + (e && e.message)); process.exit(3); }
-  if (!r.ok) { log('commit-failed ' + r.error); process.exit(4); }
+  /* 生命周期闭环(GPT U04 第八轮): ready 只证明 helper 起来,
+     不证明事务成功。交换遇占用/权限/杀毒瞬时锁(target_busy/
+     staging_busy/swap_resume_failed)退避重试; 重试耗尽 journal
+     停 STAGED, 下次启动 main 检出 STAGED 强制续跑回滚链,
+     不留无人处理事务。expectedTargetDir 由 exe 路径推导,
+     journal 指向别处一律拒绝执行。 */
+  const expectedTargetDir = exePath ? path.dirname(path.resolve(exePath)) : '';
+  const retryMs = parseInt(process.env.DSCJ_RB_RETRY_MS || '3000', 10);
+  const retryMax = parseInt(process.env.DSCJ_RB_RETRY_MAX || '40', 10);
+  let r = null, attempt = 0;
+  (function tryCommit() {
+    attempt++;
+    try { r = D.commitDeferredRollback(root, { expectedTargetDir }); }
+    catch (e) { log('commit-throw ' + (e && e.message)); process.exit(3); }
+    if (!r.ok && ['target_busy', 'staging_busy', 'swap_resume_failed']
+        .includes(r.error) && attempt < retryMax) {
+      log('commit-retry ' + attempt + ' ' + r.error);
+      setTimeout(tryCommit, retryMs); return;
+    }
+    if (!r.ok) { log('commit-failed ' + r.error); process.exit(4); }
+    relaunch(r);
+  })();
+}
+function relaunch(r) {
   log('commit-ok target=' + r.journal.targetDir);
   if (!exePath) { log('relaunch-skipped no-exe'); process.exit(0); }
   /* 稳定版 exe 必须在交换后的目标树内、非符号链接, 不启动
@@ -79,12 +99,33 @@ const deadline = Date.now() + 120000;
     log('relaunch-exited-early code=' + code + ' signal=' + signal);
     process.exit(5);
   });
-  /* 稳定版活过观察窗才算启动证明; journal DONE 不清, 由
-     稳定版启动完整集合复验后清。 */
-  setTimeout(() => {
-    if (settled) return; settled = true;
-    log('relaunch-ok pid=' + child.pid);
-    child.unref();
-    process.exit(0);
-  }, 3000);
-})();
+  /* 稳定版成功证明(GPT U04 第八轮): 活过观察窗不够。main
+     在 cur===previous 完整集合复验通过后写 rollback-verified
+     .json(版本+清单摘要); helper 等到标记与 journal 摘要/
+     stableVersion 一致才报 relaunch-ok。超时/标记不符非零
+     退出, journal DONE 保留待下次启动复验, 不假报成功。 */
+  const verifyMs = parseInt(process.env.DSCJ_RB_VERIFY_MS || '60000', 10);
+  const t0 = Date.now();
+  (function pollVerified() {
+    if (settled) return;
+    try {
+      const m = JSON.parse(fs.readFileSync(
+        path.join(root, 'rollback-verified.json'), 'utf8'));
+      if (m && m.digest === r.journal.digest &&
+          (!r.journal.stableVersion || m.version === r.journal.stableVersion)) {
+        settled = true;
+        log('relaunch-verified pid=' + child.pid + ' version=' + m.version);
+        child.unref();
+        process.exit(0);
+      }
+    } catch (e) {}
+    if (Date.now() - t0 > verifyMs) {
+      settled = true;
+      log('relaunch-verify-timeout pid=' + child.pid);
+      child.unref();
+      process.exit(5);
+    }
+    setTimeout(pollVerified, 250);
+  })();
+}
+(function waitExitMain() { waitExit(); })();

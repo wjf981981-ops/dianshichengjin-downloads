@@ -1,0 +1,246 @@
+--- a/app/main.js
++++ b/app/main.js
+@@ -1002,6 +1002,15 @@
+     const entries = rbVerifyEntries();
+     const done = entries && rbGuard.completeRollbackEntries(root, entries);
+     if (done && done.ok) {
++      /* 稳定版复验标记(GPT U04 第八轮): helper 等此标记
++         (版本+清单摘要)才报回滚成功, 不以存活秒数判定。 */
++      try {
++        const stv = rbGuard.readState(root);
++        fs.writeFileSync(path.join(root, 'rollback-verified.json'),
++          JSON.stringify({ version: r.previous,
++            digest: stv.stable ? rbGuard.manifestDigest(stv.stable.files) : '',
++            at: Date.now() }));
++      } catch(e){}
+       if (rbDeferred) rbDeferred.clearJournal(root);
+       if (rbSetup) rbSetup.clearSetupAttempt(root);
+       writeCrashLog('version-rollback-verified', new Error('已回退稳定版 v' + r.previous + '，完整集合复验通过'));
+@@ -1036,7 +1045,7 @@
+     const backupDir = path.join(root, st.stable.backup);
+     const targetDir = rbInstallDir();
+     const staged = rbDeferred && rbDeferred.stageDeferredRollback(
+-      root, backupDir, targetDir, st.stable.files);
++      root, backupDir, targetDir, st.stable.files, st.stable.version);
+     if (staged && staged.ok) {
+       try {
+         /* helper 自锁整改(GPT U04 第六轮): 不用 process.execPath
+@@ -1171,11 +1180,29 @@
+         return rbFailClosed('版本校验异常，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
+       }
+     }
++    let rbStagedJournal = null;
+     if (rbDeferred) {
+-      const rec = rbDeferred.recoverDeferredRollback(rbRoot());
++      /* expectedTargetDir 由自身 __dirname 推导真实安装根,
++         journal 指向别处一律 corrupt fail-closed, journal
++         不能自己决定可被 rename/删除的目录。 */
++      const rec = rbDeferred.recoverDeferredRollback(rbRoot(),
++        { expectedTargetDir: rbInstallDir() });
+       if (!rec.ok) {
+         return rbFailClosed('版本回退交换未完成，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
+       }
++      if (rec.action === 'staged') rbStagedJournal = rec.journal;
++    }
++    if (rbStagedJournal) {
++      /* helper ready 后异常退出/重试耗尽留下的 STAGED 事务:
++         回滚已判定, 本次启动强制续跑回滚链, 不等崩溃计数,
++         不留无人处理事务。 */
++      const stj = rbGuard.readState(rbRoot());
++      const prev = (stj.stable && stj.stable.version) ||
++        rbStagedJournal.stableVersion || '';
++      writeCrashLog('version-rollback-staged-resume',
++        new Error('检出未完成延迟回滚事务, 强制续跑回退 v' + prev));
++      return await rbExecuteRollback(
++        { failed: currentVersion(), previous: prev });
+     }
+     const r = force ? rbGuard.forceRollback(rbRoot(), currentVersion())
+       : rbGuard.checkBoot(rbRoot(), currentVersion());
+--- a/app/rollback-deferred.js
++++ b/app/rollback-deferred.js
+@@ -27,7 +27,7 @@
+   try { const d = fs.openSync(root, 'r'); try { fs.fsyncSync(d); } finally { fs.closeSync(d); } } catch (e) {}
+   return j;
+ }
+-function readJournal(root) {
++function readJournal(root, expectedTargetDir) {
+   let raw;
+   try { raw = fs.readFileSync(journalFile(root), 'utf8'); }
+   catch (e) {
+@@ -43,7 +43,7 @@
+     }
+     if (!M.validManifest(j.files)) throw new Error('x');
+     if (j.digest !== M.manifestDigest(j.files)) throw new Error('x');
+-    if (!validJournalPaths(root, j)) throw new Error('x');
++    if (!validJournalPaths(root, j, expectedTargetDir)) throw new Error('x');
+     return { ok: true, journal: j };
+   } catch (e) { return { ok: false, error: 'journal_corrupt' }; }
+ }
+@@ -64,8 +64,22 @@
+ function samePath(a, b) {
+   return path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
+ }
+-function validJournalPaths(root, j) {
++/* 目标身份锚(GPT U04 第八轮): journal 不能自己决定可被
++   rename/删除的目录。调用方(main/helper)必须传入由自身
++   __dirname/exe 路径推导的真实安装根 expectedTargetDir,
++   journal.targetDir 与之不一致一律 corrupt; 且已存在的
++   目标树必须带安装树标记(exe+resources/app/main.js),
++   伪造指向普通目录/系统目录/其他应用目录全部拒绝。 */
++function hasInstallMarkers(target) {
++  try {
++    return fs.lstatSync(path.join(target, 'Dianshichengjin.exe')).isFile() &&
++      fs.lstatSync(path.join(target, 'resources', 'app', 'main.js')).isFile();
++  } catch (e) { return false; }
++}
++function validJournalPaths(root, j, expectedTargetDir) {
+   const target = path.resolve(j.targetDir);
++  if (!expectedTargetDir || !samePath(target, expectedTargetDir)) return false;
++  if (fs.existsSync(target) && !hasInstallMarkers(target)) return false;
+   if (target === path.parse(target).root) return false;
+   const segs = target.split(path.sep).filter(Boolean)
+     .map(x => x.toLowerCase());
+@@ -93,14 +107,15 @@
+ }
+ /* stage: 备份->staging 同级目录+复验+journal STAGED。
+    失败不碰目标树。files=稳定清单。 */
+-function stageDeferredRollback(root, backupDir, targetDir, files) {
++function stageDeferredRollback(root, backupDir, targetDir, files, stableVersion) {
+   if (!M.validManifest(files)) return { ok: false, error: 'invalid_manifest' };
+   const target = path.resolve(targetDir), backup = path.resolve(backupDir);
+   const digest0 = M.manifestDigest(files);
+   const probe = { targetDir: target, backupDir: backup, digest: digest0,
+     stagingDir: sibling(target, 'staging', digest0),
+     failedDir: sibling(target, 'failed', digest0) };
+-  if (target === backup || !validJournalPaths(root, probe)) {
++  if (target === backup || !hasInstallMarkers(target) ||
++      !validJournalPaths(root, probe, target)) {
+     return { ok: false, error: 'unsafe_target' };
+   }
+   const pre = M.verifyManifest(files, backup);
+@@ -125,7 +140,7 @@
+   }
+   const journal = { phase: 'STAGED', targetDir: target, stagingDir: staging,
+     failedDir: failed, backupDir: backup, files: M.cleanFiles(files),
+-    digest, at: Date.now() };
++    digest, stableVersion: stableVersion || '', at: Date.now() };
+   writeJournal(root, journal);
+   return { ok: true, journal };
+ }
+@@ -134,7 +149,10 @@
+    目标树保持交换前原样, 不留混合树。 */
+ function commitDeferredRollback(root, opts) {
+   const rename = (opts && opts.renameSync) || fs.renameSync;
+-  const r = readJournal(root);
++  if (!opts || !opts.expectedTargetDir) {
++    return { ok: false, error: 'expected_target_required' };
++  }
++  const r = readJournal(root, opts.expectedTargetDir);
+   if (!r.ok) return { ok: false, error: r.error };
+   const j = r.journal;
+   if (!j) return { ok: false, error: 'no_journal' };
+@@ -190,7 +208,11 @@
+    helper 或本次重试); SWAPPING=续完/换回; DONE=已交换待
+    completeRollback 复验; FAILED/损坏=fail-closed。 */
+ function recoverDeferredRollback(root, opts) {
+-  const r = readJournal(root);
++  if (!fs.existsSync(journalFile(root))) return { ok: true, action: 'none' };
++  if (!opts || !opts.expectedTargetDir) {
++    return { ok: false, action: 'fail-closed', error: 'expected_target_required' };
++  }
++  const r = readJournal(root, opts.expectedTargetDir);
+   if (!r.ok) return { ok: false, action: 'fail-closed', error: r.error };
+   const j = r.journal;
+   if (!j) return { ok: true, action: 'none' };
+@@ -202,4 +224,5 @@
+     : { ok: false, action: 'fail-closed', error: c.error, journal: j };
+ }
+ module.exports = { stageDeferredRollback, commitDeferredRollback, validJournalPaths,
++  hasInstallMarkers,
+   recoverDeferredRollback, readJournal, clearJournal, journalFile };
+--- a/app/rollback-helper.js
++++ b/app/rollback-helper.js
+@@ -42,15 +42,35 @@
+ }
+ log('helper-ready pid=' + process.pid + ' waitPid=' + waitPid);
+ const deadline = Date.now() + 120000;
+-(function waitExit() {
++function waitExit() {
+   if (alive(waitPid) && Date.now() < deadline) {
+     setTimeout(waitExit, 250); return;
+   }
+   if (alive(waitPid)) { log('wait-timeout pid=' + waitPid); process.exit(2); }
+-  let r;
+-  try { r = D.commitDeferredRollback(root); }
+-  catch (e) { log('commit-throw ' + (e && e.message)); process.exit(3); }
+-  if (!r.ok) { log('commit-failed ' + r.error); process.exit(4); }
++  /* 生命周期闭环(GPT U04 第八轮): ready 只证明 helper 起来,
++     不证明事务成功。交换遇占用/权限/杀毒瞬时锁(target_busy/
++     staging_busy/swap_resume_failed)退避重试; 重试耗尽 journal
++     停 STAGED, 下次启动 main 检出 STAGED 强制续跑回滚链,
++     不留无人处理事务。expectedTargetDir 由 exe 路径推导,
++     journal 指向别处一律拒绝执行。 */
++  const expectedTargetDir = exePath ? path.dirname(path.resolve(exePath)) : '';
++  const retryMs = parseInt(process.env.DSCJ_RB_RETRY_MS || '3000', 10);
++  const retryMax = parseInt(process.env.DSCJ_RB_RETRY_MAX || '40', 10);
++  let r = null, attempt = 0;
++  (function tryCommit() {
++    attempt++;
++    try { r = D.commitDeferredRollback(root, { expectedTargetDir }); }
++    catch (e) { log('commit-throw ' + (e && e.message)); process.exit(3); }
++    if (!r.ok && ['target_busy', 'staging_busy', 'swap_resume_failed']
++        .includes(r.error) && attempt < retryMax) {
++      log('commit-retry ' + attempt + ' ' + r.error);
++      setTimeout(tryCommit, retryMs); return;
++    }
++    if (!r.ok) { log('commit-failed ' + r.error); process.exit(4); }
++    relaunch(r);
++  })();
++}
++function relaunch(r) {
+   log('commit-ok target=' + r.journal.targetDir);
+   if (!exePath) { log('relaunch-skipped no-exe'); process.exit(0); }
+   /* 稳定版 exe 必须在交换后的目标树内、非符号链接, 不启动
+@@ -79,12 +99,33 @@
+     log('relaunch-exited-early code=' + code + ' signal=' + signal);
+     process.exit(5);
+   });
+-  /* 稳定版活过观察窗才算启动证明; journal DONE 不清, 由
+-     稳定版启动完整集合复验后清。 */
+-  setTimeout(() => {
+-    if (settled) return; settled = true;
+-    log('relaunch-ok pid=' + child.pid);
+-    child.unref();
+-    process.exit(0);
+-  }, 3000);
+-})();
++  /* 稳定版成功证明(GPT U04 第八轮): 活过观察窗不够。main
++     在 cur===previous 完整集合复验通过后写 rollback-verified
++     .json(版本+清单摘要); helper 等到标记与 journal 摘要/
++     stableVersion 一致才报 relaunch-ok。超时/标记不符非零
++     退出, journal DONE 保留待下次启动复验, 不假报成功。 */
++  const verifyMs = parseInt(process.env.DSCJ_RB_VERIFY_MS || '60000', 10);
++  const t0 = Date.now();
++  (function pollVerified() {
++    if (settled) return;
++    try {
++      const m = JSON.parse(fs.readFileSync(
++        path.join(root, 'rollback-verified.json'), 'utf8'));
++      if (m && m.digest === r.journal.digest &&
++          (!r.journal.stableVersion || m.version === r.journal.stableVersion)) {
++        settled = true;
++        log('relaunch-verified pid=' + child.pid + ' version=' + m.version);
++        child.unref();
++        process.exit(0);
++      }
++    } catch (e) {}
++    if (Date.now() - t0 > verifyMs) {
++      settled = true;
++      log('relaunch-verify-timeout pid=' + child.pid);
++      child.unref();
++      process.exit(5);
++    }
++    setTimeout(pollVerified, 250);
++  })();
++}
++(function waitExitMain() { waitExit(); })();
