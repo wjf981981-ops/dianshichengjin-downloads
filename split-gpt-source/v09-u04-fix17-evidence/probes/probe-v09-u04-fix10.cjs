@@ -97,7 +97,7 @@ function runHelper(s, verifyMs) {
       "  }\n" +
       "  setTimeout(() => process.exit(0), 2500);\n" +
       "}\n");
-    env.NODE_OPTIONS = '--require="' + preload + '"';
+    env.NODE_OPTIONS = '--require="' + preload.replace(/\\/g, '/') + '"';
   }
   const run = spawnSync(runtimeExe,
     [path.join(helperDir, 'rollback-helper.js'), s.root, '999999',
@@ -185,7 +185,7 @@ const idleExe = '#!/bin/sh\nsleep 2\n';
     !fs.existsSync(D.journalFile(s.root)) &&
     (WIN
       ? fs.readFileSync(path.join(s.target, 'resources/app/main.js'), 'utf8') ===
-        '//main\\n' + idleExe
+        '//main\\nFAILED'
       : fs.readFileSync(path.join(s.target, 'Dianshichengjin.exe'), 'utf8') ===
         'FAILED'));
   const digest = M.manifestDigest(s.files);
