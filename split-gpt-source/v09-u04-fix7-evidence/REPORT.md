@@ -10,15 +10,23 @@ NO-GO 维持，未打包、未部署、未覆盖正式版，未合并 main。经
 3. **HASHES 独立复算第二实现**：证据含 `verify-hashes.cjs`（Node 实现，与 verify-hashes.py 交叉核对，EXTRA/MISSING/MISMATCH 均 exit 1）。
 4. **独立 Actions 准备**：`workflow-u04-fix7.yml`（ubuntu+windows 双 runner 跑 fix7/fix5/fix4/fix3 探针，原始日志 artifact），待 GPT 装审计分支触发；维护者日志不冒充独立验证。
 
-## 验证（Linux headless，真文件/哈希，非 Windows 真机）
+## GPT 独立整改记录（分支 fix/u04-fix7-attempt-path-hash；未合并）
+
+- `rollback-setup.js`：损坏/非法 setup-attempt 记录改为抛错 fail-closed；仅 ENOENT 视为首次；次数限定 1..2；写临时记录使用 wx；清理时除 ENOENT 外不吞异常。
+- Setup 目录校验新增从可信 root 到 setup-download/version 的逐级 lstat/realpath 检查，拒绝 symlink/junction/reparse-like 路径（仍需 Windows 原生验证）。
+- Node 哈希验证器改为严格 CSV 行解析、NFC+大小写别名去重、路径限制、symlink/特殊文件拒绝、完整 EXTRA/MISSING/MISMATCH 检查。
+- 新增损坏标记、负数尝试次数、Setup 父目录重解析点负测。
+
+## 验证（Linux/Windows Actions 待独立执行；以下原始维护者结果不是本轮独立结果）
 - 新探针 `probe-v09-u04-fix7.cjs` **21/21 PASS**：PE 身份放行/错版本拒绝/产品名拒绝/.0 后缀、真实 Setup 包身份+未签名、尝试标记记/重置/清/损坏、main 接线、win32 路径 7 例拒绝（尾点/尾空格/CON.txt/lpt1/ADS/反斜杠/控制字符）。
 - 回归 fix5 **27/27**（合成包补 PE 版本资源适配，探针内注明）、fix4 **22/22**、fix3 **31/31**、fix2 **58/58**。
 - 语法 main.js/rollback-setup.js `node --check` PASS；rollback-setup.js 160 行 <500。
 - index.html sha256 `1cc9b2f3…` 冻结一致，未动界面。
 - HASHES.csv 双实现复算 mismatch=0（见 logs/verify-hashes-dual.log）。
 
-## 未做/边界（如实）
-- Setup 包未签名，无 Authenticode 发布方验证；PE 身份锚挡错包/换包，不等同签名信任。签名需证书，老公未批准购买。
+## 未做/阻塞（如实）
+- **P0 未解决：`peIdentity()` 仍以字节串搜索冒充 VS_VERSIONINFO 解析；现有合成假 EXE 探针会通过，不能证明真实 PE 身份。必须换成真实 PE 资源解析。**
+- **P0 未解决：Setup 未签名，无 Authenticode 发布方验证；sidecar 与 EXE 同目录可被一起替换。需要真实签名证书/受信任公钥或由受信任应用版本内置的安装包摘要锚。当前仓库没有可用发布者证书指纹/公钥，也没有完整真实 Setup 安装包作为锚。**
 - Windows 真机 Setup 真安装/UAC/覆盖后复验、helper 占用、独立 Actions 实跑待 GPT/真机。
 - M03/S06、834/745 BLOCKED 未闭环，不宣称 V09 通过。
 
