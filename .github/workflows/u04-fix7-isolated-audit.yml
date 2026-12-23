@@ -45,6 +45,7 @@ jobs:
         shell: bash
         env:
           DSCJ_APP: ${{ github.workspace }}/.u04app
+          DSCJ_VERIFY_HASHES: split-gpt-source/v09-u04-fix7-evidence/verify-hashes.py
         run: |
           E=split-gpt-source/v09-u04-fix7-evidence
           for p in probe-v09-u04-fix7 probe-regression-fix5 probe-regression-fix4 probe-regression-fix3; do
