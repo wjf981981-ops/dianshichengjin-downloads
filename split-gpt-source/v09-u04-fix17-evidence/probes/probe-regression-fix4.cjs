@@ -172,10 +172,32 @@ function toV90(t) {
     { name: 'main.js', sha256: 'b'.repeat(64), size: 1 }];
   ok('W03 清单大小写重复拒绝', !M.validManifest(dup));
   const t = mkInstall('velopack');
-  fs.writeFileSync(path.join(t.app, 'MAIN.js'), 'dup');
+  /* Windows/NTFS 不允许真实创建仅大小写不同的并列文件。
+     注入等价目录项，并让 lstat 将 MAIN.js 映射到 main.js，
+     使 walkFiles 能到达重复名检测，而非依赖宿主文件系统。 */
+  const realReadDir = fs.readdirSync, realLstat = fs.lstatSync;
   let threw = '';
-  try { guard.collectInstallEntries(t.app); } catch (e) { threw = e.message; }
-  ok('W04 收集时大小写重复文件抛错阻止升级',
+  try {
+    fs.readdirSync = function (dir, options) {
+      const names = realReadDir.call(fs, dir, options);
+      if (path.resolve(String(dir)) === path.resolve(t.app)) {
+        return Array.isArray(names) && typeof names[0] === 'string'
+          ? names.concat('MAIN.js') : names;
+      }
+      return names;
+    };
+    fs.lstatSync = function (p, options) {
+      if (path.resolve(String(p)) === path.join(path.resolve(t.app), 'MAIN.js')) {
+        return realLstat.call(fs, path.join(t.app, 'main.js'), options);
+      }
+      return realLstat.call(fs, p, options);
+    };
+    try { guard.collectInstallEntries(t.app); } catch (e) { threw = e.message; }
+  } finally {
+    fs.readdirSync = realReadDir;
+    fs.lstatSync = realLstat;
+  }
+  ok('W04 注入Windows大小写冲突目录项时阻止升级',
     /windows_duplicate_path/.test(threw), threw);
   /* verify-hashes Windows 语义负例 */
   const vh = process.env.DSCJ_VERIFY_HASHES ||
@@ -200,5 +222,74 @@ function toV90(t) {
   ok('W08 verify-hashes拒绝反斜杠逃逸',
     vhCase((r, sha) => ['.\\..\\evil.txt,' + sha + ',1', './HASHES.csv,,0']) === 1);
 }
+
+/* 项4: Windows 对只读文件句柄 fsync 会拒绝(EPERM)。
+   用文件系统调用拦截模拟该语义，验证备份/恢复/staging
+   三条生产路径均以可写句柄 fsync，而非吞掉错误。 */
+function withReadonlyFsyncDenied(fn) {
+  const realOpen = fs.openSync, realFsync = fs.fsyncSync, opened = new Map();
+  let denied = 0;
+  fs.openSync = function (p, flags, mode) {
+    const fd = realOpen.call(fs, p, flags, mode);
+    opened.set(fd, { path: String(p), flags });
+    return fd;
+  };
+  fs.fsyncSync = function (fd) {
+    const x = opened.get(fd);
+    if (x && x.flags === 'r') {
+      try {
+        if (realLstatSafe(x.path).isFile()) {
+          denied++;
+          const e = new Error('Access is denied'); e.code = 'EPERM'; throw e;
+        }
+      } catch (e) { if (e && e.code === 'EPERM') throw e; }
+    }
+    return realFsync.call(fs, fd);
+  };
+  function realLstatSafe(p) { return fs.lstatSync(p); }
+  try { return { value: fn(), denied: () => denied }; }
+  finally { fs.openSync = realOpen; fs.fsyncSync = realFsync; }
+}
+{
+  const t = mkInstall('velopack');
+  const src = path.join(t.root, 'source.txt');
+  fs.writeFileSync(src, 'stable-backup');
+  const r = withReadonlyFsyncDenied(() =>
+    guard.prepareStableBackup(t.data, '1.0.88', [{ name: 'source.txt', path: src }]));
+  ok('F01 stable backup 在Windows只读句柄fsync拒绝环境下成功',
+    !!r.value && r.value.files.length === 1 && r.denied() === 0);
+}
+{
+  const t = mkInstall('velopack');
+  const src = path.join(t.root, 'source.txt');
+  fs.writeFileSync(src, 'stable-restore');
+  const backup = guard.prepareStableBackup(t.data, '1.0.88',
+    [{ name: 'source.txt', path: src }]);
+  guard.recordPending(t.data, '1.0.88', '1.0.90',
+    { stableFiles: backup.files, backupDir: backup.dir });
+  const target = path.join(t.root, 'restore-target');
+  fs.writeFileSync(path.join(t.root, 'placeholder'), 'x');
+  const r = withReadonlyFsyncDenied(() =>
+    guard.restoreStableFiles(t.data, t.backup, target));
+  ok('F02 stable restore 在Windows只读句柄fsync拒绝环境下成功',
+    r.value && r.value.ok === true && r.denied() === 0);
+}
+{
+  const t = mkInstall('velopack');
+  const src = path.join(t.root, 'source.txt');
+  fs.writeFileSync(src, 'stable-stage');
+  const b = guard.prepareStableBackup(t.data, '1.0.88',
+    [{ name: 'source.txt', path: src }]);
+  const files = b.files;
+  const target = path.join(t.root, 'target-install');
+  fs.mkdirSync(path.join(target, 'resources', 'app'), { recursive: true });
+  fs.writeFileSync(path.join(target, 'Dianshichengjin.exe'), 'running');
+  fs.writeFileSync(path.join(target, 'resources', 'app', 'main.js'), 'running');
+  const r = withReadonlyFsyncDenied(() =>
+    D.stageDeferredRollback(t.data, b.dir, target, files, '1.0.88'));
+  ok('F03 deferred staging 在Windows只读句柄fsync拒绝环境下成功',
+    r.value && r.value.ok === true && r.denied() === 0);
+}
+
 console.log('TOTAL ' + pass + '/' + (pass + fail) + (fail ? ' FAIL' : ' PASS'));
 process.exit(fail ? 1 : 0);

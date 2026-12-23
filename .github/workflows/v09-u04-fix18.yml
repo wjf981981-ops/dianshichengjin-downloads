@@ -1,0 +1,61 @@
+name: v09-u04-fix18-windows-fsync-hash
+on:
+  push:
+    branches:
+      - audit/u04-fix18-fsync-windows-hash
+permissions:
+  contents: read
+jobs:
+  rerun:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    env:
+      FIXED_SHA: 02b6262adcc5e643ff42ad029feeec6043357da8
+      GIT_CONFIG_COUNT: 1
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.FIXED_SHA }}
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Assert exact checkout and LF worktree
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$FIXED_SHA"
+          git config core.autocrlf false
+          git config core.eol lf
+          git checkout-index --force --all
+      - name: Run all U04 probes and both hash verifiers
+        shell: bash
+        env:
+          DSCJ_PYTHON: python
+          DSCJ_RUNNER_OUT: u04-runner-out
+        run: |
+          E=split-gpt-source/v09-u04-fix17-evidence
+          node "$E/run-probes.cjs" "$E" 2>&1 | tee u04-runner-out-wrapper.log
+          test "${PIPESTATUS[0]}" -eq 0
+      - name: Summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            printf '## U04 fix18 (%s)\n' "${{ matrix.os }}"
+            printf 'tested source SHA: %s\n' "$FIXED_SHA"
+            cat u04-runner-out/summary.txt || true
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v09-u04-fix18-${{ matrix.os }}-logs
+          path: |
+            u04-runner-out/summary.txt
+            u04-runner-out/summary.json
+            u04-runner-out/*.log
+            u04-runner-out-wrapper.log
+            split-gpt-source/v09-u04-fix17-evidence/HASHES.csv
+          if-no-files-found: error
