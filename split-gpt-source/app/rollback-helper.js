@@ -36,6 +36,7 @@ function log(msg) {
 }
 function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 const expectedTargetDir = exePath ? path.dirname(path.resolve(exePath)) : '';
+let readyAt = Date.now();
 
 if (!root || !path.isAbsolute(root) || !Number.isInteger(waitPid) || waitPid <= 0 ||
     !exePath || !path.isAbsolute(exePath) ||
@@ -49,7 +50,8 @@ if (!root || !path.isAbsolute(root) || !Number.isInteger(waitPid) || waitPid <= 
 if (readyFile) {
   try {
     const tmp = readyFile + '.tmp-' + process.pid;
-    fs.writeFileSync(tmp, JSON.stringify({ pid: process.pid, at: Date.now() }));
+    readyAt = Date.now();
+    fs.writeFileSync(tmp, JSON.stringify({ pid: process.pid, at: readyAt }));
     fs.renameSync(tmp, readyFile);
   } catch (e) { log('ready-write-failed ' + (e && e.message)); process.exit(7); }
 }
@@ -62,39 +64,44 @@ function verifyStableTree(journal) {
   } catch (e) { return { ok: false, error: String(e && e.message || e) }; }
 }
 
-function launchStable() {
-  return new Promise(resolve => {
-    const target = path.resolve(expectedTargetDir);
-    const exe = path.resolve(exePath);
-    let valid = path.dirname(exe) === target &&
-      path.basename(exe).toLowerCase() === 'dianshichengjin.exe';
+async function launchStable(journal) {
+  const target = path.resolve(expectedTargetDir);
+  const exe = path.resolve(exePath);
+  let valid = path.dirname(exe) === target &&
+    path.basename(exe).toLowerCase() === 'dianshichengjin.exe';
+  try {
+    const st = fs.lstatSync(exe);
+    valid = valid && st.isFile() && !st.isSymbolicLink();
+  } catch (e) { valid = false; }
+  if (!valid) return { ok: false, error: 'stable_exe_invalid' };
+
+  const verifiedFile = readyFile ? path.join(path.dirname(readyFile), 'verified.json') : '';
+  try { if (verifiedFile) fs.rmSync(verifiedFile, { force: true }); } catch (e) {}
+  let child;
+  try {
+    child = spawn(exe, relaunchArgs, { detached: true, stdio: 'ignore', cwd: target });
+  } catch (e) { return { ok: false, error: 'spawn:' + (e && e.message) }; }
+
+  let exitResult = null;
+  child.on('error', e => { exitResult = { ok: false, error: 'spawn:' + (e && e.message) }; });
+  child.on('exit', (code, signal) => { exitResult = { ok: false, error: 'exit:' + code + ':' + signal }; });
+  const expectedDigest = journal && journal.digest;
+  const deadline = Date.now() + 30000;
+  while (Date.now() < deadline) {
+    if (exitResult) return exitResult;
     try {
-      const st = fs.lstatSync(exe);
-      valid = valid && st.isFile() && !st.isSymbolicLink();
-    } catch (e) { valid = false; }
-    if (!valid) return resolve({ ok: false, error: 'stable_exe_invalid' });
-    let child;
-    try {
-      child = spawn(exe, relaunchArgs, { detached: true, stdio: 'ignore', cwd: target });
-    } catch (e) { return resolve({ ok: false, error: 'spawn:' + (e && e.message) }); }
-    let settled = false;
-    const timer = setTimeout(() => {
-      if (settled) return;
-      settled = true;
-      child.unref();
-      resolve({ ok: true, pid: child.pid });
-    }, 3000);
-    child.on('error', e => {
-      if (settled) return;
-      settled = true; clearTimeout(timer);
-      resolve({ ok: false, error: 'spawn:' + (e && e.message) });
-    });
-    child.on('exit', (code, signal) => {
-      if (settled) return;
-      settled = true; clearTimeout(timer);
-      resolve({ ok: false, error: 'exit:' + code + ':' + signal });
-    });
-  });
+      const marker = JSON.parse(fs.readFileSync(verifiedFile, 'utf8'));
+      if (marker && marker.helperPid === process.pid &&
+          marker.version === previousVersion && marker.digest === expectedDigest &&
+          Number.isFinite(marker.at) && marker.at >= readyAt) {
+        child.unref();
+        return { ok: true, pid: child.pid };
+      }
+    } catch (e) {}
+    await sleep(100);
+  }
+  try { child.kill(); } catch (e) {}
+  return { ok: false, error: 'boot_verification_timeout' };
 }
 
 function runSetup(setupPath) {
@@ -142,7 +149,7 @@ async function trySetupFallback(journal) {
       (verify.mismatches || []).join(','));
     return false;
   }
-  const launched = await launchStable();
+  const launched = await launchStable(journal);
   if (!launched.ok) {
     log('setup-fallback-relaunch-failed ' + launched.error);
     return false;
@@ -178,7 +185,7 @@ async function run() {
     log('commit-failed ' + result.error);
     const intact = verifyStableTree(journal);
     if (intact.ok) {
-      const launched = await launchStable();
+      const launched = await launchStable(journal);
       if (launched.ok) {
         log('original-stable-relaunch-ok pid=' + launched.pid);
         return 0;
@@ -192,7 +199,7 @@ async function run() {
   }
 
   log('commit-ok target=' + journal.targetDir);
-  const launched = await launchStable();
+  const launched = await launchStable(journal);
   if (launched.ok) {
     log('relaunch-ok pid=' + launched.pid);
     return 0;
