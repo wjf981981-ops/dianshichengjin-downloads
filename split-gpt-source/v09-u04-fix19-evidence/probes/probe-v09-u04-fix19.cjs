@@ -46,6 +46,7 @@ for label, mut in [
 `);
 const r = spawnSync(py, [script, ROOT], { encoding: 'utf8' });
 const out = r.stdout + r.stderr;
+console.log('PYTHON_UNIT status=' + r.status + ' error=' + (r.error ? r.error.message : 'none') + '\\n' + out);
 t('T08 real sources/manifest/anchor accepted', /real-ok/.test(out));
 t('T09 evil host rejected', /evil-host-rejected/.test(out));
 t('T10 traversal name rejected', /traversal-rejected/.test(out));
