@@ -1,0 +1,73 @@
+name: U04 fix5 independent audit
+on:
+  push:
+    branches:
+      - fix/u04-fix5-gpt
+    paths:
+      - 'split-gpt-source/app/**'
+      - 'split-gpt-source/audit/**'
+      - '.github/workflows/u04-fix5-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  windows-static-and-filesystem:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/u04-fix5-gpt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax checks
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Get-ChildItem split-gpt-source/app -Filter '*.js' | ForEach-Object {
+            node --check $_.FullName
+          }
+      - name: Run fail-closed U04 gate
+        shell: pwsh
+        continue-on-error: true
+        run: node split-gpt-source/audit/u04-fix5-gate.cjs
+      - name: Upload audit result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: u04-fix5-windows-audit
+          path: split-gpt-source/u04-fix5-gate-results.json
+          if-no-files-found: warn
+  linux-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/u04-fix5-gpt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Syntax checks
+        run: |
+          set -e
+          for f in split-gpt-source/app/*.js; do node --check "$f"; done
+      - name: Existing fix4 probe (baseline regression only)
+        continue-on-error: true
+        env:
+          DSCJ_APP: ${{ github.workspace }}/split-gpt-source/app
+          DSCJ_VERIFY_HASHES: ${{ github.workspace }}/split-gpt-source/v09-u04-fix4-evidence/verify-hashes.py
+        run: node split-gpt-source/v09-u04-fix4-evidence/probes/probe-v09-u04-fix4.cjs
+      - name: Run fail-closed U04 gate
+        continue-on-error: true
+        run: node split-gpt-source/audit/u04-fix5-gate.cjs
+      - name: Upload audit result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: u04-fix5-linux-audit
+          path: split-gpt-source/u04-fix5-gate-results.json
+          if-no-files-found: warn
