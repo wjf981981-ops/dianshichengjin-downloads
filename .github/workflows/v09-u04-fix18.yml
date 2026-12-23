@@ -13,7 +13,7 @@ jobs:
         os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
     env:
-      FIXED_SHA: d510916b73f0752fbbdbb6b895a5ceb7d4bb3415
+      FIXED_SHA: 7526cff75ca036615dcf56d60cf1d9c1e9f9af85
       GIT_CONFIG_COUNT: 1
       GIT_CONFIG_KEY_0: core.autocrlf
       GIT_CONFIG_VALUE_0: "false"
