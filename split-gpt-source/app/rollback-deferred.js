@@ -53,9 +53,10 @@ function readJournal(root, expectedTargetDir) {
    - staging/failed 必须是 target 同级且命名精确
      <target>.rb-staging-<digest前8> / .rb-failed-<digest前8>;
    - backupDir 必须是 <root>/stable-backup/<版本> 一层;
-   - target 不能是盘根/系统目录, 不能与 root 互为祖先
-     (交换目标树不能吞掉 userData/journal 本身);
-   - 已存在的三目录不能是符号链接。 */
+   - target 必须与调用方从当前运行安装路径传入的 expectedTargetDir
+     完全一致, 不能由 journal 自己指定任意安全外观目录;
+   - target 不能是盘根/系统目录, 不能与 root 互为祖先;
+   - 已存在的四目录不能是符号链接。 */
 function isInside(child, parent) {
   const rel = path.relative(path.resolve(parent), path.resolve(child));
   return !!rel && !rel.startsWith('..' + path.sep) && rel !== '..' &&
