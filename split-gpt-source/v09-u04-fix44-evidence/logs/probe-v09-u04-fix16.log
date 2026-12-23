@@ -1,0 +1,14 @@
+# check=probe-v09-u04-fix16 started=2026-12-23T23:07:42.012Z platform=linux
+PASS A01 应用内锚表非空且结构合法
+PASS A02 锚条目 1.0.88 文件名/大小/摘要与真实产物登记一致
+PASS A02 锚条目 1.0.89 文件名/大小/摘要与真实产物登记一致
+PASS A03 锚表版本升序无重复
+PASS A04 合成包冒充1.0.89被真实锚拒绝(非无锚)
+PASS A05 合成包冒充1.0.88被真实锚拒绝
+PASS A06 未登记版本仍无锚拒绝
+PASS A07 锚条目摘要改坏整表作废
+PASS A08 锚表重复版本整表作废
+PASS A09 workflow指向fix24证据且双runner
+PASS A10 安装说明指向fix24审计分支不改main
+TOTAL 11/11
+# exit=0 signal=

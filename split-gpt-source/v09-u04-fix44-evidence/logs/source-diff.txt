@@ -1,0 +1,16 @@
+fix44 vs fix43 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT fix43 静态 NO-GO 两项):
+  1) S04 verifyNode/verifyPython/_verify 内部直接
+     spawn .cmd 未经 cmd.exe /c, Windows 启动失败
+     假阳性: 两模块统一 runCandidate/_run_candidate,
+     .cmd/.bat 经固定 C:\Windows\System32\cmd.exe /c
+     执行; ASCII 正对照补齐 Node+Python 双 fake 经
+     同一 verify 函数接受, 非 ASCII 执行输出确切且
+     被拒绝, 证明拒绝源于版本内容非启动失败。
+  2) HASHES.csv 隐藏文件全覆盖: .gitattributes 及
+     全部隐藏文件入 HASHES, 行数=证据文件数,
+     checked=文件数-1(自身行), probe44 U03 断言。
+  同类扫描: 全部 spawn .cmd/.bat 路径、全部隐藏
+  文件入 HASHES (probe44 U01/U03)。

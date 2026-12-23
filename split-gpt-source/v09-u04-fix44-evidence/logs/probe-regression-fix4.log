@@ -1,0 +1,25 @@
+# check=probe-regression-fix4 started=2026-12-23T23:08:04.697Z platform=linux
+PASS D01 stage成功且目标树未被碰(仍v90整树)
+PASS D02 staging完整集合复验通过
+PASS D03 占用时commit失败且目标树原样无混合
+PASS D04 释放后整树交换成功(运行时+界面全回v88,独有dll消失)
+PASS D05 交换后completeRollback复验COMMITTED
+PASS D06 journal清理后recover=none
+PASS D07 交换中途崩溃recover续完且整树v88
+PASS D08 备份篡改stage拒绝
+PASS D09 journal损坏fail-closed
+PASS D10 helper外部进程整树交换成功(relaunch未复验退出5)
+PASS S01 Velopack布局登记树外Update.exe/packages
+PASS S02 清单=树内全部且不含树外Update.exe
+PASS S03 NSIS布局卸载.exe在树内进清单
+PASS S04 main真实链走延迟交换+helper+ELECTRON_RUN_AS_NODE
+PASS W01 validName拒绝Windows非法名(18例)
+PASS W02 validName接受正常名
+PASS W03 清单大小写重复拒绝
+PASS W04 收集时大小写重复文件抛错阻止升级
+PASS W05 verify-hashes正常通过
+PASS W06 verify-hashes拒绝CON保留名
+PASS W07 verify-hashes拒绝大小写重复行
+PASS W08 verify-hashes拒绝反斜杠逃逸
+TOTAL 22/22 PASS
+# exit=0 signal=
