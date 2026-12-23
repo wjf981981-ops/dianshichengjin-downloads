@@ -1,0 +1,8 @@
+# check=probe-v09-u04-fix42 started=2026-12-23T23:41:53.963Z platform=linux
+PASS S01 recursive scan all py/cjs incl probes, explicit [0-9] files=59
+PASS S02 unicode dirs rejected both, pickCandidate JS=Python 5 cases
+PASS S03 mixed dirs: both pick ASCII 22.10.0 highest, identical
+PASS S04 fake executes, ASCII controls accept, non-ASCII reject
+PASS S05 ASCII accepted, timeout70, parent=fix45, audit branch fix45
+SUMMARY pass=5 fail=0
+# exit=0 signal=

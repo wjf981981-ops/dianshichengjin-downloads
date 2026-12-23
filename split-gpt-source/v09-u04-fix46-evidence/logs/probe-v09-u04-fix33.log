@@ -1,0 +1,10 @@
+# check=probe-v09-u04-fix33 started=2026-12-23T23:42:40.640Z platform=linux
+PASS I01 pinned Unicode 15.0 tables byte-identical py/cjs (casefold1530 decomp2061 ccc922 comp941)
+PASS I02 no runtime casefold/lower/toLowerCase/normalize in verifiers
+PASS I03 shared vectors exact counts both impls (26 cases, complete casefold)
+PASS I04 fold/control/segment cases exact counts+reasons both impls
+PASS I05 HASHES-PATH-SPEC complete casefold pinned 15.0 + vectors
+PASS I06 workflow+install pin fix41 audit branch/blob binding
+PASS I07 source-diff current fix46 vs fix45
+SUMMARY pass=7 fail=0
+# exit=0 signal=

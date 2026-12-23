@@ -1,0 +1,13 @@
+fix46 vs fix45 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT fix45 静态 NO-GO 唯一项 wrapper 两遍
+  证据不完整): fix45 logs/runner-sim-wrapper.log 只有
+  一遍, 报告却声称两遍。现 wrapper 真跑两遍, 分别
+  留存独立原始日志 logs/runner-sim-wrapper-run1.log
+  与 logs/runner-sim-wrapper-run2.log (含 started/
+  finished 时间、exit 码、逐探针行与 SUMMARY),
+  旧单份 runner-sim-wrapper.log 删除; 报告数字与
+  两份日志 SUMMARY 一致 (probe46 W01/W02/W06)。
+  同类扫描: 证据文档凡声称两遍必须同时点名两份
+  run 日志 (probe46 W03)。
