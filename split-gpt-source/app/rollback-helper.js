@@ -11,7 +11,8 @@ const { spawn } = require('child_process');
 const D = require('./rollback-deferred.js');
 const root = process.argv[2];
 const waitPid = parseInt(process.argv[3], 10);
-const exePath = process.argv[4] || '';\nconst targetDir = process.argv[5] || (exePath ? path.dirname(exePath) : '');
+const exePath = process.argv[4] || '';
+const targetDir = process.argv[5] || (exePath ? path.dirname(exePath) : '');
 function alive(pid) {
   if (!pid || pid === process.pid) return false;
   try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
