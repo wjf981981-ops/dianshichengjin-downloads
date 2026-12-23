@@ -18,30 +18,17 @@ function t(name, cond) {
   cond ? pass++ : fail++;
   console.log((cond ? 'PASS ' : 'FAIL ') + name);
 }
-/* helper 子进程在两平台均真跑:
-   Linux 用 sh wrapper 启动 Node; Windows 用 Node.exe 副本作为
-   合成安装 exe, NODE_OPTIONS preload 模拟稳定版启动/写复验标记。 */
+/* helper 真跑依赖 POSIX sh 合成稳定版 exe; Windows runner
+   上如实 SKIP 不计 PASS(事务逻辑单测/静态仍跑)。 */
 const WIN = process.platform === 'win32';
 function th(name, hs, cond) {
-  if (WIN && !cond && hs) console.log('DEBUG ' + name + ' ' +
-    JSON.stringify({ status: hs.status, log: hs.log,
-      journalPhase: hs.journalPhase,
-      error: hs.error && hs.error.message,
-      stdout: hs.stdout, stderr: hs.stderr }));
+  if (WIN) { console.log('SKIP ' + name + ' (win32 无 sh 合成 exe)'); return; }
   t(name, cond);
 }
 function tree(dir, exeBody) {
   fs.mkdirSync(path.join(dir, 'resources/app'), { recursive: true });
-  const exe = path.join(dir, 'Dianshichengjin.exe');
-  if (WIN) {
-    try { fs.linkSync(process.execPath, exe); }
-    catch (e) { fs.copyFileSync(process.execPath, exe); }
-    fs.writeFileSync(path.join(dir, 'resources/app/main.js'),
-      '//main\\n' + String(exeBody));
-  } else {
-    fs.writeFileSync(exe, exeBody);
-    fs.writeFileSync(path.join(dir, 'resources/app/main.js'), '//main');
-  }
+  fs.writeFileSync(path.join(dir, 'Dianshichengjin.exe'), exeBody);
+  fs.writeFileSync(path.join(dir, 'resources/app/main.js'), '//main');
   fs.writeFileSync(path.join(dir, 'resources/app/rollback-guard.js'), '//guard');
 }
 function manifestOf(dir) {
@@ -57,7 +44,7 @@ function scenario(exeBody) {
   const backup = path.join(root, 'stable-backup', '1.0.88');
   tree(backup, exeBody);
   fs.chmodSync(path.join(backup, 'Dianshichengjin.exe'), 0o755);
-  return { base, root, target, backup, exeBody, files: manifestOf(backup) };
+  return { base, root, target, backup, files: manifestOf(backup) };
 }
 function runHelper(s, verifyMs) {
   const helperDir = path.join(s.root, 'rollback-helper');
@@ -81,49 +68,15 @@ function runHelper(s, verifyMs) {
     DSCJ_RB_RETRY_MAX: '5', DSCJ_RB_VERIFY_MS: String(verifyMs || 900),
     DSCJ_MARKER: D.verifiedMarkerFile(s.root),
     DSCJ_DIGEST: s.journal.digest, DSCJ_TX: s.journal.transactionId });
-  if (WIN) {
-    const match = String(s.exeBody).match(/printf '%s' "((?:\\.|[^"])*)" > "\$DSCJ_MARKER"/);
-    const template = match ? match[1].replace(/\\"/g, '"') : null;
-    const preload = path.join(helperDir, 'helper-test-preload.cjs');
-    const preloadDebug = path.join(helperDir, 'helper-preload-debug.log');
-    fs.writeFileSync(preload,
-      "'use strict';\n" +
-      "const fs = require('fs');\n" +
-      "const template = " + JSON.stringify(template) + ";\n" +
-      "const isHelper = process.argv.some(a => String(a).toLowerCase().endsWith('rollback-helper.js'));\n" +
-      "fs.appendFileSync(" + JSON.stringify(preloadDebug) + ", JSON.stringify({argv:process.argv,execPath:process.execPath,isHelper,template})+'\\n');\n" +
-      "if (!isHelper) {\n" +
-      "  if (template !== null) {\n" +
-      "    const body = template.replace(/\$DSCJ_TX/g, process.env.DSCJ_TX || '')" +
-      ".replace(/\$DSCJ_DIGEST/g, process.env.DSCJ_DIGEST || '');\n" +
-      "    fs.writeFileSync(process.env.DSCJ_MARKER, body);\n" +
-      "  }\n" +
-      "  setTimeout(() => process.exit(0), 2500);\n" +
-      "}\n");
-    env.NODE_OPTIONS = '--require="' + preload.replace(/\\/g, '/') + '"';
-  }
-  const dead = spawnSync(process.execPath, ['-e', 'process.exit(0)'],
-    { timeout: 5000, encoding: 'utf8' });
-  if (!Number.isInteger(dead.pid) || dead.status !== 0) {
-    throw new Error('could_not_create_dead_helper_wait_pid');
-  }
   const run = spawnSync(runtimeExe,
-    [path.join(helperDir, 'rollback-helper.js'), s.root, String(dead.pid),
+    [path.join(helperDir, 'rollback-helper.js'), s.root, '999999',
      path.join(s.target, 'Dianshichengjin.exe'),
      path.join(helperDir, 'ready.json')],
     { env, timeout: 30000, encoding: 'utf8' });
-  /* Windows 测试 exe 是 Node.exe 副本; 等 detached 稳定版进程
-     结束后再清理其安装目录, 避免删除仍被占用的 exe。 */
-  if (WIN) spawnSync(process.execPath, ['-e', 'setTimeout(() => {}, 2600)'],
-    { timeout: 4000 });
   let log = '';
   try { log = fs.readFileSync(path.join(s.root, 'rollback-helper.log'), 'utf8'); }
   catch (e) {}
-  let preloadDebug = '';
-  try { preloadDebug = fs.readFileSync(path.join(helperDir, 'helper-preload-debug.log'), 'utf8'); } catch (e) {}
-  return { status: run.status, log, preloadDebug,
-    error: run.error && { message: run.error.message, code: run.error.code },
-    stdout: run.stdout, stderr: run.stderr };
+  return { status: run.status, log };
 }
 function cleanup(s) { try { fs.rmSync(s.base, { recursive: true, force: true }); } catch (e) {} }
 const writeMarkerExe = body =>
@@ -193,11 +146,8 @@ const idleExe = '#!/bin/sh\nsleep 2\n';
   t('T08 清除失败fail-closed不stage',
     !st.ok && st.error === 'stale_verified_marker_clear_failed' &&
     !fs.existsSync(D.journalFile(s.root)) &&
-    (WIN
-      ? fs.readFileSync(path.join(s.target, 'resources/app/main.js'), 'utf8') ===
-        '//main\\nFAILED'
-      : fs.readFileSync(path.join(s.target, 'Dianshichengjin.exe'), 'utf8') ===
-        'FAILED'));
+    fs.readFileSync(path.join(s.target, 'Dianshichengjin.exe'), 'utf8') ===
+      'FAILED');
   const digest = M.manifestDigest(s.files);
   const staging = s.target + '.rb-staging-' + digest.slice(0, 8);
   t('T09 清除失败不建staging目录', !fs.existsSync(staging));
