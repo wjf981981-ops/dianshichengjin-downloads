@@ -263,8 +263,10 @@ function withReadonlyFsyncDenied(fn) {
   const t = mkInstall('velopack');
   const src = path.join(t.root, 'source.txt');
   fs.writeFileSync(src, 'stable-restore');
+  const backup = guard.prepareStableBackup(t.data, '1.0.88',
+    [{ name: 'source.txt', path: src }]);
   guard.recordPending(t.data, '1.0.88', '1.0.90',
-    { stableEntries: [{ name: 'source.txt', path: src }] });
+    { stableFiles: backup.files, backupDir: backup.dir });
   const target = path.join(t.root, 'restore-target');
   fs.writeFileSync(path.join(t.root, 'placeholder'), 'x');
   const r = withReadonlyFsyncDenied(() =>
