@@ -186,14 +186,22 @@ function toV90(t) {
   const t = mkInstall('velopack');
   /* NTFS 默认大小写不敏感, 无法真实创建 main.js 与 MAIN.js 两个文件。
      对 readdir 返回值注入第二个别名, 精确验证 collector 的防御分支。 */
-  const originalReadDir = fs.readdirSync;
   let threw = '';
-  fs.readdirSync = function (dir, ...args) {
-    const names = originalReadDir.call(fs, dir, ...args);
-    return path.resolve(dir) === path.resolve(t.app) ? names.concat('MAIN.js') : names;
-  };
-  try { guard.collectInstallEntries(t.app); } catch (e) { threw = e.message; }
-  finally { fs.readdirSync = originalReadDir; }
+  if (process.platform === 'win32') {
+    /* Windows/NTFS 通常不能并存大小写不同的两个目录项;
+       注入 readdir 别名, 让 collector 在可解析路径上检测重复。 */
+    const originalReadDir = fs.readdirSync;
+    fs.readdirSync = function (dir, ...args) {
+      const names = originalReadDir.call(fs, dir, ...args);
+      return path.resolve(dir) === path.resolve(t.app) ? names.concat('MAIN.js') : names;
+    };
+    try { guard.collectInstallEntries(t.app); } catch (e) { threw = e.message; }
+    finally { fs.readdirSync = originalReadDir; }
+  } else {
+    /* Linux 大小写敏感: 创建真实 MAIN.js, 避免重复项检测前 lstat 遇到 ENOENT。 */
+    fs.writeFileSync(path.join(t.app, 'MAIN.js'), '// injected case alias');
+    try { guard.collectInstallEntries(t.app); } catch (e) { threw = e.message; }
+  }
   ok('W04 收集时大小写重复枚举抛错阻止升级',
     /windows_duplicate_path/.test(threw), threw);
   /* verify-hashes Windows 语义负例 */
