@@ -54,7 +54,12 @@ function runHelper(s, verifyMs) {
     fs.copyFileSync(path.join(APP, n), path.join(helperDir, n));
   const runtimeExe = path.join(helperDir, 'runtime', 'Dianshichengjin.exe');
   try { fs.linkSync(process.execPath, runtimeExe); }
-  catch (e) { fs.copyFileSync(process.execPath, runtimeExe); }
+  catch (e) {
+    /* Cross-device hardlink fallback: symlink the running Node binary;
+       copying an executing ELF can fail with ETXTBSY on Linux runners. */
+    try { fs.symlinkSync(process.execPath, runtimeExe); }
+    catch (e2) { fs.copyFileSync(process.execPath, runtimeExe); }
+  }
   fs.chmodSync(runtimeExe, 0o755);
   const env = Object.assign({}, process.env, {
     ELECTRON_RUN_AS_NODE: '1', DSCJ_RB_RETRY_MS: '100',
