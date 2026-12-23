@@ -1,0 +1,16 @@
+fix39 vs fix38 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT fix38 NO-GO): main保护取证
+  (list_branches 64分支 main protected=false,
+  现有授权启用不了, 管理员ruleset步骤, BLOCKED);
+  PATH补强(JS pinned禁区realpath, 旧探针裸python
+  改钉死, sync-install裸node改钉死); 代理补强
+  (凭据脱敏, URL主机白名单/拒query/非443端口/
+  百分号netloc, CA环境清理, workflow清全部代理+
+  解释器注入变量); 日志补强(runner日志头尾退出码,
+  轮转不覆盖, summary含startedAt/逐日志SHA-256)。
+- 旧探针适配注明: workflow/审计分支/证据名改指
+  fix39, source-diff期望改fix39 vs fix38, 父提交
+  断言改fix38, probe38代理自测期望cases=12,
+  fix3/fix4裸python改PINNED_PYTHON。
