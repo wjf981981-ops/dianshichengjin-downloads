@@ -47,7 +47,7 @@ function toV90(t) {
   guard.recordPending(t.data, '1.0.88', '1.0.90', { stableEntries: entries });
   toV90(t);
   const st = guard.readState(t.data);
-  const staged = D.stageDeferredRollback(t.data, t.backup, t.inst, st.stable.files);
+  const staged = D.stageDeferredRollback(t.data, t.backup, t.inst, st.stable.files, t.inst);
   ok('D01 stage成功且目标树未被碰(仍v90整树)',
     staged.ok && fs.readFileSync(path.join(t.inst, 'ffmpeg.dll'), 'utf8') === 'runtime90:ffmpeg.dll' &&
     fs.existsSync(path.join(t.inst, 'new-only.dll')));
@@ -55,13 +55,13 @@ function toV90(t) {
     guard.verifyStable(t.data, staged.journal.stagingDir).ok);
   /* 模拟 exe/dll 占用: 整目录 rename 失败 */
   const busy = () => { const e = new Error('EBUSY'); e.code = 'EBUSY'; throw e; };
-  const c1 = D.commitDeferredRollback(t.data, { renameSync: busy });
+  const c1 = D.commitDeferredRollback(t.data, { renameSync: busy, expectedTargetDir: t.inst });
   ok('D03 占用时commit失败且目标树原样无混合',
     !c1.ok && c1.error === 'target_busy' &&
     fs.readFileSync(path.join(t.inst, 'Dianshichengjin.exe'), 'utf8') === 'runtime90:exe' &&
     fs.readFileSync(path.join(t.app, 'index.html'), 'utf8') === '<html>v90</html>' &&
-    D.readJournal(t.data).journal.phase === 'STAGED');
-  const c2 = D.commitDeferredRollback(t.data);
+    D.readJournal(t.data, t.inst).journal.phase === 'STAGED');
+  const c2 = D.commitDeferredRollback(t.data, { expectedTargetDir: t.inst });
   ok('D04 释放后整树交换成功(运行时+界面全回v88,独有dll消失)',
     c2.ok && fs.readFileSync(path.join(t.inst, 'ffmpeg.dll'), 'utf8') === 'runtime88:ffmpeg.dll' &&
     fs.readFileSync(path.join(t.app, 'index.html'), 'utf8') === '<html>v88</html>' &&
@@ -71,7 +71,7 @@ function toV90(t) {
     guard.completeRollback(t.data, t.inst).ok);
   D.clearJournal(t.data);
   ok('D06 journal清理后recover=none',
-    D.recoverDeferredRollback(t.data).action === 'none');
+    D.recoverDeferredRollback(t.data, { expectedTargetDir: t.inst }).action === 'none');
 }
 {
   /* 交换中途崩溃: 目标已移走 staging未就位 -> recover续完 */
@@ -80,12 +80,12 @@ function toV90(t) {
     { stableEntries: guard.collectInstallEntries(t.app) });
   toV90(t);
   const st = guard.readState(t.data);
-  const staged = D.stageDeferredRollback(t.data, t.backup, t.inst, st.stable.files);
+  const staged = D.stageDeferredRollback(t.data, t.backup, t.inst, st.stable.files, t.inst);
   const j = staged.journal;
   j.phase = 'SWAPPING';
   fs.writeFileSync(path.join(t.data, 'rollback-deferred.json'), JSON.stringify(j));
   fs.renameSync(t.inst, j.failedDir); /* 崩溃点 */
-  const rec = D.recoverDeferredRollback(t.data);
+  const rec = D.recoverDeferredRollback(t.data, { expectedTargetDir: t.inst });
   ok('D07 交换中途崩溃recover续完且整树v88',
     rec.ok && rec.action === 'done' &&
     fs.readFileSync(path.join(t.inst, 'ffmpeg.dll'), 'utf8') === 'runtime88:ffmpeg.dll' &&
@@ -98,10 +98,10 @@ function toV90(t) {
     { stableEntries: guard.collectInstallEntries(t.app) });
   fs.writeFileSync(path.join(t.backup, 'ffmpeg.dll'), 'tampered-backup');
   const st = guard.readState(t.data);
-  const staged = D.stageDeferredRollback(t.data, t.backup, t.inst, st.stable.files);
+  const staged = D.stageDeferredRollback(t.data, t.backup, t.inst, st.stable.files, t.inst);
   ok('D08 备份篡改stage拒绝', !staged.ok && staged.error === 'backup_verify_failed');
   fs.writeFileSync(path.join(t.data, 'rollback-deferred.json'), '{bad');
-  const rec = D.recoverDeferredRollback(t.data);
+  const rec = D.recoverDeferredRollback(t.data, { expectedTargetDir: t.inst });
   ok('D09 journal损坏fail-closed', !rec.ok && rec.action === 'fail-closed');
 }
 {
@@ -111,18 +111,18 @@ function toV90(t) {
     { stableEntries: guard.collectInstallEntries(t.app) });
   toV90(t);
   const st = guard.readState(t.data);
-  D.stageDeferredRollback(t.data, t.backup, t.inst, st.stable.files);
+  D.stageDeferredRollback(t.data, t.backup, t.inst, st.stable.files, t.inst);
   const helperDir = path.join(t.data, 'rollback-helper');
   fs.mkdirSync(helperDir);
   for (const n of ['rollback-helper.js', 'rollback-deferred.js', 'rollback-manifest.js']) {
     fs.copyFileSync(path.join(APP, n), path.join(helperDir, n));
   }
   execFileSync(process.execPath,
-    [path.join(helperDir, 'rollback-helper.js'), t.data, '999999', ''],
+    [path.join(helperDir, 'rollback-helper.js'), t.data, '999999', '', '', '', t.inst],
     { stdio: 'pipe' });
   ok('D10 helper外部进程整树交换成功',
     fs.readFileSync(path.join(t.inst, 'ffmpeg.dll'), 'utf8') === 'runtime88:ffmpeg.dll' &&
-    D.readJournal(t.data).journal.phase === 'DONE');
+    D.readJournal(t.data, t.inst).journal.phase === 'DONE');
 }
 
 /* 项2: 安装范围对照 */
