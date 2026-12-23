@@ -30,11 +30,6 @@ jobs:
           git config core.autocrlf false
           git config core.eol lf
           git checkout-index --force --all
-      - name: Diagnostic hash for Windows helper probe update
-        shell: bash
-        run: |
-          sha256sum split-gpt-source/v09-u04-fix17-evidence/probes/probe-v09-u04-fix10.cjs
-          wc -c split-gpt-source/v09-u04-fix17-evidence/probes/probe-v09-u04-fix10.cjs
       - name: Run all U04 probes and both hash verifiers
         shell: bash
         env:
