@@ -227,6 +227,16 @@ function peIdentity(buf) {
    启动前记 attempts, 装完重启 cur===previous 复验通过才清;
    同一 previous 已试 2 次仍没装上, 不再循环打开, fail-closed。 */
 const ATTEMPT = 'setup-attempt.json';
+function prepareSetupFallback(root, previous) {
+  const verified = verifyPreviousSetup(root, previous);
+  if (!verified.ok) return verified;
+  try {
+    const attempt = noteSetupAttempt(root, previous);
+    return { ok: true, path: verified.path, version: previous, attempts: attempt.attempts };
+  } catch (e) {
+    return { ok: false, error: 'setup_attempt_failed:' + String(e && e.message || e) };
+  }
+}
 function readSetupAttempt(root) {
   const p = path.join(root, ATTEMPT);
   let st;
@@ -275,5 +285,5 @@ async function launchSetup(openPath, setupPath) {
   }
 }
 
-module.exports = { SIDECAR, writeSetupSidecar, verifyPreviousSetup, launchSetup,
+module.exports = { SIDECAR, writeSetupSidecar, verifyPreviousSetup, prepareSetupFallback, launchSetup,
   peIdentity, readSetupAttempt, noteSetupAttempt, clearSetupAttempt };
