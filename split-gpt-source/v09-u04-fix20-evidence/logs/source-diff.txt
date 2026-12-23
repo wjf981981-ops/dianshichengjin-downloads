@@ -1,0 +1,10 @@
+fix20 vs fix19 正式源改动: 无
+- app/setup-trust.json 与 fix19 一致(1.0.88/1.0.89 两条真实锚)
+- 本轮仅证据/workflow: fetch-recalc-setup-shards.py 硬化
+  (node钉死/精确字段集/PE+sha512+分片模式钉死/symlink目标
+  拒绝/离线containment/Content-Length核对/子进程超时),
+  probe-v09-u04-fix20.cjs; workflow/INSTALL/run-probes 同步 fix20。
+- 安装输入清单沿用整树385 diff=0(正式源未改)。
+探针适配(注明): fix14-fix19 探针 workflow/审计分支名改指
+fix20; fix18 S10/S11 假清单现被精确字段集更早拒绝。
+其余断言不变。
