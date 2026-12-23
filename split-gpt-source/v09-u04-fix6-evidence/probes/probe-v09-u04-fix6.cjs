@@ -77,11 +77,15 @@ ok('R01 REQUIRED_RUNTIME=23项', RUNTIME.length === 23, RUNTIME.length);
 /* 项: journal 信任边界 */
 {
   const { t, staged } = stagedInstall();
-  ok('J01 合法journal可读', staged.ok && D.readJournal(t.data).ok);
+  ok('J01 合法journal可读', staged.ok && D.readJournal(t.data, t.inst).ok);
   const jf = path.join(t.data, 'rollback-deferred.json');
   const orig = JSON.parse(fs.readFileSync(jf, 'utf8'));
   const cases = {
-    'J02 target指向任意目录拒绝': j => { j.targetDir = path.join(t.root, 'victim'); },
+    'J02 target指向任意目录并伪造配套路径仍拒绝': j => {
+      j.targetDir = path.join(t.root, 'victim');
+      j.stagingDir = j.targetDir + '.rb-staging-' + j.digest.slice(0, 8);
+      j.failedDir = j.targetDir + '.rb-failed-' + j.digest.slice(0, 8);
+    },
     'J03 staging命名不精确拒绝': j => { j.stagingDir = j.targetDir + '.rb-staging-00000000'; },
     'J04 failed指向别处拒绝': j => { j.failedDir = path.join(t.root, 'elsewhere'); },
     'J05 backup不在stable-backup拒绝': j => { j.backupDir = path.join(t.root, 'evil'); },
@@ -95,12 +99,12 @@ ok('R01 REQUIRED_RUNTIME=23项', RUNTIME.length === 23, RUNTIME.length);
   for (const [name, mutate] of Object.entries(cases)) {
     const j = JSON.parse(JSON.stringify(orig)); mutate(j);
     fs.writeFileSync(jf, JSON.stringify(j));
-    const r = D.readJournal(t.data);
-    const rec = D.recoverDeferredRollback(t.data);
+    const r = D.readJournal(t.data, t.inst);
+    const rec = D.recoverDeferredRollback(t.data, { expectedTargetDir: t.inst });
     ok(name, !r.ok && !rec.ok && rec.action === 'fail-closed');
   }
   fs.writeFileSync(jf, JSON.stringify(orig));
-  ok('J08 恢复合法journal仍可读', D.readJournal(t.data).ok);
+  ok('J08 恢复合法journal仍可读', D.readJournal(t.data, t.inst).ok);
   /* stage 入口同样约束: backup 在 root 外拒绝且不碰目标 */
   const bad = D.stageDeferredRollback(t.data, path.join(t.root, 'outside'),
     t.inst, orig.files);
@@ -165,7 +169,7 @@ async function helperRun(exeContent, exeName, chmodExe, relaunchArgs) {
       r.code === 5 && /relaunch-/.test(r.log), 'code=' + r.code + ' ' + r.log);
     ok('H03 交换已完成整树v88', fs.readFileSync(
       path.join(r.t.inst, 'ffmpeg.dll'), 'utf8') === 'runtime88:ffmpeg.dll' &&
-      D.readJournal(r.t.data).journal.phase === 'DONE');
+      D.readJournal(r.t.data, r.t.inst).journal.phase === 'DONE');
   }
   {
     const script = '#!/bin/sh\nsleep 10\n';
