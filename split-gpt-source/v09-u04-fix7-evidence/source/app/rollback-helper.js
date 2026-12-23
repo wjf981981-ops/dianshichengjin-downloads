@@ -11,15 +11,17 @@
    (spawn 异步错误/快速退出都记日志非零退出, journal DONE
    保留给稳定版启动复验)。交换失败不重启失败版。
    用法: rollback-helper.js <userDataRoot> <waitPid> <exePath>
-         [readyFile] */
+         [readyFile] [previousVersion] */
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
 const D = require('./rollback-deferred.js');
+const S = require('./rollback-setup.js');
 const root = process.argv[2];
 const waitPid = parseInt(process.argv[3], 10);
 const exePath = process.argv[4] || '';
 const readyFile = process.argv[5] || '';
+const previousVersion = process.argv[6] || '';
 function alive(pid) {
   if (!pid || pid === process.pid) return false;
   try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
@@ -47,10 +49,31 @@ const deadline = Date.now() + 120000;
     setTimeout(waitExit, 250); return;
   }
   if (alive(waitPid)) { log('wait-timeout pid=' + waitPid); process.exit(2); }
+  function setupFallback(reason) {
+    log('commit-failed ' + reason);
+    if (!previousVersion) { log('setup-fallback-no-version'); process.exit(8); return; }
+    const prepared = S.prepareSetupFallback(root, previousVersion);
+    if (!prepared.ok) { log('setup-fallback-rejected ' + prepared.error); process.exit(8); return; }
+    let installer;
+    try {
+      installer = spawn(prepared.path, [], { detached: true, stdio: 'ignore',
+        cwd: path.dirname(prepared.path), windowsHide: false });
+    } catch (e) { log('setup-fallback-spawn-throw ' + (e && e.message)); process.exit(9); return; }
+    let settled = false;
+    installer.once('error', e => {
+      if (settled) return; settled = true;
+      log('setup-fallback-spawn-error ' + (e && e.message)); process.exit(9);
+    });
+    installer.once('spawn', () => {
+      if (settled) return; settled = true;
+      log('setup-fallback-started version=' + previousVersion + ' attempts=' + prepared.attempts);
+      installer.unref(); process.exit(0);
+    });
+  }
   let r;
   try { r = D.commitDeferredRollback(root); }
-  catch (e) { log('commit-throw ' + (e && e.message)); process.exit(3); }
-  if (!r.ok) { log('commit-failed ' + r.error); process.exit(4); }
+  catch (e) { setupFallback('throw:' + (e && e.message)); return; }
+  if (!r.ok) { setupFallback(r.error); return; }
   log('commit-ok target=' + r.journal.targetDir);
   if (!exePath) { log('relaunch-skipped no-exe'); process.exit(0); }
   /* 稳定版 exe 必须在交换后的目标树内、非符号链接, 不启动
