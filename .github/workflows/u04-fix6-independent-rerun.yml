@@ -31,10 +31,9 @@ jobs:
           mkdir -p .u04app
           cp "$E"/source/app/*.js .u04app/
           for f in index.html waiter.html preload.js db.js devices.js tools-agent.js hot-update.js icon.ico; do
-            [ -f ".u04app/$f" ] || printf 'stub\\n' > ".u04app/$f"
+            [ -f ".u04app/$f" ] || printf 'stub\n' > ".u04app/$f"
           done
-          printf '{}\\n' > .u04app/package.json
-          python -m py_compile "$E/verify-hashes.py" 2>&1 | tee python-check.log
+          printf '{}\n' > .u04app/package.json
           python "$E/verify-hashes.py" "$E" 2>&1 | tee verify-hashes.log
       - name: Run fix6 and regression probes
         shell: bash
