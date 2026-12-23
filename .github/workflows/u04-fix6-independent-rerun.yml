@@ -16,6 +16,9 @@ jobs:
         os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
     steps:
+      - name: Disable automatic line-ending conversion
+        shell: bash
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -23,7 +26,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Assemble probe app from fixed-SHA evidence source
+      - name: Assemble probe app and verify evidence hashes
         shell: bash
         run: |
           set -euo pipefail
