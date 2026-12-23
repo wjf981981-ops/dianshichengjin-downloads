@@ -151,7 +151,7 @@ async function helperRun(exeContent, exeName, chmodExe, relaunchArgs, breakStage
   const child = spawn(process.execPath,
     [path.join(helperDir, 'rollback-helper.js'), t.data, '999999', exe, readyFile,
       '1.0.88', JSON.stringify(typeof relaunchArgs === 'function' ? relaunchArgs({ t, staged, helperDir, readyFile }) : (relaunchArgs || []))],
-    { stdio: 'pipe' });
+    { stdio: 'pipe', env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' } });
   const exitP = new Promise(r => child.on('exit', r));
   let readyPid = null;
   for (let i = 0; i < 100 && !readyPid; i++) {
@@ -187,7 +187,7 @@ async function helperRun(exeContent, exeName, chmodExe, relaunchArgs, breakStage
       ({ staged, helperDir }) => {
         const ready = path.join(helperDir, 'ready.json');
         const verified = path.join(helperDir, 'verified.json');
-        const code = "const fs=require('fs');const ready=JSON.parse(fs.readFileSync(" +
+        const code = "if(process.env.ELECTRON_RUN_AS_NODE)process.exit(11);const fs=require('fs');const ready=JSON.parse(fs.readFileSync(" +
           JSON.stringify(ready) + ",'utf8'));fs.writeFileSync(" + JSON.stringify(verified) +
           ",JSON.stringify({pid:process.pid,helperPid:ready.pid,version:'1.0.88',digest:" +
           JSON.stringify(staged.journal.digest) + ",at:Date.now()}));setTimeout(()=>{},10000);";
@@ -248,6 +248,8 @@ async function helperRun(exeContent, exeName, chmodExe, relaunchArgs, breakStage
     main.includes('function rbMarkHelperVerified') &&
     main.includes("path.join(dir, 'verified.json')") &&
     main.includes('if (await rbBootCheck()) return;'));
+  ok('H13 helper重启应用时清除ELECTRON_RUN_AS_NODE环境变量',
+    helper.includes('delete appEnv.ELECTRON_RUN_AS_NODE'));
   /* build-gpt 每次会删除并重建 app; U04 canonical modules 必须完整恢复。 */
   {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'u04-build-copy-'));
