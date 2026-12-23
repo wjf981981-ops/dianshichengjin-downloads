@@ -25,10 +25,10 @@ import importlib.util, json, pathlib, copy, sys
 root = pathlib.Path(sys.argv[1])
 spec = importlib.util.spec_from_file_location('f', root/'fetch-recalc-setup-shards.py')
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-sources = json.loads((root/'setup-sources.json').read_text())
-manifest = json.loads((root/'setup-digest-manifest.json').read_text())
+sources = json.loads((root/'setup-sources.json').read_text(encoding='utf-8'))
+manifest = json.loads((root/'setup-digest-manifest.json').read_text(encoding='utf-8'))
 trust_path = root/'source'/'app'/'setup-trust.json'
-trust = json.loads(trust_path.read_text())
+trust = json.loads(trust_path.read_text(encoding='utf-8'))
 m.validate_sources(sources, manifest, trust); print('real-ok')
 for label, mut in [
   ('evil-host', lambda s,mm,tr: s['setups'][0]['shards'][0].update(url='https://evil.example/setup-1.0.88.part01')),
