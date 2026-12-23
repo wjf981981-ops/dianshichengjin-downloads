@@ -22,7 +22,14 @@ function t(name, cond) {
    Linux 用 sh wrapper 启动 Node; Windows 用 Node.exe 副本作为
    合成安装 exe, NODE_OPTIONS preload 模拟稳定版启动/写复验标记。 */
 const WIN = process.platform === 'win32';
-function th(name, hs, cond) { t(name, cond); }
+function th(name, hs, cond) {
+  if (WIN && !cond && hs) console.log('DEBUG ' + name + ' ' +
+    JSON.stringify({ status: hs.status, log: hs.log,
+      journalPhase: hs.journalPhase,
+      error: hs.error && hs.error.message,
+      stdout: hs.stdout, stderr: hs.stderr }));
+  t(name, cond);
+}
 function tree(dir, exeBody) {
   fs.mkdirSync(path.join(dir, 'resources/app'), { recursive: true });
   const exe = path.join(dir, 'Dianshichengjin.exe');
@@ -104,7 +111,9 @@ function runHelper(s, verifyMs) {
   let log = '';
   try { log = fs.readFileSync(path.join(s.root, 'rollback-helper.log'), 'utf8'); }
   catch (e) {}
-  return { status: run.status, log };
+  return { status: run.status, log,
+    error: run.error && { message: run.error.message, code: run.error.code },
+    stdout: run.stdout, stderr: run.stderr };
 }
 function cleanup(s) { try { fs.rmSync(s.base, { recursive: true, force: true }); } catch (e) {} }
 const writeMarkerExe = body =>
@@ -174,8 +183,11 @@ const idleExe = '#!/bin/sh\nsleep 2\n';
   t('T08 清除失败fail-closed不stage',
     !st.ok && st.error === 'stale_verified_marker_clear_failed' &&
     !fs.existsSync(D.journalFile(s.root)) &&
-    fs.readFileSync(path.join(s.target, 'Dianshichengjin.exe'), 'utf8') ===
-      'FAILED');
+    (WIN
+      ? fs.readFileSync(path.join(s.target, 'resources/app/main.js'), 'utf8') ===
+        '//main\\n' + idleExe
+      : fs.readFileSync(path.join(s.target, 'Dianshichengjin.exe'), 'utf8') ===
+        'FAILED'));
   const digest = M.manifestDigest(s.files);
   const staging = s.target + '.rb-staging-' + digest.slice(0, 8);
   t('T09 清除失败不建staging目录', !fs.existsSync(staging));
