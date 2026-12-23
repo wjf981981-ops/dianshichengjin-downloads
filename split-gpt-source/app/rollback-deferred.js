@@ -192,7 +192,7 @@ function finishSwap(root, j, rename) {
    helper 或本次重试); SWAPPING=续完/换回; DONE=已交换待
    completeRollback 复验; FAILED/损坏=fail-closed。 */
 function recoverDeferredRollback(root, opts) {
-  const r = readJournal(root);
+  const r = readJournal(root, opts && opts.expectedTargetDir);
   if (!r.ok) return { ok: false, action: 'fail-closed', error: r.error };
   const j = r.journal;
   if (!j) return { ok: true, action: 'none' };
