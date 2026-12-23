@@ -53,12 +53,14 @@ function runHelper(s, verifyMs) {
       'rollback-manifest.js'])
     fs.copyFileSync(path.join(APP, n), path.join(helperDir, n));
   const runtimeExe = path.join(helperDir, 'runtime', 'Dianshichengjin.exe');
-  try { fs.linkSync(process.execPath, runtimeExe); }
-  catch (e) {
-    /* Cross-device hardlink fallback: symlink the running Node binary;
-       copying an executing ELF can fail with ETXTBSY on Linux runners. */
-    try { fs.symlinkSync(process.execPath, runtimeExe); }
-    catch (e2) { fs.copyFileSync(process.execPath, runtimeExe); }
+  if (process.platform === 'win32') {
+    try { fs.linkSync(process.execPath, runtimeExe); }
+    catch (e) { fs.copyFileSync(process.execPath, runtimeExe); }
+  } else {
+    /* Linux runner: a tiny executable wrapper delegates to the active Node
+       binary; never hardlink/copy the currently executing ELF into /tmp. */
+    const nodePath = process.execPath.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+    fs.writeFileSync(runtimeExe, '#!/bin/sh\nexec "' + nodePath + '" "$@"\n', { mode: 0o755 });
   }
   fs.chmodSync(runtimeExe, 0o755);
   const env = Object.assign({}, process.env, {

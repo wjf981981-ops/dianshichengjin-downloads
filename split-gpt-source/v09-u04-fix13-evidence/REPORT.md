@@ -94,4 +94,4 @@ NO-GO 维持，未打包、未部署、未覆盖正式版，未合并 main。经
 
 - 第一次复跑的工作流临时 `package.json` 转义错误已修复；随后 Ubuntu 语法检查通过。
 - Windows runner 默认 Git 换行转换会改写证据文件字节，导致 41 个哈希项不匹配；集成工作流现于 checkout 前关闭 `core.autocrlf`，checkout 后再次关闭并 `reset --hard HEAD`，再进行双实现哈希复核。
-- Ubuntu fix10 探针的 Node 可执行文件硬链接跨设备失败后直接复制，触发 `ETXTBSY`；现增加符号链接作为复制前的回退，避免复制正在执行的 ELF。该调整只修探针启动方式，不改变生产代码。
+- Ubuntu fix10 探针在硬链接跨设备失败后复制正在运行的 Node ELF，触发 `ETXTBSY`；现改用小型 POSIX shell wrapper 调用当前 Node 可执行文件，不再复制或链接运行中的 ELF。该调整只修探针启动方式，不改变生产代码。
