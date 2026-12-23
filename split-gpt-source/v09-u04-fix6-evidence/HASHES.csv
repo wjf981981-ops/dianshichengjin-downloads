@@ -14,7 +14,7 @@
 ./source/app/main.js,692095d90b058bcc1a6507350a08b2d24923a28c6c12313cd213f2c563d0c3dc,296330
 ./source/app/rollback-deferred.js,d0cfa7aaccae458c5ada501a08784b15ca4b5fb0fe34ef9b6e49f470e670de04,10444
 ./source/app/rollback-guard.js,c4ecafedc5fe848f7300bd10dcfd69a3c28eae77b2d37f91cc89d2e6e4bef70f,23424
-./source/app/rollback-helper.js,3330fb48e84cd4c6b5ead2eccf065f1f84b5ef27fce5b07b20caef2eea2287bf,4292
+./source/app/rollback-helper.js,9f69c1c95aeccc32b4cb4c9b34ea5bf4bebb9794e0f1dc2616fb10ecc943734f,4467
 ./source/app/rollback-manifest.js,693730bde072ffef8af4d62ef1815031a36abfed63e36da0006c6378974746ee,11159
 ./source/app/rollback-setup.js,ad785fa65bbd9ed2949f5d5fd0f834eeb4ef4fb3ac4ff9a38008d3530a0a9ed9,4833
 ./source/app/setup-fallback.js,d9cb9faaa95b9d77b5dd12d4f4275af5e7e938119f840f48a9053cb819d46451,9645
