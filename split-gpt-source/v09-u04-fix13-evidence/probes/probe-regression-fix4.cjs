@@ -217,8 +217,16 @@ function toV90(t) {
       { stableFiles: b.files, backupDir: b.dir, backupRel: b.rel });
     const restored = guard.restoreStableFiles(root, b.dir, target);
     restoreOk = restored.ok && fs.readFileSync(path.join(target, 'main.js'), 'utf8') === 'stable';
-    const staged = D.stageDeferredRollback(root, b.dir, target, b.files, '1.0.1');
+    /* Use a realistic install root: stage rejects a plain temp folder as unsafe. */
+    const install = mkInstall('velopack');
+    guard.recordPending(install.data, '1.0.88', '1.0.90',
+      { stableEntries: guard.collectInstallEntries(install.app) });
+    const state = guard.readState(install.data);
+    const staged = D.stageDeferredRollback(install.data, install.backup,
+      install.inst, state.stable.files, '1.0.88');
     stageOk = staged.ok;
+    if (!stageOk) error = 'stage:' + (staged.error || JSON.stringify(staged));
+    fs.rmSync(install.root, { recursive: true, force: true });
   } catch (e) { error = e.message; }
   finally { fs.openSync = originalOpen; fs.fsyncSync = originalFsync; fs.closeSync = originalClose; }
   ok('F01 prepareStableBackup 在只读fsync被拒时仍成功', backupOk, error);

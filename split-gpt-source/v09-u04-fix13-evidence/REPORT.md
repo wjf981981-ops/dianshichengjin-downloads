@@ -101,3 +101,6 @@ NO-GO 维持，未打包、未部署、未覆盖正式版，未合并 main。经
 
 - fix14 集成分支的 Windows Actions 暴露 `rollback-deferred.js` 的 `stageDeferredRollback()` 仍以只读 `r` 打开已复制的 staging 文件再调用 `fsyncSync`，Windows runner 返回 `EPERM`。现改为可写 `r+`，与 `rollback-guard.js` 的备份/恢复句柄修复一致。
 - 回归探针新增 F03：在只读文件句柄 fsync 被模拟拒绝时实际执行 `stageDeferredRollback()`，防止暂存路径遗漏。
+
+
+- F03 探针夹具使用符合生产布局的 Velopack 安装树（包含实际安装标记），避免将无效的普通临时目录误判为 fsync 故障；失败时输出 stage 的具体拒绝原因。
