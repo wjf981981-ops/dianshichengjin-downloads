@@ -7,6 +7,7 @@
 # 1.0.88/1.0.89 共 14 个 22MB 原始分片逐片/整包/PE 复算。
 # 原始日志+summary artifact。SKIP 如实计数不计 PASS; 任一 FAIL job 失败。
 name: v09-u04-fix19-independent-rerun
+# audit branch push trigger enabled for fixed-SHA rerun
 on:
   push:
     branches:
