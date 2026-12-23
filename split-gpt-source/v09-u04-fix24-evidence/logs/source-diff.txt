@@ -1,0 +1,15 @@
+fix23 vs fix22 正式源改动: 无
+- app/setup-trust.json 与 fix22 一致(1.0.88/1.0.89 两条真实锚)
+- 本轮仅证据/workflow 整改(GPT fix22 复审四条件):
+  HASHES 双日志计数不动点(日志含自身, fix22 差1)、
+  verify-hashes.cjs 与 .py 等严(重复/路径逃逸/自行/
+  CR/空行/symlink/extra/missing 同判定同计数, .py 补
+  自行必填+CR 拒绝+missing 不重复计数+read_bytes
+  防换行翻译)、Actions 首跑改审计分支 push 触发
+  (dispatch 非默认分支不可首跑, 固定 SHA=安装提交
+  父提交, diff 仅 workflow 文件)。
+- 安装输入清单沿用整树385 diff=0(正式源未改)。
+探针适配(注明): fix14-fix22 探针 workflow/审计分支名改指
+fix23; fix15 X01 run 块数 7->6(resolve 合并)、X03
+inputs.sha 4->2、X04 校验计数 2->1; fix22 Y01
+verify-hashes.py 改 read_bytes decode 核。其余断言不变。
