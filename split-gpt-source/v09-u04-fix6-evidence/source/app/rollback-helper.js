@@ -34,7 +34,9 @@ function log(msg) {
   try { fs.appendFileSync(path.join(root, 'rollback-helper.log'),
     new Date().toISOString() + ' ' + msg + '\n'); } catch (e) {}
 }
-if (!root || !path.isAbsolute(root) || !Number.isInteger(waitPid) || waitPid <= 0) {
+if (!root || !path.isAbsolute(root) || !Number.isInteger(waitPid) || waitPid <= 0 ||
+    !exePath || !path.isAbsolute(exePath) ||
+    path.basename(exePath).toLowerCase() !== 'dianshichengjin.exe') {
   process.exit(6);
 }
 /* 就绪握手: 脚本已加载、参数合法才写 ready; main 据此确认
@@ -54,7 +56,7 @@ const deadline = Date.now() + 120000;
   }
   if (alive(waitPid)) { log('wait-timeout pid=' + waitPid); process.exit(2); }
   let r;
-  try { r = D.commitDeferredRollback(root); }
+  try { r = D.commitDeferredRollback(root, { expectedTargetDir: path.dirname(path.resolve(exePath)) }); }
   catch (e) { log('commit-throw ' + (e && e.message)); process.exit(3); }
   if (!r.ok) { log('commit-failed ' + r.error); process.exit(4); }
   log('commit-ok target=' + r.journal.targetDir);
