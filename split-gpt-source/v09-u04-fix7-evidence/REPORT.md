@@ -35,3 +35,13 @@ NO-GO 维持，未打包、未部署、未覆盖正式版，未合并 main。经
 - M03/S06、834/745 BLOCKED 未闭环，不宣称 V09 通过。
 
 下一步：新 SHA 发 GPT 复审 U04，通过后再 M03。
+
+
+## fix8 修复增量（2026-12-23）
+
+- 基线：fix7 分支提交 `7f1a990375c1213a4a70d7840134dd6a9de5720f`；修复分支：`fix/u04-fix8-win-restore-probe`。
+- `rollback-guard.js`：`restoreStableFiles()` 对临时恢复文件调用 `fs.fsyncSync()` 前，将文件句柄由只读 `r` 改为可写 `r+`；原始源码与 evidence/source 镜像同步。
+- W04 探针：Linux 创建真实大小写别名文件，Windows 保留 readdir 别名注入；不修改生产环境大小写重复拒绝逻辑。
+- HASHES.csv 已更新并由 Python、Node 两套独立校验器复核。
+- GitHub Actions run 51241183698（`https://github.com/wjf981981-ops/dianshichengjin-downloads/actions/runs/51241183698`）：Ubuntu 24.04 与 Windows 2022 均成功；两平台 fix7 探针 25/25、fix5 回归 27/27、fix4 回归 23/23、fix3 回归 30/30，哈希校验均 checked=23 mismatch=0。
+- 以上仅证明隔离 runner 探针通过，不等同真实 Windows 安装/UAC/文件占用验证。发布者信任锚仍未建立：当前 `signed` 仅表示 PE Security Directory 声明证书表，不验证 Authenticode 签名有效性、证书链或固定发布者身份。因此 U04 仍为 NO-GO，不签署、不部署。
