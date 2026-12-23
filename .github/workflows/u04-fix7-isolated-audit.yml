@@ -34,7 +34,7 @@ jobs:
         run: |
           cd split-gpt-source/v09-u04-fix7-evidence
           sha256sum REPORT.md verify-hashes.py verify-hashes.cjs probes/probe-regression-fix4.cjs probes/probe-regression-fix5.cjs probes/probe-v09-u04-fix7.cjs source/app/main.js source/app/rollback-deferred.js source/app/rollback-helper.js source/app/rollback-setup.js
-          wc -c REPORT.md verify-hashes.py verify-hashes.cjs probes/probe-regression-fix4.cjs probes/probe-v09-u04-fix7.cjs source/app/main.js source/app/rollback-helper.js source/app/rollback-setup.js
+          wc -c REPORT.md verify-hashes.py verify-hashes.cjs probes/probe-regression-fix4.cjs probes/probe-regression-fix5.cjs probes/probe-v09-u04-fix7.cjs source/app/main.js source/app/rollback-deferred.js source/app/rollback-helper.js source/app/rollback-setup.js
       - name: Verify evidence with independent Python and Node implementations
         shell: bash
         run: |
