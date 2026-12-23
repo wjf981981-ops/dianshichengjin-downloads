@@ -14,10 +14,19 @@ jobs:
         os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
     steps:
+      - name: Disable Git line-ending conversion before checkout
+        shell: bash
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Disable Windows checkout conversion
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          git config core.autocrlf false
+          git reset --hard HEAD
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
