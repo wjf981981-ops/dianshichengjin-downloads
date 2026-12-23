@@ -14,6 +14,7 @@ NO-GO 维持，未打包、未部署、未覆盖正式版，未合并 main。经
 
 - `rollback-setup.js`：损坏/非法 setup-attempt 记录改为抛错 fail-closed；仅 ENOENT 视为首次；次数限定 1..2；写临时记录使用 wx；清理时除 ENOENT 外不吞异常。
 - `rollback-guard.js` 与 `rollback-deferred.js`：同步备份文件前将只读句柄改为 `r+`，修复 Windows Runner 实测 `EPERM fsync`。产品源码与证据镜像同步。
+- `rollback-helper.js`：helper 在 ready 后接手整树交换；若提交交换失败或抛异常，不再直接退出丢失恢复路径，而是从 `userData` 中重新核验上一版 Setup、记录尝试次数并启动已核验安装包。`main.js` 将 `rollback-setup.js` 和上一版号传给 helper。
 - Setup 目录校验新增从可信 root 到 setup-download/version 的逐级 lstat/realpath 检查，拒绝 symlink/junction/reparse-like 路径（仍需 Windows 原生验证）。
 - Node 哈希验证器改为严格 CSV 行解析、NFC+大小写别名去重、路径限制、symlink/特殊文件拒绝、完整 EXTRA/MISSING/MISMATCH 检查。
 - 新增损坏标记、负数尝试次数、Setup 父目录重解析点负测。
