@@ -1,0 +1,61 @@
+name: v09-u04-fix6-independent-rerun-journal-root
+on:
+  push:
+    branches:
+      - audit/u04-fix6-journal-root-hash
+    paths:
+      - .github/workflows/u04-fix6-independent-rerun-journal-root.yml
+      - split-gpt-source/v09-u04-fix6-evidence/**
+      - split-gpt-source/app/**
+  workflow_dispatch:
+jobs:
+  rerun:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Disable automatic line-ending conversion
+        shell: bash
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Assemble probe app and verify evidence hashes
+        shell: bash
+        run: |
+          set -euo pipefail
+          E=split-gpt-source/v09-u04-fix6-evidence
+          mkdir -p .u04app
+          cp "$E"/source/app/*.js .u04app/
+          for f in index.html waiter.html preload.js db.js devices.js tools-agent.js hot-update.js icon.ico; do
+            [ -f ".u04app/$f" ] || printf 'stub\n' > ".u04app/$f"
+          done
+          printf '{}\n' > .u04app/package.json
+          sha256sum "$E/source/app/rollback-guard.js" "$E/source/app/rollback-deferred.js" "$E/source/app/rollback-helper.js" "$E/source/app/rollback-setup.js" "$E/source/app/main.js" "$E/probes/probe-v09-u04-fix6.cjs" "$E/probes/probe-regression-fix4.cjs" "$E/probes/probe-regression-fix5.cjs" | tee changed-sha256.log
+          wc -c "$E/source/app/rollback-guard.js" "$E/source/app/rollback-deferred.js" "$E/source/app/rollback-helper.js" "$E/source/app/rollback-setup.js" "$E/source/app/main.js" "$E/probes/probe-v09-u04-fix6.cjs" "$E/probes/probe-regression-fix4.cjs" "$E/probes/probe-regression-fix5.cjs" | tee changed-size.log
+          python "$E/verify-hashes.py" "$E" 2>&1 | tee verify-hashes.log
+      - name: Run fix6 and regression probes
+        shell: bash
+        env:
+          DSCJ_APP: ${{ github.workspace }}/.u04app
+          DSCJ_VERIFY_HASHES: split-gpt-source/v09-u04-fix6-evidence/verify-hashes.py
+        run: |
+          set -euo pipefail
+          E=split-gpt-source/v09-u04-fix6-evidence
+          for p in probe-v09-u04-fix6 probe-regression-fix5 probe-regression-fix4 probe-regression-fix3; do
+            echo "== $p =="
+            node "$E/probes/$p.cjs" 2>&1 | tee "$p.log"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v09-u04-fix6-${{ matrix.os }}-logs
+          path: |
+            *.log
+          if-no-files-found: warn
