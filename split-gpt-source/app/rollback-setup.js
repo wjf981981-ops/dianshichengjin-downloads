@@ -14,6 +14,9 @@ const crypto = require('crypto');
 
 const SIDECAR = 'setup-manifest.json';
 const MAX_TOTAL = 320 * 1024 * 1024;
+/* 本地回退信任锚: 来自仓库已发布、独立重组并计算 SHA-256 的 1.0.88 安装包。
+   1.0.89 已被禁用, 不得作为回退 Setup。未来版本须经发布审核后显式加入。 */
+const TRUSTED_SETUP_SHA256 = Object.freeze({ '1.0.88': '1f6e1f30c814019cee61e204a6b13dddcf32a134cc155fd69392e5386bce64cc' });
 
 function isVer(v) { return /^\d+\.\d+\.\d+$/.test(String(v || '')); }
 function sha256File(p) {
@@ -45,9 +48,12 @@ function writeSetupSidecar(dir, manifest) {
 
 /* 核对缓存 Setup 就是 previous 版且完整。返回 {ok,path,version}
    或 {ok:false,error}; 不抛错, 调用方据此 fail-closed。 */
-function verifyPreviousSetup(root, previous) {
+function verifyPreviousSetup(root, previous, opts) {
   try {
     if (!root || !isVer(previous)) return { ok: false, error: 'bad_previous' };
+    const trust = opts && opts.trustedHashes ? opts.trustedHashes : TRUSTED_SETUP_SHA256;
+    const expectedHash = trust && trust[previous];
+    if (!/^[0-9a-f]{64}$/.test(String(expectedHash || ''))) return { ok: false, error: 'untrusted_version' };
     const dir = path.join(root, 'setup-download', previous);
     let rec;
     try { rec = JSON.parse(fs.readFileSync(path.join(dir, SIDECAR), 'utf8')); }
@@ -72,6 +78,7 @@ function verifyPreviousSetup(root, previous) {
         return { ok: false, error: 'not_pe' };
     } finally { fs.closeSync(fd); }
     if (sha256File(p) !== rec.sha256) return { ok: false, error: 'hash_mismatch' };
+    if (rec.sha256 !== expectedHash) return { ok: false, error: 'untrusted_hash' };
     return { ok: true, path: p, version: previous, size: rec.size };
   } catch (e) {
     return { ok: false, error: 'verify_exception:' + String(e && e.message || e) };
@@ -90,4 +97,4 @@ async function launchSetup(openPath, setupPath) {
   }
 }
 
-module.exports = { SIDECAR, writeSetupSidecar, verifyPreviousSetup, launchSetup };
+module.exports = { SIDECAR, TRUSTED_SETUP_SHA256, writeSetupSidecar, verifyPreviousSetup, launchSetup };
