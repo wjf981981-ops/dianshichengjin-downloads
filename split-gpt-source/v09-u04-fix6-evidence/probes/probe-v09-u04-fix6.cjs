@@ -217,7 +217,7 @@ async function helperRun(exeContent, exeName, chmodExe, relaunchArgs, breakStage
       ({ staged, helperDir }) => {
         const ready = path.join(helperDir, 'ready.json');
         const verified = path.join(helperDir, 'verified.json');
-        const code = "const fs=require('fs');const ready=JSON.parse(fs.readFileSync(" +
+        const code = "if(process.env.ELECTRON_RUN_AS_NODE)process.exit(11);const fs=require('fs');const ready=JSON.parse(fs.readFileSync(" +
           JSON.stringify(ready) + ",'utf8'));fs.writeFileSync(" + JSON.stringify(verified) +
           ",JSON.stringify({pid:process.pid,helperPid:ready.pid,version:'1.0.88',digest:" +
           JSON.stringify(staged.journal.digest) + ",at:Date.now()}));setTimeout(()=>{},10000);";
