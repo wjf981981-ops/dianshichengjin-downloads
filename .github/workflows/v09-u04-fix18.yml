@@ -30,39 +30,6 @@ jobs:
           git config core.autocrlf false
           git config core.eol lf
           git checkout-index --force --all
-      - name: Refresh hashes for the four corrected evidence files
-        shell: bash
-        run: |
-          python - <<'PY'
-          import hashlib
-          from pathlib import Path
-          root = Path("split-gpt-source/v09-u04-fix17-evidence")
-          csv_path = root / "HASHES.csv"
-          targets = {
-              "source/app/rollback-guard.js",
-              "source/app/rollback-deferred.js",
-              "probes/probe-regression-fix4.cjs",
-              "probes/probe-v09-u04-fix10.cjs",
-          }
-          lines = csv_path.read_text(encoding="utf-8").splitlines()
-          seen = set()
-          for i, line in enumerate(lines):
-              cols = line.split(",")
-              if len(cols) != 3:
-                  continue
-              rel = cols[0].removeprefix("./")
-              if rel in targets:
-                  data = (root / rel).read_bytes()
-                  cols[1] = hashlib.sha256(data).hexdigest()
-                  cols[2] = str(len(data))
-                  lines[i] = ",".join(cols)
-                  seen.add(rel)
-          missing = targets - seen
-          if missing:
-              raise SystemExit("HASHES.csv missing rows: " + ", ".join(sorted(missing)))
-          csv_path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-          print("updated:", ", ".join(sorted(seen)))
-          PY
       - name: Run all U04 probes and both hash verifiers
         shell: bash
         env:
