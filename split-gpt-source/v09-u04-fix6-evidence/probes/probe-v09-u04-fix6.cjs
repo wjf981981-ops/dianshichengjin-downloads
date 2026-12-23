@@ -108,7 +108,7 @@ ok('R01 REQUIRED_RUNTIME=23项', RUNTIME.length === 23, RUNTIME.length);
 }
 
 /* 项: helper ready 握手 + 交换 + 重启证明 */
-async function helperRun(exeContent, exeName, chmodExe) {
+async function helperRun(exeContent, exeName, chmodExe, relaunchArgs) {
   const { t, staged } = stagedInstall();
   const helperDir = path.join(t.data, 'rollback-helper');
   fs.mkdirSync(path.join(helperDir, 'runtime', 'locales'), { recursive: true });
@@ -138,12 +138,13 @@ async function helperRun(exeContent, exeName, chmodExe) {
     const nf = t.inst + '.rb-failed-' + j.digest.slice(0, 8);
     fs.renameSync(j.stagingDir, ns); j.stagingDir = ns; j.failedDir = nf;
     fs.writeFileSync(jf, JSON.stringify(j));
-    if (chmodExe) fs.chmodSync(path.join(ns, 'Dianshichengjin.exe'), 0o755);
+    if (chmodExe && process.platform !== 'win32') fs.chmodSync(path.join(ns, 'Dianshichengjin.exe'), 0o755);
   }
   const readyFile = path.join(helperDir, 'ready.json');
   const exe = path.join(t.inst, exeName || 'Dianshichengjin.exe');
   const child = spawn(process.execPath,
-    [path.join(helperDir, 'rollback-helper.js'), t.data, '999999', exe, readyFile],
+    [path.join(helperDir, 'rollback-helper.js'), t.data, '999999', exe, readyFile,
+      JSON.stringify(relaunchArgs || [])],
     { stdio: 'pipe' });
   const exitP = new Promise(r => child.on('exit', r));
   let readyPid = null;
@@ -171,12 +172,13 @@ async function helperRun(exeContent, exeName, chmodExe) {
     const r = await helperRun(script);
     /* exe 无执行位 -> spawn error 或快速退出, 都必须非零+日志 */
     ok('H04 稳定版启动失败异步错误非零退出', r.code === 5 &&
-      /relaunch-(error|exited-early|rejected)/.test(r.log),
+      /relaunch-(error|exited-early|rejected|throw)/.test(r.log),
       'code=' + r.code + ' ' + r.log);
   }
   {
-    const script = '#!/bin/sh\nsleep 10\n';
-    const r = await helperRun(script, null, true);
+    const nativeExe = fs.readFileSync(process.execPath);
+    const r = await helperRun(nativeExe, null, process.platform !== 'win32',
+      ['-e', 'setTimeout(() => {}, 10000)']);
     ok('H04b 稳定版真启动活过观察窗relaunch-ok', r.code === 0 &&
       /relaunch-ok pid=/.test(r.log), 'code=' + r.code + ' ' + r.log);
   }
