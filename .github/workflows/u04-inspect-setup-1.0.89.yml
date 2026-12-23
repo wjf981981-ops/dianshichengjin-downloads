@@ -38,6 +38,31 @@ jobs:
           "EXTRACTED_FILES=$($files.Count)"
           $files | ForEach-Object { $_.FullName.Substring($dest.Length + 1) } | Sort-Object | Set-Content (Join-Path $env:RUNNER_TEMP 'installer-files.txt')
           Get-Content (Join-Path $env:RUNNER_TEMP 'installer-files.txt')
+      - name: Inspect previous 1.0.88 fallback installer signature
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $parts = Get-ChildItem 'pc/DianshichengjinPC-1.0.88-Setup.exe.part*' | Sort-Object Name
+          if ($parts.Count -ne 18) { throw "Expected 18 installer parts, got $($parts.Count)" }
+          $out = Join-Path $env:RUNNER_TEMP 'DianshichengjinPC-1.0.88-Setup.exe'
+          $stream = [System.IO.File]::Create($out)
+          try {
+            foreach ($p in $parts) {
+              $input = [System.IO.File]::OpenRead($p.FullName)
+              try { $input.CopyTo($stream) } finally { $input.Dispose() }
+            }
+          } finally { $stream.Dispose() }
+          Get-Item $out | Select-Object FullName,Length | Format-List
+          Get-FileHash $out -Algorithm SHA256 | Format-List
+          Get-AuthenticodeSignature $out | Select-Object Status,StatusMessage,@{n='SignerSubject';e={$_.SignerCertificate.Subject}},@{n='Thumbprint';e={$_.SignerCertificate.Thumbprint}} | Format-List
+          $seven = 'C:\Program Files\7-Zip\7z.exe'
+          $dest = Join-Path $env:RUNNER_TEMP 'u04-setup-1.0.88-extract'
+          New-Item -ItemType Directory -Force $dest | Out-Null
+          & $seven x $out "-o$dest" -y
+          if ($LASTEXITCODE -ne 0) { throw "7-Zip extraction failed: $LASTEXITCODE" }
+          $files = Get-ChildItem $dest -File -Recurse
+          "EXTRACTED_1_0_88_FILES=$($files.Count)"
+          $files | ForEach-Object { $_.FullName.Substring($dest.Length + 1) } | Sort-Object | Set-Content (Join-Path $env:RUNNER_TEMP 'installer-1.0.88-files.txt')
       - uses: actions/upload-artifact@v4
         if: always()
         with:
