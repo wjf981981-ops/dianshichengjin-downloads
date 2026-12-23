@@ -27,7 +27,7 @@ function writeJournal(root, j) {
   try { const d = fs.openSync(root, 'r'); try { fs.fsyncSync(d); } finally { fs.closeSync(d); } } catch (e) {}
   return j;
 }
-function readJournal(root, expectedTargetDir) {
+function readJournal(root) {
   let raw;
   try { raw = fs.readFileSync(journalFile(root), 'utf8'); }
   catch (e) {
@@ -43,7 +43,7 @@ function readJournal(root, expectedTargetDir) {
     }
     if (!M.validManifest(j.files)) throw new Error('x');
     if (j.digest !== M.manifestDigest(j.files)) throw new Error('x');
-    if (!validJournalPaths(root, j, expectedTargetDir)) throw new Error('x');
+    if (!validJournalPaths(root, j)) throw new Error('x');
     return { ok: true, journal: j };
   } catch (e) { return { ok: false, error: 'journal_corrupt' }; }
 }
@@ -64,10 +64,8 @@ function isInside(child, parent) {
 function samePath(a, b) {
   return path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
 }
-function validJournalPaths(root, j, expectedTargetDir) {
+function validJournalPaths(root, j) {
   const target = path.resolve(j.targetDir);
-  if (!expectedTargetDir || !path.isAbsolute(expectedTargetDir) ||
-      !samePath(target, expectedTargetDir)) return false;
   if (target === path.parse(target).root) return false;
   const segs = target.split(path.sep).filter(Boolean)
     .map(x => x.toLowerCase());
@@ -102,7 +100,7 @@ function stageDeferredRollback(root, backupDir, targetDir, files) {
   const probe = { targetDir: target, backupDir: backup, digest: digest0,
     stagingDir: sibling(target, 'staging', digest0),
     failedDir: sibling(target, 'failed', digest0) };
-  if (target === backup || !validJournalPaths(root, probe, target)) {
+  if (target === backup || !validJournalPaths(root, probe)) {
     return { ok: false, error: 'unsafe_target' };
   }
   const pre = M.verifyManifest(files, backup);
@@ -136,7 +134,7 @@ function stageDeferredRollback(root, backupDir, targetDir, files) {
    目标树保持交换前原样, 不留混合树。 */
 function commitDeferredRollback(root, opts) {
   const rename = (opts && opts.renameSync) || fs.renameSync;
-  const r = readJournal(root, opts && opts.expectedTargetDir);
+  const r = readJournal(root);
   if (!r.ok) return { ok: false, error: r.error };
   const j = r.journal;
   if (!j) return { ok: false, error: 'no_journal' };
@@ -192,7 +190,7 @@ function finishSwap(root, j, rename) {
    helper 或本次重试); SWAPPING=续完/换回; DONE=已交换待
    completeRollback 复验; FAILED/损坏=fail-closed。 */
 function recoverDeferredRollback(root, opts) {
-  const r = readJournal(root, opts && opts.expectedTargetDir);
+  const r = readJournal(root);
   if (!r.ok) return { ok: false, action: 'fail-closed', error: r.error };
   const j = r.journal;
   if (!j) return { ok: true, action: 'none' };
