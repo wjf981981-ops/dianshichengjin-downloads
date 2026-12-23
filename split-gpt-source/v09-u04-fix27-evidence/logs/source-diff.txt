@@ -1,0 +1,10 @@
+fix27 vs fix26 正式源改动: 无
+- app/setup-trust.json 与 fix26 一致(1.0.88/1.0.89 两条真实锚)
+- 本轮仅证据/workflow 整改(GPT fix26 复审阻塞):
+  gen-digest-manifest generatedBy 与 fetch 钉死串逐字一致且
+  sha256sum 必备(三实现, 无 2-impl manifest); workflow
+  probes 步 tee 前 mkdir -p u04-runner-out; 本文件更新至
+  fix27(旧版停在 fix23 vs fix22 已废)。
+- 安装输入清单整树385=app362+运行时23 diff=0(正式源未改)。
+探针适配(注明): fix14-fix26 探针 workflow/审计分支/证据名
+改指 fix27; 其余断言不变。

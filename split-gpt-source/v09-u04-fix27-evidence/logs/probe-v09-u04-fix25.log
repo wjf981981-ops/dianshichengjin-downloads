@@ -1,0 +1,7 @@
+PASS A01 workflow+install pin fix27 audit branch/blob binding
+PASS A02 verifiers use ASCII-only paths + explicit A-Z fold, no casefold/lower/NFC
+PASS A03 verifier parity verdict+counts on 20 fix27 fold/parity cases
+PASS A04 micro/mu rejected as non-ascii by both verifiers
+SKIP A05 unreadable-file parity (root/win32 chmod)
+SKIP A06 unreadable-dir parity (root/win32 chmod)
+SUMMARY pass=4 fail=0
