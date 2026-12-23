@@ -1045,7 +1045,7 @@ function rbExecuteRollback(r){
         const exe = path.join(targetDir, 'Dianshichengjin.exe');
         const child = spawn(process.execPath,
           [path.join(helperDir, 'rollback-helper.js'), root,
-           String(process.pid), exe],
+           String(process.pid), exe, targetDir],
           { detached: true, stdio: 'ignore',
             env: Object.assign({}, process.env, { ELECTRON_RUN_AS_NODE: '1' }) });
         child.unref();
@@ -1099,7 +1099,7 @@ function rbBootCheck(force){
     /* 延迟整树交换中途崩溃恢复: SWAPPING 续完/换回, 判定
        不了 fail-closed; DONE 留给下面 cur===previous 复验。 */
     if (rbDeferred) {
-      const rec = rbDeferred.recoverDeferredRollback(rbRoot());
+      const rec = rbDeferred.recoverDeferredRollback(rbRoot(), { targetDir: rbInstallDir() });
       if (!rec.ok) {
         return rbFailClosed('版本回退交换未完成，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
       }
