@@ -1,0 +1,15 @@
+fix16 vs fix15 正式源改动: 仅 app/setup-trust.json
+- 前: {"setups":[]} (空表, Setup 兜底不可用)
+- 后: 登记真实已发布豪华版 Setup 两条
+  1.0.88 DianshichengjinPC-win-Setup.exe 149810493
+    sha256 1f6e1f30c814019cee61e204a6b13dddcf32a134cc155fd69392e5386bce64cc
+  1.0.89 DianshichengjinPC-win-Setup.exe 149920972
+    sha256 d20ef9c48cdf40f3574b2d061b2a5702b20582cd03db511dac117e26a91db5d7
+  由 gen-setup-trust.py 对真实产物计算写入; PE 身份实测
+  fileVersion=版本 productName=点食成金 signed=false。
+- 其余正式源文件无改动; 安装输入同步整树385 diff=0。
+探针适配(注明): fix5 S02/D03/D04、fix7 P01/P04、fix9 P07
+  旧预期 no_trust_anchor(锚为空) 改 trust_anchor_mismatch
+  (锚已登记、合成包与真实锚不符); fix14/fix15 探针
+  workflow 文件名改指 fix16。其余断言不变。
+workflow/INSTALL/run-probes/assemble 同步 fix16 命名。
