@@ -1,0 +1,13 @@
+PASS V01 strict json duplicate-key + symlink reject
+PASS V02 sources/manifest paths pinned to evidence files
+PASS V03 generatedBy/implementations/note pinned
+PASS V04 out/work/offline-dest symlink refused
+PASS V05 exclusive tmp create, no follow/truncate
+PASS V06 explicit TLS verify + subprocess env scrub
+PASS V07 node/PE subprocess output exact schema
+PASS V08 workflow fix23 dual runner real shards
+PASS V09 install doc fix23 audit branch
+PASS V10 real sources/manifest/anchor accepted
+PASS V11 forged generatedBy/implementations/note/anchor/setups rejected
+PASS V12 duplicate json key + symlink json + exclusive tmp victim intact
+SUMMARY pass=12 fail=0
