@@ -1,0 +1,10 @@
+fix28 vs fix27 正式源改动: 无
+- app/setup-trust.json 与 fix27 一致(1.0.88/1.0.89 两条真实锚)
+- 本轮仅证据/workflow 整改(GPT fix27 复审阻塞):
+  36 个分片 URL 与 fetch 白名单由可变 main 钉到父提交
+  fix26 SHA 35ba365ef13eb22e2a52381ca17fbaaed7dfbcab
+  (pc/ 36 片在 fix26/fix27 相同, 无循环依赖);
+  workflow 过期 14 片措辞改 36 片(每版18x8MB);
+  workflow/INSTALL/run-probes/assemble 同步 fix28,
+  旧探针适配注明: workflow/审计分支/证据名改指 fix28,
+  fix18/fix27 分片 URL 期望改钉 SHA。
