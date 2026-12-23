@@ -1,0 +1,6 @@
+/split-gpt-source/app/rollback-guard.js text eol=lf
+/split-gpt-source/app/rollback-deferred.js text eol=lf
+/split-gpt-source/v09-u04-fix16-evidence/source/app/rollback-guard.js text eol=lf
+/split-gpt-source/v09-u04-fix16-evidence/source/app/rollback-deferred.js text eol=lf
+/split-gpt-source/v09-u04-fix16-evidence/probes/probe-regression-fix4.cjs text eol=lf
+/split-gpt-source/v09-u04-fix16-evidence/probes/probe-v09-u04-fix10.cjs text eol=lf
