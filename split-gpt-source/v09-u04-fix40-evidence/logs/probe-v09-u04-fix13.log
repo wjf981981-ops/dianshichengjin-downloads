@@ -1,0 +1,20 @@
+# check=probe-v09-u04-fix13 started=2026-12-23T17:05:43.167Z platform=linux
+PASS P01 严格解析合成PE放行
+PASS P02 重复FileVersion键拒绝(不后写覆盖)
+PASS P03 未知版本子块拒绝
+PASS P04 第二个StringFileInfo拒绝
+PASS P05 版本子块截断拒绝不静默跳过
+PASS P06 字符串值无NUL结尾拒绝
+PASS P07 命名资源条目冒充RT_VERSION拒绝
+PASS P08 资源目录目标越出资源节拒绝
+PASS P09 版本数据RVA在资源节外拒绝
+PASS P10 RVA落入vSize零填充区拒绝
+PASS P11 节虚拟/原始范围重叠拒绝
+PASS P12 e_lfanew未对齐/numDirs超限/reserved非0拒绝
+PASS P13 证书表结构合法signed/半截坏revision坏type拒绝
+PASS P14 版本资源多条目歧义拒绝
+PASS P15 标记回读抛错保journal/恢复后重试终结
+PASS P16 标记回读多字段/at不一致拒绝保journal
+PASS P17 writeSync部分写循环补全标记完整
+TOTAL 17/17
+# exit=0 signal=

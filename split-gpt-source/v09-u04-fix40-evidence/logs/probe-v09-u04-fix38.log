@@ -1,0 +1,8 @@
+# check=probe-v09-u04-fix38 started=2026-12-23T17:04:35.437Z platform=linux
+PASS N01 PATH-shadow fake node/python/sha256sum never execute
+PASS N02 credentialed proxy env inert, credentialed URL refused
+PASS N03 21:41 vs 21:45 log diff documented, loss admitted
+PASS N04 main protection current readback + historical snapshot
+PASS N05 independent Actions dual-runner gate prepared
+SUMMARY pass=5 fail=0
+# exit=0 signal=

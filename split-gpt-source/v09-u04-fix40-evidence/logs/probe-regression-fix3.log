@@ -1,0 +1,35 @@
+# check=probe-regression-fix3 started=2026-12-23T17:06:05.012Z platform=linux
+PASS S01 installRootOf 定位安装根
+PASS S02 清单含 exe/dll/pak/locales 运行时
+PASS S03 清单文件数=安装树全部
+PASS S04 稳定备份含运行时文件
+PASS S05 第3启进ROLLBACK
+PASS S06 整树恢复: 运行时还原+新版独有 dll 删除
+PASS S07 整树完整集合复验COMMITTED
+PASS S08 运行时篡改复验拒绝
+PASS S09 缺根目录exe阻止收集(升级)
+PASS S10 缺resources.pak阻止收集
+PASS S11 缺app核心文件阻止收集
+SKIP S12 slim-stage 不存在
+INFO current app entries=19 (安装根范围另加运行时文件)
+PASS F01 当前版本非法 fail-closed
+PASS F02 守卫缺失/状态目录不可用 fail-closed
+PASS F03 检查异常 catch fail-closed(无 return false 放行)
+PASS F04 未知 action fail-closed
+PASS F05 仅 ok/watch/recovered-stable 放行
+PASS F06 rbFailClosed 退出兜底 process.exit
+PASS F07 回滚目标=安装根(旧清单除外)
+PASS H01 正常清单通过
+PASS H02 ../ 逃逸 拒绝
+PASS H03 反斜杠逃逸 拒绝
+PASS H04 绝对路径 拒绝
+PASS H05 Windows盘符 拒绝
+PASS H06 ADS冒号 拒绝
+PASS H07 点段别名 拒绝
+PASS H08 空段别名 拒绝
+PASS H09 尾点别名 拒绝
+PASS H10 大小写重复 拒绝
+PASS H11 符号链接目录逃逸拒绝
+PASS H12 source/未列文件EXTRA
+TOTAL pass=30 fail=0
+# exit=0 signal=

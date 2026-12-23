@@ -1,0 +1,7 @@
+source=GitHub API readback 2026-12-24 00:49 CST (current, supersedes historical logs/main-protection-readback.log)
+repo=wjf981981-ops/dianshichengjin-downloads
+main sha=3569c2c67a57abfff994e192e5375572e8990b13 protected=true
+ruleset id=30341435 name=protect-main enforcement=active target=default-branch(main)
+rules=deletion,non_fast_forward
+bypass_actors=[]
+note=protection blocks deletion and force-push only; no PR/status-check requirement; does not prove U04 correctness or GPT sign-off

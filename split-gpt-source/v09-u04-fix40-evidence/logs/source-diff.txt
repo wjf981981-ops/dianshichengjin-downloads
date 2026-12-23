@@ -1,0 +1,10 @@
+fix40 vs fix39 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT fix39 NO-GO): 统一已校验绝对路径
+  pinned-exec.cjs(数值排序/只选3.12/运行前验证
+  3.12.x+unicodedata15.0.0), 硬编码版本路径清零,
+  字符串排序选版清零(含pinned_exec.py), workflow
+  真实解析U04_NODE/U04_PYTHON+toolchain证据,
+  main保护历史快照与当前protected=true回读区分,
+  21:41日志永久缺失不计PASS, 提交unsigned如实记录。
