@@ -110,8 +110,19 @@ function runSetup(setupPath) {
   return new Promise(resolve => {
     let child;
     try {
-      child = spawn(setupPath, [], { detached: false, stdio: 'ignore',
-        cwd: path.dirname(setupPath) });
+      if (process.platform === 'win32') {
+        /* Setup 可能需要写 Program Files; 用 ShellExecute RunAs 等待 UAC/安装结果。 */
+        const quoted = setupPath.replace(/'/g, "''");
+        const ps = "$ErrorActionPreference='Stop';$p=Start-Process -FilePath '" +
+          quoted + "' -Verb RunAs -Wait -PassThru;exit $p.ExitCode";
+        const encoded = Buffer.from(ps, 'utf16le').toString('base64');
+        child = spawn('powershell.exe',
+          ['-NoProfile', '-NonInteractive', '-EncodedCommand', encoded],
+          { detached: false, stdio: 'ignore', cwd: path.dirname(setupPath) });
+      } else {
+        child = spawn(setupPath, [], { detached: false, stdio: 'ignore',
+          cwd: path.dirname(setupPath) });
+      }
     } catch (e) { return resolve({ ok: false, error: 'spawn:' + (e && e.message) }); }
     let settled = false;
     const timer = setTimeout(() => {
