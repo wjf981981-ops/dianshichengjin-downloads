@@ -130,7 +130,7 @@ async function helperRun(exeContent, exeName, chmodExe, relaunchArgs) {
     const crypto = require('crypto');
     for (const f of j.files) if (f.name === 'Dianshichengjin.exe') {
       f.sha256 = crypto.createHash('sha256').update(exeContent).digest('hex');
-      f.size = Buffer.byteLength(exeContent);
+      f.size = Buffer.isBuffer(exeContent) ? exeContent.length : Buffer.byteLength(exeContent);
     }
     j.digest = M.manifestDigest(j.files);
     /* staging/failed 名含 digest 前8, 改名同步 */
