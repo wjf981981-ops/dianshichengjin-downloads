@@ -21,7 +21,8 @@ const root = process.argv[2];
 const waitPid = parseInt(process.argv[3], 10);
 const exePath = process.argv[4] || '';
 const readyFile = process.argv[5] || '';
-const previousVersion = process.argv[6] || '';\nconst expectedTargetDir = process.argv[7] || '';
+const previousVersion = process.argv[6] || '';
+const expectedTargetDir = process.argv[7] || '';
 function alive(pid) {
   if (!pid || pid === process.pid) return false;
   try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
