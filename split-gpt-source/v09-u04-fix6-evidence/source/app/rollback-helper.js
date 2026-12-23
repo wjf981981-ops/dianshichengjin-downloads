@@ -83,6 +83,7 @@ async function launchStable(journal) {
   try {
     const appEnv = { ...process.env };
     delete appEnv.ELECTRON_RUN_AS_NODE;
+    delete appEnv.NODE_OPTIONS;
     child = spawn(exe, relaunchArgs, { detached: true, stdio: 'ignore', cwd: target, env: appEnv });
   } catch (e) { return { ok: false, error: 'spawn:' + (e && e.message) }; }
 
@@ -115,6 +116,9 @@ function runSetup(setupPath) {
   return new Promise(resolve => {
     let child;
     try {
+      const setupEnv = { ...process.env };
+      delete setupEnv.ELECTRON_RUN_AS_NODE;
+      delete setupEnv.NODE_OPTIONS;
       if (process.platform === 'win32') {
         /* Setup 可能需要写 Program Files; 用 ShellExecute RunAs 等待 UAC/安装结果。 */
         const quoted = setupPath.replace(/'/g, "''");
@@ -123,10 +127,10 @@ function runSetup(setupPath) {
         const encoded = Buffer.from(ps, 'utf16le').toString('base64');
         child = spawn('powershell.exe',
           ['-NoProfile', '-NonInteractive', '-EncodedCommand', encoded],
-          { detached: false, stdio: 'ignore', cwd: path.dirname(setupPath) });
+          { detached: false, stdio: 'ignore', cwd: path.dirname(setupPath), env: setupEnv });
       } else {
         child = spawn(setupPath, [], { detached: false, stdio: 'ignore',
-          cwd: path.dirname(setupPath) });
+          cwd: path.dirname(setupPath), env: setupEnv });
       }
     } catch (e) { return resolve({ ok: false, error: 'spawn:' + (e && e.message) }); }
     let settled = false;
