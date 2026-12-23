@@ -1,31 +1,31 @@
 'use strict';
-/* V09 U04 外部回滚 helper(第六轮): 由 main.js 把 helper 脚本
-   与稳定版运行时 23 项一起复制到 userData/rollback-helper/
-   后, 用复制出的 exe 以 ELECTRON_RUN_AS_NODE 启动——helper
-   进程加载的是 userData 里的 exe/dll, 不占用安装树, 整目录
-   rename 交换时不会被自己锁住(原 spawn(process.execPath)
-   加载安装树 exe, 交换目标树必被自身占用)。
-   启动即写 ready 文件供 main 握手: main 等不到 ready/进程
-   异常退出就不退出主进程, 落 Setup 兜底/fail-closed。
-   等主进程退出 -> 整目录交换 -> 复验 -> 重启稳定版 exe
-   (spawn 异步错误/快速退出都记日志非零退出, journal DONE
-   保留给稳定版启动复验)。交换失败不重启失败版。
+/* V09 U04 外部回滚 helper:
+   运行于 userData 中复制的 Electron runtime, 不加载安装树 exe/dll,
+   避免 helper 自己锁住待交换目录。main 退出后执行整树交换。
+   commit 失败时先验证原稳定树并尝试重启; 新树启动失败时使用
+   已固定 SHA-256 的可信 Setup 兜底, 安装后再复验整树并重启。
+   ready 仅表示 helper 已加载; 最终恢复结果由 helper 自己负责。
    用法: rollback-helper.js <userDataRoot> <waitPid> <exePath>
-         [readyFile] [relaunchArgsJSON] */
+         <readyFile> <previousVersion> [relaunchArgsJSON] */
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
 const D = require('./rollback-deferred.js');
+const M = require('./rollback-manifest.js');
+const S = require('./rollback-setup.js');
+
 const root = process.argv[2];
 const waitPid = parseInt(process.argv[3], 10);
 const exePath = process.argv[4] || '';
 const readyFile = process.argv[5] || '';
+const previousVersion = process.argv[6] || '';
 let relaunchArgs = [];
 try {
-  relaunchArgs = process.argv[6] ? JSON.parse(process.argv[6]) : [];
+  relaunchArgs = process.argv[7] ? JSON.parse(process.argv[7]) : [];
   if (!Array.isArray(relaunchArgs) || relaunchArgs.length > 16 ||
       !relaunchArgs.every(v => typeof v === 'string')) throw new Error('bad_args');
 } catch (e) { process.exit(8); }
+
 function alive(pid) {
   if (!pid || pid === process.pid) return false;
   try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
@@ -34,13 +34,18 @@ function log(msg) {
   try { fs.appendFileSync(path.join(root, 'rollback-helper.log'),
     new Date().toISOString() + ' ' + msg + '\n'); } catch (e) {}
 }
+function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+const expectedTargetDir = exePath ? path.dirname(path.resolve(exePath)) : '';
+
 if (!root || !path.isAbsolute(root) || !Number.isInteger(waitPid) || waitPid <= 0 ||
     !exePath || !path.isAbsolute(exePath) ||
-    path.basename(exePath).toLowerCase() !== 'dianshichengjin.exe') {
+    path.basename(exePath).toLowerCase() !== 'dianshichengjin.exe' ||
+    !/^\d+\.\d+\.\d+$/.test(previousVersion) ||
+    !expectedTargetDir) {
   process.exit(6);
 }
-/* 就绪握手: 脚本已加载、参数合法才写 ready; main 据此确认
-   helper 真起来了, 不是 spawn 完就假定成功。 */
+
+/* ready 只是进程已启动的握手, 不是回滚成功证明。 */
 if (readyFile) {
   try {
     const tmp = readyFile + '.tmp-' + process.pid;
@@ -49,50 +54,154 @@ if (readyFile) {
   } catch (e) { log('ready-write-failed ' + (e && e.message)); process.exit(7); }
 }
 log('helper-ready pid=' + process.pid + ' waitPid=' + waitPid);
-const deadline = Date.now() + 120000;
-(function waitExit() {
-  if (alive(waitPid) && Date.now() < deadline) {
-    setTimeout(waitExit, 250); return;
+
+function verifyStableTree(journal) {
+  try {
+    if (!journal || !Array.isArray(journal.files)) return { ok: false, error: 'no_stable_manifest' };
+    return M.verifyManifest(journal.files, expectedTargetDir);
+  } catch (e) { return { ok: false, error: String(e && e.message || e) }; }
+}
+
+function launchStable() {
+  return new Promise(resolve => {
+    const target = path.resolve(expectedTargetDir);
+    const exe = path.resolve(exePath);
+    let valid = path.dirname(exe) === target &&
+      path.basename(exe).toLowerCase() === 'dianshichengjin.exe';
+    try {
+      const st = fs.lstatSync(exe);
+      valid = valid && st.isFile() && !st.isSymbolicLink();
+    } catch (e) { valid = false; }
+    if (!valid) return resolve({ ok: false, error: 'stable_exe_invalid' });
+    let child;
+    try {
+      child = spawn(exe, relaunchArgs, { detached: true, stdio: 'ignore', cwd: target });
+    } catch (e) { return resolve({ ok: false, error: 'spawn:' + (e && e.message) }); }
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      child.unref();
+      resolve({ ok: true, pid: child.pid });
+    }, 3000);
+    child.on('error', e => {
+      if (settled) return;
+      settled = true; clearTimeout(timer);
+      resolve({ ok: false, error: 'spawn:' + (e && e.message) });
+    });
+    child.on('exit', (code, signal) => {
+      if (settled) return;
+      settled = true; clearTimeout(timer);
+      resolve({ ok: false, error: 'exit:' + code + ':' + signal });
+    });
+  });
+}
+
+function runSetup(setupPath) {
+  return new Promise(resolve => {
+    let child;
+    try {
+      child = spawn(setupPath, [], { detached: false, stdio: 'ignore',
+        cwd: path.dirname(setupPath) });
+    } catch (e) { return resolve({ ok: false, error: 'spawn:' + (e && e.message) }); }
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      try { child.kill(); } catch (e) {}
+      resolve({ ok: false, error: 'setup_timeout' });
+    }, 15 * 60 * 1000);
+    child.on('error', e => {
+      if (settled) return;
+      settled = true; clearTimeout(timer);
+      resolve({ ok: false, error: 'error:' + (e && e.message) });
+    });
+    child.on('exit', code => {
+      if (settled) return;
+      settled = true; clearTimeout(timer);
+      resolve({ ok: code === 0, error: code === 0 ? '' : 'exit:' + code });
+    });
+  });
+}
+
+async function trySetupFallback(journal) {
+  const setup = S.verifyPreviousSetup(root, previousVersion);
+  if (!setup.ok) {
+    log('setup-fallback-unavailable ' + setup.error);
+    return false;
   }
-  if (alive(waitPid)) { log('wait-timeout pid=' + waitPid); process.exit(2); }
-  let r;
-  try { r = D.commitDeferredRollback(root, { expectedTargetDir: path.dirname(path.resolve(exePath)) }); }
-  catch (e) { log('commit-throw ' + (e && e.message)); process.exit(3); }
-  if (!r.ok) { log('commit-failed ' + r.error); process.exit(4); }
-  log('commit-ok target=' + r.journal.targetDir);
-  if (!exePath) { log('relaunch-skipped no-exe'); process.exit(0); }
-  /* 稳定版 exe 必须在交换后的目标树内、非符号链接, 不启动
-     journal/参数指向的任意程序。 */
-  const target = path.resolve(r.journal.targetDir);
-  const exe = path.resolve(exePath);
-  let exeOk = path.dirname(exe) === target &&
-    path.basename(exe).toLowerCase() === 'dianshichengjin.exe';
+  log('setup-fallback-start ' + setup.version);
+  const installed = await runSetup(setup.path);
+  if (!installed.ok) {
+    log('setup-fallback-failed ' + installed.error);
+    return false;
+  }
+  const verify = verifyStableTree(journal);
+  if (!verify.ok) {
+    log('setup-fallback-tree-verify-failed ' +
+      (verify.mismatches || []).join(','));
+    return false;
+  }
+  const launched = await launchStable();
+  if (!launched.ok) {
+    log('setup-fallback-relaunch-failed ' + launched.error);
+    return false;
+  }
+  log('setup-fallback-relaunch-ok pid=' + launched.pid);
+  return true;
+}
+
+async function run() {
+  const deadline = Date.now() + 120000;
+  while (alive(waitPid) && Date.now() < deadline) await sleep(250);
+  if (alive(waitPid)) {
+    log('wait-timeout pid=' + waitPid);
+    return 2;
+  }
+
+  const before = D.readJournal(root, expectedTargetDir);
+  if (!before.ok || !before.journal) {
+    log('journal-invalid ' + (before.error || 'missing'));
+    return 4;
+  }
+
+  let result;
   try {
-    const st = fs.lstatSync(exe);
-    exeOk = exeOk && st.isFile() && !st.isSymbolicLink();
-  } catch (e) { exeOk = false; }
-  if (!exeOk) { log('relaunch-rejected exe=' + exePath); process.exit(5); }
-  let child;
-  try {
-    child = spawn(exe, relaunchArgs, { detached: true, stdio: 'ignore',
-      cwd: target });
-  } catch (e) { log('relaunch-throw ' + (e && e.message)); process.exit(5); }
-  let settled = false;
-  child.on('error', e => {
-    if (settled) return; settled = true;
-    log('relaunch-error ' + (e && e.message)); process.exit(5);
-  });
-  child.on('exit', (code, signal) => {
-    if (settled) return; settled = true;
-    log('relaunch-exited-early code=' + code + ' signal=' + signal);
-    process.exit(5);
-  });
-  /* 稳定版活过观察窗才算启动证明; journal DONE 不清, 由
-     稳定版启动完整集合复验后清。 */
-  setTimeout(() => {
-    if (settled) return; settled = true;
-    log('relaunch-ok pid=' + child.pid);
-    child.unref();
-    process.exit(0);
-  }, 3000);
-})();
+    result = D.commitDeferredRollback(root, { expectedTargetDir });
+  } catch (e) {
+    log('commit-throw ' + (e && e.message));
+    result = { ok: false, error: 'commit_throw' };
+  }
+  const journal = result.journal || before.journal;
+
+  if (!result.ok) {
+    log('commit-failed ' + result.error);
+    const intact = verifyStableTree(journal);
+    if (intact.ok) {
+      const launched = await launchStable();
+      if (launched.ok) {
+        log('original-stable-relaunch-ok pid=' + launched.pid);
+        return 0;
+      }
+      log('original-stable-relaunch-failed ' + launched.error);
+    } else {
+      log('original-stable-tree-invalid ' +
+        (intact.mismatches || []).join(','));
+    }
+    return await trySetupFallback(journal) ? 0 : 4;
+  }
+
+  log('commit-ok target=' + journal.targetDir);
+  const launched = await launchStable();
+  if (launched.ok) {
+    log('relaunch-ok pid=' + launched.pid);
+    return 0;
+  }
+  log('relaunch-failed ' + launched.error);
+  return await trySetupFallback(journal) ? 0 : 5;
+}
+
+run().then(code => process.exit(code)).catch(e => {
+  log('helper-fatal ' + (e && e.stack || e));
+  process.exit(9);
+});
