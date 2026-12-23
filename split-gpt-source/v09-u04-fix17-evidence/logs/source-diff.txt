@@ -1,0 +1,8 @@
+fix17 vs fix16 正式源改动: 无
+- app/setup-trust.json 与 fix16 一致(1.0.88/1.0.89 两条真实锚)
+- 本轮仅新增证据: setup-digest-manifest.json(三实现复算清单)、
+  recalc-setup-digests.py/.cjs、gen-digest-manifest.py、
+  probe-v09-u04-fix17.cjs; workflow/INSTALL/run-probes 同步 fix17。
+- 安装输入同步整树385 diff=0。
+探针适配(注明): fix14/fix15/fix16 探针 workflow 文件名改指 fix17。
+其余断言不变。
