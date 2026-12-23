@@ -57,26 +57,6 @@ jobs:
         with: { node-version: '20' }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - name: Diagnose fix19 validator import
-        continue-on-error: true
-        shell: bash
-        run: |
-          python - <<'PY'
-          import importlib.util, json, pathlib, sys, traceback
-          root = pathlib.Path("split-gpt-source/v09-u04-fix19-evidence")
-          try:
-              spec = importlib.util.spec_from_file_location("fetch_recalc", root / "fetch-recalc-setup-shards.py")
-              module = importlib.util.module_from_spec(spec)
-              spec.loader.exec_module(module)
-              sources = json.loads((root / "setup-sources.json").read_text(encoding="utf-8"))
-              manifest = json.loads((root / "setup-digest-manifest.json").read_text(encoding="utf-8"))
-              trust = json.loads((root / "source/app/setup-trust.json").read_text(encoding="utf-8"))
-              module.validate_sources(sources, manifest, trust)
-              print("FIX19_VALIDATOR_DIAGNOSTIC=PASS")
-          except BaseException:
-              traceback.print_exc()
-              sys.exit(1)
-          PY
       - name: Run U04 probes via wrapper
         id: probes
         continue-on-error: true
@@ -86,15 +66,35 @@ jobs:
           DSCJ_RUNNER_OUT: u04-runner-out
         run: |
           E=split-gpt-source/v09-u04-fix19-evidence
+          export DSCJ_PYTHON="$(python -c 'import sys; print(sys.executable)')"
+          printf 'DSCJ_PYTHON=%s\n' "$DSCJ_PYTHON"
           node "$E/run-probes.cjs" "$E" 2>&1 | tee u04-runner-out-wrapper.log
           test "${PIPESTATUS[0]}" -eq 0
+      - name: Diagnose first published shard response
+        if: always()
+        continue-on-error: true
+        shell: bash
+        run: |
+          python - <<'PY'
+          import urllib.request, urllib.error
+          url = "https://dianshichengjin-setup1.pages.dev/setup-1.0.88.part01"
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  raise OSError("redirect refused: %s -> %s" % (code, newurl))
+          try:
+              req = urllib.request.Request(url, headers={"User-Agent":"u04-audit-diagnostic"})
+              with urllib.request.build_opener(NoRedirect).open(req, timeout=60) as response:
+                  body = response.read(256)
+                  print("status=%s url=%s headers=%r" % (response.status, response.geturl(), dict(response.headers)))
+                  print("first_bytes=%r" % body)
+          except Exception as exc:
+              print("request_error=%r" % exc)
+          PY
       - name: Fetch and recalc real Setup shards
         id: shards
         if: always()
         continue-on-error: true
         shell: bash
-        env:
-          DSCJ_PYTHON: python
         run: |
           E=split-gpt-source/v09-u04-fix19-evidence
           mkdir -p u04-runner-out
