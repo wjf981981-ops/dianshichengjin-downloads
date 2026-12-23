@@ -71,7 +71,11 @@ function mkFake(version) {
   S.writeSetupSidecar(dir, { version, filename: name, size: fake.length, sha256: sha(fake) });
   return root;
 }
-ok('P01 PE身份齐全放行', S.verifyPreviousSetup(mk('1.0.88', '1.0.88', '点食成金'), '1.0.88').ok);
+const p01root = mk('1.0.88', '1.0.88', '点食成金');
+const p01exe = path.join(p01root, 'setup-download', '1.0.88', 'Dianshichengjin-Setup-1.0.88.exe');
+const p01id = S.peIdentity(fs.readFileSync(p01exe));
+const p01result = S.verifyPreviousSetup(p01root, '1.0.88');
+ok('P01 PE身份齐全放行', p01result.ok, JSON.stringify({ result: p01result, identity: p01id }));
 ok('P02 sidecar+exe一起换成错版本PE拒绝',
   S.verifyPreviousSetup(mk('1.0.88', '1.0.90', '点食成金'), '1.0.88').error.startsWith('pe_version_mismatch'));
 ok('P03 产品名不符拒绝',
