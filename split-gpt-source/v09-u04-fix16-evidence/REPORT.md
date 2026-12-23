@@ -1,70 +1,35 @@
-# V09 U04 GPT 阻塞整改报告（第十六轮）
+# V09 U04 fix16 独立复跑补充报告（GPT 审计）
 
-NO-GO 维持，未打包、未部署、未覆盖正式版，未合并 main。经典 1.0.89 仍禁装。
-基准为 fix15 上传 SHA `5727594fb48ce4327d20dde434c30d6dc053740f`；
-本轮做 GPT fix15 复审阻塞中的 Setup 信任锚空表登记。
-M03/S06 未动，等 U04 复审。
+## 结论
 
-## 问题（fix15 状态）
+**代码级跨平台回归复跑通过；U04 总体验收仍为 NO-GO。** 本报告只确认固定提交在 GitHub Ubuntu/Windows 托管 runner 上通过现有探针，不代表真实 Windows 安装验收，也不证明 Setup 发布者身份。
 
-- `setup-trust.json` 为空表 `{"setups":[]}`，GPT 判 BLOCKED：
-  缓存上一版 Setup 兜底因无锚一律拒绝、不可用。
-- Actions 仍未真跑：workflow 不在 `.github/workflows/`，
-  审计分支未建，Ubuntu/Windows 均为 NOT RUN；维护者
-  无 workflows 写权限，安装触发须 GPT 连接器执行
-  （见 INSTALL-ACTIONS.md），本轮不冒充独立 PASS。
+## 固定基准与执行
 
-## 整改（正式源仅 setup-trust.json）
+- 仓库：`wjf981981-ops/dianshichengjin-downloads`
+- 审计分支：`audit/u04-fix16-gpt-fsync`
+- 固定提交：`f312d031cb7208afbb07f845694a44e3e9df6eeb`
+- Actions：`https://github.com/wjf981981-ops/dianshichengjin-downloads/actions/runs/51252051274`
+- 两个 job 均为 Success，checkout 后均断言 HEAD 等于上述固定 SHA。
+- Ubuntu 24.04：**210 PASS / 0 FAIL / 2 SKIP**
+- Windows Server 2022：**203 PASS / 0 FAIL / 9 SKIP**
+- SKIP 单独计数，不计入 PASS。两平台 Python 与 Node 双哈希校验均为 `checked=51 mismatch=0`。
 
-1. **信任锚登记真实产物**：用 `gen-setup-trust.py` 对真实
-   已发布豪华版 Setup 计算 size/sha256 写入应用内锚表：
-   - 1.0.88 `DianshichengjinPC-win-Setup.exe` 149810493
-     sha256 `1f6e1f30…64cc`
-   - 1.0.89 `DianshichengjinPC-win-Setup.exe` 149920972
-     sha256 `d20ef9c4…d5d7`
-   PE 身份实测两包 fileVersion=版本、productName=点食成金、
-   signed=false（如实，无 Authenticode 不冒充发布方验证）。
-   锚表随应用发布、受稳定清单整树哈希保护；回滚核验
-   previous 在锚内且文件名/大小/摘要逐项一致才放行。
-2. **探针适配（注明）**：fix5 S02/D03/D04、fix7 P01/P04、
-   fix9 P07 旧预期 `no_trust_anchor`（锚为空）改为
-   `trust_anchor_mismatch`（锚已登记、合成包与真实锚不符）；
-   fix14/fix15 探针 workflow 文件名改指 fix16。其余断言不变。
-3. **workflow/说明同步 fix16**：`workflow-u04-fix16.yml`
-   输入只经 env、双 runner、artifact 不回退；
-   INSTALL-ACTIONS 指向审计分支装
-   `.github/workflows/v09-u04-fix16.yml` 后 dispatch
-   输入 fix16 SHA 触发，不修改 main。
-4. **安装输入同步**：slim-stage 与 NSIS payload 整树
-   385 = app 362 + 运行时 23，diff=0，含新锚表。
+## 本轮审计分支修正及证据
 
-## 验证（Linux headless，非 Windows 真机，非独立 Actions）
+1. 修正 Linux helper probe 的 shell wrapper 换行，Linux 下不再尝试硬链接/复制当前正在运行的 Node ELF。
+2. 更新 fix10 probe、fix4 regression probe 和 rollback source 镜像的 SHA256/size 清单；双实现校验均为 51 项、0 mismatch。
+3. 对证据目录禁用 Git 行尾转换，避免 Windows checkout 将受哈希保护文件改写成 CRLF；Windows workflow 明确恢复 Git blob 原始字节后再校验。
+4. 新增审计分支专用双平台 workflow，不修改 `main`。
+5. 复跑结果：fix10 probe Linux 19/19、Windows 12/12（另有 7 SKIP）；fix4 regression probe 两平台均 25/25。两平台完整 wrapper 结果见上述 Actions 原始日志及 artifact。
 
-- 新探针 `probe-v09-u04-fix16.cjs` **11/11 PASS**：
-  锚表非空结构合法、两条目与真实产物登记一致、版本升序、
-  合成包冒充 1.0.88/1.0.89 被真实锚拒绝、未登记版本
-  无锚拒绝、锚条目改坏/重复整表作废、workflow/说明指向 fix16。
-- 回归 fix15 **12/12**、fix14 **13/13**、fix13 **17/17**、
-  fix12 **8/8**、fix11 **15/15**、fix10 **19/19**、
-  fix9 **14/14**、fix8 **24/24**、fix7 **21/21**、
-  fix5 **27/27**、fix4 **22/22**、fix3 **31/31**、
-  fix2 **58/58**。
-- 证据镜像模拟独立 runner 自包含复跑（wrapper 全探针集）
-  全过，SUMMARY PASS=207 FAIL=0 SKIP=2，日志在 logs/runner-sim/。
-- HASHES.csv 双实现（py+cjs）复算 mismatch=0；
-  index.html 冻结哈希 `1cc9b2f3…` 未动。
+生产 `rollback-guard.js`、`rollback-deferred.js` 与证据镜像的 Git Blob SHA 一致；相关 fsync 句柄使用可写模式 `r+`。本轮审计分支主要修正探针、哈希清单、行尾策略和审计 workflow，未把证据修正冒充为生产安装验证。
 
-## 未做/边界（如实）
+## 未闭环事项（阻止 U04 PASS）
 
-- Actions 尚未真跑：须 GPT 装审计分支
-  `.github/workflows/v09-u04-fix16.yml` 后 dispatch 输入
-  fix16 SHA 触发，本报告不宣称独立 PASS；Windows
-  runner 结果待该次运行原始日志，SKIP 不计 PASS。
-- 无 Authenticode 签名证书，发布方身份仍未证；
-  锚摘要只证缓存包与已发布产物逐字节一致。
-- Windows 真机 EXE/DLL 占用、权限、杀毒、真实 Electron
-  helper、安装/回滚仍待真机单独验证；最终安装产物未证。
-- M03/S06、834/745 BLOCKED 未闭环，不宣称 V09 通过。
+- Setup 1.0.88/1.0.89 的锚表记录 `signed=false`。SHA256 只能证明文件与已登记摘要一致，不能证明 Authenticode 签名或发布者身份；目前没有可独立验证的可信签名链/发布者公钥。
+- GitHub Windows Server 2022 runner 不是商家 Windows 真机。真实 EXE/DLL 占用、UAC、ACL、杀毒软件干扰、Electron helper、安装/升级/回滚及失败恢复仍未实机验证。
+- 本轮没有合并 `main`、没有打包、没有部署、没有覆盖正式版。
+- M03/S06 及其他既有阻塞项不因本次双平台探针通过而自动关闭。
 
-下一步：新 SHA 发 GPT 复审 U04 并请其装审计分支触发
-Actions（输入该 SHA），通过后再 M03。
+**最终门禁：U04 仍 NO-GO。** 允许记录为“fix16 代码级 Ubuntu/Windows CI 探针通过”，不得标记为“U04 全面通过”或放行生产安装。
