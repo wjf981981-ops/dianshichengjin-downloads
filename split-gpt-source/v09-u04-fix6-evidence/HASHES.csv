@@ -8,11 +8,11 @@
 ./logs/source-diff.txt,190845bafe2e5996ed9c9bae4147b48563e6899c0e01d1f7a9264794ff2c4c3e,14195
 ./probes/probe-regression-fix2.cjs,a9b2a6906000311d3283518e49883532bc18f2ca0d65237a25122e0e09ebe046,15539
 ./probes/probe-regression-fix3.cjs,e0573441f0cb81f51d3275be7daaba56047778c6dcd5707c3c88120e51e5ae20,10495
-./probes/probe-regression-fix4.cjs,41ea4d89a677e83fd23e00388076c9731cb87ff97c0c39f37414492ebeb19583,10424
+./probes/probe-regression-fix4.cjs,3fc7541eac33dfeb67180171aeac7f59f9436964b71d64e50ed147239e753b65,10591
 ./probes/probe-regression-fix5.cjs,90b75dddc451c2701ff71c925e68284cbe2e502168928cbd56646c1b9c2b15f9,7484
-./probes/probe-v09-u04-fix6.cjs,f162e5fdb44e848371203b9859c337007cb056ffd486ef0d5e8cff6e995fea5b,10853
-./source/app/main.js,9475bb3d95fa1a9cc598e15f2802386e0ddc675678cc4702e07f19df445c5c0b,296275
-./source/app/rollback-deferred.js,3b8e83def6686d753d4c4057fded52f236e517fb6cf2ccf413055709849119aa,10190
+./probes/probe-v09-u04-fix6.cjs,b7cff9628f9f1bad4816399f3f4c8c1bdf2899337d44a0263c0aa8a7586a3298,11098
+./source/app/main.js,692095d90b058bcc1a6507350a08b2d24923a28c6c12313cd213f2c563d0c3dc,296330
+./source/app/rollback-deferred.js,89db8dddc451c2701ff71c925e68284cbe2e502168928cbd56646c1b9c2b15f9,10412
 ./source/app/rollback-guard.js,c4ecafedc5fe848f7300bd10dcfd69a3c28eae77b2d37f91cc89d2e6e4bef70f,23424
 ./source/app/rollback-helper.js,3330fb48e84cd4c6b5ead2eccf065f1f84b5ef27fce5b07b20caef2eea2287bf,4292
 ./source/app/rollback-manifest.js,693730bde072ffef8af4d62ef1815031a36abfed63e36da0006c6378974746ee,11159
