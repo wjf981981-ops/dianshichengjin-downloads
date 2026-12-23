@@ -165,12 +165,18 @@ function toV90(t) {
   const dup = [{ name: 'Main.js', sha256: 'a'.repeat(64), size: 1 },
     { name: 'main.js', sha256: 'b'.repeat(64), size: 1 }];
   ok('W03 清单大小写重复拒绝', !M.validManifest(dup));
-  const t = mkInstall('velopack');
-  fs.writeFileSync(path.join(t.app, 'MAIN.js'), 'dup');
-  let threw = '';
-  try { guard.collectInstallEntries(t.app); } catch (e) { threw = e.message; }
-  ok('W04 收集时大小写重复文件抛错阻止升级',
-    /windows_duplicate_path/.test(threw), threw);
+  if (process.platform === 'win32') {
+    /* NTFS 默认大小写不敏感, 无法在同一目录创建 MAIN.js/main.js
+       两个独立目录项; W03 已直接覆盖清单 case-fold 拒绝逻辑。 */
+    console.log('SKIP W04 Windows 文件系统不能创建仅大小写不同的双文件');
+  } else {
+    const t = mkInstall('velopack');
+    fs.writeFileSync(path.join(t.app, 'MAIN.js'), 'dup');
+    let threw = '';
+    try { guard.collectInstallEntries(t.app); } catch (e) { threw = e.message; }
+    ok('W04 收集时大小写重复文件抛错阻止升级',
+      /windows_duplicate_path/.test(threw), threw);
+  }
   /* verify-hashes Windows 语义负例 */
   const vh = process.env.DSCJ_VERIFY_HASHES ||
     path.join(__dirname, 'verify-hashes.py');
