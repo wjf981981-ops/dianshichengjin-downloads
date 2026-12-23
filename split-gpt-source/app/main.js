@@ -1003,6 +1003,7 @@ async function rbExecuteRollback(r){
     const done = entries && rbGuard.completeRollbackEntries(root, entries);
     if (done && done.ok) {
       if (rbDeferred) rbDeferred.clearJournal(root);
+      if (rbSetup) rbSetup.clearSetupAttempt(root);
       writeCrashLog('version-rollback-verified', new Error('已回退稳定版 v' + r.previous + '，完整集合复验通过'));
       return false;
     }
@@ -1129,7 +1130,13 @@ async function rbExecuteRollback(r){
      上面 cur===previous 复验放行。 */
   const setup = rbSetup ? rbSetup.verifyPreviousSetup(root, r.previous)
     : { ok: false, error: 'rollback-setup missing' };
-  if (setup.ok) {
+  const attempt = rbSetup ? rbSetup.readSetupAttempt(root) : null;
+  if (setup.ok && attempt && attempt.previous === r.previous &&
+      attempt.attempts >= 2) {
+    writeCrashLog('version-setup-attempts-exhausted',
+      new Error('上一版 Setup 已尝试 ' + attempt.attempts + ' 次仍未装上，不再循环打开'));
+  } else if (setup.ok) {
+    rbSetup.noteSetupAttempt(root, r.previous);
     const launched = await rbSetup.launchSetup(p => shell.openPath(p), setup.path);
     if (launched.ok) {
       try { dialog.showMessageBoxSync({ type:'warning', title:'软件回退',

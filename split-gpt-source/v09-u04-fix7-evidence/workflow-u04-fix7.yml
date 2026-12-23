@@ -1,0 +1,41 @@
+# GPT 独立复跑用: 装到审计分支 .github/workflows/ 后触发。
+# 证据探针在干净 runner 上跑(ubuntu+windows), 原始日志 artifact。
+name: v09-u04-fix7-independent-rerun
+on: [workflow_dispatch]
+jobs:
+  rerun:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Assemble probe app from evidence source
+        shell: bash
+        run: |
+          E=split-gpt-source/v09-u04-fix7-evidence
+          mkdir -p /tmp/u04app
+          cp $E/source/app/*.js /tmp/u04app/
+          for f in index.html waiter.html preload.js db.js devices.js tools-agent.js hot-update.js icon.ico; do
+            [ -f /tmp/u04app/$f ] || echo stub > /tmp/u04app/$f
+          done
+          echo '{}' > /tmp/u04app/package.json
+          python3 $E/verify-hashes.py $E | tee verify-hashes.log
+      - name: Run probes
+        shell: bash
+        env:
+          DSCJ_APP: /tmp/u04app
+          DSCJ_VERIFY_HASHES: split-gpt-source/v09-u04-fix7-evidence/verify-hashes.py
+        run: |
+          E=split-gpt-source/v09-u04-fix7-evidence
+          for p in probe-v09-u04-fix7 probe-regression-fix5 probe-regression-fix4 probe-regression-fix3; do
+            echo "== $p =="; node $E/probes/$p.cjs 2>&1 | tee $p.log; test ${PIPESTATUS[0]} -eq 0
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v09-u04-fix7-${{ matrix.os }}-logs
+          path: '*.log'
+          if-no-files-found: error
