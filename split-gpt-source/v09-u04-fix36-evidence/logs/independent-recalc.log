@@ -1,0 +1,5 @@
+PASS recalc-hashes-strict-parse rows=116
+PASS recalc-hashes-dual checked=116 mismatch=0 py=checked=116 mismatch=0 cjs=checked=116 mismatch=0
+PASS recalc-vectors-strict-loaders cases=26 paths=45 unicodedata 15.0.0 effective 15.0.0 | vectors ok cases=26 paths=45 | vectors ok cases=26 paths=45
+PASS recalc-vectors-functional all-26 both-impls exact
+SUMMARY pass=4 fail=0

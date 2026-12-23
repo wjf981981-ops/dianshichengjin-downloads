@@ -1,0 +1,5 @@
+PASS G01 shard matrix 18+18 ok, 17+18/18+17/17+19/parts/missing rejected
+PASS G02 shared vectors exact expected checked/mismatch both impls (26 cases)
+PASS G03 workflow+install pin fix36 audit branch/blob binding
+PASS G04 source-diff current fix36 vs fix35
+SUMMARY pass=4 fail=0

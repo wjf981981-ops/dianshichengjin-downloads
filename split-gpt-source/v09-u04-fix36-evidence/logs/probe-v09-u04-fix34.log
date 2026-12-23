@@ -1,0 +1,6 @@
+PASS J01 official Unicode 15.0.0 UCD files pinned sha256
+PASS J02 gen-unicode-tables official re-derive MATCH py+cjs all 4
+PASS J03 unicode-full-test all codepoints + NFC_QC PASS
+PASS J04 workflow+install pin fix36 audit branch/blob binding
+PASS J05 source-diff current fix36 vs fix35
+SUMMARY pass=5 fail=0

@@ -1,0 +1,61 @@
+unicodedata 15.0.0 effective 15.0.0
+py singles-nfc 1112064 37a152fd8230dbe91ce413d8a1ba9b175aab7b660ddab478579e09763c3920e6
+py singles-casefold 1112064 f5632a679be286eef9e15be9c29617be3aa08944836bb1f38dff7a35e7e043ed
+py casefold-mappings 1530 0a6bdc71a3d9384dc16943529cdcf9ddb0218d2da6b2bd344106f6f6683b6e39
+py decomp-strings 2061 4ec5a61c546603c6c6c34b092e7041271c43b843a2147209ce9fcea74bf19ce4
+py comp-pairs 941 f4cb66f92e57090b5afb599b2512e29839d2395b60f9790aad56a8f105af53d2
+py hangul 11172 998c9214f8743d7821db3df4bc15293398ecd9b259ed7fb0df7290a7bc1d9d6d
+py ccc-order 2970 023e4d6038a984883bcdb5f6d02e5e5e5575594cc69740223c81de3787b31509
+py nfc-qc-entries 1231 4d563c7ca8822d191280454f29ade21245c3bdef8a243d2052923c9c84edd101
+py nfc-qc-m-contexts 370 6539df1f39ec4dc2b8d593c05a5664f293def3c8c7a15540ccc6c1e4b7f72720
+py path-vector-dupkeys 45 c03e30c0feb143371e48d5748db775be45aeb7831eaf81712935e18341581f66
+py nfc-qc-m-semantics {"aloneUnchanged": 111, "blocked": 37, "blockedNotComposed": 37, "composingChanged": 111, "m": 111, "noncomposingUnchanged": 111}
+oracle mismatches 0
+{"node":"v24.22.1","nodeUnicode":"17.0"}
+{"category":"singles-nfc","count":1112064,"sha256":"37a152fd8230dbe91ce413d8a1ba9b175aab7b660ddab478579e09763c3920e6"}
+{"category":"singles-casefold","count":1112064,"sha256":"f5632a679be286eef9e15be9c29617be3aa08944836bb1f38dff7a35e7e043ed"}
+{"category":"casefold-mappings","count":1530,"sha256":"0a6bdc71a3d9384dc16943529cdcf9ddb0218d2da6b2bd344106f6f6683b6e39"}
+{"category":"decomp-strings","count":2061,"sha256":"4ec5a61c546603c6c6c34b092e7041271c43b843a2147209ce9fcea74bf19ce4"}
+{"category":"comp-pairs","count":941,"sha256":"f4cb66f92e57090b5afb599b2512e29839d2395b60f9790aad56a8f105af53d2"}
+{"category":"hangul","count":11172,"sha256":"998c9214f8743d7821db3df4bc15293398ecd9b259ed7fb0df7290a7bc1d9d6d"}
+{"category":"ccc-order","count":2970,"sha256":"023e4d6038a984883bcdb5f6d02e5e5e5575594cc69740223c81de3787b31509"}
+{"category":"nfc-qc-entries","count":1231,"sha256":"4d563c7ca8822d191280454f29ade21245c3bdef8a243d2052923c9c84edd101"}
+{"category":"nfc-qc-m-contexts","count":370,"sha256":"6539df1f39ec4dc2b8d593c05a5664f293def3c8c7a15540ccc6c1e4b7f72720"}
+{"category":"nfc-qc-m-semantics","m":111,"aloneUnchanged":111,"composingChanged":111,"noncomposingUnchanged":111,"blocked":37,"blockedNotComposed":37}
+{"category":"path-vector-dupkeys","count":45,"sha256":"c03e30c0feb143371e48d5748db775be45aeb7831eaf81712935e18341581f66"}
+node-output strict ok lines=12 categories=10 total=2244448
+py singles-nfc 1112064 37a152fd8230dbe91ce413d8a1ba9b175aab7b660ddab478579e09763c3920e6
+py singles-casefold 1112064 f5632a679be286eef9e15be9c29617be3aa08944836bb1f38dff7a35e7e043ed
+py casefold-mappings 1530 0a6bdc71a3d9384dc16943529cdcf9ddb0218d2da6b2bd344106f6f6683b6e39
+py decomp-strings 2061 4ec5a61c546603c6c6c34b092e7041271c43b843a2147209ce9fcea74bf19ce4
+py comp-pairs 941 f4cb66f92e57090b5afb599b2512e29839d2395b60f9790aad56a8f105af53d2
+py hangul 11172 998c9214f8743d7821db3df4bc15293398ecd9b259ed7fb0df7290a7bc1d9d6d
+py ccc-order 2970 023e4d6038a984883bcdb5f6d02e5e5e5575594cc69740223c81de3787b31509
+py nfc-qc-entries 1231 4d563c7ca8822d191280454f29ade21245c3bdef8a243d2052923c9c84edd101
+py nfc-qc-m-contexts 370 6539df1f39ec4dc2b8d593c05a5664f293def3c8c7a15540ccc6c1e4b7f72720
+py path-vector-dupkeys 45 c03e30c0feb143371e48d5748db775be45aeb7831eaf81712935e18341581f66
+py nfc-qc-m-semantics {"aloneUnchanged": 111, "blocked": 37, "blockedNotComposed": 37, "composingChanged": 111, "m": 111, "noncomposingUnchanged": 111}
+oracle mismatches 0
+{"node":"v24.22.1","nodeUnicode":"17.0"}
+{"category":"singles-nfc","count":1112064,"sha256":"37a152fd8230dbe91ce413d8a1ba9b175aab7b660ddab478579e09763c3920e6"}
+{"category":"singles-casefold","count":1112064,"sha256":"f5632a679be286eef9e15be9c29617be3aa08944836bb1f38dff7a35e7e043ed"}
+{"category":"casefold-mappings","count":1530,"sha256":"0a6bdc71a3d9384dc16943529cdcf9ddb0218d2da6b2bd344106f6f6683b6e39"}
+{"category":"decomp-strings","count":2061,"sha256":"4ec5a61c546603c6c6c34b092e7041271c43b843a2147209ce9fcea74bf19ce4"}
+{"category":"comp-pairs","count":941,"sha256":"f4cb66f92e57090b5afb599b2512e29839d2395b60f9790aad56a8f105af53d2"}
+{"category":"hangul","count":11172,"sha256":"998c9214f8743d7821db3df4bc15293398ecd9b259ed7fb0df7290a7bc1d9d6d"}
+{"category":"ccc-order","count":2970,"sha256":"023e4d6038a984883bcdb5f6d02e5e5e5575594cc69740223c81de3787b31509"}
+{"category":"nfc-qc-entries","count":1231,"sha256":"4d563c7ca8822d191280454f29ade21245c3bdef8a243d2052923c9c84edd101"}
+{"category":"nfc-qc-m-contexts","count":370,"sha256":"6539df1f39ec4dc2b8d593c05a5664f293def3c8c7a15540ccc6c1e4b7f72720"}
+{"category":"nfc-qc-m-semantics","m":111,"aloneUnchanged":111,"composingChanged":111,"noncomposingUnchanged":111,"blocked":37,"blockedNotComposed":37}
+{"category":"path-vector-dupkeys","count":45,"sha256":"c03e30c0feb143371e48d5748db775be45aeb7831eaf81712935e18341581f66"}
+diff singles-nfc count 1112064 py=node
+diff singles-casefold count 1112064 py=node
+diff casefold-mappings count 1530 py=node
+diff decomp-strings count 2061 py=node
+diff comp-pairs count 941 py=node
+diff hangul count 11172 py=node
+diff ccc-order count 2970 py=node
+diff nfc-qc-entries count 1231 py=node
+diff nfc-qc-m-contexts count 370 py=node
+diff path-vector-dupkeys count 45 py=node
+UNICODE-DIFFERENTIAL PASS categories 10

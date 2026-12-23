@@ -1,0 +1,16 @@
+fix36 vs fix35 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT fix35阻塞): Node输出严格解析(顺序/唯一/
+  总数2244448/类别/键序/重复键/number类型/sha格式/
+  代理与非法scalar/非法UTF-8/BOM/CRLF 全拒绝);
+  子进程timeout fail-closed(差分Node helper/探针/wrapper/
+  workflow timeout-minutes); 故障注入自测32+9 + 向量
+  双loader注入6类; 向量严格loader双实现(重复键/键序/
+  代理/UTF-8/number负例, 26例45路径); 独立runner
+  independent-recalc.cjs 复算 HASHES双实现精确计数 +
+  全部26向量双实现精确计数, workflow独立步+final gate。
+- 新增 probe36 L01-L05 (K01-K07保留); workflow/INSTALL/
+  run-probes 同步 fix36。verify-hashes表未改。
+- 旧探针适配(注明): workflow/审计分支/证据名改指
+  fix36, source-diff 期望改 fix36 vs fix35。
