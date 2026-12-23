@@ -123,8 +123,17 @@ function installRootOf(appDir) {
    overrides 仍按 app 相对名传(index.html 等热版映射)。
    缺根目录 exe/resources.pak/icudtl.dat 说明运行时不完整,
    抛错阻止升级。非生产布局退回 app 目录完整集合。 */
-const REQUIRED_RUNTIME = ['resources.pak', 'icudtl.dat',
-  'snapshot_blob.bin', 'v8_context_snapshot.bin'];
+/* GPT U04 第六轮: 运行时 23 项逐项必需(与真实 Velopack
+   slim-stage / NSIS payload 运行时清单逐项一致), 缺任一项
+   收集抛错阻止升级, 不许只查 4 项就放行残缺运行时。 */
+const REQUIRED_RUNTIME = ['Dianshichengjin.exe', 'LICENSE',
+  'LICENSES.chromium.html', 'chrome_100_percent.pak',
+  'chrome_200_percent.pak', 'd3dcompiler_47.dll', 'ffmpeg.dll',
+  'icon.ico', 'icudtl.dat', 'libEGL.dll', 'libGLESv2.dll',
+  'locales/en-US.pak', 'locales/ja.pak', 'locales/ko.pak',
+  'locales/zh-CN.pak', 'locales/zh-TW.pak', 'resources.pak',
+  'snapshot_blob.bin', 'v8_context_snapshot.bin', 'version',
+  'vk_swiftshader.dll', 'vk_swiftshader_icd.json', 'vulkan-1.dll'];
 function collectInstallEntries(appDir, overrides) {
   const root = installRootOf(appDir);
   if (root === path.resolve(appDir)) return collectEntries(appDir, overrides);
@@ -147,9 +156,6 @@ function collectInstallEntries(appDir, overrides) {
     if (!have.has('resources/app/' + core)) {
       throw new Error('missing_core_file:resources/app/' + core);
     }
-  }
-  if (!entries.some(e => !e.name.includes('/') && /\.exe$/i.test(e.name))) {
-    throw new Error('missing_runtime_file:<root>.exe');
   }
   for (const rt of REQUIRED_RUNTIME) {
     if (!have.has(rt)) throw new Error('missing_runtime_file:' + rt);

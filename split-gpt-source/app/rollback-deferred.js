@@ -43,10 +43,47 @@ function readJournal(root) {
     }
     if (!M.validManifest(j.files)) throw new Error('x');
     if (j.digest !== M.manifestDigest(j.files)) throw new Error('x');
-    if (path.dirname(j.stagingDir) !== path.dirname(j.targetDir) ||
-        path.dirname(j.failedDir) !== path.dirname(j.targetDir)) throw new Error('x');
+    if (!validJournalPaths(root, j)) throw new Error('x');
     return { ok: true, journal: j };
   } catch (e) { return { ok: false, error: 'journal_corrupt' }; }
+}
+/* journal 信任边界(GPT U04 第六轮): journal 在 userData, 若被
+   篡改指向任意目录, helper 会 rename/删除任意树。读 journal
+   时逐项约束, 不满足一律 journal_corrupt fail-closed:
+   - staging/failed 必须是 target 同级且命名精确
+     <target>.rb-staging-<digest前8> / .rb-failed-<digest前8>;
+   - backupDir 必须是 <root>/stable-backup/<版本> 一层;
+   - target 不能是盘根/系统目录, 不能与 root 互为祖先
+     (交换目标树不能吞掉 userData/journal 本身);
+   - 已存在的三目录不能是符号链接。 */
+function isInside(child, parent) {
+  const rel = path.relative(path.resolve(parent), path.resolve(child));
+  return !!rel && !rel.startsWith('..' + path.sep) && rel !== '..' &&
+    !path.isAbsolute(rel);
+}
+function samePath(a, b) {
+  return path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
+}
+function validJournalPaths(root, j) {
+  const target = path.resolve(j.targetDir);
+  if (target === path.parse(target).root) return false;
+  const segs = target.split(path.sep).filter(Boolean)
+    .map(x => x.toLowerCase());
+  if (segs.length < 2) return false;
+  if (['windows', 'system32', 'syswow64'].includes(segs[0]) ||
+      segs.includes('system32') || segs.includes('syswow64')) return false;
+  if (!samePath(j.stagingDir, sibling(target, 'staging', j.digest))) return false;
+  if (!samePath(j.failedDir, sibling(target, 'failed', j.digest))) return false;
+  const backupBase = path.join(path.resolve(root), 'stable-backup');
+  if (!isInside(j.backupDir, backupBase) ||
+      path.dirname(path.resolve(j.backupDir)) !== backupBase) return false;
+  const r = path.resolve(root);
+  if (isInside(r, target) || isInside(target, r) || samePath(r, target)) return false;
+  for (const d of [j.targetDir, j.stagingDir, j.failedDir, j.backupDir]) {
+    try { if (fs.lstatSync(d).isSymbolicLink()) return false; }
+    catch (e) { if (!e || e.code !== 'ENOENT') return false; }
+  }
+  return true;
 }
 function clearJournal(root) {
   try { fs.rmSync(journalFile(root), { force: true }); } catch (e) {}
@@ -59,7 +96,11 @@ function sibling(targetDir, tag, digest) {
 function stageDeferredRollback(root, backupDir, targetDir, files) {
   if (!M.validManifest(files)) return { ok: false, error: 'invalid_manifest' };
   const target = path.resolve(targetDir), backup = path.resolve(backupDir);
-  if (target === path.parse(target).root || target === backup) {
+  const digest0 = M.manifestDigest(files);
+  const probe = { targetDir: target, backupDir: backup, digest: digest0,
+    stagingDir: sibling(target, 'staging', digest0),
+    failedDir: sibling(target, 'failed', digest0) };
+  if (target === backup || !validJournalPaths(root, probe)) {
     return { ok: false, error: 'unsafe_target' };
   }
   const pre = M.verifyManifest(files, backup);
@@ -160,5 +201,5 @@ function recoverDeferredRollback(root, opts) {
   return c.ok ? { ok: true, action: 'done', journal: c.journal }
     : { ok: false, action: 'fail-closed', error: c.error, journal: j };
 }
-module.exports = { stageDeferredRollback, commitDeferredRollback,
+module.exports = { stageDeferredRollback, commitDeferredRollback, validJournalPaths,
   recoverDeferredRollback, readJournal, clearJournal, journalFile };

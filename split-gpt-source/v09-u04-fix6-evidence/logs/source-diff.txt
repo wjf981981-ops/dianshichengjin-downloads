@@ -1,0 +1,287 @@
+--- a/app/main.js
++++ b/app/main.js
+@@ -1038,18 +1038,63 @@
+       root, backupDir, targetDir, st.stable.files);
+     if (staged && staged.ok) {
+       try {
++        /* helper 自锁整改(GPT U04 第六轮): 不用 process.execPath
++           (安装树 exe, helper 加载它就锁住待交换的树)。把稳定
++           备份里已复验的运行时 23 项复制到 userData, 用复制
++           出的 exe 跑 helper; 复制逐项核清单哈希, 任一不符
++           不启动 helper。spawn 后等 ready 握手+异步错误监听:
++           helper 没真起来主进程不退出, 落 Setup/fail-closed。 */
+         const helperDir = path.join(root, 'rollback-helper');
+-        fs.mkdirSync(helperDir, { recursive: true });
++        fs.rmSync(helperDir, { recursive: true, force: true });
++        fs.mkdirSync(path.join(helperDir, 'runtime', 'locales'),
++          { recursive: true });
+         for (const n of ['rollback-helper.js', 'rollback-deferred.js',
+             'rollback-manifest.js']) {
+           fs.copyFileSync(path.join(__dirname, n), path.join(helperDir, n));
+         }
++        const wantHash = new Map(st.stable.files.map(f => [f.name, f.sha256]));
++        for (const n of rbGuard.REQUIRED_RUNTIME) {
++          const src = path.join(backupDir, n);
++          const dst = path.join(helperDir, 'runtime', n);
++          const lst = fs.lstatSync(src);
++          if (!lst.isFile() || lst.isSymbolicLink()) {
++            throw new Error('helper_runtime_invalid:' + n);
++          }
++          fs.copyFileSync(src, dst);
++          if (rbGuard.sha256(fs.readFileSync(dst)) !== wantHash.get(n)) {
++            throw new Error('helper_runtime_hash_mismatch:' + n);
++          }
++        }
++        const runtimeExe = path.join(helperDir, 'runtime',
++          'Dianshichengjin.exe');
++        const readyFile = path.join(helperDir, 'ready.json');
+         const exe = path.join(targetDir, 'Dianshichengjin.exe');
+-        const child = spawn(process.execPath,
++        const child = spawn(runtimeExe,
+           [path.join(helperDir, 'rollback-helper.js'), root,
+-           String(process.pid), exe],
+-          { detached: true, stdio: 'ignore',
++           String(process.pid), exe, readyFile],
++          { detached: true, stdio: 'ignore', cwd: helperDir,
+             env: Object.assign({}, process.env, { ELECTRON_RUN_AS_NODE: '1' }) });
++        const helperReady = await new Promise(resolve => {
++          let settled = false;
++          const done = v => { if (!settled) { settled = true; resolve(v); } };
++          child.on('error', e => done({ ok: false, error: 'spawn:' + e.message }));
++          child.on('exit', code => done({ ok: false, error: 'exit:' + code }));
++          const t0 = Date.now();
++          (function poll() {
++            try {
++              const ready = JSON.parse(fs.readFileSync(readyFile, 'utf8'));
++              if (ready.pid === child.pid) return done({ ok: true });
++            } catch(e){}
++            if (Date.now() - t0 > 15000) {
++              try { child.kill(); } catch(e){}
++              return done({ ok: false, error: 'ready_timeout' });
++            }
++            setTimeout(poll, 100);
++          })();
++        });
++        if (!helperReady.ok) {
++          throw new Error('helper_not_ready:' + helperReady.error);
++        }
+         child.unref();
+         try { dialog.showMessageBoxSync({ type:'warning', title:'软件回退',
+           message:'新版 v' + r.failed + ' 反复启动失败，正在自动恢复上一版 v' + r.previous + '（数据保留）。' }); } catch(e){}
+--- a/app/rollback-guard.js
++++ b/app/rollback-guard.js
+@@ -481,7 +481,7 @@
+   } catch (e) {}
+   return null;
+ }
+-module.exports = { MAX_ATTEMPTS, PHASES, REQUIRED_CORE: M.REQUIRED_CORE,
++module.exports = { MAX_ATTEMPTS, PHASES, REQUIRED_CORE: M.REQUIRED_CORE, REQUIRED_RUNTIME: M.REQUIRED_RUNTIME,
+   isVer, sha256: M.sha256, isExcluded, collectEntries: M.collectEntries,
+   installRootOf: M.installRootOf, collectInstallEntries: M.collectInstallEntries,
+   installScopeInfo: M.installScopeInfo, validName: M.validName,
+--- a/app/rollback-manifest.js
++++ b/app/rollback-manifest.js
+@@ -123,8 +123,17 @@
+    overrides 仍按 app 相对名传(index.html 等热版映射)。
+    缺根目录 exe/resources.pak/icudtl.dat 说明运行时不完整,
+    抛错阻止升级。非生产布局退回 app 目录完整集合。 */
+-const REQUIRED_RUNTIME = ['resources.pak', 'icudtl.dat',
+-  'snapshot_blob.bin', 'v8_context_snapshot.bin'];
++/* GPT U04 第六轮: 运行时 23 项逐项必需(与真实 Velopack
++   slim-stage / NSIS payload 运行时清单逐项一致), 缺任一项
++   收集抛错阻止升级, 不许只查 4 项就放行残缺运行时。 */
++const REQUIRED_RUNTIME = ['Dianshichengjin.exe', 'LICENSE',
++  'LICENSES.chromium.html', 'chrome_100_percent.pak',
++  'chrome_200_percent.pak', 'd3dcompiler_47.dll', 'ffmpeg.dll',
++  'icon.ico', 'icudtl.dat', 'libEGL.dll', 'libGLESv2.dll',
++  'locales/en-US.pak', 'locales/ja.pak', 'locales/ko.pak',
++  'locales/zh-CN.pak', 'locales/zh-TW.pak', 'resources.pak',
++  'snapshot_blob.bin', 'v8_context_snapshot.bin', 'version',
++  'vk_swiftshader.dll', 'vk_swiftshader_icd.json', 'vulkan-1.dll'];
+ function collectInstallEntries(appDir, overrides) {
+   const root = installRootOf(appDir);
+   if (root === path.resolve(appDir)) return collectEntries(appDir, overrides);
+@@ -148,9 +157,6 @@
+       throw new Error('missing_core_file:resources/app/' + core);
+     }
+   }
+-  if (!entries.some(e => !e.name.includes('/') && /\.exe$/i.test(e.name))) {
+-    throw new Error('missing_runtime_file:<root>.exe');
+-  }
+   for (const rt of REQUIRED_RUNTIME) {
+     if (!have.has(rt)) throw new Error('missing_runtime_file:' + rt);
+   }
+--- a/app/rollback-deferred.js
++++ b/app/rollback-deferred.js
+@@ -43,10 +43,47 @@
+     }
+     if (!M.validManifest(j.files)) throw new Error('x');
+     if (j.digest !== M.manifestDigest(j.files)) throw new Error('x');
+-    if (path.dirname(j.stagingDir) !== path.dirname(j.targetDir) ||
+-        path.dirname(j.failedDir) !== path.dirname(j.targetDir)) throw new Error('x');
++    if (!validJournalPaths(root, j)) throw new Error('x');
+     return { ok: true, journal: j };
+   } catch (e) { return { ok: false, error: 'journal_corrupt' }; }
++}
++/* journal 信任边界(GPT U04 第六轮): journal 在 userData, 若被
++   篡改指向任意目录, helper 会 rename/删除任意树。读 journal
++   时逐项约束, 不满足一律 journal_corrupt fail-closed:
++   - staging/failed 必须是 target 同级且命名精确
++     <target>.rb-staging-<digest前8> / .rb-failed-<digest前8>;
++   - backupDir 必须是 <root>/stable-backup/<版本> 一层;
++   - target 不能是盘根/系统目录, 不能与 root 互为祖先
++     (交换目标树不能吞掉 userData/journal 本身);
++   - 已存在的三目录不能是符号链接。 */
++function isInside(child, parent) {
++  const rel = path.relative(path.resolve(parent), path.resolve(child));
++  return !!rel && !rel.startsWith('..' + path.sep) && rel !== '..' &&
++    !path.isAbsolute(rel);
++}
++function samePath(a, b) {
++  return path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
++}
++function validJournalPaths(root, j) {
++  const target = path.resolve(j.targetDir);
++  if (target === path.parse(target).root) return false;
++  const segs = target.split(path.sep).filter(Boolean)
++    .map(x => x.toLowerCase());
++  if (segs.length < 2) return false;
++  if (['windows', 'system32', 'syswow64'].includes(segs[0]) ||
++      segs.includes('system32') || segs.includes('syswow64')) return false;
++  if (!samePath(j.stagingDir, sibling(target, 'staging', j.digest))) return false;
++  if (!samePath(j.failedDir, sibling(target, 'failed', j.digest))) return false;
++  const backupBase = path.join(path.resolve(root), 'stable-backup');
++  if (!isInside(j.backupDir, backupBase) ||
++      path.dirname(path.resolve(j.backupDir)) !== backupBase) return false;
++  const r = path.resolve(root);
++  if (isInside(r, target) || isInside(target, r) || samePath(r, target)) return false;
++  for (const d of [j.targetDir, j.stagingDir, j.failedDir, j.backupDir]) {
++    try { if (fs.lstatSync(d).isSymbolicLink()) return false; }
++    catch (e) { if (!e || e.code !== 'ENOENT') return false; }
++  }
++  return true;
+ }
+ function clearJournal(root) {
+   try { fs.rmSync(journalFile(root), { force: true }); } catch (e) {}
+@@ -59,7 +96,11 @@
+ function stageDeferredRollback(root, backupDir, targetDir, files) {
+   if (!M.validManifest(files)) return { ok: false, error: 'invalid_manifest' };
+   const target = path.resolve(targetDir), backup = path.resolve(backupDir);
+-  if (target === path.parse(target).root || target === backup) {
++  const digest0 = M.manifestDigest(files);
++  const probe = { targetDir: target, backupDir: backup, digest: digest0,
++    stagingDir: sibling(target, 'staging', digest0),
++    failedDir: sibling(target, 'failed', digest0) };
++  if (target === backup || !validJournalPaths(root, probe)) {
+     return { ok: false, error: 'unsafe_target' };
+   }
+   const pre = M.verifyManifest(files, backup);
+@@ -160,5 +201,5 @@
+   return c.ok ? { ok: true, action: 'done', journal: c.journal }
+     : { ok: false, action: 'fail-closed', error: c.error, journal: j };
+ }
+-module.exports = { stageDeferredRollback, commitDeferredRollback,
++module.exports = { stageDeferredRollback, commitDeferredRollback, validJournalPaths,
+   recoverDeferredRollback, readJournal, clearJournal, journalFile };
+--- a/app/rollback-helper.js
++++ b/app/rollback-helper.js
+@@ -1,10 +1,17 @@
+ 'use strict';
+-/* V09 U04 外部回滚 helper: 由 main.js 复制到 userData 后以
+-   ELECTRON_RUN_AS_NODE 启动(不在安装树内, 交换时不被占用)。
+-   等主进程退出(exe/dll 释放) -> 整目录交换 -> 复验 ->
+-   重启稳定版 exe。交换失败不重启失败版, 退出码非零,
+-   journal 留给下次启动 recover/fail-closed。
+-   用法: rollback-helper.js <userDataRoot> <waitPid> <exePath> */
++/* V09 U04 外部回滚 helper(第六轮): 由 main.js 把 helper 脚本
++   与稳定版运行时 23 项一起复制到 userData/rollback-helper/
++   后, 用复制出的 exe 以 ELECTRON_RUN_AS_NODE 启动——helper
++   进程加载的是 userData 里的 exe/dll, 不占用安装树, 整目录
++   rename 交换时不会被自己锁住(原 spawn(process.execPath)
++   加载安装树 exe, 交换目标树必被自身占用)。
++   启动即写 ready 文件供 main 握手: main 等不到 ready/进程
++   异常退出就不退出主进程, 落 Setup 兜底/fail-closed。
++   等主进程退出 -> 整目录交换 -> 复验 -> 重启稳定版 exe
++   (spawn 异步错误/快速退出都记日志非零退出, journal DONE
++   保留给稳定版启动复验)。交换失败不重启失败版。
++   用法: rollback-helper.js <userDataRoot> <waitPid> <exePath>
++         [readyFile] */
+ const fs = require('fs');
+ const path = require('path');
+ const { spawn } = require('child_process');
+@@ -12,6 +19,7 @@
+ const root = process.argv[2];
+ const waitPid = parseInt(process.argv[3], 10);
+ const exePath = process.argv[4] || '';
++const readyFile = process.argv[5] || '';
+ function alive(pid) {
+   if (!pid || pid === process.pid) return false;
+   try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
+@@ -20,6 +28,19 @@
+   try { fs.appendFileSync(path.join(root, 'rollback-helper.log'),
+     new Date().toISOString() + ' ' + msg + '\n'); } catch (e) {}
+ }
++if (!root || !path.isAbsolute(root) || !Number.isInteger(waitPid) || waitPid <= 0) {
++  process.exit(6);
++}
++/* 就绪握手: 脚本已加载、参数合法才写 ready; main 据此确认
++   helper 真起来了, 不是 spawn 完就假定成功。 */
++if (readyFile) {
++  try {
++    const tmp = readyFile + '.tmp-' + process.pid;
++    fs.writeFileSync(tmp, JSON.stringify({ pid: process.pid, at: Date.now() }));
++    fs.renameSync(tmp, readyFile);
++  } catch (e) { log('ready-write-failed ' + (e && e.message)); process.exit(7); }
++}
++log('helper-ready pid=' + process.pid + ' waitPid=' + waitPid);
+ const deadline = Date.now() + 120000;
+ (function waitExit() {
+   if (alive(waitPid) && Date.now() < deadline) {
+@@ -31,12 +52,39 @@
+   catch (e) { log('commit-throw ' + (e && e.message)); process.exit(3); }
+   if (!r.ok) { log('commit-failed ' + r.error); process.exit(4); }
+   log('commit-ok target=' + r.journal.targetDir);
+-  if (exePath && fs.existsSync(exePath)) {
+-    try {
+-      const child = spawn(exePath, [], { detached: true, stdio: 'ignore',
+-        cwd: path.dirname(exePath) });
+-      child.unref();
+-    } catch (e) { log('relaunch-failed ' + (e && e.message)); process.exit(5); }
+-  }
+-  process.exit(0);
++  if (!exePath) { log('relaunch-skipped no-exe'); process.exit(0); }
++  /* 稳定版 exe 必须在交换后的目标树内、非符号链接, 不启动
++     journal/参数指向的任意程序。 */
++  const target = path.resolve(r.journal.targetDir);
++  const exe = path.resolve(exePath);
++  let exeOk = path.dirname(exe) === target &&
++    path.basename(exe).toLowerCase() === 'dianshichengjin.exe';
++  try {
++    const st = fs.lstatSync(exe);
++    exeOk = exeOk && st.isFile() && !st.isSymbolicLink();
++  } catch (e) { exeOk = false; }
++  if (!exeOk) { log('relaunch-rejected exe=' + exePath); process.exit(5); }
++  let child;
++  try {
++    child = spawn(exe, [], { detached: true, stdio: 'ignore',
++      cwd: target });
++  } catch (e) { log('relaunch-throw ' + (e && e.message)); process.exit(5); }
++  let settled = false;
++  child.on('error', e => {
++    if (settled) return; settled = true;
++    log('relaunch-error ' + (e && e.message)); process.exit(5);
++  });
++  child.on('exit', (code, signal) => {
++    if (settled) return; settled = true;
++    log('relaunch-exited-early code=' + code + ' signal=' + signal);
++    process.exit(5);
++  });
++  /* 稳定版活过观察窗才算启动证明; journal DONE 不清, 由
++     稳定版启动完整集合复验后清。 */
++  setTimeout(() => {
++    if (settled) return; settled = true;
++    log('relaunch-ok pid=' + child.pid);
++    child.unref();
++    process.exit(0);
++  }, 3000);
+ })();

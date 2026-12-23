@@ -481,7 +481,7 @@ function findPreviousSetup(root, previous) {
   } catch (e) {}
   return null;
 }
-module.exports = { MAX_ATTEMPTS, PHASES, REQUIRED_CORE: M.REQUIRED_CORE,
+module.exports = { MAX_ATTEMPTS, PHASES, REQUIRED_CORE: M.REQUIRED_CORE, REQUIRED_RUNTIME: M.REQUIRED_RUNTIME,
   isVer, sha256: M.sha256, isExcluded, collectEntries: M.collectEntries,
   installRootOf: M.installRootOf, collectInstallEntries: M.collectInstallEntries,
   installScopeInfo: M.installScopeInfo, validName: M.validName,

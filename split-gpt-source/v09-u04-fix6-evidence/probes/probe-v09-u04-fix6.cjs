@@ -1,0 +1,216 @@
+'use strict';
+/* V09 U04 GPT 阻塞探针(第六轮): helper 自锁/就绪握手/异步错误
+   /稳定版启动证明、真实安装清单 23 运行时逐项必需、journal
+   信任边界、Windows 路径语义补。隔离临时目录真文件, Linux
+   headless, 非 Windows 真机。 */
+const fs = require('fs'); const os = require('os'); const path = require('path');
+const { execFileSync, spawn } = require('child_process');
+const APP = process.env.DSCJ_APP || path.join(__dirname, '..', '..', '.dscj-build', 'app');
+const guard = require(path.join(APP, 'rollback-guard.js'));
+const M = require(path.join(APP, 'rollback-manifest.js'));
+const D = require(path.join(APP, 'rollback-deferred.js'));
+let pass = 0, fail = 0;
+function ok(name, cond, extra) {
+  if (cond) { pass++; console.log('PASS', name); }
+  else { fail++; console.log('FAIL', name, extra || ''); }
+}
+const CORE = guard.REQUIRED_CORE, RUNTIME = guard.REQUIRED_RUNTIME;
+function mkInstall() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'v09u04fix6-'));
+  const inst = path.join(root, 'current');
+  const app = path.join(inst, 'resources', 'app');
+  fs.mkdirSync(path.join(inst, 'locales'), { recursive: true });
+  fs.mkdirSync(app, { recursive: true });
+  for (const n of CORE) fs.writeFileSync(path.join(app, n), '// ' + n + ' v88');
+  fs.writeFileSync(path.join(app, 'index.html'), '<html>v88</html>');
+  for (const n of RUNTIME) fs.writeFileSync(path.join(inst, n), 'runtime88:' + n);
+  fs.writeFileSync(path.join(root, 'Update.exe'), 'velopack-update');
+  const data = path.join(root, 'userData'); fs.mkdirSync(data);
+  return { root, inst, app, data,
+    backup: path.join(data, 'stable-backup', '1.0.88') };
+}
+function stagedInstall() {
+  const t = mkInstall();
+  guard.recordPending(t.data, '1.0.88', '1.0.90',
+    { stableEntries: guard.collectInstallEntries(t.app) });
+  fs.writeFileSync(path.join(t.inst, 'ffmpeg.dll'), 'runtime90:ffmpeg.dll');
+  fs.writeFileSync(path.join(t.app, 'index.html'), '<html>v90</html>');
+  const st = guard.readState(t.data);
+  const staged = D.stageDeferredRollback(t.data, t.backup, t.inst, st.stable.files);
+  return { t, staged };
+}
+
+/* 项: 运行时 23 项逐项必需 */
+ok('R01 REQUIRED_RUNTIME=23项', RUNTIME.length === 23, RUNTIME.length);
+{
+  let allRejected = true; const missed = [];
+  for (const n of RUNTIME) {
+    const t = mkInstall();
+    fs.rmSync(path.join(t.inst, n));
+    try { guard.collectInstallEntries(t.app); allRejected = false; missed.push(n); }
+    catch (e) {
+      if (!String(e.message).includes('missing_runtime_file:' + n)) {
+        allRejected = false; missed.push(n + ':' + e.message);
+      }
+    }
+  }
+  ok('R02 23项逐项缺失都阻止收集', allRejected, missed.join(','));
+}
+{
+  const t = mkInstall();
+  const names = guard.collectInstallEntries(t.app).map(e => e.name);
+  ok('R03 清单含全部23运行时+核心', RUNTIME.every(n => names.includes(n)) &&
+    CORE.every(n => names.includes('resources/app/' + n)));
+  /* 真实舞台对照: slim-stage 运行时与 REQUIRED_RUNTIME 逐项一致 */
+  const stage = path.join(APP, '..', 'velopack', 'slim-stage');
+  if (fs.existsSync(stage)) {
+    const all = M.walkFiles(stage).filter(n => !M.isExcluded(n));
+    const rt = all.filter(n => !n.startsWith('resources/app/')).sort();
+    ok('R04 真实slim-stage运行时=23项逐项一致',
+      JSON.stringify(rt) === JSON.stringify(RUNTIME.slice().sort()),
+      rt.join(','));
+    console.log('INFO slim-stage tree=' + all.length + ' runtime=' + rt.length +
+      ' app=' + (all.length - rt.length));
+  } else console.log('SKIP R04 slim-stage 不存在');
+}
+
+/* 项: journal 信任边界 */
+{
+  const { t, staged } = stagedInstall();
+  ok('J01 合法journal可读', staged.ok && D.readJournal(t.data).ok);
+  const jf = path.join(t.data, 'rollback-deferred.json');
+  const orig = JSON.parse(fs.readFileSync(jf, 'utf8'));
+  const cases = {
+    'J02 target指向任意目录拒绝': j => { j.targetDir = path.join(t.root, 'victim'); },
+    'J03 staging命名不精确拒绝': j => { j.stagingDir = j.targetDir + '.rb-staging-00000000'; },
+    'J04 failed指向别处拒绝': j => { j.failedDir = path.join(t.root, 'elsewhere'); },
+    'J05 backup不在stable-backup拒绝': j => { j.backupDir = path.join(t.root, 'evil'); },
+    'J06 backup深层嵌套拒绝': j => { j.backupDir = path.join(t.data, 'stable-backup', 'a', 'b'); },
+    'J07 target吞userData拒绝': j => {
+      j.targetDir = t.root;
+      j.stagingDir = t.root + '.rb-staging-' + j.digest.slice(0, 8);
+      j.failedDir = t.root + '.rb-failed-' + j.digest.slice(0, 8);
+    },
+  };
+  for (const [name, mutate] of Object.entries(cases)) {
+    const j = JSON.parse(JSON.stringify(orig)); mutate(j);
+    fs.writeFileSync(jf, JSON.stringify(j));
+    const r = D.readJournal(t.data);
+    const rec = D.recoverDeferredRollback(t.data);
+    ok(name, !r.ok && !rec.ok && rec.action === 'fail-closed');
+  }
+  fs.writeFileSync(jf, JSON.stringify(orig));
+  ok('J08 恢复合法journal仍可读', D.readJournal(t.data).ok);
+  /* stage 入口同样约束: backup 在 root 外拒绝且不碰目标 */
+  const bad = D.stageDeferredRollback(t.data, path.join(t.root, 'outside'),
+    t.inst, orig.files);
+  ok('J09 stage backup越界拒绝', !bad.ok && bad.error === 'unsafe_target');
+}
+
+/* 项: helper ready 握手 + 交换 + 重启证明 */
+async function helperRun(exeContent, exeName, chmodExe) {
+  const { t, staged } = stagedInstall();
+  const helperDir = path.join(t.data, 'rollback-helper');
+  fs.mkdirSync(path.join(helperDir, 'runtime', 'locales'), { recursive: true });
+  for (const n of ['rollback-helper.js', 'rollback-deferred.js', 'rollback-manifest.js']) {
+    fs.copyFileSync(path.join(APP, n), path.join(helperDir, n));
+  }
+  for (const n of RUNTIME) {
+    fs.copyFileSync(path.join(t.backup, n), path.join(helperDir, 'runtime', n));
+  }
+  if (exeContent !== null) {
+    fs.writeFileSync(path.join(t.backup, 'Dianshichengjin.exe'), exeContent);
+    /* 备份 exe 改成脚本后清单哈希不符, 直接放进 staging 目标树:
+       helper 交换后启动的是 staging 里的 exe */
+    fs.writeFileSync(path.join(staged.journal.stagingDir, 'Dianshichengjin.exe'),
+      exeContent);
+    /* 同步修正 journal 清单哈希使复验通过 */
+    const jf = path.join(t.data, 'rollback-deferred.json');
+    const j = JSON.parse(fs.readFileSync(jf, 'utf8'));
+    const crypto = require('crypto');
+    for (const f of j.files) if (f.name === 'Dianshichengjin.exe') {
+      f.sha256 = crypto.createHash('sha256').update(exeContent).digest('hex');
+      f.size = Buffer.byteLength(exeContent);
+    }
+    j.digest = M.manifestDigest(j.files);
+    /* staging/failed 名含 digest 前8, 改名同步 */
+    const ns = t.inst + '.rb-staging-' + j.digest.slice(0, 8);
+    const nf = t.inst + '.rb-failed-' + j.digest.slice(0, 8);
+    fs.renameSync(j.stagingDir, ns); j.stagingDir = ns; j.failedDir = nf;
+    fs.writeFileSync(jf, JSON.stringify(j));
+    if (chmodExe) fs.chmodSync(path.join(ns, 'Dianshichengjin.exe'), 0o755);
+  }
+  const readyFile = path.join(helperDir, 'ready.json');
+  const exe = path.join(t.inst, exeName || 'Dianshichengjin.exe');
+  const child = spawn(process.execPath,
+    [path.join(helperDir, 'rollback-helper.js'), t.data, '999999', exe, readyFile],
+    { stdio: 'pipe' });
+  const exitP = new Promise(r => child.on('exit', r));
+  let readyPid = null;
+  for (let i = 0; i < 100 && !readyPid; i++) {
+    try { readyPid = JSON.parse(fs.readFileSync(readyFile, 'utf8')).pid; }
+    catch (e) { await new Promise(r => setTimeout(r, 50)); }
+  }
+  const code = await exitP;
+  const log = fs.existsSync(path.join(t.data, 'rollback-helper.log'))
+    ? fs.readFileSync(path.join(t.data, 'rollback-helper.log'), 'utf8') : '';
+  return { t, code, readyPid, childPid: child.pid, log };
+}
+(async () => {
+  {
+    const r = await helperRun(null);
+    ok('H01 helper写ready且pid一致', r.readyPid === r.childPid);
+    ok('H02 无可执行稳定版时重启被拒非零退出(不假报)',
+      r.code === 5 && /relaunch-/.test(r.log), 'code=' + r.code + ' ' + r.log);
+    ok('H03 交换已完成整树v88', fs.readFileSync(
+      path.join(r.t.inst, 'ffmpeg.dll'), 'utf8') === 'runtime88:ffmpeg.dll' &&
+      D.readJournal(r.t.data).journal.phase === 'DONE');
+  }
+  {
+    const script = '#!/bin/sh\nsleep 10\n';
+    const r = await helperRun(script);
+    /* exe 无执行位 -> spawn error 或快速退出, 都必须非零+日志 */
+    ok('H04 稳定版启动失败异步错误非零退出', r.code === 5 &&
+      /relaunch-(error|exited-early|rejected)/.test(r.log),
+      'code=' + r.code + ' ' + r.log);
+  }
+  {
+    const script = '#!/bin/sh\nsleep 10\n';
+    const r = await helperRun(script, null, true);
+    ok('H04b 稳定版真启动活过观察窗relaunch-ok', r.code === 0 &&
+      /relaunch-ok pid=/.test(r.log), 'code=' + r.code + ' ' + r.log);
+  }
+  {
+    const { t } = stagedInstall();
+    const helperDir = path.join(t.data, 'rollback-helper');
+    fs.mkdirSync(helperDir);
+    for (const n of ['rollback-helper.js', 'rollback-deferred.js', 'rollback-manifest.js']) {
+      fs.copyFileSync(path.join(APP, n), path.join(helperDir, n));
+    }
+    let code = 0;
+    try {
+      execFileSync(process.execPath,
+        [path.join(helperDir, 'rollback-helper.js'), t.data, '999999',
+         '/etc/passwd', path.join(helperDir, 'ready.json')], { stdio: 'pipe' });
+    } catch (e) { code = e.status; }
+    ok('H05 exe指向树外任意程序拒绝启动', code === 5, 'code=' + code);
+  }
+  /* main 接线静态核验 */
+  const main = fs.readFileSync(path.join(APP, 'main.js'), 'utf8');
+  const block = main.slice(main.indexOf('helper 自锁整改'),
+    main.indexOf('旧版遗留 app 范围清单'));
+  ok('H06 main不用process.execPath跑helper', block.length > 0 &&
+    !block.includes('spawn(process.execPath'));
+  ok('H07 main复制运行时23项并核哈希', block.includes('REQUIRED_RUNTIME') &&
+    block.includes('helper_runtime_hash_mismatch'));
+  ok('H08 main等ready握手+error/exit监听', block.includes('readyFile') &&
+    block.includes("child.on('error'") && block.includes('helper_not_ready'));
+  ok('H09 helper失败不退出主进程落兜底',
+    block.includes("writeCrashLog('version-deferred-spawn-failed'"));
+  /* Windows 路径语义补: UNC/盘符/ADS 已在 validName 拒绝 */
+  ok('W01 validName拒绝UNC/盘符/ADS',
+    ['//server/share/x', 'C:x', 'a.txt:ads', '\\\\server\\x']
+      .every(n => !M.validName(n)));
+  console.log('TOTAL ' + pass + '/' + (pass + fail) + (fail ? ' FAIL' : ' PASS'));
+  process.exit(fail ? 1 : 0);
+})();

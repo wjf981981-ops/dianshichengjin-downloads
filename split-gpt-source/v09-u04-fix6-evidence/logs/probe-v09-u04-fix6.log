@@ -1,0 +1,26 @@
+PASS R01 REQUIRED_RUNTIME=23项
+PASS R02 23项逐项缺失都阻止收集
+PASS R03 清单含全部23运行时+核心
+PASS R04 真实slim-stage运行时=23项逐项一致
+INFO slim-stage tree=375 runtime=23 app=352
+PASS J01 合法journal可读
+PASS J02 target指向任意目录拒绝
+PASS J03 staging命名不精确拒绝
+PASS J04 failed指向别处拒绝
+PASS J05 backup不在stable-backup拒绝
+PASS J06 backup深层嵌套拒绝
+PASS J07 target吞userData拒绝
+PASS J08 恢复合法journal仍可读
+PASS J09 stage backup越界拒绝
+PASS H01 helper写ready且pid一致
+PASS H02 无可执行稳定版时重启被拒非零退出(不假报)
+PASS H03 交换已完成整树v88
+PASS H04 稳定版启动失败异步错误非零退出
+PASS H04b 稳定版真启动活过观察窗relaunch-ok
+PASS H05 exe指向树外任意程序拒绝启动
+PASS H06 main不用process.execPath跑helper
+PASS H07 main复制运行时23项并核哈希
+PASS H08 main等ready握手+error/exit监听
+PASS H09 helper失败不退出主进程落兜底
+PASS W01 validName拒绝UNC/盘符/ADS
+TOTAL 24/24 PASS

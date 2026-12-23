@@ -1038,18 +1038,63 @@ async function rbExecuteRollback(r){
       root, backupDir, targetDir, st.stable.files);
     if (staged && staged.ok) {
       try {
+        /* helper 自锁整改(GPT U04 第六轮): 不用 process.execPath
+           (安装树 exe, helper 加载它就锁住待交换的树)。把稳定
+           备份里已复验的运行时 23 项复制到 userData, 用复制
+           出的 exe 跑 helper; 复制逐项核清单哈希, 任一不符
+           不启动 helper。spawn 后等 ready 握手+异步错误监听:
+           helper 没真起来主进程不退出, 落 Setup/fail-closed。 */
         const helperDir = path.join(root, 'rollback-helper');
-        fs.mkdirSync(helperDir, { recursive: true });
+        fs.rmSync(helperDir, { recursive: true, force: true });
+        fs.mkdirSync(path.join(helperDir, 'runtime', 'locales'),
+          { recursive: true });
         for (const n of ['rollback-helper.js', 'rollback-deferred.js',
             'rollback-manifest.js']) {
           fs.copyFileSync(path.join(__dirname, n), path.join(helperDir, n));
         }
+        const wantHash = new Map(st.stable.files.map(f => [f.name, f.sha256]));
+        for (const n of rbGuard.REQUIRED_RUNTIME) {
+          const src = path.join(backupDir, n);
+          const dst = path.join(helperDir, 'runtime', n);
+          const lst = fs.lstatSync(src);
+          if (!lst.isFile() || lst.isSymbolicLink()) {
+            throw new Error('helper_runtime_invalid:' + n);
+          }
+          fs.copyFileSync(src, dst);
+          if (rbGuard.sha256(fs.readFileSync(dst)) !== wantHash.get(n)) {
+            throw new Error('helper_runtime_hash_mismatch:' + n);
+          }
+        }
+        const runtimeExe = path.join(helperDir, 'runtime',
+          'Dianshichengjin.exe');
+        const readyFile = path.join(helperDir, 'ready.json');
         const exe = path.join(targetDir, 'Dianshichengjin.exe');
-        const child = spawn(process.execPath,
+        const child = spawn(runtimeExe,
           [path.join(helperDir, 'rollback-helper.js'), root,
-           String(process.pid), exe],
-          { detached: true, stdio: 'ignore',
+           String(process.pid), exe, readyFile],
+          { detached: true, stdio: 'ignore', cwd: helperDir,
             env: Object.assign({}, process.env, { ELECTRON_RUN_AS_NODE: '1' }) });
+        const helperReady = await new Promise(resolve => {
+          let settled = false;
+          const done = v => { if (!settled) { settled = true; resolve(v); } };
+          child.on('error', e => done({ ok: false, error: 'spawn:' + e.message }));
+          child.on('exit', code => done({ ok: false, error: 'exit:' + code }));
+          const t0 = Date.now();
+          (function poll() {
+            try {
+              const ready = JSON.parse(fs.readFileSync(readyFile, 'utf8'));
+              if (ready.pid === child.pid) return done({ ok: true });
+            } catch(e){}
+            if (Date.now() - t0 > 15000) {
+              try { child.kill(); } catch(e){}
+              return done({ ok: false, error: 'ready_timeout' });
+            }
+            setTimeout(poll, 100);
+          })();
+        });
+        if (!helperReady.ok) {
+          throw new Error('helper_not_ready:' + helperReady.error);
+        }
         child.unref();
         try { dialog.showMessageBoxSync({ type:'warning', title:'软件回退',
           message:'新版 v' + r.failed + ' 反复启动失败，正在自动恢复上一版 v' + r.previous + '（数据保留）。' }); } catch(e){}
