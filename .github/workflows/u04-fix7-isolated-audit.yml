@@ -1,0 +1,64 @@
+name: U04 fix7 isolated audit
+on:
+  push:
+    branches:
+      - fix/u04-fix7-attempt-path-hash
+permissions:
+  contents: read
+jobs:
+  independent:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/u04-fix7-attempt-path-hash
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Verify evidence with independent Python and Node implementations
+        shell: bash
+        run: |
+          E=split-gpt-source/v09-u04-fix7-evidence
+          python3 "$E/verify-hashes.py" "$E" | tee verify-python.log
+          node "$E/verify-hashes.cjs" "$E" | tee verify-node.log
+      - name: Assemble headless probe app (not a production installer tree)
+        shell: bash
+        run: |
+          E=split-gpt-source/v09-u04-fix7-evidence
+          mkdir -p .u04app
+          cp "$E"/source/app/*.js .u04app/
+          for f in index.html waiter.html preload.js db.js devices.js tools-agent.js hot-update.js icon.ico; do
+            [ -f ".u04app/$f" ] || printf 'stub\n' > ".u04app/$f"
+          done
+          printf '{}\n' > .u04app/package.json
+      - name: Syntax checks
+        shell: bash
+        run: |
+          node --check .u04app/rollback-setup.js
+          node --check .u04app/main.js
+      - name: Run fix7 and regression probes
+        shell: bash
+        env:
+          DSCJ_APP: ${{ github.workspace }}/.u04app
+        run: |
+          E=split-gpt-source/v09-u04-fix7-evidence
+          for p in probe-v09-u04-fix7 probe-regression-fix5 probe-regression-fix4 probe-regression-fix3; do
+            echo "== $p =="
+            node "$E/probes/$p.cjs" 2>&1 | tee "$p.log"
+            test ${PIPESTATUS[0]} -eq 0
+          done
+      - name: Upload raw logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: u04-fix7-${{ matrix.os }}-logs
+          path: |
+            verify-python.log
+            verify-node.log
+            probe-*.log
+          if-no-files-found: warn
