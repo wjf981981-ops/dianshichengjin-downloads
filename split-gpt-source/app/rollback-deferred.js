@@ -27,7 +27,7 @@ function writeJournal(root, j) {
   try { const d = fs.openSync(root, 'r'); try { fs.fsyncSync(d); } finally { fs.closeSync(d); } } catch (e) {}
   return j;
 }
-function readJournal(root) {
+function readJournal(root, opts) {
   let raw;
   try { raw = fs.readFileSync(journalFile(root), 'utf8'); }
   catch (e) {
@@ -43,8 +43,26 @@ function readJournal(root) {
     }
     if (!M.validManifest(j.files)) throw new Error('x');
     if (j.digest !== M.manifestDigest(j.files)) throw new Error('x');
-    if (path.dirname(j.stagingDir) !== path.dirname(j.targetDir) ||
-        path.dirname(j.failedDir) !== path.dirname(j.targetDir)) throw new Error('x');
+    if (!/^[0-9a-f]{64}$/.test(String(j.digest || ''))) throw new Error('x');
+    const target = path.resolve(j.targetDir);
+    const expectedStaging = sibling(target, 'staging', j.digest);
+    const expectedFailed = sibling(target, 'failed', j.digest);
+    if (path.resolve(j.stagingDir) !== expectedStaging ||
+        path.resolve(j.failedDir) !== expectedFailed) throw new Error('x');
+    if (opts && opts.targetDir &&
+        target !== path.resolve(opts.targetDir)) throw new Error('x');
+    const rootReal = fs.realpathSync(root);
+    const backup = path.resolve(j.backupDir);
+    const backupRoot = path.join(rootReal, 'stable-backup');
+    const relBackup = path.relative(backupRoot, backup);
+    if (!relBackup || relBackup.startsWith('..') || path.isAbsolute(relBackup) ||
+        relBackup.includes(path.sep) || !/^\\d+\\.\\d+\\.\\d+$/.test(relBackup)) throw new Error('x');
+    if (fs.realpathSync(backup) !== backup) throw new Error('x');
+    const targetParent = fs.realpathSync(path.dirname(target));
+    if (path.dirname(expectedStaging) !== path.dirname(target) ||
+        path.dirname(expectedFailed) !== path.dirname(target) ||
+        fs.realpathSync(path.dirname(expectedStaging)) !== targetParent) throw new Error('x');
+    if (fs.existsSync(target) && fs.realpathSync(target) !== target) throw new Error('x');
     return { ok: true, journal: j };
   } catch (e) { return { ok: false, error: 'journal_corrupt' }; }
 }
