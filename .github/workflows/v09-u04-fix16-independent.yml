@@ -54,10 +54,12 @@ jobs:
         with: { node-version: '20' }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - name: Print probe digest diagnostic
+      - name: Print evidence hash verifier diagnostics
         shell: bash
         run: |
-          node -e "const fs=require('fs'),crypto=require('crypto'),p='split-gpt-source/v09-u04-fix16-evidence/probes/probe-v09-u04-fix10.cjs',b=fs.readFileSync(p),rows=fs.readFileSync('split-gpt-source/v09-u04-fix16-evidence/HASHES.csv','utf8').split('\\n'),r=rows.find(x=>x.startsWith('./probes/probe-v09-u04-fix10.cjs,')); console.log('actual='+crypto.createHash('sha256').update(b).digest('hex')+' size='+b.length); console.log('manifest='+r);"
+          E=split-gpt-source/v09-u04-fix16-evidence
+          python "$E/verify-hashes.py" "$E" || true
+          node "$E/verify-hashes.cjs" "$E" || true
       - name: Run U04 probes via wrapper
         shell: bash
         env:
