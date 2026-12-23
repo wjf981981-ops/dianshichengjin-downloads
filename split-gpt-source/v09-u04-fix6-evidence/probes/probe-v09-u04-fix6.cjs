@@ -16,7 +16,7 @@ function ok(name, cond, extra) {
   else { fail++; console.log('FAIL', name, extra || ''); }
 }
 const CORE = guard.REQUIRED_CORE, RUNTIME = guard.REQUIRED_RUNTIME;
-function mkInstall() {
+function mkInstall(stableExeContent) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'v09u04fix6-'));
   const inst = path.join(root, 'current');
   const app = path.join(inst, 'resources', 'app');
@@ -30,8 +30,8 @@ function mkInstall() {
   return { root, inst, app, data,
     backup: path.join(data, 'stable-backup', '1.0.88') };
 }
-function stagedInstall() {
-  const t = mkInstall();
+function stagedInstall(stableExeContent) {
+  const t = mkInstall(stableExeContent);
   guard.recordPending(t.data, '1.0.88', '1.0.90',
     { stableEntries: guard.collectInstallEntries(t.app) });
   fs.writeFileSync(path.join(t.inst, 'ffmpeg.dll'), 'runtime90:ffmpeg.dll');
@@ -113,11 +113,11 @@ ok('R01 REQUIRED_RUNTIME=23项', RUNTIME.length === 23, RUNTIME.length);
 }
 
 /* 项: helper ready 握手 + 交换 + 重启证明 */
-async function helperRun(exeContent, exeName, chmodExe, relaunchArgs) {
-  const { t, staged } = stagedInstall();
+async function helperRun(exeContent, exeName, chmodExe, relaunchArgs, breakStage, stableExeContent) {
+  const { t, staged } = stagedInstall(stableExeContent);
   const helperDir = path.join(t.data, 'rollback-helper');
   fs.mkdirSync(path.join(helperDir, 'runtime', 'locales'), { recursive: true });
-  for (const n of ['rollback-helper.js', 'rollback-deferred.js', 'rollback-manifest.js']) {
+  for (const n of ['rollback-helper.js', 'rollback-deferred.js', 'rollback-manifest.js', 'rollback-setup.js']) {
     fs.copyFileSync(path.join(APP, n), path.join(helperDir, n));
   }
   for (const n of RUNTIME) {
@@ -145,11 +145,12 @@ async function helperRun(exeContent, exeName, chmodExe, relaunchArgs) {
     fs.writeFileSync(jf, JSON.stringify(j));
     if (chmodExe && process.platform !== 'win32') fs.chmodSync(path.join(ns, 'Dianshichengjin.exe'), 0o755);
   }
+  if (breakStage) fs.rmSync(staged.journal.stagingDir, { recursive: true, force: true });
   const readyFile = path.join(helperDir, 'ready.json');
   const exe = path.join(t.inst, exeName || 'Dianshichengjin.exe');
   const child = spawn(process.execPath,
     [path.join(helperDir, 'rollback-helper.js'), t.data, '999999', exe, readyFile,
-      JSON.stringify(relaunchArgs || [])],
+      '1.0.88', JSON.stringify(relaunchArgs || [])],
     { stdio: 'pipe' });
   const exitP = new Promise(r => child.on('exit', r));
   let readyPid = null;
@@ -166,8 +167,8 @@ async function helperRun(exeContent, exeName, chmodExe, relaunchArgs) {
   {
     const r = await helperRun(null);
     ok('H01 helper写ready且pid一致', r.readyPid === r.childPid);
-    ok('H02 无可执行稳定版时重启被拒非零退出(不假报)',
-      r.code === 5 && /relaunch-/.test(r.log), 'code=' + r.code + ' ' + r.log);
+    ok('H02 无可执行稳定版时重启被拒并报告Setup不可用',
+      r.code === 5 && /relaunch-failed/.test(r.log) && /setup-fallback-unavailable sidecar_missing/.test(r.log), 'code=' + r.code + ' ' + r.log);
     ok('H03 交换已完成整树v88', fs.readFileSync(
       path.join(r.t.inst, 'ffmpeg.dll'), 'utf8') === 'runtime88:ffmpeg.dll' &&
       D.readJournal(r.t.data, r.t.inst).journal.phase === 'DONE');
@@ -176,8 +177,8 @@ async function helperRun(exeContent, exeName, chmodExe, relaunchArgs) {
     const script = '#!/bin/sh\nsleep 10\n';
     const r = await helperRun(script);
     /* exe 无执行位 -> spawn error 或快速退出, 都必须非零+日志 */
-    ok('H04 稳定版启动失败异步错误非零退出', r.code === 5 &&
-      /relaunch-(error|exited-early|rejected|throw)/.test(r.log),
+    ok('H04 稳定版启动失败异步错误非零退出且尝试Setup兜底', r.code === 5 &&
+      /relaunch-failed/.test(r.log) && /setup-fallback-unavailable sidecar_missing/.test(r.log),
       'code=' + r.code + ' ' + r.log);
   }
   {
@@ -198,22 +199,34 @@ async function helperRun(exeContent, exeName, chmodExe, relaunchArgs) {
     try {
       execFileSync(process.execPath,
         [path.join(helperDir, 'rollback-helper.js'), t.data, '999999',
-         '/etc/passwd', path.join(helperDir, 'ready.json')], { stdio: 'pipe' });
+         '/etc/passwd', path.join(helperDir, 'ready.json'), '1.0.88'], { stdio: 'pipe' });
     } catch (e) { code = e.status; }
     ok('H05 exe指向树外任意程序在helper参数校验阶段拒绝', code === 6, 'code=' + code);
   }
-  /* main 接线静态核验 */
+  {
+    const nativeExe = fs.readFileSync(process.execPath);
+    const r = await helperRun(null, null, false,
+      ['-e', 'setTimeout(() => {}, 10000)'], true, nativeExe);
+    ok('H06 commit失败但原稳定整树复验通过后仍能重启',
+      r.code === 0 && /commit-failed/.test(r.log) &&
+      /original-stable-relaunch-ok pid=/.test(r.log), 'code=' + r.code + ' ' + r.log);
+  }
+  /* main/helper 接线静态核验 */
   const main = fs.readFileSync(path.join(APP, 'main.js'), 'utf8');
   const block = main.slice(main.indexOf('helper 自锁整改'),
     main.indexOf('旧版遗留 app 范围清单'));
-  ok('H06 main不用process.execPath跑helper', block.length > 0 &&
+  ok('H07 main不用process.execPath跑helper', block.length > 0 &&
     !block.includes('spawn(process.execPath'));
-  ok('H07 main复制运行时23项并核哈希', block.includes('REQUIRED_RUNTIME') &&
+  ok('H08 main复制运行时23项并核哈希', block.includes('REQUIRED_RUNTIME') &&
     block.includes('helper_runtime_hash_mismatch'));
-  ok('H08 main等ready握手+error/exit监听', block.includes('readyFile') &&
+  ok('H09 main等ready握手+error/exit监听', block.includes('readyFile') &&
     block.includes("child.on('error'") && block.includes('helper_not_ready'));
-  ok('H09 helper失败不退出主进程落兜底',
-    block.includes("writeCrashLog('version-deferred-spawn-failed'"));
+  ok('H10 main把Setup模块和previous版本传给helper',
+    block.includes("'rollback-setup.js'") && block.includes('String(r.previous)'));
+  const helper = fs.readFileSync(path.join(APP, 'rollback-helper.js'), 'utf8');
+  ok('H11 helper在ready后自行处理交换/启动失败和Setup兜底',
+    helper.includes('trySetupFallback') && helper.includes('original-stable-relaunch-ok') &&
+    helper.includes('setup-fallback-relaunch-ok'));
   /* build-gpt 每次会删除并重建 app; U04 canonical modules 必须完整恢复。 */
   {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'u04-build-copy-'));
