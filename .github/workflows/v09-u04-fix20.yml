@@ -27,14 +27,14 @@ jobs:
       - name: Validate sha input
         shell: bash
         env:
-          FIXED_SHA: ${{ inputs.sha }}
+          FIXED_SHA: 0409d7e0aa2f91f785a0b8b502f17c6aaa1d7a3a
         run: |
           if [[ ! "$FIXED_SHA" =~ ^[0-9a-f]{40}$ ]]; then
             echo "bad sha input"; exit 1
           fi
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.sha }}
+          ref: 0409d7e0aa2f91f785a0b8b502f17c6aaa1d7a3a
           fetch-depth: 1
           persist-credentials: false
       - name: Assert HEAD is fixed SHA
