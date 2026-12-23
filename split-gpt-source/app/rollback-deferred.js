@@ -56,7 +56,7 @@ function readJournal(root, opts) {
     const backupRoot = path.join(rootReal, 'stable-backup');
     const relBackup = path.relative(backupRoot, backup);
     if (!relBackup || relBackup.startsWith('..') || path.isAbsolute(relBackup) ||
-        relBackup.includes(path.sep) || !/^\\d+\\.\\d+\\.\\d+$/.test(relBackup)) throw new Error('x');
+        relBackup.includes(path.sep) || !/^\d+\.\d+\.\d+$/.test(relBackup)) throw new Error('x');
     if (fs.realpathSync(backup) !== backup) throw new Error('x');
     const targetParent = fs.realpathSync(path.dirname(target));
     if (path.dirname(expectedStaging) !== path.dirname(target) ||
