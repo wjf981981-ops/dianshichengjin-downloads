@@ -97,6 +97,8 @@ async function launchStable(journal) {
           marker.version === previousVersion && marker.digest === expectedDigest &&
           Number.isFinite(marker.at) && marker.at >= readyAt) {
         child.unref();
+        try { fs.rmSync(verifiedFile, { force: true }); } catch (e) {}
+        try { fs.rmSync(readyFile, { force: true }); } catch (e) {}
         return { ok: true, pid: child.pid };
       }
     } catch (e) {}
