@@ -29,12 +29,22 @@ jobs:
         run: |
           git config core.autocrlf false
           git reset --hard HEAD
+      - name: Diagnose evidence bytes
+        shell: bash
+        run: |
+          cd split-gpt-source/v09-u04-fix7-evidence
+          sha256sum REPORT.md probes/probe-regression-fix4.cjs probes/probe-v09-u04-fix7.cjs source/app/rollback-setup.js
+          wc -c REPORT.md probes/probe-regression-fix4.cjs probes/probe-v09-u04-fix7.cjs source/app/rollback-setup.js
       - name: Verify evidence with independent Python and Node implementations
         shell: bash
         run: |
           E=split-gpt-source/v09-u04-fix7-evidence
-          python3 "$E/verify-hashes.py" "$E" | tee verify-python.log
-          node "$E/verify-hashes.cjs" "$E" | tee verify-node.log
+          set +e
+          python3 "$E/verify-hashes.py" "$E" 2>&1 | tee verify-python.log
+          py_status=${PIPESTATUS[0]}
+          node "$E/verify-hashes.cjs" "$E" 2>&1 | tee verify-node.log
+          node_status=${PIPESTATUS[0]}
+          if [ "$py_status" -ne 0 ] || [ "$node_status" -ne 0 ]; then exit 1; fi
       - name: Assemble headless probe app (not a production installer tree)
         shell: bash
         run: |
