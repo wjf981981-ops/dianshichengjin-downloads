@@ -29,9 +29,9 @@ check('U04-05', 'previous Setup must be bound to trusted version and cryptograph
   /signature|Authenticode|verifySignature/i.test(guard));
 check('U04-06', 'journal must bind target and backup to trusted installation/userData roots',
   /realpathSync/.test(deferred) &&
-  /opts\\.installTargetDir/.test(deferred) &&
-  /path\\.join\\(rootReal, ['"]stable-backup['"]\\)/.test(deferred) &&
-  /path\\.relative\\(backupRoot, backup\\)/.test(deferred));
+  deferred.includes('opts.installTargetDir') &&
+  deferred.includes("path.join(rootReal, 'stable-backup')") &&
+  deferred.includes('path.relative(backupRoot, backup)'));
 const required = (manifest.match(/const REQUIRED_RUNTIME\s*=\s*\[([\s\S]*?)\]/) || [,''])[1]
   .match(/['"][^'"]+['"]/g) || [];
 check('U04-07', 'all 23 Electron runtime files must be individually required',
