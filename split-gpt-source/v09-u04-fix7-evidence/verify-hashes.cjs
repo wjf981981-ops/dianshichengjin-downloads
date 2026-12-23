@@ -29,7 +29,7 @@ const safeRel = rel => {
 const keyOf = s => s.normalize('NFC').toLowerCase();
 const st = fs.lstatSync(manifest);
 if (!st.isFile() || st.isSymbolicLink()) { console.error('MISMATCH HASHES.csv unsafe'); process.exit(1); }
-const rows = fs.readFileSync(manifest, 'utf8').split(/\r?\n/).filter(Boolean);
+const rows = fs.readFileSync(manifest, 'utf8').split(/\r?\n/).filter(line => line.trim().length > 0);
 const listed = new Map();
 const seenRows = new Set();
 let bad = 0, checked = 0;
