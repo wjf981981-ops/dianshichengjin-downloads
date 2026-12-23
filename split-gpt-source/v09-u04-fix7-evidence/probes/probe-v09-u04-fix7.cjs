@@ -13,7 +13,11 @@ function sha(b) { return crypto.createHash('sha256').update(b).digest('hex'); }
 function align4(n) { return (n + 3) & ~3; }
 function versionBlock(key, type, value, children) {
   const k = Buffer.from(key + '\u0000', 'utf16le');
-  const v = value || Buffer.alloc(0), c = Buffer.concat(children || []);
+  const v = value || Buffer.alloc(0);
+  const c = Buffer.concat((children || []).map(child => {
+    const padded = Buffer.alloc(align4(child.length));
+    child.copy(padded); return padded;
+  }));
   const vo = align4(6 + k.length), co = align4(vo + v.length), total = co + c.length;
   const b = Buffer.alloc(total);
   b.writeUInt16LE(total, 0); b.writeUInt16LE(type === 1 ? v.length / 2 : v.length, 2);
