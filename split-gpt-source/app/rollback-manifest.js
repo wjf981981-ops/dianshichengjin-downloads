@@ -14,6 +14,7 @@ const crypto = require('crypto');
 const REQUIRED_CORE = ['index.html', 'waiter.html', 'main.js', 'preload.js',
   'db.js', 'devices.js', 'hot-update.js', 'rollback-guard.js',
   'rollback-manifest.js', 'rollback-deferred.js', 'rollback-helper.js', 'rollback-setup.js',
+  'pe-identity.js', 'setup-trust.js', 'setup-trust.json',
   'setup-fallback.js', 'tools-agent.js',
   'package.json', 'icon.ico'];
 function sha256(buf) { return crypto.createHash('sha256').update(buf).digest('hex'); }

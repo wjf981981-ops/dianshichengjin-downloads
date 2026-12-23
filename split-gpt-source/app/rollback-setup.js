@@ -11,6 +11,9 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+let peId = null, setupTrust = null;
+try { peId = require('./pe-identity.js'); } catch (e) { peId = null; }
+try { setupTrust = require('./setup-trust.js'); } catch (e) { setupTrust = null; }
 
 const SIDECAR = 'setup-manifest.json';
 const MAX_TOTAL = 320 * 1024 * 1024;
@@ -45,7 +48,7 @@ function writeSetupSidecar(dir, manifest) {
 
 /* 核对缓存 Setup 就是 previous 版且完整。返回 {ok,path,version}
    或 {ok:false,error}; 不抛错, 调用方据此 fail-closed。 */
-function verifyPreviousSetup(root, previous) {
+function verifyPreviousSetup(root, previous, opts) {
   try {
     if (!root || !isVer(previous)) return { ok: false, error: 'bad_previous' };
     const dir = path.join(root, 'setup-download', previous);
@@ -71,52 +74,43 @@ function verifyPreviousSetup(root, previous) {
           head[0] !== 0x4d || head[1] !== 0x5a)
         return { ok: false, error: 'not_pe' };
     } finally { fs.closeSync(fd); }
-    if (sha256File(p) !== rec.sha256) return { ok: false, error: 'hash_mismatch' };
-    const id = peIdentity(fs.readFileSync(p));
-    if (!id.fileVersions.some(v => v === previous || v === previous + '.0'))
-      return { ok: false, error: 'pe_version_mismatch:' + id.fileVersions.join('/') };
-    if (!id.productNames.includes('点食成金'))
-      return { ok: false, error: 'pe_product_mismatch' };
-    return { ok: true, path: p, version: previous, size: rec.size, signed: id.signed };
+    const digest = sha256File(p);
+    if (digest !== rec.sha256) return { ok: false, error: 'hash_mismatch' };
+    /* 第九轮信任锚: sidecar 与 exe 同处可写目录, 自洽不算身份。
+       previous 必须在应用内嵌锚表(随包发布、受稳定清单保护)
+       且文件名/大小/摘要与锚逐项一致; 无锚拒绝, fail-closed。 */
+    if (!setupTrust) return { ok: false, error: 'setup_trust_missing' };
+    const table = (opts && Array.isArray(opts.anchorTable)) ? opts.anchorTable
+      : setupTrust.loadAnchorTable();
+    const anchor = setupTrust.anchorFor(table, previous);
+    if (!anchor) return { ok: false, error: 'no_trust_anchor' };
+    if (anchor.filename !== rec.filename || anchor.size !== rec.size ||
+        anchor.sha256 !== digest)
+      return { ok: false, error: 'trust_anchor_mismatch' };
+    /* PE 身份真实解析(资源目录 VS_VERSIONINFO), 非字符串扫描 */
+    if (!peId) return { ok: false, error: 'pe_identity_missing' };
+    let id;
+    try { id = peId.parsePeIdentity(fs.readFileSync(p)); }
+    catch (e) { return { ok: false, error: String(e && e.message || e) }; }
+    if (id.fileVersion !== previous && id.fileVersion !== previous + '.0')
+      return { ok: false, error: 'pe_version_mismatch:' + id.fileVersion };
+    if (!/点[食石]成金/.test(id.productName))
+      return { ok: false, error: 'pe_product_mismatch:' + id.productName };
+    return { ok: true, path: p, version: previous, size: rec.size,
+      signed: id.signed, anchored: true };
   } catch (e) {
     return { ok: false, error: 'verify_exception:' + String(e && e.message || e) };
   }
 }
 
-/* PE 版本资源身份(GPT U04 第七轮): sidecar 与 exe 同处可写
-   目录, 只核 sidecar 哈希挡不住两者一起被换。安装包内嵌
-   VS_VERSIONINFO 的 FileVersion/ProductName 是 exe 自带身份:
-   扫描 UTF-16LE 键值, 要求 FileVersion 与 previous 一致
-   (允许 .0 后缀)且 ProductName=点食成金; 任一不符拒绝。
-   证书表(Authenticode)存在性一并报告, 当前包未签名如实标。 */
-function peValues(buf, key) {
-  const kb = Buffer.from(key, 'utf16le'); const out = [];
-  let i = buf.indexOf(kb);
-  while (i >= 0 && out.length < 8) {
-    let j = i + kb.length;
-    while (j + 1 < buf.length && buf[j] === 0 && buf[j + 1] === 0) j += 2;
-    let v = '';
-    while (j + 1 < buf.length && !(buf[j] === 0 && buf[j + 1] === 0) && v.length < 64) {
-      v += String.fromCharCode(buf[j] | (buf[j + 1] << 8)); j += 2;
-    }
-    if (v) out.push(v.trim());
-    i = buf.indexOf(kb, i + kb.length);
-  }
-  return out;
-}
+/* PE 身份(第九轮真实解析): 保留导出名兼容旧探针, 内部走
+   pe-identity 资源目录解析; 解析失败返回空身份不放行。 */
 function peIdentity(buf) {
-  const fv = peValues(buf, 'FileVersion').filter(v => /^\d+\.\d+\.\d+(\.\d+)?$/.test(v));
-  const pn = peValues(buf, 'ProductName');
-  let signed = false;
   try {
-    const pe = buf.readUInt32LE(0x3c);
-    if (buf.toString('latin1', pe, pe + 4) === 'PE\0\0') {
-      const opt = pe + 24, magic = buf.readUInt16LE(opt);
-      const dd = opt + (magic === 0x20b ? 112 : 96);
-      signed = buf.readUInt32LE(dd + 32 + 4) > 0;
-    }
-  } catch (e) {}
-  return { fileVersions: fv, productNames: pn, signed };
+    const id = peId.parsePeIdentity(buf);
+    return { fileVersions: [id.fileVersion], productNames: [id.productName],
+      signed: id.signed };
+  } catch (e) { return { fileVersions: [], productNames: [], signed: false }; }
 }
 /* Setup 安装尝试标记: openPath 成功只证明打开, 不证明装完。
    启动前记 attempts, 装完重启 cur===previous 复验通过才清;
