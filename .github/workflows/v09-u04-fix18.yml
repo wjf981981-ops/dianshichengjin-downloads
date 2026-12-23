@@ -13,7 +13,7 @@ jobs:
         os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
     env:
-      FIXED_SHA: dc1ee3b068203b67456bb509d333369968e1cd6e
+      FIXED_SHA: d510916b73f0752fbbdbb6b895a5ceb7d4bb3415
       GIT_CONFIG_COUNT: 1
       GIT_CONFIG_KEY_0: core.autocrlf
       GIT_CONFIG_VALUE_0: "false"
@@ -30,11 +30,6 @@ jobs:
           git config core.autocrlf false
           git config core.eol lf
           git checkout-index --force --all
-      - name: Diagnostic hash for helper wait PID probe update
-        shell: bash
-        run: |
-          sha256sum split-gpt-source/v09-u04-fix17-evidence/probes/probe-v09-u04-fix10.cjs
-          wc -c split-gpt-source/v09-u04-fix17-evidence/probes/probe-v09-u04-fix10.cjs
       - name: Run all U04 probes and both hash verifiers
         shell: bash
         env:
