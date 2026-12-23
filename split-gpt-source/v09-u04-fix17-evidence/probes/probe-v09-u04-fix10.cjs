@@ -75,21 +75,21 @@ function runHelper(s, verifyMs) {
     DSCJ_MARKER: D.verifiedMarkerFile(s.root),
     DSCJ_DIGEST: s.journal.digest, DSCJ_TX: s.journal.transactionId });
   if (WIN) {
-    const match = String(s.exeBody).match(/printf '%s' "([\\s\\S]*?)" > "\\$DSCJ_MARKER"/);
-    const template = match ? match[1].replace(/\\\\"/g, '"') : null;
+    const match = String(s.exeBody).match(/printf '%s' "((?:\\.|[^"])*)" > "\$DSCJ_MARKER"/);
+    const template = match ? match[1].replace(/\\"/g, '"') : null;
     const preload = path.join(helperDir, 'helper-test-preload.cjs');
     fs.writeFileSync(preload,
-      "'use strict';\\n" +
-      "const fs = require('fs');\\n" +
-      "if (!process.argv[1]) {\\n" +
-      "  const template = " + JSON.stringify(template) + ";\\n" +
-      "  if (template !== null) {\\n" +
-      "    const body = template.replace(/\\\\$DSCJ_TX/g, process.env.DSCJ_TX || '')" +
-      ".replace(/\\\\$DSCJ_DIGEST/g, process.env.DSCJ_DIGEST || '');\\n" +
-      "    fs.writeFileSync(process.env.DSCJ_MARKER, body);\\n" +
-      "  }\\n" +
-      "  setTimeout(() => process.exit(0), 2500);\\n" +
-      "}\\n");
+      "'use strict';\n" +
+      "const fs = require('fs');\n" +
+      "if (!process.argv[1]) {\n" +
+      "  const template = " + JSON.stringify(template) + ";\n" +
+      "  if (template !== null) {\n" +
+      "    const body = template.replace(/\$DSCJ_TX/g, process.env.DSCJ_TX || '')" +
+      ".replace(/\$DSCJ_DIGEST/g, process.env.DSCJ_DIGEST || '');\n" +
+      "    fs.writeFileSync(process.env.DSCJ_MARKER, body);\n" +
+      "  }\n" +
+      "  setTimeout(() => process.exit(0), 2500);\n" +
+      "}\n");
     env.NODE_OPTIONS = '--require="' + preload + '"';
   }
   const run = spawnSync(runtimeExe,
