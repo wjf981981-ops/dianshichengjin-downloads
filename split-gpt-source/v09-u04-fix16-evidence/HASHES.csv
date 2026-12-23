@@ -22,7 +22,7 @@
 ./logs/verify-hashes-dual.log,a64a551b41d921238212e2e4fb463d87556b8609403dc23aea02c070779e515d,44
 ./probes/probe-regression-fix2.cjs,a9b2a6906000311d3283518e49883532bc18f2ca0d65237a25122e0e09ebe046,15539
 ./probes/probe-regression-fix3.cjs,4404431043db8b760045b97869d1a6f8014cb42da0decfbafa6479f6793c796d,10716
-./probes/probe-regression-fix4.cjs,1e48e445cc20e41437a4ddc5735b0e76371faa90a58e268e1cf56e3455ad33e6,10997
+./probes/probe-regression-fix4.cjs,5617422a6aae9a48994caf000f714f9ab625a47f3be77629ab7f568e6aa048e0,14730
 ./probes/probe-regression-fix5.cjs,8dfa8974ff94af34183d36738fa4347bf28c90efb87eb03e0f8c9991472cea96,7681
 ./probes/probe-regression-fix7.cjs,79e781f45c4fc7064751038587862009a3859c59d557b5438a1ac1130d22889a,3655
 ./probes/probe-v09-u04-fix10.cjs,f4362700e1c77ebf75b7ac66d0c30df84e0c2bbe6f95d294b71f9f5b12586a73,12930
@@ -37,8 +37,8 @@
 ./run-probes.cjs,51d339b58fb01579107f3b1c8c61429c2bea140d7c0b3c81f1f34dc770bc05fc,3828
 ./source/app/main.js,f0eb6726b278ee514e1fb9e06ca779a4a82cfbf910b0dffce87951d0f438bc36,300199
 ./source/app/pe-identity.js,1f991d6534748aa5b3d41476a6039bdf56b6c7ee700c3ee3bee97af243a61cb9,13355
-./source/app/rollback-deferred.js,690b5ebfd33a0a4bd3bbec8394172bdbc87dbba59284946c912dc8a0ce146068,19118
-./source/app/rollback-guard.js,bad622f321c680815986734bf4cd7a43068bb426cd32c32ad310ab0eca872088,23422
+./source/app/rollback-deferred.js,9fcf6dfad6ce58a8a22db8d1a5bb06699836941acf0e4f0ab0609066faeedda0,19119
+./source/app/rollback-guard.js,c4ecafedc5fe848f7300bd10dcfd69a3c28eae77b2d37f91cc89d2e6e4bef70f,23424
 ./source/app/rollback-helper.js,04b9d5d3455637cc48e559dc78e8f1ca473226cda551449fd73276b12507f94b,7087
 ./source/app/rollback-manifest.js,d7e68506eecfa280f4816242d733f4efca45809b6be26d2d8384cc7d5d2c5b60,11217
 ./source/app/rollback-setup.js,1f8bb2f3e83d2914a3d86a4fe194037af7948c26509c2011356b38f1c50994ae,7270
