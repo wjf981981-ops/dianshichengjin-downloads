@@ -1,0 +1,11 @@
+# check=probe-v09-u04-fix12 started=2026-12-23T23:23:58.197Z platform=linux
+PASS T-STAGED 非DONE拒绝终结不写标记保journal
+PASS T-SWAPPING 非DONE拒绝终结不写标记保journal
+PASS T-FAILED 非DONE拒绝终结不写标记保journal
+PASS T-stale 非DONE拒绝不覆盖已有标记
+PASS T-retry STAGED拒绝推进DONE后终结成功
+PASS T-chain 真交换DONE后终结目标为稳定版
+PASS T-nojournal 无journal空ID可写非空冒充拒绝
+PASS T-done-mismatch DONE身份不一致仍拒绝保journal
+TOTAL 8/8
+# exit=0 signal=

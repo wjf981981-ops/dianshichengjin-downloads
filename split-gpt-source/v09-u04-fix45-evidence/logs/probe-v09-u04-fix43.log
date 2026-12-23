@@ -1,0 +1,9 @@
+# check=probe-v09-u04-fix43 started=2026-12-23T23:22:47.801Z platform=linux
+PASS T01 S04 fake .cmd/sh dual-platform, execution proven first
+PASS T02 S01 recursive scan all py/cjs incl probes files=58
+PASS T03 S02 pickCandidate JS=Python same candidate+source
+PASS T04 MAIN-GOVERNANCE parent fix42 cc2d9600, fix45 parent fix44
+PASS T05 workflow timeout70 parent=fix44 audit fix45 dual runner
+PASS T06 pinned python/node resolve, prefixes unchanged
+SUMMARY pass=6 fail=0
+# exit=0 signal=

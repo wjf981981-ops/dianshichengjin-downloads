@@ -1,0 +1,17 @@
+fix45 vs fix44 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT fix44 静态 NO-GO 唯一项 U02 编码):
+  Windows 非 ASCII fake 原以 UTF-8 写 .cmd 阿拉伯数字串,
+  cmd.exe /c 未设代码页, Node utf8 宽松解码与 Python
+  text 模式 locale 解码不一致, 精确输出断言可乱码。
+  现 fake 源码双平台纯 ASCII 字节级输出(Windows .cmd
+  以绝对路径调 pinned python 写字节元组, POSIX sh
+  printf 八进制), 输出字节精确比对+严格 UTF-8 解码;
+  pinned-exec.cjs/pinned_exec.py 候选输出改字节捕获+
+  严格 UTF-8 解码(TextDecoder fatal / bytes.decode),
+  无效 UTF-8 双端拒绝 fail-closed。ASCII 正对照双接受、
+  非 ASCII 双因格式拒绝、启动失败与格式拒绝分离证明
+  (probe45 V02-V04, probe42 S04/probe44 U02 同步)。
+  同类扫描: 全部 text 模式调用钉 encoding='utf-8'
+  strict, 无 raw echo fake 模板 (probe45 V01)。
