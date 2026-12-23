@@ -13,7 +13,7 @@
 ./probes/probe-v09-u04-fix6.cjs,f162e5fdb44e848371203b9859c337007cb056ffd486ef0d5e8cff6e995fea5b,10853
 ./source/app/main.js,9475bb3d95fa1a9cc598e15f2802386e0ddc675678cc4702e07f19df445c5c0b,296275
 ./source/app/rollback-deferred.js,3b8e83def6686d753d4c4057fded52f236e517fb6cf2ccf413055709849119aa,10190
-./source/app/rollback-guard.js,178e2ebc8ff054309ab3009a01923f730155dc2b6c16ccea97ae07660a8eb84b,23423
+./source/app/rollback-guard.js,c4ecafedc5fe848f7300bd10dcfd69a3c28eae77b2d37f91cc89d2e6e4bef70f,23424
 ./source/app/rollback-helper.js,3330fb48e84cd4c6b5ead2eccf065f1f84b5ef27fce5b07b20caef2eea2287bf,4292
 ./source/app/rollback-manifest.js,693730bde072ffef8af4d62ef1815031a36abfed63e36da0006c6378974746ee,11159
 ./source/app/rollback-setup.js,8ba3eb41f9956ddcf83ed345f0952bad662d50016c445112d41badeef1d3f546,4137
