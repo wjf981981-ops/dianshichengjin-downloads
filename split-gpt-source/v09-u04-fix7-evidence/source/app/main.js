@@ -1036,7 +1036,7 @@ async function rbExecuteRollback(r){
     const backupDir = path.join(root, st.stable.backup);
     const targetDir = rbInstallDir();
     const staged = rbDeferred && rbDeferred.stageDeferredRollback(
-      root, backupDir, targetDir, st.stable.files);
+      root, backupDir, targetDir, st.stable.files, targetDir);
     if (staged && staged.ok) {
       try {
         /* helper 自锁整改(GPT U04 第六轮): 不用 process.execPath
@@ -1072,7 +1072,7 @@ async function rbExecuteRollback(r){
         const exe = path.join(targetDir, 'Dianshichengjin.exe');
         const child = spawn(runtimeExe,
           [path.join(helperDir, 'rollback-helper.js'), root,
-           String(process.pid), exe, readyFile, r.previous],
+           String(process.pid), exe, readyFile, r.previous, path.dirname(exe)],
           { detached: true, stdio: 'ignore', cwd: helperDir,
             env: Object.assign({}, process.env, { ELECTRON_RUN_AS_NODE: '1' }) });
         const helperReady = await new Promise(resolve => {
@@ -1172,7 +1172,7 @@ async function rbBootCheck(force){
       }
     }
     if (rbDeferred) {
-      const rec = rbDeferred.recoverDeferredRollback(rbRoot());
+      const rec = rbDeferred.recoverDeferredRollback(rbRoot(), { expectedTargetDir: rbInstallDir() });
       if (!rec.ok) {
         return rbFailClosed('版本回退交换未完成，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
       }
