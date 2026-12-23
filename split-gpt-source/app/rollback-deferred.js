@@ -49,8 +49,8 @@ function readJournal(root, opts) {
     const expectedFailed = sibling(target, 'failed', j.digest);
     if (path.resolve(j.stagingDir) !== expectedStaging ||
         path.resolve(j.failedDir) !== expectedFailed) throw new Error('x');
-    if (opts && opts.targetDir &&
-        target !== path.resolve(opts.targetDir)) throw new Error('x');
+    if (opts && opts.installTargetDir &&
+        target !== path.resolve(opts.installTargetDir)) throw new Error('x');
     const rootReal = fs.realpathSync(root);
     const backup = path.resolve(j.backupDir);
     const backupRoot = path.join(rootReal, 'stable-backup');
