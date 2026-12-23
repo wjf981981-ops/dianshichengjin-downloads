@@ -166,10 +166,17 @@ function toV90(t) {
     { name: 'main.js', sha256: 'b'.repeat(64), size: 1 }];
   ok('W03 清单大小写重复拒绝', !M.validManifest(dup));
   const t = mkInstall('velopack');
-  fs.writeFileSync(path.join(t.app, 'MAIN.js'), 'dup');
+  /* NTFS 默认大小写不敏感, 无法真实创建 main.js 与 MAIN.js 两个文件。
+     对 readdir 返回值注入第二个别名, 精确验证 collector 的防御分支。 */
+  const originalReadDir = fs.readdirSync;
   let threw = '';
+  fs.readdirSync = function (dir, ...args) {
+    const names = originalReadDir.call(fs, dir, ...args);
+    return path.resolve(dir) === path.resolve(t.app) ? names.concat('MAIN.js') : names;
+  };
   try { guard.collectInstallEntries(t.app); } catch (e) { threw = e.message; }
-  ok('W04 收集时大小写重复文件抛错阻止升级',
+  finally { fs.readdirSync = originalReadDir; }
+  ok('W04 收集时大小写重复枚举抛错阻止升级',
     /windows_duplicate_path/.test(threw), threw);
   /* verify-hashes Windows 语义负例 */
   const vh = process.env.DSCJ_VERIFY_HASHES ||
