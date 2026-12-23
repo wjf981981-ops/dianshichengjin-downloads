@@ -68,7 +68,7 @@ jobs:
           DSCJ_RUNNER_OUT: u04-runner-out
         run: |
           E=split-gpt-source/v09-u04-fix19-evidence
-          export DSCJ_PYTHON="$(python -c 'import sys; print(sys.executable)' | tr -d '\\r\\n')"
+          export DSCJ_PYTHON="$(python -c 'import sys; print(sys.executable, end="")')"
           printf 'DSCJ_PYTHON=%q\n' "$DSCJ_PYTHON"
           node "$E/run-probes.cjs" "$E" 2>&1 | tee u04-runner-out-wrapper.log
           test "${PIPESTATUS[0]}" -eq 0
