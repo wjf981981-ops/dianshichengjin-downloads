@@ -60,7 +60,7 @@ jobs:
           E=split-gpt-source/v09-u04-fix16-evidence
           python "$E/verify-hashes.py" "$E" || true
           node "$E/verify-hashes.cjs" "$E" || true
-          node -e "const fs=require('fs'),c=require('crypto'); for(const p of ['probes/probe-regression-fix4.cjs','source/app/rollback-deferred.js','source/app/rollback-guard.js','probes/probe-v09-u04-fix10.cjs']) {const f=E+'/'+p,b=fs.readFileSync(f); console.log('HASH '+p+' '+c.createHash('sha256').update(b).digest('hex')+' '+b.length)}"
+          node -e "const fs=require('fs'),c=require('crypto'),E='split-gpt-source/v09-u04-fix16-evidence'; for(const p of ['probes/probe-regression-fix4.cjs','source/app/rollback-deferred.js','source/app/rollback-guard.js','probes/probe-v09-u04-fix10.cjs']) {const f=E+'/'+p,b=fs.readFileSync(f); console.log('HASH '+p+' '+c.createHash('sha256').update(b).digest('hex')+' '+b.length)}"
       - name: Run U04 probes via wrapper
         shell: bash
         env:
