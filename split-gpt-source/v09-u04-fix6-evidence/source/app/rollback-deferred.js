@@ -114,7 +114,7 @@ function stageDeferredRollback(root, backupDir, targetDir, files) {
       const dst = path.join(staging, f.name);
       fs.mkdirSync(path.dirname(dst), { recursive: true });
       fs.copyFileSync(path.join(backup, f.name), dst);
-      const fd = fs.openSync(dst, 'r');
+      const fd = fs.openSync(dst, 'r+');
       try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
     }
     const post = M.verifyManifest(files, staging);
