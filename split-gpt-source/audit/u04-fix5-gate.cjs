@@ -1,4 +1,5 @@
 'use strict';
+// This gate is intentionally blocking: unresolved U04 invariants fail CI.
 const fs = require('fs');
 const path = require('path');
 const base = path.resolve(__dirname, '..', 'app');
