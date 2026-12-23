@@ -16,7 +16,7 @@
 ./source/app/rollback-guard.js,178e2ebc8ff054309ab3009a01923f730155dc2b6c16ccea97ae07660a8eb84b,23423
 ./source/app/rollback-helper.js,7f5071961c6c1f3ee560ebc25f8e990e8fe68fb57896e6b32bb8835f2806cd8b,3982
 ./source/app/rollback-manifest.js,693730bde072ffef8af4d62ef1815031a36abfed63e36da0006c6378974746ee,11159
-./source/app/rollback-setup.js,812965cdfb6d477d9d31ba89c4db28bacd76cbe018ddd68b8ffeeae8b8e653e6,13068
+./source/app/rollback-setup.js,5be25b218fb9d24f556f05c68a5a8b82cb141a46a71f48ee87ca2dc824027e68,13134
 ./source/app/setup-fallback.js,d9cb9faaa95b9d77b5dd12d4f4275af5e7e938119f840f48a9053cb819d46451,9645
 ./verify-hashes.cjs,2dac54afaa46229b048155937c7ef9db76bbc22d65fb840b10f53b3f5f6103bc,3436
 ./verify-hashes.py,a5cb82cb8f62736ee4fad5bffe2a73e423883b61fa51042e7df25bf8a93e722e,4360
