@@ -97,7 +97,8 @@ async function launchStable(journal) {
       const marker = JSON.parse(fs.readFileSync(verifiedFile, 'utf8'));
       if (marker && marker.pid === child.pid && marker.helperPid === process.pid &&
           marker.version === previousVersion && marker.digest === expectedDigest &&
-          Number.isFinite(marker.at) && marker.at >= readyAt) {
+          Number.isFinite(marker.at) && marker.at >= readyAt &&
+          marker.at <= Date.now() + 5000 && Date.now() - marker.at <= 60000) {
         child.unref();
         try { fs.rmSync(verifiedFile, { force: true }); } catch (e) {}
         try { fs.rmSync(readyFile, { force: true }); } catch (e) {}
