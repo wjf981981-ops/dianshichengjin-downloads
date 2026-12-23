@@ -150,7 +150,7 @@ async function helperRun(exeContent, exeName, chmodExe, relaunchArgs, breakStage
   const exe = path.join(t.inst, exeName || 'Dianshichengjin.exe');
   const child = spawn(process.execPath,
     [path.join(helperDir, 'rollback-helper.js'), t.data, '999999', exe, readyFile,
-      '1.0.88', JSON.stringify(relaunchArgs || [])],
+      '1.0.88', JSON.stringify(typeof relaunchArgs === 'function' ? relaunchArgs({ t, staged, helperDir, readyFile }) : (relaunchArgs || []))],
     { stdio: 'pipe' });
   const exitP = new Promise(r => child.on('exit', r));
   let readyPid = null;
@@ -184,7 +184,15 @@ async function helperRun(exeContent, exeName, chmodExe, relaunchArgs, breakStage
   {
     const nativeExe = fs.readFileSync(process.execPath);
     const r = await helperRun(nativeExe, null, process.platform !== 'win32',
-      ['-e', 'setTimeout(() => {}, 10000)']);
+      ({ staged, helperDir }) => {
+        const ready = path.join(helperDir, 'ready.json');
+        const verified = path.join(helperDir, 'verified.json');
+        const code = "const fs=require('fs');const ready=JSON.parse(fs.readFileSync(" +
+          JSON.stringify(ready) + ",'utf8'));fs.writeFileSync(" + JSON.stringify(verified) +
+          ",JSON.stringify({pid:process.pid,helperPid:ready.pid,version:'1.0.88',digest:" +
+          JSON.stringify(staged.journal.digest) + ",at:Date.now()}));setTimeout(()=>{},10000);";
+        return ['-e', code];
+      });
     ok('H04b 稳定版真启动活过观察窗relaunch-ok', r.code === 0 &&
       /relaunch-ok pid=/.test(r.log), 'code=' + r.code + ' ' + r.log);
   }
@@ -206,7 +214,15 @@ async function helperRun(exeContent, exeName, chmodExe, relaunchArgs, breakStage
   {
     const nativeExe = fs.readFileSync(process.execPath);
     const r = await helperRun(null, null, false,
-      ['-e', 'setTimeout(() => {}, 10000)'], true, nativeExe);
+      ({ staged, helperDir }) => {
+        const ready = path.join(helperDir, 'ready.json');
+        const verified = path.join(helperDir, 'verified.json');
+        const code = "const fs=require('fs');const ready=JSON.parse(fs.readFileSync(" +
+          JSON.stringify(ready) + ",'utf8'));fs.writeFileSync(" + JSON.stringify(verified) +
+          ",JSON.stringify({pid:process.pid,helperPid:ready.pid,version:'1.0.88',digest:" +
+          JSON.stringify(staged.journal.digest) + ",at:Date.now()}));setTimeout(()=>{},10000);";
+        return ['-e', code];
+      }, true, nativeExe);
     ok('H06 commit失败但原稳定整树复验通过后仍能重启',
       r.code === 0 && /commit-failed/.test(r.log) &&
       /original-stable-relaunch-ok pid=/.test(r.log), 'code=' + r.code + ' ' + r.log);
