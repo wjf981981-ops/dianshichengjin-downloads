@@ -121,7 +121,7 @@ function toV90(t) {
     fs.copyFileSync(path.join(APP, n), path.join(helperDir, n));
   }
   execFileSync(process.execPath,
-    [path.join(helperDir, 'rollback-helper.js'), t.data, '999999', ''],
+    [path.join(helperDir, 'rollback-helper.js'), t.data, '999999', '', t.inst],
     { stdio: 'pipe' });
   ok('D10 helper外部进程整树交换成功',
     fs.readFileSync(path.join(t.inst, 'ffmpeg.dll'), 'utf8') === 'runtime88:ffmpeg.dll' &&
