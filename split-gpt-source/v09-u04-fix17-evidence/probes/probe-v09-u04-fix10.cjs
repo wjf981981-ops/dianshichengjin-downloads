@@ -85,11 +85,14 @@ function runHelper(s, verifyMs) {
     const match = String(s.exeBody).match(/printf '%s' "((?:\\.|[^"])*)" > "\$DSCJ_MARKER"/);
     const template = match ? match[1].replace(/\\"/g, '"') : null;
     const preload = path.join(helperDir, 'helper-test-preload.cjs');
+    const preloadDebug = path.join(helperDir, 'helper-preload-debug.log');
     fs.writeFileSync(preload,
       "'use strict';\n" +
       "const fs = require('fs');\n" +
-      "if (!process.argv.some(a => String(a).toLowerCase().endsWith('rollback-helper.js'))) {\n" +
-      "  const template = " + JSON.stringify(template) + ";\n" +
+      "const template = " + JSON.stringify(template) + ";\n" +
+      "const isHelper = process.argv.some(a => String(a).toLowerCase().endsWith('rollback-helper.js'));\n" +
+      "fs.appendFileSync(" + JSON.stringify(preloadDebug) + ", JSON.stringify({argv:process.argv,execPath:process.execPath,isHelper,template})+'\\n');\n" +
+      "if (!isHelper) {\n" +
       "  if (template !== null) {\n" +
       "    const body = template.replace(/\$DSCJ_TX/g, process.env.DSCJ_TX || '')" +
       ".replace(/\$DSCJ_DIGEST/g, process.env.DSCJ_DIGEST || '');\n" +
@@ -116,7 +119,9 @@ function runHelper(s, verifyMs) {
   let log = '';
   try { log = fs.readFileSync(path.join(s.root, 'rollback-helper.log'), 'utf8'); }
   catch (e) {}
-  return { status: run.status, log,
+  let preloadDebug = '';
+  try { preloadDebug = fs.readFileSync(path.join(helperDir, 'helper-preload-debug.log'), 'utf8'); } catch (e) {}
+  return { status: run.status, log, preloadDebug,
     error: run.error && { message: run.error.message, code: run.error.code },
     stdout: run.stdout, stderr: run.stderr };
 }
