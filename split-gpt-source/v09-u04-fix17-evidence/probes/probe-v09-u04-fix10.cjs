@@ -18,17 +18,23 @@ function t(name, cond) {
   cond ? pass++ : fail++;
   console.log((cond ? 'PASS ' : 'FAIL ') + name);
 }
-/* helper 真跑依赖 POSIX sh 合成稳定版 exe; Windows runner
-   上如实 SKIP 不计 PASS(事务逻辑单测/静态仍跑)。 */
+/* helper 子进程在两平台均真跑:
+   Linux 用 sh wrapper 启动 Node; Windows 用 Node.exe 副本作为
+   合成安装 exe, NODE_OPTIONS preload 模拟稳定版启动/写复验标记。 */
 const WIN = process.platform === 'win32';
-function th(name, hs, cond) {
-  if (WIN) { console.log('SKIP ' + name + ' (win32 无 sh 合成 exe)'); return; }
-  t(name, cond);
-}
+function th(name, hs, cond) { t(name, cond); }
 function tree(dir, exeBody) {
   fs.mkdirSync(path.join(dir, 'resources/app'), { recursive: true });
-  fs.writeFileSync(path.join(dir, 'Dianshichengjin.exe'), exeBody);
-  fs.writeFileSync(path.join(dir, 'resources/app/main.js'), '//main');
+  const exe = path.join(dir, 'Dianshichengjin.exe');
+  if (WIN) {
+    try { fs.linkSync(process.execPath, exe); }
+    catch (e) { fs.copyFileSync(process.execPath, exe); }
+    fs.writeFileSync(path.join(dir, 'resources/app/main.js'),
+      '//main\\n' + String(exeBody));
+  } else {
+    fs.writeFileSync(exe, exeBody);
+    fs.writeFileSync(path.join(dir, 'resources/app/main.js'), '//main');
+  }
   fs.writeFileSync(path.join(dir, 'resources/app/rollback-guard.js'), '//guard');
 }
 function manifestOf(dir) {
@@ -44,7 +50,7 @@ function scenario(exeBody) {
   const backup = path.join(root, 'stable-backup', '1.0.88');
   tree(backup, exeBody);
   fs.chmodSync(path.join(backup, 'Dianshichengjin.exe'), 0o755);
-  return { base, root, target, backup, files: manifestOf(backup) };
+  return { base, root, target, backup, exeBody, files: manifestOf(backup) };
 }
 function runHelper(s, verifyMs) {
   const helperDir = path.join(s.root, 'rollback-helper');
@@ -68,6 +74,24 @@ function runHelper(s, verifyMs) {
     DSCJ_RB_RETRY_MAX: '5', DSCJ_RB_VERIFY_MS: String(verifyMs || 900),
     DSCJ_MARKER: D.verifiedMarkerFile(s.root),
     DSCJ_DIGEST: s.journal.digest, DSCJ_TX: s.journal.transactionId });
+  if (WIN) {
+    const match = String(s.exeBody).match(/printf '%s' "([\\s\\S]*?)" > "\\$DSCJ_MARKER"/);
+    const template = match ? match[1].replace(/\\\\"/g, '"') : null;
+    const preload = path.join(helperDir, 'helper-test-preload.cjs');
+    fs.writeFileSync(preload,
+      "'use strict';\\n" +
+      "const fs = require('fs');\\n" +
+      "if (!process.argv[1]) {\\n" +
+      "  const template = " + JSON.stringify(template) + ";\\n" +
+      "  if (template !== null) {\\n" +
+      "    const body = template.replace(/\\\\$DSCJ_TX/g, process.env.DSCJ_TX || '')" +
+      ".replace(/\\\\$DSCJ_DIGEST/g, process.env.DSCJ_DIGEST || '');\\n" +
+      "    fs.writeFileSync(process.env.DSCJ_MARKER, body);\\n" +
+      "  }\\n" +
+      "  setTimeout(() => process.exit(0), 2500);\\n" +
+      "}\\n");
+    env.NODE_OPTIONS = '--require="' + preload + '"';
+  }
   const run = spawnSync(runtimeExe,
     [path.join(helperDir, 'rollback-helper.js'), s.root, '999999',
      path.join(s.target, 'Dianshichengjin.exe'),
