@@ -405,7 +405,7 @@ function restoreStableFiles(root, backupDir, targetDir) {
     try {
       fs.mkdirSync(path.dirname(dst), { recursive: true });
       fs.copyFileSync(path.join(backupDir, f.name), tmp);
-      const fd = fs.openSync(tmp, 'r+'); try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+      const fd = fs.openSync(tmp, 'r'); try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
       fs.renameSync(tmp, dst);
     } catch (e) {
       failures.push(f.name);
