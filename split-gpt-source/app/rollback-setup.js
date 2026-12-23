@@ -116,7 +116,7 @@ function peIdentity(buf) {
     if (!Buffer.isBuffer(buf) || buf.length < 0x100) return empty;
     const pe = buf.readUInt32LE(0x3c);
     if (pe < 0x40 || pe + 24 > buf.length ||
-        buf.toString('latin1', pe, pe + 4) !== 'PE\\0\\0') return empty;
+        buf.toString('latin1', pe, pe + 4) !== 'PE\0\0') return empty;
     const sectionCount = buf.readUInt16LE(pe + 6);
     const optionalSize = buf.readUInt16LE(pe + 20);
     if (!sectionCount || sectionCount > 96 || optionalSize < 96) return empty;
