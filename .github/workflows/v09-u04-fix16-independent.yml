@@ -42,7 +42,7 @@ jobs:
       - name: Assert HEAD is fixed SHA
         shell: bash
         env:
-          FIXED_SHA: ${{ inputs.sha }}
+          FIXED_SHA: ${{ inputs.sha || github.sha }}
         run: |
           if [[ ! "$FIXED_SHA" =~ ^[0-9a-f]{40}$ ]]; then
             echo "bad sha input"; exit 1
@@ -67,7 +67,7 @@ jobs:
         if: always()
         shell: bash
         env:
-          FIXED_SHA: ${{ inputs.sha }}
+          FIXED_SHA: ${{ inputs.sha || github.sha }}
           MATRIX_OS: ${{ matrix.os }}
         run: |
           {
