@@ -1,0 +1,12 @@
+fix29 vs fix28 正式源改动: rollback-guard.js/rollback-deferred.js
+- 复制后 fsync 的 fd 由 'r' 改 'r+'(guard 2处/deferred 1处):
+  Windows 对只读 fd fsyncSync 抛 EPERM(fix27 Actions
+  run 51296919961 windows 探针 fix13/12/11/10/regression
+  fix4/fix3 失败根因), 正式回滚在 Windows 真机同样会挂。
+- 其余正式源无改动; index.html 冻结未动。
+- 证据整改: verify-hashes.py/fetch stdout 强制 UTF-8 +
+  fetch/gen node 子进程 encoding=utf-8(cp1252 崩溃),
+  probe10/8 runtime exe 改 read+write(ETXTBSY),
+  probe24 win32 跳过建 windows-illegal 文件名(ENOENT),
+  workflow/INSTALL/run-probes/assemble 同步 fix29,
+  旧探针适配注明: workflow/审计分支/证据名改指 fix29。

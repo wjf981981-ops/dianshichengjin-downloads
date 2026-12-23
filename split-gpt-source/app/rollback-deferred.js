@@ -292,7 +292,7 @@ function stageDeferredRollback(root, backupDir, targetDir, files, stableVersion)
       const dst = path.join(staging, f.name);
       fs.mkdirSync(path.dirname(dst), { recursive: true });
       fs.copyFileSync(path.join(backup, f.name), dst);
-      const fd = fs.openSync(dst, 'r');
+      const fd = fs.openSync(dst, 'r+'); /* fix29: win32 fsync 须可写 fd */
       try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
     }
     const post = M.verifyManifest(files, staging);
