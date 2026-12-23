@@ -1,0 +1,11 @@
+fix41 vs fix40 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT fix40 NO-GO 三项): A workflow Node
+  只从22.x候选数值排序选最高与v22断言一致;
+  B job超时70>步骤10+25+15=50+20余量;
+  C pinned-exec.cjs/pinned_exec.py统一最高匹配版
+  单候选(Python3.12.x/Node22.x), 最高不符
+  fail-closed不回退低版/系统路径, fixedPath/
+  clean_path同步; main protected=true历史区分,
+  21:41日志永久缺失不计PASS, 提交unsigned如实记录。
