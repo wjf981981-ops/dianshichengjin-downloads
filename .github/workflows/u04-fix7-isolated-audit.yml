@@ -1,4 +1,4 @@
-name: U04 fix8 isolated audit (digest-corrected rerun)
+name: U04 fix8 final evidence integrity audit
 on:
   push:
     branches:
