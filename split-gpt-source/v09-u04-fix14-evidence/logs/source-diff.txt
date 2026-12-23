@@ -1,0 +1,58 @@
+--- v09-u04-fix13/probe-regression-fix5.cjs	2026-12-23 02:31:35.802074587 +0000
++++ v09-u04-fix14/probe-regression-fix5.cjs	2026-12-23 03:43:58.919460118 +0000
+@@ -57,8 +57,13 @@
+       S.verifyPreviousSetup(t.root, '1.0.88').error === 'bad_filename');
+     fs.writeFileSync(p, orig);
+     S.writeSetupSidecar(t.dir, t.manifest);
+-    fs.rmSync(p); fs.symlinkSync('/etc/hostname', p);
+-    ok('S08 符号链接拒绝',
++    fs.rmSync(p);
++    const linkTarget = path.join(t.root, 'link-target.bin');
++    fs.writeFileSync(linkTarget, orig);
++    let linked = true;
++    try { fs.symlinkSync(linkTarget, p); }
++    catch (e) { linked = false; console.log('SKIP S08 符号链接拒绝 (symlink不可用 ' + e.code + ')'); }
++    if (linked) ok('S08 符号链接拒绝',
+       S.verifyPreviousSetup(t.root, '1.0.88').error === 'not_regular_file');
+     ok('S09 previous非法拒绝', S.verifyPreviousSetup(t.root, '../x').ok === false);
+   }
+--- v09-u04-fix13/probe-regression-fix3.cjs	2026-12-23 02:31:35.801949670 +0000
++++ v09-u04-fix14/probe-regression-fix3.cjs	2026-12-23 03:43:58.913883637 +0000
+@@ -152,7 +152,7 @@
+          .replace('{size}', String(((files || {})[r.split(',')[0].slice(2)] || '').length)));
+     fs.writeFileSync(path.join(dir, 'HASHES.csv'), lines.join('\n') + '\n');
+     try {
+-      const out = execFileSync('python3', [VH, dir], { encoding: 'utf8' });
++      const out = execFileSync(process.env.DSCJ_PYTHON || 'python3', [VH, dir], { encoding: 'utf8' });
+       return { code: 0, out };
+     } catch (e) { return { code: e.status, out: String(e.stdout || '') }; }
+   }
+@@ -179,14 +179,14 @@
+     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vh-'));
+     const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'vh-out-'));
+     fs.writeFileSync(path.join(outside, 'secret.txt'), 'secret');
+-    fs.symlinkSync(outside, path.join(dir, 'link'));
++    try { fs.symlinkSync(outside, path.join(dir, 'link'), 'junction'); } catch (e) { console.log('SKIP H11 符号链接目录逃逸拒绝 (symlink不可用 ' + e.code + ')'); }
+     const sha = crypto.createHash('sha256').update('secret').digest('hex');
+     fs.writeFileSync(path.join(dir, 'HASHES.csv'),
+       './link/secret.txt,' + sha + ',6\n./HASHES.csv,,0\n');
+     let code = 0, out = '';
+-    try { out = execFileSync('python3', [VH, dir], { encoding: 'utf8' }); }
++    try { out = execFileSync(process.env.DSCJ_PYTHON || 'python3', [VH, dir], { encoding: 'utf8' }); }
+     catch (e) { code = e.status; out = String(e.stdout || ''); }
+-    ok('H11 符号链接目录逃逸拒绝', code === 1, out);
++    if (fs.existsSync(path.join(dir, 'link'))) ok('H11 符号链接目录逃逸拒绝', code === 1, out);
+   }
+   const extra = run(['./a.txt,{sha},{size}', 'SELF'],
+     { 'a.txt': 'x', 'source/evil.js': 'y' });
+--- v09-u04-fix13/probe-regression-fix4.cjs	2026-12-23 02:31:35.801999154 +0000
++++ v09-u04-fix14/probe-regression-fix4.cjs	2026-12-23 03:43:58.913377649 +0000
+@@ -188,7 +188,7 @@
+     let rows = ['./a.txt,' + sha + ',1', './HASHES.csv,,0'];
+     rows = mutate(rows, sha, d);
+     fs.writeFileSync(path.join(d, 'HASHES.csv'), rows.join('\n') + '\n');
+-    try { execFileSync('python3', [vh, d], { stdio: 'pipe' }); return 0; }
++    try { execFileSync(process.env.DSCJ_PYTHON || 'python3', [vh, d], { stdio: 'pipe' }); return 0; }
+     catch (e) { return e.status; }
+   }
+   ok('W05 verify-hashes正常通过', vhCase(r => r) === 0);
