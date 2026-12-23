@@ -17,8 +17,11 @@ self-reference. Exit 0 only when checked>0 and mismatch==0.
 """
 import hashlib, pathlib, re, sys, unicodedata
 
-root = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 \
-    else pathlib.Path(__file__).parent.resolve()
+root_input = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 \
+    else pathlib.Path(__file__).parent
+if root_input.is_symlink() or not root_input.is_dir():
+    print("MISMATCH evidence root unsafe"); sys.exit(1)
+root = root_input.resolve()
 manifest = root / "HASHES.csv"
 if not manifest.is_file() or manifest.is_symlink():
     print("MISMATCH HASHES.csv missing"); sys.exit(1)
@@ -78,7 +81,8 @@ for line in rows:
     if why:
         print("TRAVERSAL", rel, why); bad += 1; continue
     if not re.fullmatch(r"[0-9a-f]{64}", sha) \
-            or not re.fullmatch(r"0|[1-9][0-9]{0,17}", size):
+            or not re.fullmatch(r"0|[1-9][0-9]{0,17}", size) \
+            or int(size) > 9007199254740991:
         print("MALFORMED fields", rel); bad += 1; continue
     body = rel[2:]
     if escapes(body):
