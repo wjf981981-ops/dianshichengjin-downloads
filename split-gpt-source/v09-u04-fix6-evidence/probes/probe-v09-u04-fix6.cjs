@@ -193,14 +193,14 @@ async function helperRun(exeContent, exeName, chmodExe, relaunchArgs, breakStage
           JSON.stringify(staged.journal.digest) + ",at:Date.now()}));setTimeout(()=>{},10000);";
         return ['-e', code];
       });
-    ok('H04b 稳定版真启动活过观察窗relaunch-ok', r.code === 0 &&
+    ok('H04b 稳定版真启动并回传应用侧boot验证标记', r.code === 0 &&
       /relaunch-ok pid=/.test(r.log), 'code=' + r.code + ' ' + r.log);
   }
   {
     const { t } = stagedInstall();
     const helperDir = path.join(t.data, 'rollback-helper');
     fs.mkdirSync(helperDir);
-    for (const n of ['rollback-helper.js', 'rollback-deferred.js', 'rollback-manifest.js']) {
+    for (const n of ['rollback-helper.js', 'rollback-deferred.js', 'rollback-manifest.js', 'rollback-setup.js']) {
       fs.copyFileSync(path.join(APP, n), path.join(helperDir, n));
     }
     let code = 0;
