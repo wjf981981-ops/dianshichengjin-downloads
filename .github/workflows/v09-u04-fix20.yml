@@ -1,23 +1,17 @@
-# GPT 独立复跑: 装到审计分支 .github/workflows/v09-u04-fix20.yml 后
-# workflow_dispatch 触发, 输入 sha=fix20 固定提交完整 SHA。
-# 输入只经 env 传递, run shell 内零表达式插值(GPT fix14
-# 复审输入处理风险整改); 先严格校验 40 位小写 hex 再 checkout。
-# checkout 该 SHA 并断言 HEAD, ubuntu+windows 双 runner 跑
-# run-probes.cjs(组装探针 app/双哈希/逐探针计数), 再下载真实
-# 1.0.88/1.0.89 共 14 个 22MB 原始分片逐片/整包/PE 复算。
-# 原始日志+summary artifact。SKIP 如实计数不计 PASS; 任一 FAIL job 失败。
+# GPT 独立复跑: push 审计分支后自动运行；固定检出 fix20 SHA。
+# 不修改 main；workflow 文件只存在于审计分支。
+# Ubuntu + Windows 双 runner 执行 fix20 探针及真实 14 片下载/复算。
+# 原始日志和 summary artifact；SKIP 不计 PASS，任一 FAIL 使 job 失败。
 name: v09-u04-fix20-independent-rerun
 on:
-  workflow_dispatch:
-    inputs:
-      sha:
-        description: 'fix20 固定提交完整 SHA(40位小写hex)'
-        required: true
-        type: string
+  push:
+    branches: [audit/v09-u04-fix20-rerun]
 permissions:
   contents: read
 jobs:
   rerun:
+    env:
+      FIXED_SHA: 0409d7e0aa2f91f785a0b8b502f17c6aaa1d7a3a
     strategy:
       fail-fast: false
       matrix:
@@ -40,7 +34,7 @@ jobs:
       - name: Assert HEAD is fixed SHA
         shell: bash
         env:
-          FIXED_SHA: ${{ inputs.sha }}
+          FIXED_SHA: 0409d7e0aa2f91f785a0b8b502f17c6aaa1d7a3a
         run: |
           if [[ ! "$FIXED_SHA" =~ ^[0-9a-f]{40}$ ]]; then
             echo "bad sha input"; exit 1
@@ -74,7 +68,7 @@ jobs:
         if: always()
         shell: bash
         env:
-          FIXED_SHA: ${{ inputs.sha }}
+          FIXED_SHA: 0409d7e0aa2f91f785a0b8b502f17c6aaa1d7a3a
           MATRIX_OS: ${{ matrix.os }}
         run: |
           {
