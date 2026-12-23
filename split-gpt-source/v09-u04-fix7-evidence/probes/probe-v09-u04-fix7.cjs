@@ -83,6 +83,13 @@ ok('P03 产品名不符拒绝',
 ok('P04 FileVersion .0后缀放行', S.verifyPreviousSetup(mk('1.0.88', '1.0.88.0', '点食成金'), '1.0.88').ok);
 ok('P07 仅MZ+伪造版本字符串的假EXE拒绝',
   S.verifyPreviousSetup(mkFake('1.0.88'), '1.0.88').error === 'invalid_pe_version_resource');
+const fb1 = S.prepareSetupFallback(p01root, '1.0.88');
+const fb2 = S.prepareSetupFallback(p01root, '1.0.88');
+const fb3 = S.prepareSetupFallback(p01root, '1.0.88');
+ok('P08 helper兜底只接受已核验Setup并记录尝试1/2',
+  fb1.ok && fb1.attempts === 1 && fb2.ok && fb2.attempts === 2);
+ok('P09 helper兜底第3次尝试fail-closed',
+  !fb3.ok && /setup_attempts_exhausted/.test(fb3.error));
 const real = path.join(__dirname, '..', 'diancan-1.0.69-pack-final', 'DianshichengjinPC-win-Setup.exe');
 if (fs.existsSync(real)) {
   const id = S.peIdentity(fs.readFileSync(real));
@@ -118,6 +125,9 @@ if (fs.existsSync(real)) {
   fs.rmSync(linkRoot, { recursive: true, force: true });
 }
 ok('W01 main尝试上限接线', mainSrc.includes('attempts >= 2') && mainSrc.includes('noteSetupAttempt'));
+const helperSrc = fs.readFileSync(path.join(APP, 'rollback-helper.js'), 'utf8');
+ok('W04 helper交换失败走核验Setup兜底',
+  helperSrc.includes('S.prepareSetupFallback') && mainSrc.includes('readyFile, r.previous'));
 ok('W02 main装完清标记接线', mainSrc.includes('clearSetupAttempt'));
 for (const [n, name] of [['尾点', 'a.js.'], ['尾空格', 'a.js '], ['保留名CON.txt', 'CON.txt'],
   ['保留名lpt1', 'lpt1'], ['ADS冒号', 'a.js:stream'], ['反斜杠', 'a\\b.js'], ['控制字符', 'ab.js']]) {
