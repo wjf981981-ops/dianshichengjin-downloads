@@ -250,6 +250,11 @@ async function helperRun(exeContent, exeName, chmodExe, relaunchArgs, breakStage
     main.includes('if (await rbBootCheck()) return;'));
   ok('H13 helper重启应用时清除ELECTRON_RUN_AS_NODE环境变量',
     helper.includes('delete appEnv.ELECTRON_RUN_AS_NODE'));
+  ok('H14 helper绑定ready路径并核对子进程pid/marker时效',
+    helper.includes("path.join(path.resolve(root), 'rollback-helper', 'ready.json')") &&
+    helper.includes('marker.pid === child.pid') && helper.includes('marker.helperPid === process.pid'));
+  ok('H15 main清理过期或已退出helper的握手文件',
+    main.includes('Date.now() - ready.at > 300000') && main.includes('process.kill(ready.pid, 0)'));
   /* build-gpt 每次会删除并重建 app; U04 canonical modules 必须完整恢复。 */
   {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'u04-build-copy-'));
