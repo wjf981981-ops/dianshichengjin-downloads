@@ -27,7 +27,7 @@ const deadline = Date.now() + 120000;\nif (!targetDir || !path.isAbsolute(target
   }
   if (alive(waitPid)) { log('wait-timeout pid=' + waitPid); process.exit(2); }
   let r;
-  try { r = D.commitDeferredRollback(root, { targetDir }); }
+  try { r = D.commitDeferredRollback(root, { installTargetDir: targetDir }); }
   catch (e) { log('commit-throw ' + (e && e.message)); process.exit(3); }
   if (!r.ok) { log('commit-failed ' + r.error); process.exit(4); }
   log('commit-ok target=' + r.journal.targetDir);
