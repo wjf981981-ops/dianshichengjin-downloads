@@ -1,0 +1,480 @@
+--- a/app/main.js
++++ b/app/main.js
+@@ -900,6 +900,8 @@
+    混合版本, 不进崩溃-升级死循环。 */
+ let rbGuard = null;
+ try { rbGuard = require('./rollback-guard.js'); } catch (e) { rbGuard = null; }
++let rbDeferred = null;
++try { rbDeferred = require('./rollback-deferred.js'); } catch (e) { rbDeferred = null; }
+ function rbRoot(){ try { return app.getPath('userData'); } catch(e){ return null; } }
+ /* V09 U04 稳定版完整清单: 安装根递归枚举全部文件(Electron
+    运行时 exe/dll/pak/locales + resources/app 界面/主进程/图标/
+@@ -998,6 +1000,7 @@
+     const entries = rbVerifyEntries();
+     const done = entries && rbGuard.completeRollbackEntries(root, entries);
+     if (done && done.ok) {
++      if (rbDeferred) rbDeferred.clearJournal(root);
+       writeCrashLog('version-rollback-verified', new Error('已回退稳定版 v' + r.previous + '，完整集合复验通过'));
+       return false;
+     }
+@@ -1020,11 +1023,45 @@
+       writeCrashLog('version-hot-rollback-failed', e);
+     }
+   }
+-  /* 基础版失败: 稳定备份整目录恢复到程序目录 + 完整集合复验。 */
++  /* 基础版失败: 安装根范围走延迟整树交换(GPT U04 第四轮):
++     exe/dll 被本进程占用不能原地覆盖, 先 stage 到同级目录
++     复验(不碰目标树), 外部 helper 等本进程退出后整目录
++     rename 交换+复验+重启稳定版; stage/spawn 失败目标树
++     原样, 落 Setup 兜底/fail-closed, 不留混合树。 */
+   const st = rbGuard.readState(root);
+-  if (st.stable && st.stable.backup) {
++  if (st.stable && st.stable.backup && !rbLegacyScope()) {
+     const backupDir = path.join(root, st.stable.backup);
+-    const targetDir = rbLegacyScope() ? __dirname : rbInstallDir();
++    const targetDir = rbInstallDir();
++    const staged = rbDeferred && rbDeferred.stageDeferredRollback(
++      root, backupDir, targetDir, st.stable.files);
++    if (staged && staged.ok) {
++      try {
++        const helperDir = path.join(root, 'rollback-helper');
++        fs.mkdirSync(helperDir, { recursive: true });
++        for (const n of ['rollback-helper.js', 'rollback-deferred.js',
++            'rollback-manifest.js']) {
++          fs.copyFileSync(path.join(__dirname, n), path.join(helperDir, n));
++        }
++        const exe = path.join(targetDir, 'Dianshichengjin.exe');
++        const child = spawn(process.execPath,
++          [path.join(helperDir, 'rollback-helper.js'), root,
++           String(process.pid), exe],
++          { detached: true, stdio: 'ignore',
++            env: Object.assign({}, process.env, { ELECTRON_RUN_AS_NODE: '1' }) });
++        child.unref();
++        try { dialog.showMessageBoxSync({ type:'warning', title:'软件回退',
++          message:'新版 v' + r.failed + ' 反复启动失败，正在自动恢复上一版 v' + r.previous + '（数据保留）。' }); } catch(e){}
++        app.exit(0); return true;
++      } catch(e){ writeCrashLog('version-deferred-spawn-failed', e); }
++    } else {
++      writeCrashLog('version-deferred-stage-failed',
++        new Error('延迟回滚 staging 失败: ' + ((staged && staged.error) || 'no-deferred')));
++    }
++  }
++  /* 旧版遗留 app 范围清单: 程序目录内逐文件恢复+复验。 */
++  if (st.stable && st.stable.backup && rbLegacyScope()) {
++    const backupDir = path.join(root, st.stable.backup);
++    const targetDir = __dirname;
+     const rs = rbGuard.restoreStableFiles(root, backupDir, targetDir);
+     if (rs.ok) {
+       const done = rbGuard.completeRollback(root, targetDir);
+@@ -1058,6 +1095,14 @@
+   try {
+     if (!rbGuard || !rbRoot()) {
+       return rbFailClosed('版本校验组件缺失，已阻止启动以防数据不一致（数据保存在本机）。请联系售后重新安装。');
++    }
++    /* 延迟整树交换中途崩溃恢复: SWAPPING 续完/换回, 判定
++       不了 fail-closed; DONE 留给下面 cur===previous 复验。 */
++    if (rbDeferred) {
++      const rec = rbDeferred.recoverDeferredRollback(rbRoot());
++      if (!rec.ok) {
++        return rbFailClosed('版本回退交换未完成，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
++      }
+     }
+     const r = force ? rbGuard.forceRollback(rbRoot(), currentVersion())
+       : rbGuard.checkBoot(rbRoot(), currentVersion());
+--- a/app/rollback-guard.js
++++ b/app/rollback-guard.js
+@@ -484,6 +484,7 @@
+ module.exports = { MAX_ATTEMPTS, PHASES, REQUIRED_CORE: M.REQUIRED_CORE,
+   isVer, sha256: M.sha256, isExcluded, collectEntries: M.collectEntries,
+   installRootOf: M.installRootOf, collectInstallEntries: M.collectInstallEntries,
++  installScopeInfo: M.installScopeInfo, validName: M.validName,
+   readState, readStateRaw, writeState, buildManifest, manifestDigest,
+   verifyManifest, verifyEntries: M.verifyEntries, verifyStable,
+   prepareStableBackup, markPhase, recordPending, checkBoot, noteCrash,
+--- a/app/rollback-manifest.js
++++ b/app/rollback-manifest.js
+@@ -13,14 +13,26 @@
+ /* 缺任一必需文件说明程序目录不完整, 收集直接抛错阻止升级 */
+ const REQUIRED_CORE = ['index.html', 'waiter.html', 'main.js', 'preload.js',
+   'db.js', 'devices.js', 'hot-update.js', 'rollback-guard.js',
+-  'rollback-manifest.js', 'setup-fallback.js', 'tools-agent.js',
++  'rollback-manifest.js', 'rollback-deferred.js', 'rollback-helper.js',
++  'setup-fallback.js', 'tools-agent.js',
+   'package.json', 'icon.ico'];
+ function sha256(buf) { return crypto.createHash('sha256').update(buf).digest('hex'); }
++/* Windows 路径语义(GPT U04 第四轮): 清单名按 Windows 文件
++   系统判定合法性, 不能只按 POSIX。拒绝: 反斜杠/冒号(盘符与
++   ADS)/控制字符/尾点尾空格别名/DOS 保留名(CON/PRN/AUX/NUL/
++   COM1-9/LPT1-9 含扩展名)/单段>255 字节/空点段。 */
++const DOS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
+ function validName(n) {
+   if (typeof n !== 'string' || !n || n.length > 512) return false;
+-  if (n.includes('\\') || n.includes('\0') || path.isAbsolute(n)) return false;
+-  return n.split('/').every(seg => seg && seg !== '.' && seg !== '..');
+-}
++  if (n.includes('\\') || n.includes(':') || n.includes('\0')) return false;
++  if (/[\x00-\x1f\x7f]/.test(n) || path.isAbsolute(n)) return false;
++  if (n !== n.normalize('NFC')) return false;
++  return n.split('/').every(seg => seg && seg !== '.' && seg !== '..' &&
++    !seg.endsWith('.') && !seg.endsWith(' ') &&
++    Buffer.byteLength(seg, 'utf8') <= 255 && !DOS_RESERVED.test(seg));
++}
++/* Windows 大小写不敏感+NFC: 两名仅大小写/规范化不同=同一文件 */
++function nameKey(n) { return String(n).normalize('NFC').toLowerCase(); }
+ function isExcluded(rel) {
+   return rel.split('/').some(seg =>
+     /(^|\.)bak($|[-.])/.test(seg) || /\.tmp-\d+$/.test(seg));
+@@ -30,8 +42,8 @@
+   const seen = new Set();
+   for (const f of files) {
+     if (!f || typeof f !== 'object' || Array.isArray(f)) return false;
+-    if (!validName(f.name) || seen.has(f.name)) return false;
+-    seen.add(f.name);
++    if (!validName(f.name) || seen.has(nameKey(f.name))) return false;
++    seen.add(nameKey(f.name));
+     if (!/^[0-9a-f]{64}$/.test(String(f.sha256 || ''))) return false;
+     if (!Number.isInteger(f.size) || f.size < 0) return false;
+   }
+@@ -44,6 +56,16 @@
+ }
+ function cleanFiles(files) {
+   return files.map(f => ({ name: f.name, sha256: f.sha256, size: f.size }));
++}
++function assertNoWinDuplicates(names) {
++  const seen = new Map();
++  for (const n of names) {
++    const k = nameKey(n);
++    if (seen.has(k) && seen.get(k) !== n) {
++      throw new Error('windows_duplicate_path:' + seen.get(k) + '|' + n);
++    }
++    seen.set(k, n);
++  }
+ }
+ function walkFiles(baseDir) {
+   const out = [];
+@@ -65,6 +87,7 @@
+    符号链接/缺必需文件/空目录一律抛错, 不生成残缺清单。 */
+ function collectEntries(appDir, overrides) {
+   const names = walkFiles(appDir).filter(n => !isExcluded(n));
++  assertNoWinDuplicates(names);
+   const entries = [];
+   for (const name of names) {
+     const p = (overrides && overrides[name]) || path.join(appDir, name);
+@@ -106,6 +129,7 @@
+   const root = installRootOf(appDir);
+   if (root === path.resolve(appDir)) return collectEntries(appDir, overrides);
+   const names = walkFiles(root).filter(n => !isExcluded(n));
++  assertNoWinDuplicates(names);
+   const entries = [];
+   for (const name of names) {
+     const appRel = name.startsWith('resources/app/')
+@@ -163,9 +187,9 @@
+   }
+   if (!(opts && opts.allowExtra)) {
+     try {
+-      const want = new Set(files.map(f => f.name));
++      const want = new Set(files.map(f => nameKey(f.name)));
+       for (const rel of walkFiles(baseDir)) {
+-        if (!want.has(rel) && !isExcluded(rel)) mismatches.push('extra:' + rel);
++        if (!want.has(nameKey(rel)) && !isExcluded(rel)) mismatches.push('extra:' + rel);
+       }
+     } catch (e) { mismatches.push('<unreadable-dir>'); }
+   }
+@@ -180,18 +204,38 @@
+     return { ok: false, mismatches: ['<unreadable-entries>'] };
+   }
+   const mismatches = [];
+-  const want = new Map(files.map(f => [f.name, f]));
+-  const got = new Map(actual.map(f => [f.name, f]));
+-  for (const [name, f] of want) {
+-    const g = got.get(name);
+-    if (!g || g.sha256 !== f.sha256 || g.size !== f.size) mismatches.push(name);
+-  }
+-  for (const name of got.keys()) {
+-    if (!want.has(name)) mismatches.push('extra:' + name);
++  const want = new Map(files.map(f => [nameKey(f.name), f]));
++  const got = new Map(actual.map(f => [nameKey(f.name), f]));
++  for (const [key, f] of want) {
++    const g = got.get(key);
++    if (!g || g.sha256 !== f.sha256 || g.size !== f.size) mismatches.push(f.name);
++  }
++  for (const [key, g] of got) {
++    if (!want.has(key)) mismatches.push('extra:' + g.name);
+   }
+   return { ok: mismatches.length === 0, mismatches };
+ }
+-module.exports = { REQUIRED_CORE, REQUIRED_RUNTIME, sha256, validName,
++/* 安装范围对照(GPT U04 第四轮): 清单树=安装包替换的整棵树;
++   树外项逐项登记不假装覆盖: Velopack 的 Update.exe/packages
++   在 current 树外(升级器自身/版本包缓存, 回滚不触碰);
++   NSIS 的卸载.exe 在 $INSTDIR 树内会被清单收集, 快捷方式/
++   注册表在树外(指向同一 exe 路径, 回滚后仍有效)。 */
++function installScopeInfo(appDir) {
++  const root = installRootOf(appDir);
++  const parent = path.dirname(root);
++  const outside = [];
++  let layout = root === path.resolve(appDir) ? 'source' : 'installed-tree';
++  if (path.basename(root) === 'current' &&
++      fs.existsSync(path.join(parent, 'Update.exe'))) {
++    layout = 'velopack-current';
++    outside.push('Update.exe', 'packages/');
++  }
++  if (fs.existsSync(path.join(root, '卸载.exe'))) layout = 'nsis-installed';
++  return { root, layout, outside,
++    tree: 'exe/dll/pak/locales + resources/app (recursive, exact set)' };
++}
++module.exports = { REQUIRED_CORE, REQUIRED_RUNTIME, sha256, validName, nameKey,
++  installScopeInfo,
+   isExcluded, validManifest, manifestDigest, cleanFiles, walkFiles,
+   collectEntries, installRootOf, collectInstallEntries,
+   buildManifest, verifyManifest, verifyEntries };
+--- /dev/null
++++ b/app/rollback-deferred.js
+@@ -0,0 +1,164 @@
++'use strict';
++/* V09 U04 第四轮: exe/dll 被占用时整树回滚一致性。
++   运行中的 exe/dll 在 Windows 上不能原地覆盖, 逐文件恢复会
++   一半成功一半失败留混合树。本模块改延迟整树交换:
++   1) stage: 稳定备份复制到目标同级 staging 目录并完整集合
++      复验, 全程不碰目标树; 任一步失败删 staging, 目标原样。
++   2) commit(由外部 helper 在主进程退出后执行): journal 先
++      落 SWAPPING, 再整目录 rename 目标->failed、staging->
++      目标, 复验通过才 DONE 并删 failed; rename 失败(仍被
++      占用)目标原样、journal 停 STAGED 可重试; 复验失败
++      整目录换回 failed, 不启动混合版。
++   3) recover: 交换中途崩溃/断电后, 按 journal+三目录存在性
++      判定续完交换或换回, 判定不了 fail-closed 不猜。
++   journal 在 userData(root), 原子写+fsync。 */
++const fs = require('fs');
++const path = require('path');
++const M = require('./rollback-manifest.js');
++const PHASES = ['STAGED', 'SWAPPING', 'DONE', 'FAILED'];
++function journalFile(root) { return path.join(root, 'rollback-deferred.json'); }
++function writeJournal(root, j) {
++  fs.mkdirSync(root, { recursive: true });
++  const f = journalFile(root), tmp = f + '.tmp-' + process.pid;
++  const fd = fs.openSync(tmp, 'w');
++  try { fs.writeSync(fd, JSON.stringify(j)); fs.fsyncSync(fd); }
++  finally { fs.closeSync(fd); }
++  fs.renameSync(tmp, f);
++  try { const d = fs.openSync(root, 'r'); try { fs.fsyncSync(d); } finally { fs.closeSync(d); } } catch (e) {}
++  return j;
++}
++function readJournal(root) {
++  let raw;
++  try { raw = fs.readFileSync(journalFile(root), 'utf8'); }
++  catch (e) {
++    if (e && e.code === 'ENOENT') return { ok: true, journal: null };
++    return { ok: false, error: 'journal_unreadable' };
++  }
++  try {
++    const j = JSON.parse(raw);
++    if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('x');
++    if (!PHASES.includes(j.phase)) throw new Error('x');
++    for (const k of ['targetDir', 'stagingDir', 'failedDir', 'backupDir']) {
++      if (typeof j[k] !== 'string' || !path.isAbsolute(j[k])) throw new Error('x');
++    }
++    if (!M.validManifest(j.files)) throw new Error('x');
++    if (j.digest !== M.manifestDigest(j.files)) throw new Error('x');
++    if (path.dirname(j.stagingDir) !== path.dirname(j.targetDir) ||
++        path.dirname(j.failedDir) !== path.dirname(j.targetDir)) throw new Error('x');
++    return { ok: true, journal: j };
++  } catch (e) { return { ok: false, error: 'journal_corrupt' }; }
++}
++function clearJournal(root) {
++  try { fs.rmSync(journalFile(root), { force: true }); } catch (e) {}
++}
++function sibling(targetDir, tag, digest) {
++  return targetDir + '.rb-' + tag + '-' + String(digest || '').slice(0, 8);
++}
++/* stage: 备份->staging 同级目录+复验+journal STAGED。
++   失败不碰目标树。files=稳定清单。 */
++function stageDeferredRollback(root, backupDir, targetDir, files) {
++  if (!M.validManifest(files)) return { ok: false, error: 'invalid_manifest' };
++  const target = path.resolve(targetDir), backup = path.resolve(backupDir);
++  if (target === path.parse(target).root || target === backup) {
++    return { ok: false, error: 'unsafe_target' };
++  }
++  const pre = M.verifyManifest(files, backup);
++  if (!pre.ok) return { ok: false, error: 'backup_verify_failed', mismatches: pre.mismatches };
++  const digest = M.manifestDigest(files);
++  const staging = sibling(target, 'staging', digest);
++  const failed = sibling(target, 'failed', digest);
++  try {
++    fs.rmSync(staging, { recursive: true, force: true });
++    for (const f of files) {
++      const dst = path.join(staging, f.name);
++      fs.mkdirSync(path.dirname(dst), { recursive: true });
++      fs.copyFileSync(path.join(backup, f.name), dst);
++      const fd = fs.openSync(dst, 'r');
++      try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
++    }
++    const post = M.verifyManifest(files, staging);
++    if (!post.ok) throw new Error('staging_verify_failed:' + post.mismatches.join(','));
++  } catch (e) {
++    try { fs.rmSync(staging, { recursive: true, force: true }); } catch (_) {}
++    return { ok: false, error: String(e.message || e) };
++  }
++  const journal = { phase: 'STAGED', targetDir: target, stagingDir: staging,
++    failedDir: failed, backupDir: backup, files: M.cleanFiles(files),
++    digest, at: Date.now() };
++  writeJournal(root, journal);
++  return { ok: true, journal };
++}
++/* commit: 整目录交换。opts.renameSync 可注入(探针模拟占用)。
++   任一 rename 失败: 已移走的目标先移回, journal 停 STAGED,
++   目标树保持交换前原样, 不留混合树。 */
++function commitDeferredRollback(root, opts) {
++  const rename = (opts && opts.renameSync) || fs.renameSync;
++  const r = readJournal(root);
++  if (!r.ok) return { ok: false, error: r.error };
++  const j = r.journal;
++  if (!j) return { ok: false, error: 'no_journal' };
++  if (j.phase === 'DONE') return { ok: true, already: true, journal: j };
++  if (j.phase !== 'STAGED' && j.phase !== 'SWAPPING') {
++    return { ok: false, error: 'journal_phase:' + j.phase };
++  }
++  const hasT = fs.existsSync(j.targetDir);
++  const hasS = fs.existsSync(j.stagingDir);
++  const hasF = fs.existsSync(j.failedDir);
++  if (!hasS && hasT && hasF) return finishSwap(root, j, rename);
++  if (!hasT && hasS && hasF) {
++    /* 交换中途崩溃: 目标已移走, staging 未就位 -> 续完 */
++    try { rename(j.stagingDir, j.targetDir); }
++    catch (e) { return { ok: false, error: 'swap_resume_failed', journal: j }; }
++    return finishSwap(root, j, rename);
++  }
++  if (!hasT || !hasS) return { ok: false, error: 'swap_state_unknown', journal: j };
++  j.phase = 'SWAPPING'; writeJournal(root, j);
++  try { fs.rmSync(j.failedDir, { recursive: true, force: true }); } catch (e) {}
++  try { rename(j.targetDir, j.failedDir); }
++  catch (e) {
++    j.phase = 'STAGED'; writeJournal(root, j);
++    return { ok: false, error: 'target_busy', journal: j };
++  }
++  try { rename(j.stagingDir, j.targetDir); }
++  catch (e) {
++    try { rename(j.failedDir, j.targetDir); } catch (_) {}
++    j.phase = 'STAGED'; writeJournal(root, j);
++    return { ok: false, error: 'staging_busy', journal: j };
++  }
++  return finishSwap(root, j, rename);
++}
++function finishSwap(root, j, rename) {
++  const v = M.verifyManifest(j.files, j.targetDir);
++  if (!v.ok) {
++    /* 新树复验不过: 整目录换回旧树, 不启动混合版 */
++    const bad = j.targetDir + '.rb-bad-' + j.digest.slice(0, 8);
++    try {
++      fs.rmSync(bad, { recursive: true, force: true });
++      rename(j.targetDir, bad);
++      rename(j.failedDir, j.targetDir);
++      fs.rmSync(bad, { recursive: true, force: true });
++    } catch (e) { /* 换回失败 journal 留 SWAPPING, 下次 recover */ }
++    j.phase = 'FAILED'; writeJournal(root, j);
++    return { ok: false, error: 'swap_verify_failed', mismatches: v.mismatches, journal: j };
++  }
++  j.phase = 'DONE'; writeJournal(root, j);
++  try { fs.rmSync(j.failedDir, { recursive: true, force: true }); } catch (e) {}
++  return { ok: true, journal: j };
++}
++/* 启动时恢复: 无 journal=无事; STAGED=未交换(目标原样, 待
++   helper 或本次重试); SWAPPING=续完/换回; DONE=已交换待
++   completeRollback 复验; FAILED/损坏=fail-closed。 */
++function recoverDeferredRollback(root, opts) {
++  const r = readJournal(root);
++  if (!r.ok) return { ok: false, action: 'fail-closed', error: r.error };
++  const j = r.journal;
++  if (!j) return { ok: true, action: 'none' };
++  if (j.phase === 'DONE') return { ok: true, action: 'done', journal: j };
++  if (j.phase === 'FAILED') return { ok: false, action: 'fail-closed', error: 'deferred_failed', journal: j };
++  if (j.phase === 'STAGED') return { ok: true, action: 'staged', journal: j };
++  const c = commitDeferredRollback(root, opts);
++  return c.ok ? { ok: true, action: 'done', journal: c.journal }
++    : { ok: false, action: 'fail-closed', error: c.error, journal: j };
++}
++module.exports = { stageDeferredRollback, commitDeferredRollback,
++  recoverDeferredRollback, readJournal, clearJournal, journalFile };
+--- /dev/null
++++ b/app/rollback-helper.js
+@@ -0,0 +1,42 @@
++'use strict';
++/* V09 U04 外部回滚 helper: 由 main.js 复制到 userData 后以
++   ELECTRON_RUN_AS_NODE 启动(不在安装树内, 交换时不被占用)。
++   等主进程退出(exe/dll 释放) -> 整目录交换 -> 复验 ->
++   重启稳定版 exe。交换失败不重启失败版, 退出码非零,
++   journal 留给下次启动 recover/fail-closed。
++   用法: rollback-helper.js <userDataRoot> <waitPid> <exePath> */
++const fs = require('fs');
++const path = require('path');
++const { spawn } = require('child_process');
++const D = require('./rollback-deferred.js');
++const root = process.argv[2];
++const waitPid = parseInt(process.argv[3], 10);
++const exePath = process.argv[4] || '';
++function alive(pid) {
++  if (!pid || pid === process.pid) return false;
++  try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
++}
++function log(msg) {
++  try { fs.appendFileSync(path.join(root, 'rollback-helper.log'),
++    new Date().toISOString() + ' ' + msg + '\n'); } catch (e) {}
++}
++const deadline = Date.now() + 120000;
++(function waitExit() {
++  if (alive(waitPid) && Date.now() < deadline) {
++    setTimeout(waitExit, 250); return;
++  }
++  if (alive(waitPid)) { log('wait-timeout pid=' + waitPid); process.exit(2); }
++  let r;
++  try { r = D.commitDeferredRollback(root); }
++  catch (e) { log('commit-throw ' + (e && e.message)); process.exit(3); }
++  if (!r.ok) { log('commit-failed ' + r.error); process.exit(4); }
++  log('commit-ok target=' + r.journal.targetDir);
++  if (exePath && fs.existsSync(exePath)) {
++    try {
++      const child = spawn(exePath, [], { detached: true, stdio: 'ignore',
++        cwd: path.dirname(exePath) });
++      child.unref();
++    } catch (e) { log('relaunch-failed ' + (e && e.message)); process.exit(5); }
++  }
++  process.exit(0);
++})();
+--- a/verify-hashes.py
++++ b/verify-hashes.py
+@@ -34,11 +34,17 @@
+         return "backslash-or-colon"
+     if any(ord(c) < 32 or ord(c) == 127 for c in body):
+         return "control-char"
++    if body != unicodedata.normalize("NFC", body):
++        return "non-nfc"
+     for seg in body.split("/"):
+         if seg in ("", ".", ".."):
+             return "dot-segment"
+         if seg.endswith(".") or seg.endswith(" "):
+             return "windows-alias-segment"
++        if len(seg.encode("utf-8")) > 255:
++            return "segment-too-long"
++        if re.fullmatch(r"(?i)(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?", seg):
++            return "dos-reserved-name"
+     return None
+ 
+ def escapes(body):
+@@ -88,9 +94,13 @@
+         print("SYMLINK", "./" + f.relative_to(root).as_posix()); bad += 1
+     elif f.is_file() and f != manifest:
+         actual.add(f.relative_to(root).as_posix())
+-for rel in sorted(actual - listed):
+-    print("EXTRA", "./" + rel); bad += 1
+-for rel in sorted(listed - actual):
+-    print("MISSING", "./" + rel); bad += 1
++listed_keys = {unicodedata.normalize("NFC", r).casefold() for r in listed}
++actual_keys = {unicodedata.normalize("NFC", r).casefold() for r in actual}
++for rel in sorted(actual):
++    if unicodedata.normalize("NFC", rel).casefold() not in listed_keys:
++        print("EXTRA", "./" + rel); bad += 1
++for rel in sorted(listed):
++    if unicodedata.normalize("NFC", rel).casefold() not in actual_keys:
++        print("MISSING", "./" + rel); bad += 1
+ print(f"checked={checked} mismatch={bad}")
+ sys.exit(1 if bad or checked == 0 else 0)

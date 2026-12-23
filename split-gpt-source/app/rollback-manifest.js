@@ -13,14 +13,26 @@ const crypto = require('crypto');
 /* 缺任一必需文件说明程序目录不完整, 收集直接抛错阻止升级 */
 const REQUIRED_CORE = ['index.html', 'waiter.html', 'main.js', 'preload.js',
   'db.js', 'devices.js', 'hot-update.js', 'rollback-guard.js',
-  'rollback-manifest.js', 'setup-fallback.js', 'tools-agent.js',
+  'rollback-manifest.js', 'rollback-deferred.js', 'rollback-helper.js',
+  'setup-fallback.js', 'tools-agent.js',
   'package.json', 'icon.ico'];
 function sha256(buf) { return crypto.createHash('sha256').update(buf).digest('hex'); }
+/* Windows 路径语义(GPT U04 第四轮): 清单名按 Windows 文件
+   系统判定合法性, 不能只按 POSIX。拒绝: 反斜杠/冒号(盘符与
+   ADS)/控制字符/尾点尾空格别名/DOS 保留名(CON/PRN/AUX/NUL/
+   COM1-9/LPT1-9 含扩展名)/单段>255 字节/空点段。 */
+const DOS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\..*)?$/i;
 function validName(n) {
   if (typeof n !== 'string' || !n || n.length > 512) return false;
-  if (n.includes('\\') || n.includes('\0') || path.isAbsolute(n)) return false;
-  return n.split('/').every(seg => seg && seg !== '.' && seg !== '..');
+  if (n.includes('\\') || n.includes(':') || n.includes('\0')) return false;
+  if (/[\x00-\x1f\x7f]/.test(n) || path.isAbsolute(n)) return false;
+  if (n !== n.normalize('NFC')) return false;
+  return n.split('/').every(seg => seg && seg !== '.' && seg !== '..' &&
+    !seg.endsWith('.') && !seg.endsWith(' ') &&
+    Buffer.byteLength(seg, 'utf8') <= 255 && !DOS_RESERVED.test(seg));
 }
+/* Windows 大小写不敏感+NFC: 两名仅大小写/规范化不同=同一文件 */
+function nameKey(n) { return String(n).normalize('NFC').toLowerCase(); }
 function isExcluded(rel) {
   return rel.split('/').some(seg =>
     /(^|\.)bak($|[-.])/.test(seg) || /\.tmp-\d+$/.test(seg));
@@ -30,8 +42,8 @@ function validManifest(files) {
   const seen = new Set();
   for (const f of files) {
     if (!f || typeof f !== 'object' || Array.isArray(f)) return false;
-    if (!validName(f.name) || seen.has(f.name)) return false;
-    seen.add(f.name);
+    if (!validName(f.name) || seen.has(nameKey(f.name))) return false;
+    seen.add(nameKey(f.name));
     if (!/^[0-9a-f]{64}$/.test(String(f.sha256 || ''))) return false;
     if (!Number.isInteger(f.size) || f.size < 0) return false;
   }
@@ -44,6 +56,16 @@ function manifestDigest(files) {
 }
 function cleanFiles(files) {
   return files.map(f => ({ name: f.name, sha256: f.sha256, size: f.size }));
+}
+function assertNoWinDuplicates(names) {
+  const seen = new Map();
+  for (const n of names) {
+    const k = nameKey(n);
+    if (seen.has(k) && seen.get(k) !== n) {
+      throw new Error('windows_duplicate_path:' + seen.get(k) + '|' + n);
+    }
+    seen.set(k, n);
+  }
 }
 function walkFiles(baseDir) {
   const out = [];
@@ -65,6 +87,7 @@ function walkFiles(baseDir) {
    符号链接/缺必需文件/空目录一律抛错, 不生成残缺清单。 */
 function collectEntries(appDir, overrides) {
   const names = walkFiles(appDir).filter(n => !isExcluded(n));
+  assertNoWinDuplicates(names);
   const entries = [];
   for (const name of names) {
     const p = (overrides && overrides[name]) || path.join(appDir, name);
@@ -106,6 +129,7 @@ function collectInstallEntries(appDir, overrides) {
   const root = installRootOf(appDir);
   if (root === path.resolve(appDir)) return collectEntries(appDir, overrides);
   const names = walkFiles(root).filter(n => !isExcluded(n));
+  assertNoWinDuplicates(names);
   const entries = [];
   for (const name of names) {
     const appRel = name.startsWith('resources/app/')
@@ -163,9 +187,9 @@ function verifyManifest(files, baseDir, opts) {
   }
   if (!(opts && opts.allowExtra)) {
     try {
-      const want = new Set(files.map(f => f.name));
+      const want = new Set(files.map(f => nameKey(f.name)));
       for (const rel of walkFiles(baseDir)) {
-        if (!want.has(rel) && !isExcluded(rel)) mismatches.push('extra:' + rel);
+        if (!want.has(nameKey(rel)) && !isExcluded(rel)) mismatches.push('extra:' + rel);
       }
     } catch (e) { mismatches.push('<unreadable-dir>'); }
   }
@@ -180,18 +204,38 @@ function verifyEntries(files, entries) {
     return { ok: false, mismatches: ['<unreadable-entries>'] };
   }
   const mismatches = [];
-  const want = new Map(files.map(f => [f.name, f]));
-  const got = new Map(actual.map(f => [f.name, f]));
-  for (const [name, f] of want) {
-    const g = got.get(name);
-    if (!g || g.sha256 !== f.sha256 || g.size !== f.size) mismatches.push(name);
+  const want = new Map(files.map(f => [nameKey(f.name), f]));
+  const got = new Map(actual.map(f => [nameKey(f.name), f]));
+  for (const [key, f] of want) {
+    const g = got.get(key);
+    if (!g || g.sha256 !== f.sha256 || g.size !== f.size) mismatches.push(f.name);
   }
-  for (const name of got.keys()) {
-    if (!want.has(name)) mismatches.push('extra:' + name);
+  for (const [key, g] of got) {
+    if (!want.has(key)) mismatches.push('extra:' + g.name);
   }
   return { ok: mismatches.length === 0, mismatches };
 }
-module.exports = { REQUIRED_CORE, REQUIRED_RUNTIME, sha256, validName,
+/* 安装范围对照(GPT U04 第四轮): 清单树=安装包替换的整棵树;
+   树外项逐项登记不假装覆盖: Velopack 的 Update.exe/packages
+   在 current 树外(升级器自身/版本包缓存, 回滚不触碰);
+   NSIS 的卸载.exe 在 $INSTDIR 树内会被清单收集, 快捷方式/
+   注册表在树外(指向同一 exe 路径, 回滚后仍有效)。 */
+function installScopeInfo(appDir) {
+  const root = installRootOf(appDir);
+  const parent = path.dirname(root);
+  const outside = [];
+  let layout = root === path.resolve(appDir) ? 'source' : 'installed-tree';
+  if (path.basename(root) === 'current' &&
+      fs.existsSync(path.join(parent, 'Update.exe'))) {
+    layout = 'velopack-current';
+    outside.push('Update.exe', 'packages/');
+  }
+  if (fs.existsSync(path.join(root, '卸载.exe'))) layout = 'nsis-installed';
+  return { root, layout, outside,
+    tree: 'exe/dll/pak/locales + resources/app (recursive, exact set)' };
+}
+module.exports = { REQUIRED_CORE, REQUIRED_RUNTIME, sha256, validName, nameKey,
+  installScopeInfo,
   isExcluded, validManifest, manifestDigest, cleanFiles, walkFiles,
   collectEntries, installRootOf, collectInstallEntries,
   buildManifest, verifyManifest, verifyEntries };

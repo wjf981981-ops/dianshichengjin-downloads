@@ -900,6 +900,8 @@ function currentVersion() {
    混合版本, 不进崩溃-升级死循环。 */
 let rbGuard = null;
 try { rbGuard = require('./rollback-guard.js'); } catch (e) { rbGuard = null; }
+let rbDeferred = null;
+try { rbDeferred = require('./rollback-deferred.js'); } catch (e) { rbDeferred = null; }
 function rbRoot(){ try { return app.getPath('userData'); } catch(e){ return null; } }
 /* V09 U04 稳定版完整清单: 安装根递归枚举全部文件(Electron
    运行时 exe/dll/pak/locales + resources/app 界面/主进程/图标/
@@ -998,6 +1000,7 @@ function rbExecuteRollback(r){
     const entries = rbVerifyEntries();
     const done = entries && rbGuard.completeRollbackEntries(root, entries);
     if (done && done.ok) {
+      if (rbDeferred) rbDeferred.clearJournal(root);
       writeCrashLog('version-rollback-verified', new Error('已回退稳定版 v' + r.previous + '，完整集合复验通过'));
       return false;
     }
@@ -1020,11 +1023,45 @@ function rbExecuteRollback(r){
       writeCrashLog('version-hot-rollback-failed', e);
     }
   }
-  /* 基础版失败: 稳定备份整目录恢复到程序目录 + 完整集合复验。 */
+  /* 基础版失败: 安装根范围走延迟整树交换(GPT U04 第四轮):
+     exe/dll 被本进程占用不能原地覆盖, 先 stage 到同级目录
+     复验(不碰目标树), 外部 helper 等本进程退出后整目录
+     rename 交换+复验+重启稳定版; stage/spawn 失败目标树
+     原样, 落 Setup 兜底/fail-closed, 不留混合树。 */
   const st = rbGuard.readState(root);
-  if (st.stable && st.stable.backup) {
+  if (st.stable && st.stable.backup && !rbLegacyScope()) {
     const backupDir = path.join(root, st.stable.backup);
-    const targetDir = rbLegacyScope() ? __dirname : rbInstallDir();
+    const targetDir = rbInstallDir();
+    const staged = rbDeferred && rbDeferred.stageDeferredRollback(
+      root, backupDir, targetDir, st.stable.files);
+    if (staged && staged.ok) {
+      try {
+        const helperDir = path.join(root, 'rollback-helper');
+        fs.mkdirSync(helperDir, { recursive: true });
+        for (const n of ['rollback-helper.js', 'rollback-deferred.js',
+            'rollback-manifest.js']) {
+          fs.copyFileSync(path.join(__dirname, n), path.join(helperDir, n));
+        }
+        const exe = path.join(targetDir, 'Dianshichengjin.exe');
+        const child = spawn(process.execPath,
+          [path.join(helperDir, 'rollback-helper.js'), root,
+           String(process.pid), exe],
+          { detached: true, stdio: 'ignore',
+            env: Object.assign({}, process.env, { ELECTRON_RUN_AS_NODE: '1' }) });
+        child.unref();
+        try { dialog.showMessageBoxSync({ type:'warning', title:'软件回退',
+          message:'新版 v' + r.failed + ' 反复启动失败，正在自动恢复上一版 v' + r.previous + '（数据保留）。' }); } catch(e){}
+        app.exit(0); return true;
+      } catch(e){ writeCrashLog('version-deferred-spawn-failed', e); }
+    } else {
+      writeCrashLog('version-deferred-stage-failed',
+        new Error('延迟回滚 staging 失败: ' + ((staged && staged.error) || 'no-deferred')));
+    }
+  }
+  /* 旧版遗留 app 范围清单: 程序目录内逐文件恢复+复验。 */
+  if (st.stable && st.stable.backup && rbLegacyScope()) {
+    const backupDir = path.join(root, st.stable.backup);
+    const targetDir = __dirname;
     const rs = rbGuard.restoreStableFiles(root, backupDir, targetDir);
     if (rs.ok) {
       const done = rbGuard.completeRollback(root, targetDir);
@@ -1058,6 +1095,14 @@ function rbBootCheck(force){
   try {
     if (!rbGuard || !rbRoot()) {
       return rbFailClosed('版本校验组件缺失，已阻止启动以防数据不一致（数据保存在本机）。请联系售后重新安装。');
+    }
+    /* 延迟整树交换中途崩溃恢复: SWAPPING 续完/换回, 判定
+       不了 fail-closed; DONE 留给下面 cur===previous 复验。 */
+    if (rbDeferred) {
+      const rec = rbDeferred.recoverDeferredRollback(rbRoot());
+      if (!rec.ok) {
+        return rbFailClosed('版本回退交换未完成，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
+      }
     }
     const r = force ? rbGuard.forceRollback(rbRoot(), currentVersion())
       : rbGuard.checkBoot(rbRoot(), currentVersion());
