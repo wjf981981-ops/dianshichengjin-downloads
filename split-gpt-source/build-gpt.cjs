@@ -7,9 +7,15 @@ const fs=require('fs'),path=require('path');
 let acorn; try{acorn=require('acorn')}catch(e){acorn=require(path.join(process.env.HOME,'workspace/proactivity/code-scan-20261221/node_modules/acorn'))}
 const ROOT=__dirname, SRC=path.join(ROOT,'..','split-deep2'), AUD=path.join(ROOT,'..','audit-fail-fix');
 const APP=path.join(ROOT,'app');
+const U04=path.join(ROOT,'u04');
+const copyU04Modules=require('./copy-u04-modules.cjs');
 fs.rmSync(APP,{recursive:true,force:true}); fs.rmSync(path.join(ROOT,'tests'),{recursive:true,force:true});
 fs.cpSync(path.join(SRC,'app'),APP,{recursive:true});
 fs.cpSync(path.join(SRC,'tests'),path.join(ROOT,'tests'),{recursive:true});
+/* U04 模块不在 split-deep2 基线中; 必须从受控 canonical source 恢复,
+   否则每次重建 app/ 都会把回滚守卫和 Setup 兜底静默删掉。 */
+const u04Copied=copyU04Modules(U04,APP);
+console.log('U04 modules restored and SHA-256 verified: '+u04Copied.length);
 // probe 路径改指本副本
 for(const n of fs.readdirSync(path.join(ROOT,'tests'))){const p=path.join(ROOT,'tests',n);if(!n.endsWith('.cjs'))continue;
  fs.writeFileSync(p,fs.readFileSync(p,'utf8').replaceAll('split-deep2/app','split-gpt/app').replaceAll('split-deep2 渲染层探针','split-gpt 渲染层探针'));}
