@@ -14,13 +14,49 @@ function ok(name, cond, extra) {
   else { fail++; console.log('FAIL', name, extra || ''); }
 }
 function sha(buf) { return crypto.createHash('sha256').update(buf).digest('hex'); }
+function align4(n) { return (n + 3) & ~3; }
+function versionBlock(key, type, value, children) {
+  const k = Buffer.from(key + '\u0000', 'utf16le');
+  const v = value || Buffer.alloc(0);
+  const c = Buffer.concat((children || []).map(child => {
+    const padded = Buffer.alloc(align4(child.length)); child.copy(padded); return padded;
+  }));
+  const vo = align4(6 + k.length), co = align4(vo + v.length), total = co + c.length;
+  const b = Buffer.alloc(total);
+  b.writeUInt16LE(total, 0); b.writeUInt16LE(type === 1 ? v.length / 2 : v.length, 2);
+  b.writeUInt16LE(type, 4); k.copy(b, 6); v.copy(b, vo); c.copy(b, co);
+  return b;
+}
+function makePe(fv, pn) {
+  const str = (k, v) => versionBlock(k, 1, Buffer.from(v + '\u0000', 'utf16le'), []);
+  const table = versionBlock('040904B0', 1, Buffer.alloc(0), [str('FileVersion', fv), str('ProductName', pn)]);
+  const sfi = versionBlock('StringFileInfo', 1, Buffer.alloc(0), [table]);
+  const vi = versionBlock('VS_VERSION_INFO', 0, Buffer.alloc(52), [sfi]);
+  const b = Buffer.alloc(2 * 1024 * 1024);
+  b.write('MZ', 0, 'ascii'); b.writeUInt32LE(0x80, 0x3c); b.write('PE\0\0', 0x80, 'binary');
+  b.writeUInt16LE(0x8664, 0x84); b.writeUInt16LE(1, 0x86); b.writeUInt16LE(240, 0x94);
+  const opt = 0x98;
+  b.writeUInt16LE(0x20b, opt); b.writeUInt32LE(0x2000, opt + 56);
+  b.writeUInt32LE(0x200, opt + 60); b.writeUInt32LE(16, opt + 108);
+  b.writeUInt32LE(0x1000, opt + 112 + 16); b.writeUInt32LE(0x400, opt + 112 + 20);
+  const sec = opt + 240;
+  b.write('.rsrc', sec, 'ascii'); b.writeUInt32LE(0x400, sec + 8);
+  b.writeUInt32LE(0x1000, sec + 12); b.writeUInt32LE(0x400, sec + 16); b.writeUInt32LE(0x200, sec + 20);
+  const root = 0x200;
+  b.writeUInt16LE(1, root + 14); b.writeUInt32LE(16, root + 16); b.writeUInt32LE(0x80000018, root + 20);
+  b.writeUInt16LE(1, root + 24 + 14); b.writeUInt32LE(1, root + 24 + 16); b.writeUInt32LE(0x80000030, root + 24 + 20);
+  b.writeUInt16LE(1, root + 48 + 14); b.writeUInt32LE(1033, root + 48 + 16); b.writeUInt32LE(72, root + 48 + 20);
+  b.writeUInt32LE(0x1100, root + 72); b.writeUInt32LE(vi.length, root + 76); vi.copy(b, 0x300);
+  return b;
+}
+
 function mkSetup(version, body) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'v09u04fix5-'));
   const dir = path.join(root, 'setup-download', version);
   fs.mkdirSync(dir, { recursive: true });
   /* fix7 适配: 合成包带 PE 版本资源(FileVersion/ProductName) */
   const vi = Buffer.from('FileVersion\u0000\u0000' + version + '\u0000ProductName\u0000\u0000点食成金\u0000', 'utf16le');
-  const buf = body || Buffer.concat([Buffer.from('MZ'), Buffer.alloc(2 * 1024 * 1024, 7), vi]);
+  const buf = body || makePe(version, '点食成金');
   const name = 'Dianshichengjin-Setup-' + version + '.exe';
   fs.writeFileSync(path.join(dir, name), buf);
   const manifest = { version, filename: name, size: buf.length, sha256: sha(buf) };
@@ -50,7 +86,7 @@ function mkSetup(version, body) {
     fs.writeFileSync(p, notPe);
     S.writeSetupSidecar(t.dir, { version: '1.0.88', filename: t.name,
       size: notPe.length, sha256: sha(notPe) });
-    ok('S06 非PE文件拒绝', S.verifyPreviousSetup(t.root, '1.0.88').error === 'not_pe');
+    ok('S06 非PE文件拒绝', S.verifyPreviousSetup(t.root, '1.0.88').error === 'invalid_pe_version_resource');
     S.writeSetupSidecar(t.dir, { version: '1.0.88', filename: '../evil.exe',
       size: orig.length, sha256: sha(orig) });
     ok('S07 sidecar文件名穿越拒绝',
@@ -79,7 +115,7 @@ function mkSetup(version, body) {
   }
   /* 项3: downloadSetup 落 sidecar(假 fetch 分片) */
   {
-    const buf = Buffer.concat([Buffer.from('MZ'), Buffer.alloc(1500 * 1024, 3), Buffer.from('FileVersion\u0000\u00001.0.88\u0000ProductName\u0000\u0000点食成金\u0000','utf16le')]);
+    const buf = makePe('1.0.88', '点食成金');
     const half = Math.floor(buf.length / 2);
     const shards = [buf.subarray(0, half), buf.subarray(half)];
     const manifest = { version: '1.0.88', filename: 'Dianshichengjin-Setup-1.0.88.exe',
