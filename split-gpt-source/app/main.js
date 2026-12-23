@@ -2106,6 +2106,7 @@ function rbMarkHelperVerified() {
 if (gotSingleLock) {
   app.whenReady().then(async () => {
     if (await rbBootCheck()) return; // V09 U04/S06
+    createWindow();
     try { rbMarkHelperVerified(); }
     catch (e) {
       writeCrashLog('rollback-helper-boot-verification-failed',
@@ -2113,7 +2114,6 @@ if (gotSingleLock) {
       app.quit();
       return;
     }
-    createWindow();
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();
     });
