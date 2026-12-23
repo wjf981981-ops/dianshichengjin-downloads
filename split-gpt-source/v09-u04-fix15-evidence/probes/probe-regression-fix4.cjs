@@ -172,11 +172,68 @@ function toV90(t) {
     { name: 'main.js', sha256: 'b'.repeat(64), size: 1 }];
   ok('W03 清单大小写重复拒绝', !M.validManifest(dup));
   const t = mkInstall('velopack');
-  fs.writeFileSync(path.join(t.app, 'MAIN.js'), 'dup');
   let threw = '';
-  try { guard.collectInstallEntries(t.app); } catch (e) { threw = e.message; }
+  if (process.platform === 'win32') {
+    /* NTFS 通常不能并存大小写不同的目录项; 注入 readdir 别名,
+       让 collector 在路径可解析时命中重复项防线。 */
+    const originalReadDir = fs.readdirSync;
+    fs.readdirSync = function (dir, ...args) {
+      const names = originalReadDir.call(fs, dir, ...args);
+      return path.resolve(dir) === path.resolve(t.app) ? names.concat('MAIN.js') : names;
+    };
+    try { guard.collectInstallEntries(t.app); } catch (e) { threw = e.message; }
+    finally { fs.readdirSync = originalReadDir; }
+  } else {
+    /* Linux 大小写敏感: 创建真实 MAIN.js, 避免重复检测前 lstat ENOENT。 */
+    fs.writeFileSync(path.join(t.app, 'MAIN.js'), 'dup');
+    try { guard.collectInstallEntries(t.app); } catch (e) { threw = e.message; }
+  }
   ok('W04 收集时大小写重复文件抛错阻止升级',
     /windows_duplicate_path/.test(threw), threw);
+  /* 项4: Windows fsync 句柄语义。模拟只读文件句柄 fsync 被拒绝,
+     覆盖备份、恢复和 stage 三条生产路径。 */
+  {
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'u04-fsync-'));
+    const root = path.join(base, 'userData'), srcDir = path.join(base, 'src');
+    const target = path.join(base, 'install');
+    fs.mkdirSync(srcDir, { recursive: true }); fs.mkdirSync(target, { recursive: true });
+    const src = path.join(srcDir, 'main.js');
+    fs.writeFileSync(src, 'stable'); fs.writeFileSync(path.join(target, 'main.js'), 'updated');
+    const modes = new Map();
+    const originalOpen = fs.openSync, originalFsync = fs.fsyncSync, originalClose = fs.closeSync;
+    fs.openSync = function (file, flags, ...args) {
+      const fd = originalOpen.call(fs, file, flags, ...args); modes.set(fd, flags); return fd;
+    };
+    fs.fsyncSync = function (fd) {
+      if (modes.get(fd) === 'r') { const e = new Error('simulated_windows_readonly_fsync'); e.code = 'EBADF'; throw e; }
+      return originalFsync.call(fs, fd);
+    };
+    fs.closeSync = function (fd) { try { return originalClose.call(fs, fd); } finally { modes.delete(fd); } };
+    let backupOk = false, restoreOk = false, stageOk = false, error = '', installRoot = null;
+    try {
+      const b = guard.prepareStableBackup(root, '1.0.1', [{ name: 'main.js', path: src }]);
+      backupOk = fs.existsSync(path.join(b.dir, 'main.js'));
+      guard.recordPending(root, '1.0.1', '1.0.2',
+        { stableFiles: b.files, backupDir: b.dir, backupRel: b.rel });
+      const restored = guard.restoreStableFiles(root, b.dir, target);
+      restoreOk = restored.ok && fs.readFileSync(path.join(target, 'main.js'), 'utf8') === 'stable';
+      const install = mkInstall('velopack');
+      installRoot = install.root;
+      guard.recordPending(install.data, '1.0.88', '1.0.90',
+        { stableEntries: guard.collectInstallEntries(install.app) });
+      const state = guard.readState(install.data);
+      const staged = D.stageDeferredRollback(install.data, install.backup,
+        install.inst, state.stable.files, '1.0.88');
+      stageOk = staged.ok;
+      if (!stageOk) error = 'stage:' + (staged.error || JSON.stringify(staged));
+    } catch (e) { error = e.message; }
+    finally { fs.openSync = originalOpen; fs.fsyncSync = originalFsync; fs.closeSync = originalClose; }
+    ok('F01 prepareStableBackup 在只读fsync被拒时仍成功', backupOk, error);
+    ok('F02 restoreStableFiles 在只读fsync被拒时仍成功', restoreOk, error);
+    ok('F03 stageDeferredRollback 在只读fsync被拒时仍成功', stageOk, error);
+    if (installRoot) fs.rmSync(installRoot, { recursive: true, force: true });
+    fs.rmSync(base, { recursive: true, force: true });
+  }
   /* verify-hashes Windows 语义负例 */
   const vh = process.env.DSCJ_VERIFY_HASHES ||
     path.join(__dirname, 'verify-hashes.py');
