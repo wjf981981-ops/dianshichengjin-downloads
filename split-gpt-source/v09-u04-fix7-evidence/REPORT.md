@@ -27,8 +27,8 @@ NO-GO 维持，未打包、未部署、未覆盖正式版，未合并 main。经
 - HASHES.csv 双实现复算 mismatch=0（见 logs/verify-hashes-dual.log）。
 
 ## 未做/阻塞（如实）
-- **P0 未解决：`peIdentity()` 仍以字节串搜索冒充 VS_VERSIONINFO 解析；现有合成假 EXE 探针会通过，不能证明真实 PE 身份。必须换成真实 PE 资源解析。**
-- **P0 未解决：Setup 未签名，无 Authenticode 发布方验证；sidecar 与 EXE 同目录可被一起替换。需要真实签名证书/受信任公钥或由受信任应用版本内置的安装包摘要锚。当前仓库没有可用发布者证书指纹/公钥，也没有完整真实 Setup 安装包作为锚。**
+- `peIdentity()` 已改为结构化解析 DOS/PE 头、节表、资源目录树及 VS_VERSIONINFO 的 FileVersion/ProductName；探针改用带资源目录的合成 PE，并新增仅 MZ+伪造字符串文件必须拒绝的负测。真实 Setup 包仍不在仓库中，尚未对真实安装包完成独立解析。
+- **P0 未解决：Setup 未签名，无 Authenticode 发布方验证；当前 `signed` 仅表示 PE 安全目录声明了证书表，不代表签名有效或发布者可信。sidecar 与 EXE 同目录可被一起替换。需要真实签名证书/受信任公钥或由受信任应用版本内置的安装包摘要锚。当前仓库没有可用发布者证书指纹/公钥，也没有完整真实 Setup 安装包作为锚。**
 - Windows 真机 Setup 真安装/UAC/覆盖后复验、helper 占用、独立 Actions 实跑待 GPT/真机。
 - M03/S06、834/745 BLOCKED 未闭环，不宣称 V09 通过。
 
