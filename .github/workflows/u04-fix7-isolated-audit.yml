@@ -1,8 +1,8 @@
-name: U04 fix7 isolated audit
+name: U04 fix8 isolated audit
 on:
   push:
     branches:
-      - fix/u04-fix7-attempt-path-hash
+      - fix/u04-fix8-win-restore-probe
 permissions:
   contents: read
 jobs:
@@ -18,7 +18,7 @@ jobs:
         run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
         with:
-          ref: fix/u04-fix7-attempt-path-hash
+          ref: fix/u04-fix8-win-restore-probe
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
