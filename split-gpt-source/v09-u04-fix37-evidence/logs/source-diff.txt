@@ -1,0 +1,18 @@
+fix37 vs fix36 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT fix36六项): main治理不强退(独立证据
+  分支+父提交断言+MAIN-GOVERNANCE.md); 删重复Node
+  (差分只跑一次Node严格解析); 数字lexeme边界(规范
+  整数lexeme/分隔符边界/安全整数); 子进程执行注入
+  (删DSCJ_*环境覆盖, 可执行文件钉死, 子进程环境
+  白名单, 向量注入改stdin); 代理UTF8 C1负测(双
+  loader拒C1/DEL/代理/overlong); 独立复算准备
+  (HASHES严格解析强化, 向量严格dump取数, oracle+
+  解析器自测42/42+17/17 runner复算 pass=5)。
+- 新增 probe37 M01-M06 (K/L保留, probe36保留回归);
+  workflow/INSTALL/run-probes 同步 fix37。
+  verify-hashes表未改。
+- 旧探针适配(注明): workflow/审计分支/证据名改指
+  fix37, source-diff 期望改 fix37 vs fix36, Python
+  平台钉死, 向量注入改stdin, recalc pass=5。
