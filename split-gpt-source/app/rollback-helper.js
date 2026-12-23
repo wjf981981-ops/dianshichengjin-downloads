@@ -11,7 +11,7 @@
    (spawn 异步错误/快速退出都记日志非零退出, journal DONE
    保留给稳定版启动复验)。交换失败不重启失败版。
    用法: rollback-helper.js <userDataRoot> <waitPid> <exePath>
-         [readyFile] [previousVersion] */
+         [readyFile] [previousVersion] [expectedTargetDir] */
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
