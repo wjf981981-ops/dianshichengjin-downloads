@@ -902,6 +902,8 @@ let rbGuard = null;
 try { rbGuard = require('./rollback-guard.js'); } catch (e) { rbGuard = null; }
 let rbDeferred = null;
 try { rbDeferred = require('./rollback-deferred.js'); } catch (e) { rbDeferred = null; }
+let rbSetup = null;
+try { rbSetup = require('./rollback-setup.js'); } catch (e) { rbSetup = null; }
 function rbRoot(){ try { return app.getPath('userData'); } catch(e){ return null; } }
 /* V09 U04 稳定版完整清单: 安装根递归枚举全部文件(Electron
    运行时 exe/dll/pak/locales + resources/app 界面/主进程/图标/
@@ -991,7 +993,7 @@ function rbFailClosed(message){
 }
 /* 真实回滚链。返回 true=已处理(退出/重启/阻止启动),
    false=已回稳定版且完整集合复验通过, 可正常启动。 */
-function rbExecuteRollback(r){
+async function rbExecuteRollback(r){
   const root = rbRoot();
   const cur = currentVersion();
   /* 已回到稳定版(Setup 覆盖/上次恢复后重启): 先完整集合复验,
@@ -1075,14 +1077,23 @@ function rbExecuteRollback(r){
       writeCrashLog('version-restore-failed', new Error('稳定备份恢复失败(' + rs.error + '): ' + (rs.mismatches || []).join(',')));
     }
   }
-  /* 恢复失败/无备份: 缓存上一版 Setup 覆盖安装兜底;
-     装完重启走上面 cur===previous 复验放行。 */
-  const setup = rbGuard.findPreviousSetup(root, r.previous);
-  if (setup) {
-    try { shell.openPath(setup); } catch(e){}
-    try { dialog.showMessageBoxSync({ type:'warning', title:'软件回退',
-      message:'新版 v' + r.failed + ' 反复启动失败，已打开上一版 v' + r.previous + ' 安装包覆盖安装（数据保留）。' }); } catch(e){}
-    app.exit(0); return true;
+  /* 恢复失败/无备份: 缓存上一版 Setup 覆盖安装兜底(GPT U04
+     第五轮): 先核 sidecar 身份/大小/sha256/PE 头, 再 await
+     openPath 查启动结果; 校验或启动任一失败 fail-closed,
+     绝不未核就打开任意 exe、失败还报已打开。装完重启走
+     上面 cur===previous 复验放行。 */
+  const setup = rbSetup ? rbSetup.verifyPreviousSetup(root, r.previous)
+    : { ok: false, error: 'rollback-setup missing' };
+  if (setup.ok) {
+    const launched = await rbSetup.launchSetup(p => shell.openPath(p), setup.path);
+    if (launched.ok) {
+      try { dialog.showMessageBoxSync({ type:'warning', title:'软件回退',
+        message:'新版 v' + r.failed + ' 反复启动失败，已打开上一版 v' + r.previous + ' 安装包覆盖安装（数据保留）。' }); } catch(e){}
+      app.exit(0); return true;
+    }
+    writeCrashLog('version-setup-launch-failed', new Error('上一版 Setup 启动失败: ' + launched.error));
+  } else {
+    writeCrashLog('version-setup-verify-failed', new Error('缓存上一版 Setup 校验不通过: ' + setup.error));
   }
   /* 无任何恢复路径: fail-closed, 绝不启动失败/混合版本。 */
   return rbFailClosed('新版 v' + r.failed + ' 反复启动失败且自动恢复未成功，已阻止启动以防数据不一致（数据保存在本机）。请联系售后回退上一版 v' + (r.previous || '') + '。');
@@ -1091,13 +1102,23 @@ function rbExecuteRollback(r){
    状态目录不可用、检查/回滚链任何异常, 一律阻止启动,
    绝不 fail-open 放行未验证/混合版本。返回 true=已阻止/
    已处理回滚, false=确认可正常启动。 */
-function rbBootCheck(force){
+async function rbBootCheck(force){
   try {
     if (!rbGuard || !rbRoot()) {
       return rbFailClosed('版本校验组件缺失，已阻止启动以防数据不一致（数据保存在本机）。请联系售后重新安装。');
     }
     /* 延迟整树交换中途崩溃恢复: SWAPPING 续完/换回, 判定
        不了 fail-closed; DONE 留给下面 cur===previous 复验。 */
+    if (!rbDeferred) {
+      /* 延迟交换模块缺失但 journal 在: 交换状态判定不了,
+         fail-closed, 不许跳过恢复放行混合树。 */
+      try {
+        if (fs.existsSync(path.join(rbRoot(), 'rollback-deferred.json')))
+          return rbFailClosed('版本回退组件缺失，已阻止启动以防数据不一致（数据保存在本机）。请联系售后重新安装。');
+      } catch(e){
+        return rbFailClosed('版本校验异常，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
+      }
+    }
     if (rbDeferred) {
       const rec = rbDeferred.recoverDeferredRollback(rbRoot());
       if (!rec.ok) {
@@ -1122,7 +1143,7 @@ function rbBootCheck(force){
       return rbFailClosed('版本校验结果异常，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
     }
     try { writeCrashLog('version-rollback', new Error('新版 v' + r.failed + ' 未确认健康反复启动，自动回退上一版 v' + (r.previous || '?'))); } catch(e){}
-    return rbExecuteRollback(r);
+    return await rbExecuteRollback(r);
   } catch(e){
     try { writeCrashLog('version-boot-check-failed', e); } catch(_){}
     return rbFailClosed('版本校验异常，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
@@ -1841,7 +1862,9 @@ function createWindow() {
         buttons: ['重新打开', '回退上一版', '退出软件'], defaultId: 0, cancelId: 2
       });
       if (r === 0) { _renderGoneAt.length = 0; if (!win.isDestroyed()) win.webContents.reload(); }
-      else if (r === 1) { if (!rbBootCheck(true)) { allowQuit = true; app.quit(); } }
+      else if (r === 1) { rbBootCheck(true).then(blocked => {
+        if (!blocked) { allowQuit = true; app.quit(); }
+      }).catch(() => { allowQuit = true; app.exit(1); }); }
       else { allowQuit = true; app.quit(); }
     } catch (e) { fatalCrashExit('render-process-gone-loop', e); }
   });
@@ -2010,8 +2033,8 @@ ipcMain.on('dscj-upgrade-bridge', async (event, msg) => {
 });
 
 if (gotSingleLock) {
-  app.whenReady().then(() => {
-    if (rbBootCheck()) return; // V09 U04/S06
+  app.whenReady().then(async () => {
+    if (await rbBootCheck()) return; // V09 U04/S06
     createWindow();
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();

@@ -13,7 +13,7 @@ const crypto = require('crypto');
 /* 缺任一必需文件说明程序目录不完整, 收集直接抛错阻止升级 */
 const REQUIRED_CORE = ['index.html', 'waiter.html', 'main.js', 'preload.js',
   'db.js', 'devices.js', 'hot-update.js', 'rollback-guard.js',
-  'rollback-manifest.js', 'rollback-deferred.js', 'rollback-helper.js',
+  'rollback-manifest.js', 'rollback-deferred.js', 'rollback-helper.js', 'rollback-setup.js',
   'setup-fallback.js', 'tools-agent.js',
   'package.json', 'icon.ico'];
 function sha256(buf) { return crypto.createHash('sha256').update(buf).digest('hex'); }

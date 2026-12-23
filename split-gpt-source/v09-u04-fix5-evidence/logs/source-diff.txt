@@ -1,0 +1,251 @@
+--- a/app/main.js
++++ b/app/main.js
+@@ -902,6 +902,8 @@
+ try { rbGuard = require('./rollback-guard.js'); } catch (e) { rbGuard = null; }
+ let rbDeferred = null;
+ try { rbDeferred = require('./rollback-deferred.js'); } catch (e) { rbDeferred = null; }
++let rbSetup = null;
++try { rbSetup = require('./rollback-setup.js'); } catch (e) { rbSetup = null; }
+ function rbRoot(){ try { return app.getPath('userData'); } catch(e){ return null; } }
+ /* V09 U04 稳定版完整清单: 安装根递归枚举全部文件(Electron
+    运行时 exe/dll/pak/locales + resources/app 界面/主进程/图标/
+@@ -991,7 +993,7 @@
+ }
+ /* 真实回滚链。返回 true=已处理(退出/重启/阻止启动),
+    false=已回稳定版且完整集合复验通过, 可正常启动。 */
+-function rbExecuteRollback(r){
++async function rbExecuteRollback(r){
+   const root = rbRoot();
+   const cur = currentVersion();
+   /* 已回到稳定版(Setup 覆盖/上次恢复后重启): 先完整集合复验,
+@@ -1075,14 +1077,23 @@
+       writeCrashLog('version-restore-failed', new Error('稳定备份恢复失败(' + rs.error + '): ' + (rs.mismatches || []).join(',')));
+     }
+   }
+-  /* 恢复失败/无备份: 缓存上一版 Setup 覆盖安装兜底;
+-     装完重启走上面 cur===previous 复验放行。 */
+-  const setup = rbGuard.findPreviousSetup(root, r.previous);
+-  if (setup) {
+-    try { shell.openPath(setup); } catch(e){}
+-    try { dialog.showMessageBoxSync({ type:'warning', title:'软件回退',
+-      message:'新版 v' + r.failed + ' 反复启动失败，已打开上一版 v' + r.previous + ' 安装包覆盖安装（数据保留）。' }); } catch(e){}
+-    app.exit(0); return true;
++  /* 恢复失败/无备份: 缓存上一版 Setup 覆盖安装兜底(GPT U04
++     第五轮): 先核 sidecar 身份/大小/sha256/PE 头, 再 await
++     openPath 查启动结果; 校验或启动任一失败 fail-closed,
++     绝不未核就打开任意 exe、失败还报已打开。装完重启走
++     上面 cur===previous 复验放行。 */
++  const setup = rbSetup ? rbSetup.verifyPreviousSetup(root, r.previous)
++    : { ok: false, error: 'rollback-setup missing' };
++  if (setup.ok) {
++    const launched = await rbSetup.launchSetup(p => shell.openPath(p), setup.path);
++    if (launched.ok) {
++      try { dialog.showMessageBoxSync({ type:'warning', title:'软件回退',
++        message:'新版 v' + r.failed + ' 反复启动失败，已打开上一版 v' + r.previous + ' 安装包覆盖安装（数据保留）。' }); } catch(e){}
++      app.exit(0); return true;
++    }
++    writeCrashLog('version-setup-launch-failed', new Error('上一版 Setup 启动失败: ' + launched.error));
++  } else {
++    writeCrashLog('version-setup-verify-failed', new Error('缓存上一版 Setup 校验不通过: ' + setup.error));
+   }
+   /* 无任何恢复路径: fail-closed, 绝不启动失败/混合版本。 */
+   return rbFailClosed('新版 v' + r.failed + ' 反复启动失败且自动恢复未成功，已阻止启动以防数据不一致（数据保存在本机）。请联系售后回退上一版 v' + (r.previous || '') + '。');
+@@ -1091,13 +1102,23 @@
+    状态目录不可用、检查/回滚链任何异常, 一律阻止启动,
+    绝不 fail-open 放行未验证/混合版本。返回 true=已阻止/
+    已处理回滚, false=确认可正常启动。 */
+-function rbBootCheck(force){
++async function rbBootCheck(force){
+   try {
+     if (!rbGuard || !rbRoot()) {
+       return rbFailClosed('版本校验组件缺失，已阻止启动以防数据不一致（数据保存在本机）。请联系售后重新安装。');
+     }
+     /* 延迟整树交换中途崩溃恢复: SWAPPING 续完/换回, 判定
+        不了 fail-closed; DONE 留给下面 cur===previous 复验。 */
++    if (!rbDeferred) {
++      /* 延迟交换模块缺失但 journal 在: 交换状态判定不了,
++         fail-closed, 不许跳过恢复放行混合树。 */
++      try {
++        if (fs.existsSync(path.join(rbRoot(), 'rollback-deferred.json')))
++          return rbFailClosed('版本回退组件缺失，已阻止启动以防数据不一致（数据保存在本机）。请联系售后重新安装。');
++      } catch(e){
++        return rbFailClosed('版本校验异常，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
++      }
++    }
+     if (rbDeferred) {
+       const rec = rbDeferred.recoverDeferredRollback(rbRoot());
+       if (!rec.ok) {
+@@ -1122,7 +1143,7 @@
+       return rbFailClosed('版本校验结果异常，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
+     }
+     try { writeCrashLog('version-rollback', new Error('新版 v' + r.failed + ' 未确认健康反复启动，自动回退上一版 v' + (r.previous || '?'))); } catch(e){}
+-    return rbExecuteRollback(r);
++    return await rbExecuteRollback(r);
+   } catch(e){
+     try { writeCrashLog('version-boot-check-failed', e); } catch(_){}
+     return rbFailClosed('版本校验异常，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
+@@ -1841,7 +1862,9 @@
+         buttons: ['重新打开', '回退上一版', '退出软件'], defaultId: 0, cancelId: 2
+       });
+       if (r === 0) { _renderGoneAt.length = 0; if (!win.isDestroyed()) win.webContents.reload(); }
+-      else if (r === 1) { if (!rbBootCheck(true)) { allowQuit = true; app.quit(); } }
++      else if (r === 1) { rbBootCheck(true).then(blocked => {
++        if (!blocked) { allowQuit = true; app.quit(); }
++      }).catch(() => { allowQuit = true; app.exit(1); }); }
+       else { allowQuit = true; app.quit(); }
+     } catch (e) { fatalCrashExit('render-process-gone-loop', e); }
+   });
+@@ -2010,8 +2033,8 @@
+ });
+ 
+ if (gotSingleLock) {
+-  app.whenReady().then(() => {
+-    if (rbBootCheck()) return; // V09 U04/S06
++  app.whenReady().then(async () => {
++    if (await rbBootCheck()) return; // V09 U04/S06
+     createWindow();
+     app.on('activate', () => {
+       if (BrowserWindow.getAllWindows().length === 0) createWindow();
+--- a/app/setup-fallback.js
++++ b/app/setup-fallback.js
+@@ -4,6 +4,8 @@
+ const fs = require('fs');
+ const path = require('path');
+ const crypto = require('crypto');
++let rbSetup = null;
++try { rbSetup = require('./rollback-setup.js'); } catch (e) { rbSetup = null; }
+ 
+ const MAX_TOTAL = 320 * 1024 * 1024;
+ const MAX_SHARD = 32 * 1024 * 1024;
+@@ -133,8 +135,13 @@
+   const shardDir = path.join(dir, 'shards');
+   fs.mkdirSync(shardDir, { recursive: true });
+   const finalPath = path.join(dir, manifest.filename);
+-  if (verifyFile(finalPath, manifest.size, manifest.sha256))
++  if (verifyFile(finalPath, manifest.size, manifest.sha256)) {
++    /* U04 第五轮: 落 sidecar 供回滚兜底核身份/完整性, 写失败不交付 */
++    try { if (!rbSetup) throw new Error('rollback-setup missing');
++      rbSetup.writeSetupSidecar(dir, manifest); }
++    catch (e) { return { ok: false, error: '安装包校验记录写入失败: ' + String(e && e.message || e) }; }
+     return { ok: true, path: finalPath, version: manifest.version, resumed: true, downloadedShards: 0 };
++  }
+   try { fs.unlinkSync(finalPath); } catch (e) {}
+ 
+   let doneBytes = 0, downloadedShards = 0;
+@@ -182,6 +189,9 @@
+     return { ok: false, error: '整包校验不符，已删除不交付', resumable: true };
+   }
+   fs.renameSync(partPath, finalPath);
++  try { if (!rbSetup) throw new Error('rollback-setup missing');
++    rbSetup.writeSetupSidecar(dir, manifest); }
++  catch (e) { return { ok: false, error: '安装包校验记录写入失败: ' + String(e && e.message || e) }; }
+   return { ok: true, path: finalPath, version: manifest.version, downloadedShards };
+ }
+ 
+--- a/app/rollback-manifest.js
++++ b/app/rollback-manifest.js
+@@ -13,7 +13,7 @@
+ /* 缺任一必需文件说明程序目录不完整, 收集直接抛错阻止升级 */
+ const REQUIRED_CORE = ['index.html', 'waiter.html', 'main.js', 'preload.js',
+   'db.js', 'devices.js', 'hot-update.js', 'rollback-guard.js',
+-  'rollback-manifest.js', 'rollback-deferred.js', 'rollback-helper.js',
++  'rollback-manifest.js', 'rollback-deferred.js', 'rollback-helper.js', 'rollback-setup.js',
+   'setup-fallback.js', 'tools-agent.js',
+   'package.json', 'icon.ico'];
+ function sha256(buf) { return crypto.createHash('sha256').update(buf).digest('hex'); }
+--- /dev/null
++++ b/app/rollback-setup.js
+@@ -0,0 +1,93 @@
++'use strict';
++/* V09 U04 第五轮: 缓存上一版 Setup 兜底的身份/完整性/启动结果校验。
++   原 findPreviousSetup 只看目录里有 >1MB 的 .exe 就打开: 任意文件
++   改名、截断包、错版本包都会被当上一版安装, 且 shell.openPath
++   未 await 未查返回值, 打开失败也报"已打开"并退出。
++   现: 下载完成时 setup-fallback 落 sidecar 清单(版本/文件名/大小/
++   sha256); 回滚前 verifyPreviousSetup 逐项核对 sidecar 版本=
++   previous、文件名纯名、文件非符号链接、大小+sha256 全对、PE
++   头 MZ; 任一不符拒绝打开。launchSetup await openPath 并查
++   返回的错误字符串, 失败/抛错一律报失败给调用方 fail-closed。 */
++const fs = require('fs');
++const path = require('path');
++const crypto = require('crypto');
++
++const SIDECAR = 'setup-manifest.json';
++const MAX_TOTAL = 320 * 1024 * 1024;
++
++function isVer(v) { return /^\d+\.\d+\.\d+$/.test(String(v || '')); }
++function sha256File(p) {
++  const h = crypto.createHash('sha256');
++  const fd = fs.openSync(p, 'r');
++  try {
++    const buf = Buffer.alloc(1024 * 1024);
++    for (;;) {
++      const n = fs.readSync(fd, buf, 0, buf.length, null);
++      if (!n) break;
++      h.update(buf.subarray(0, n));
++    }
++  } finally { fs.closeSync(fd); }
++  return h.digest('hex');
++}
++
++/* sidecar 落盘: 与整包同目录, 原子写+fsync。下载校验通过后调用。 */
++function writeSetupSidecar(dir, manifest) {
++  const rec = { version: manifest.version, filename: manifest.filename,
++    size: manifest.size, sha256: manifest.sha256 };
++  const p = path.join(dir, SIDECAR);
++  const tmp = p + '.tmp-' + process.pid;
++  const fd = fs.openSync(tmp, 'w');
++  try { fs.writeFileSync(fd, JSON.stringify(rec), 'utf8'); fs.fsyncSync(fd); }
++  finally { fs.closeSync(fd); }
++  fs.renameSync(tmp, p);
++  return p;
++}
++
++/* 核对缓存 Setup 就是 previous 版且完整。返回 {ok,path,version}
++   或 {ok:false,error}; 不抛错, 调用方据此 fail-closed。 */
++function verifyPreviousSetup(root, previous) {
++  try {
++    if (!root || !isVer(previous)) return { ok: false, error: 'bad_previous' };
++    const dir = path.join(root, 'setup-download', previous);
++    let rec;
++    try { rec = JSON.parse(fs.readFileSync(path.join(dir, SIDECAR), 'utf8')); }
++    catch (e) { return { ok: false, error: 'sidecar_missing' }; }
++    if (!rec || rec.version !== previous) return { ok: false, error: 'version_mismatch' };
++    if (!/^[\w.\-]+\.exe$/i.test(String(rec.filename || '')) ||
++        String(rec.filename).includes('..'))
++      return { ok: false, error: 'bad_filename' };
++    if (!Number.isInteger(rec.size) || rec.size <= 1024 * 1024 ||
++        rec.size > MAX_TOTAL) return { ok: false, error: 'bad_size' };
++    if (!/^[0-9a-f]{64}$/.test(String(rec.sha256 || '')))
++      return { ok: false, error: 'bad_sha256' };
++    const p = path.join(dir, rec.filename);
++    const st = fs.lstatSync(p);
++    if (!st.isFile() || st.isSymbolicLink()) return { ok: false, error: 'not_regular_file' };
++    if (st.size !== rec.size) return { ok: false, error: 'size_mismatch' };
++    const fd = fs.openSync(p, 'r');
++    try {
++      const head = Buffer.alloc(2);
++      if (fs.readSync(fd, head, 0, 2, 0) !== 2 ||
++          head[0] !== 0x4d || head[1] !== 0x5a)
++        return { ok: false, error: 'not_pe' };
++    } finally { fs.closeSync(fd); }
++    if (sha256File(p) !== rec.sha256) return { ok: false, error: 'hash_mismatch' };
++    return { ok: true, path: p, version: previous, size: rec.size };
++  } catch (e) {
++    return { ok: false, error: 'verify_exception:' + String(e && e.message || e) };
++  }
++}
++
++/* 启动安装包并确认结果: Electron shell.openPath 返回 Promise<string>,
++   空串=成功, 非空=错误信息。必须 await, 失败不许报已打开。 */
++async function launchSetup(openPath, setupPath) {
++  try {
++    const err = await openPath(setupPath);
++    if (err) return { ok: false, error: String(err) };
++    return { ok: true };
++  } catch (e) {
++    return { ok: false, error: String(e && e.message || e) };
++  }
++}
++
++module.exports = { SIDECAR, writeSetupSidecar, verifyPreviousSetup, launchSetup };
