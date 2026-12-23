@@ -114,7 +114,7 @@ function toV90(t) {
   D.stageDeferredRollback(t.data, t.backup, t.inst, st.stable.files, t.inst);
   const helperDir = path.join(t.data, 'rollback-helper');
   fs.mkdirSync(helperDir);
-  for (const n of ['rollback-helper.js', 'rollback-deferred.js', 'rollback-manifest.js']) {
+  for (const n of ['rollback-helper.js', 'rollback-deferred.js', 'rollback-manifest.js', 'rollback-setup.js']) {
     fs.copyFileSync(path.join(APP, n), path.join(helperDir, n));
   }
   execFileSync(process.execPath,
