@@ -145,12 +145,20 @@ function toV90(t) {
   for (const n of ['rollback-helper.js', 'rollback-deferred.js', 'rollback-manifest.js']) {
     fs.copyFileSync(path.join(APP, n), path.join(helperDir, n));
   }
-  execFileSync(process.execPath,
-    [path.join(helperDir, 'rollback-helper.js'), t.data, '999999', '', t.inst],
-    { stdio: 'pipe' });
+  let helperExit = 0, helperError = '';
+  try {
+    execFileSync(process.execPath,
+      [path.join(helperDir, 'rollback-helper.js'), t.data, '999999', '', t.inst],
+      { stdio: 'pipe' });
+  } catch (e) {
+    helperExit = e.status || 1;
+    helperError = String((e.stderr && e.stderr.toString()) || e.message || e);
+  }
+  const helperJournal = D.readJournal(t.data);
   ok('D10 helper外部进程整树交换成功',
-    fs.readFileSync(path.join(t.inst, 'ffmpeg.dll'), 'utf8') === 'runtime88:ffmpeg.dll' &&
-    D.readJournal(t.data).journal.phase === 'DONE');
+    helperExit === 0 && fs.readFileSync(path.join(t.inst, 'ffmpeg.dll'), 'utf8') === 'runtime88:ffmpeg.dll' &&
+    helperJournal.ok && helperJournal.journal && helperJournal.journal.phase === 'DONE',
+    'exit=' + helperExit + ' error=' + helperError);
 }
 
 /* 项2: 安装范围对照 */
