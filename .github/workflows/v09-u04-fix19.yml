@@ -47,11 +47,39 @@ jobs:
           HEAD="$(git rev-parse HEAD)"
           printf 'HEAD=%s expected=%s\n' "$HEAD" "$FIXED_SHA"
           test "$HEAD" = "$FIXED_SHA"
+      - name: Restore exact Git blob line endings
+        shell: bash
+        run: |
+          git config core.autocrlf false
+          git config core.eol lf
+          git checkout-index --force --all
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      - name: Diagnose fix19 validator import
+        continue-on-error: true
+        shell: bash
+        run: |
+          python - <<'PY'
+          import importlib.util, json, pathlib, sys, traceback
+          root = pathlib.Path("split-gpt-source/v09-u04-fix19-evidence")
+          try:
+              spec = importlib.util.spec_from_file_location("fetch_recalc", root / "fetch-recalc-setup-shards.py")
+              module = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(module)
+              sources = json.loads((root / "setup-sources.json").read_text(encoding="utf-8"))
+              manifest = json.loads((root / "setup-digest-manifest.json").read_text(encoding="utf-8"))
+              trust = json.loads((root / "source/app/setup-trust.json").read_text(encoding="utf-8"))
+              module.validate_sources(sources, manifest, trust)
+              print("FIX19_VALIDATOR_DIAGNOSTIC=PASS")
+          except BaseException:
+              traceback.print_exc()
+              sys.exit(1)
+          PY
       - name: Run U04 probes via wrapper
+        id: probes
+        continue-on-error: true
         shell: bash
         env:
           DSCJ_PYTHON: python
@@ -61,6 +89,9 @@ jobs:
           node "$E/run-probes.cjs" "$E" 2>&1 | tee u04-runner-out-wrapper.log
           test "${PIPESTATUS[0]}" -eq 0
       - name: Fetch and recalc real Setup shards
+        id: shards
+        if: always()
+        continue-on-error: true
         shell: bash
         env:
           DSCJ_PYTHON: python
@@ -69,6 +100,15 @@ jobs:
           mkdir -p u04-runner-out
           python "$E/fetch-recalc-setup-shards.py" --out setup-recalc-out 2>&1 | tee u04-runner-out/setup-shards-recalc.log
           test "${PIPESTATUS[0]}" -eq 0
+      - name: Enforce probe and shard gates
+        if: always()
+        shell: bash
+        env:
+          PROBE_OUTCOME: ${{ steps.probes.outcome }}
+          SHARD_OUTCOME: ${{ steps.shards.outcome }}
+        run: |
+          printf 'probes=%s shards=%s\n' "$PROBE_OUTCOME" "$SHARD_OUTCOME"
+          [[ "$PROBE_OUTCOME" == "success" && "$SHARD_OUTCOME" == "success" ]]
       - name: Job summary
         if: always()
         shell: bash
