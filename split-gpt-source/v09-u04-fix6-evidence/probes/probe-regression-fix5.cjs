@@ -29,36 +29,43 @@ function mkSetup(version, body) {
   /* 项1: Setup 身份/完整性 */
   {
     const t = mkSetup('1.0.88');
+    const verify = version => S.verifyPreviousSetup(t.root, version,
+      { trustedHashes: { '1.0.88': t.manifest.sha256 } });
     ok('S01 无sidecar拒绝(任意exe不打开)',
-      S.verifyPreviousSetup(t.root, '1.0.88').error === 'sidecar_missing');
+      verify('1.0.88').error === 'sidecar_missing');
     S.writeSetupSidecar(t.dir, t.manifest);
-    const v = S.verifyPreviousSetup(t.root, '1.0.88');
+    const v = verify('1.0.88');
     ok('S02 sidecar齐全且哈希对放行', v.ok && v.version === '1.0.88');
-    ok('S03 版本不符拒绝', S.verifyPreviousSetup(t.root, '1.0.87').ok === false);
+    ok('S03 版本不符拒绝', verify('1.0.87').ok === false);
     const p = path.join(t.dir, t.name);
     const orig = fs.readFileSync(p);
     const tampered = Buffer.from(orig); tampered[100] ^= 0xff;
     fs.writeFileSync(p, tampered);
     ok('S04 同大小篡改哈希拒绝',
-      S.verifyPreviousSetup(t.root, '1.0.88').error === 'hash_mismatch');
+      verify('1.0.88').error === 'hash_mismatch');
     fs.writeFileSync(p, orig.subarray(0, orig.length - 10));
     ok('S05 截断包大小拒绝',
-      S.verifyPreviousSetup(t.root, '1.0.88').error === 'size_mismatch');
+      verify('1.0.88').error === 'size_mismatch');
     const notPe = Buffer.alloc(2 * 1024 * 1024, 9);
     fs.writeFileSync(p, notPe);
     S.writeSetupSidecar(t.dir, { version: '1.0.88', filename: t.name,
       size: notPe.length, sha256: sha(notPe) });
-    ok('S06 非PE文件拒绝', S.verifyPreviousSetup(t.root, '1.0.88').error === 'not_pe');
+    ok('S06 非PE文件拒绝', verify('1.0.88').error === 'not_pe');
     S.writeSetupSidecar(t.dir, { version: '1.0.88', filename: '../evil.exe',
       size: orig.length, sha256: sha(orig) });
     ok('S07 sidecar文件名穿越拒绝',
-      S.verifyPreviousSetup(t.root, '1.0.88').error === 'bad_filename');
+      verify('1.0.88').error === 'bad_filename');
     fs.writeFileSync(p, orig);
     S.writeSetupSidecar(t.dir, t.manifest);
     fs.rmSync(p); fs.symlinkSync('/etc/hostname', p);
     ok('S08 符号链接拒绝',
-      S.verifyPreviousSetup(t.root, '1.0.88').error === 'not_regular_file');
+      verify('1.0.88').error === 'not_regular_file');
     ok('S09 previous非法拒绝', S.verifyPreviousSetup(t.root, '../x').ok === false);
+    const t89 = mkSetup('1.0.89'); S.writeSetupSidecar(t89.dir, t89.manifest);
+    ok('S10 1.0.89禁止作为Setup回退版本',
+      S.verifyPreviousSetup(t89.root, '1.0.89').error === 'untrusted_version');
+    ok('S11 1.0.88固定为实测安装包SHA且不信任1.0.89',
+      S.TRUSTED_SETUP_SHA256['1.0.88'] === '1f6e1f30c814019cee61e204a6b13dddcf32a134cc155fd69392e5386bce64cc' && !S.TRUSTED_SETUP_SHA256['1.0.89']);
   }
   /* 项2: 启动结果 await 检查 */
   {
@@ -95,10 +102,10 @@ function mkSetup(version, body) {
     ok('D01 分片下载整包校验成功', r.ok === true, JSON.stringify(r));
     ok('D02 sidecar已落盘', fs.existsSync(path.join(dest, 'setup-download', '1.0.88', S.SIDECAR)));
     ok('D03 下载的包可被回滚兜底核验放行',
-      S.verifyPreviousSetup(dest, '1.0.88').ok === true);
+      S.verifyPreviousSetup(dest, '1.0.88', { trustedHashes: { '1.0.88': manifest.sha256 } }).ok === true);
     const r2 = await setupFb.downloadSetup(manifest, path.join(dest, 'setup-download'), fakeFetch, null);
     ok('D04 断点恢复路径同样落sidecar', r2.ok && r2.resumed === true &&
-      S.verifyPreviousSetup(dest, '1.0.88').ok === true);
+      S.verifyPreviousSetup(dest, '1.0.88', { trustedHashes: { '1.0.88': manifest.sha256 } }).ok === true);
   }
   /* 项4: main.js 接线静态核验(守卫缺失/异步/启动失败fail-closed) */
   {
