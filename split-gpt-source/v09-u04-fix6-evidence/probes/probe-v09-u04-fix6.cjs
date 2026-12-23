@@ -281,6 +281,11 @@ async function helperRun(exeContent, exeName, chmodExe, relaunchArgs, breakStage
     const build = fs.readFileSync(path.join(__dirname, '..', '..', 'build-gpt.cjs'), 'utf8');
     ok('B04 build-gpt restores canonical U04 after app rebuild',
       build.includes('copyU04Modules(U04,APP)'));
+    const project = path.join(__dirname, '..', '..');
+    ok('B05 canonical U04, product app and evidence mirror are byte-identical',
+      U04COPY.REQUIRED.every(n =>
+        fs.readFileSync(path.join(project, 'u04', n)).equals(fs.readFileSync(path.join(project, 'app', n))) &&
+        fs.readFileSync(path.join(project, 'u04', n)).equals(fs.readFileSync(path.join(__dirname, '..', 'source', 'app', n)))));
     fs.rmSync(root, { recursive: true, force: true });
   }
   /* Windows 路径语义补: UNC/盘符/ADS 已在 validName 拒绝 */
