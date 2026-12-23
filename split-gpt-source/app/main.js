@@ -2083,9 +2083,21 @@ function rbMarkHelperVerified() {
   const dir = path.join(root, 'rollback-helper');
   const readyFile = path.join(dir, 'ready.json');
   if (!fs.existsSync(readyFile)) return false;
-  const ready = JSON.parse(fs.readFileSync(readyFile, 'utf8'));
-  if (!ready || !Number.isInteger(ready.pid) || ready.pid <= 0)
-    throw new Error('rollback_helper_ready_invalid');
+  let ready;
+  try { ready = JSON.parse(fs.readFileSync(readyFile, 'utf8')); }
+  catch (e) { throw new Error('rollback_helper_ready_invalid'); }
+  if (!ready || !Number.isInteger(ready.pid) || ready.pid <= 0 ||
+      !Number.isFinite(ready.at) || Date.now() - ready.at > 120000 ||
+      ready.at > Date.now() + 5000)
+    { try { fs.rmSync(readyFile, { force: true }); } catch (e) {}
+      try { fs.rmSync(path.join(dir, 'verified.json'), { force: true }); } catch (e) {}
+      return false; }
+  try { process.kill(ready.pid, 0); }
+  catch (e) {
+    try { fs.rmSync(readyFile, { force: true }); } catch (_) {}
+    try { fs.rmSync(path.join(dir, 'verified.json'), { force: true }); } catch (_) {}
+    return false;
+  }
   const target = path.dirname(process.execPath);
   const verified = rbGuard.verifyStable(root, target);
   if (!verified.ok) throw new Error('rollback_helper_stable_manifest_invalid:' +
