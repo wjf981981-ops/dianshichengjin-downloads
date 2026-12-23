@@ -81,7 +81,9 @@ async function launchStable(journal) {
   try { if (verifiedFile) fs.rmSync(verifiedFile, { force: true }); } catch (e) {}
   let child;
   try {
-    child = spawn(exe, relaunchArgs, { detached: true, stdio: 'ignore', cwd: target });
+    const appEnv = { ...process.env };
+    delete appEnv.ELECTRON_RUN_AS_NODE;
+    child = spawn(exe, relaunchArgs, { detached: true, stdio: 'ignore', cwd: target, env: appEnv });
   } catch (e) { return { ok: false, error: 'spawn:' + (e && e.message) }; }
 
   let exitResult = null;
