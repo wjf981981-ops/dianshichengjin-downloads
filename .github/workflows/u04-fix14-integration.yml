@@ -1,0 +1,67 @@
+name: v09-u04-fix14-integration-independent-rerun
+on:
+  push:
+    branches:
+      - audit/u04-fix14-integration-fsync-w04
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rerun:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Assemble probe app from exact fix14 evidence source
+        shell: bash
+        run: |
+          E=split-gpt-source/v09-u04-fix13-evidence
+          mkdir -p u04app
+          cp "$E"/source/app/*.js "$E"/source/app/*.json u04app/
+          for f in index.html waiter.html preload.js db.js devices.js tools-agent.js hot-update.js icon.ico; do
+            [ -f "u04app/$f" ] || printf 'stub\\n' > "u04app/$f"
+          done
+          printf '{}\\n' > u04app/package.json
+      - name: Verify evidence hashes with independent Python and Node implementations
+        shell: bash
+        run: |
+          E=split-gpt-source/v09-u04-fix13-evidence
+          python3 "$E/verify-hashes.py" "$E" 2>&1 | tee verify-python.log
+          node "$E/verify-hashes.cjs" "$E" 2>&1 | tee verify-node.log
+      - name: Syntax checks
+        shell: bash
+        run: |
+          for f in pe-identity.js rollback-deferred.js rollback-guard.js rollback-helper.js rollback-manifest.js rollback-setup.js setup-trust.js setup-fallback.js main.js; do
+            node --check "u04app/$f"
+          done
+      - name: Run fix13 and complete historical regression set
+        shell: bash
+        env:
+          DSCJ_APP: ${{ github.workspace }}/u04app
+          DSCJ_VERIFY_HASHES: split-gpt-source/v09-u04-fix13-evidence/verify-hashes.py
+        run: |
+          E=split-gpt-source/v09-u04-fix13-evidence
+          for p in probe-v09-u04-fix13 probe-v09-u04-fix12 probe-v09-u04-fix11 probe-v09-u04-fix10 probe-v09-u04-fix9 probe-regression-fix7 probe-regression-fix5 probe-regression-fix4 probe-regression-fix3; do
+            echo "== $p =="
+            node "$E/probes/$p.cjs" 2>&1 | tee "$p.log"
+            test ${PIPESTATUS[0]} -eq 0
+          done
+      - name: Upload raw independent logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v09-u04-fix14-${{ matrix.os }}-logs
+          path: |
+            verify-python.log
+            verify-node.log
+            probe-*.log
+          if-no-files-found: error
