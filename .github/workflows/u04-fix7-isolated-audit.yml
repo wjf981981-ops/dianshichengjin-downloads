@@ -23,6 +23,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Disable Windows checkout line-ending conversion
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          git config core.autocrlf false
+          git reset --hard HEAD
       - name: Verify evidence with independent Python and Node implementations
         shell: bash
         run: |
@@ -48,6 +54,7 @@ jobs:
         shell: bash
         env:
           DSCJ_APP: ${{ github.workspace }}/.u04app
+          DSCJ_VERIFY_HASHES: ${{ github.workspace }}/split-gpt-source/v09-u04-fix7-evidence/verify-hashes.py
           DSCJ_VERIFY_HASHES: split-gpt-source/v09-u04-fix7-evidence/verify-hashes.py
         run: |
           E=split-gpt-source/v09-u04-fix7-evidence
