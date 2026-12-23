@@ -105,6 +105,24 @@ function toV90(t) {
   ok('D09 journal损坏fail-closed', !rec.ok && rec.action === 'fail-closed');
 }
 {
+  /* journal target 不能仅靠格式/同级关系自证, 必须绑定当前进程真实安装根。 */
+  const t = mkInstall('velopack');
+  guard.recordPending(t.data, '1.0.88', '1.0.90',
+    { stableEntries: guard.collectInstallEntries(t.app) });
+  toV90(t);
+  const st = guard.readState(t.data);
+  const staged = D.stageDeferredRollback(t.data, t.backup, t.inst, st.stable.files, t.inst);
+  const forged = Object.assign({}, staged.journal);
+  forged.targetDir = path.join(path.dirname(t.inst), 'unrelated-install-root');
+  forged.stagingDir = forged.targetDir + '.rb-staging-' + forged.digest.slice(0, 8);
+  forged.failedDir = forged.targetDir + '.rb-failed-' + forged.digest.slice(0, 8);
+  fs.writeFileSync(D.journalFile(t.data), JSON.stringify(forged));
+  const read = D.readJournal(t.data, t.inst);
+  ok('D11 journal被改指向其他目录时拒绝操作',
+    !read.ok && read.error === 'journal_corrupt' &&
+    !D.validJournalPaths(t.data, forged, t.inst));
+}
+{
   /* helper 真跑: 等假pid退出后交换(无exe重启) */
   const t = mkInstall('velopack');
   guard.recordPending(t.data, '1.0.88', '1.0.90',
