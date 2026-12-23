@@ -104,12 +104,11 @@ function verifyPreviousSetup(root, previous) {
   }
 }
 
-/* PE 版本资源身份(GPT U04 第七轮): sidecar 与 exe 同处可写
-   目录, 只核 sidecar 哈希挡不住两者一起被换。安装包内嵌
-   VS_VERSIONINFO 的 FileVersion/ProductName 是 exe 自带身份:
-   扫描 UTF-16LE 键值, 要求 FileVersion 与 previous 一致
-   (允许 .0 后缀)且 ProductName=点食成金; 任一不符拒绝。
-   证书表(Authenticode)存在性一并报告, 当前包未签名如实标。 */
+/* PE 版本资源身份(GPT U04): 解析 DOS/PE 头、节表、RT_VERSION
+   资源目录和 VS_VERSIONINFO 子块, 不以全文件字符串扫描冒充
+   PE 资源解析。要求 FileVersion 与 previous 一致(允许 .0)
+   且 ProductName=点食成金。signed 仅表示 PE 安全目录声明了
+   证书表, 不代表 Authenticode 签名有效或发布者受信任。 */
 function peIdentity(buf) {
   const empty = { validPe: false, fileVersions: [], productNames: [], signed: false };
   try {
