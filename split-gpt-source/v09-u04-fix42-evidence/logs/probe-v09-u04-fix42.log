@@ -1,0 +1,8 @@
+# check=probe-v09-u04-fix42 started=2026-12-23T22:45:06.237Z platform=linux
+PASS S01 no \d/\w in evidence py/cjs, explicit [0-9] both modules
+PASS S02 unicode-digit dirs rejected both modules, identical []
+PASS S03 mixed dirs: both pick ASCII 22.10.0 highest, identical
+PASS S04 non-ASCII version output rejected by both verify paths
+PASS S05 ASCII accepted, timeout70, parent=fix41, audit branch fix42
+SUMMARY pass=5 fail=0
+# exit=0 signal=

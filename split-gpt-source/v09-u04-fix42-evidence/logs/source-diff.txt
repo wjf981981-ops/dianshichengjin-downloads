@@ -1,0 +1,13 @@
+fix42 vs fix41 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT fix41 静态 NO-GO 一项 C): pinned_exec.py
+  _VER_RE 等 Python 正则 \d 匹配 Unicode 十进制数字,
+  JS \d 只 ASCII, 双模块选版可分歧。现证据全部
+  .py/.cjs 正则 \d 改显式 [0-9]、\w 改 [A-Za-z0-9_]
+  (gen-setup-trust.py), 对应正则逐一对齐; probe42
+  S01-S05: Unicode 数字目录双模块同拒同结果、混合
+  目录同选 ASCII 最高、版本输出含非 ASCII 数字双
+  verify 同拒、ASCII 回归。fix41 A/B 维持, 父断言
+  fix41 3108c543, main protected=true 历史区分,
+  21:41 日志永久缺失不计 PASS, 提交 unsigned 如实记录。
