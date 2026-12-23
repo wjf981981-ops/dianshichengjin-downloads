@@ -1043,13 +1043,14 @@ async function rbExecuteRollback(r){
            备份里已复验的运行时 23 项复制到 userData, 用复制
            出的 exe 跑 helper; 复制逐项核清单哈希, 任一不符
            不启动 helper。spawn 后等 ready 握手+异步错误监听:
-           helper 没真起来主进程不退出, 落 Setup/fail-closed。 */
+           helper 没真起来主进程不退出, 落 Setup/fail-closed; ready 后的交换/启动失败
+           由 helper 自己完成稳定树验证或可信 Setup 兜底。 */
         const helperDir = path.join(root, 'rollback-helper');
         fs.rmSync(helperDir, { recursive: true, force: true });
         fs.mkdirSync(path.join(helperDir, 'runtime', 'locales'),
           { recursive: true });
         for (const n of ['rollback-helper.js', 'rollback-deferred.js',
-            'rollback-manifest.js']) {
+            'rollback-manifest.js', 'rollback-setup.js']) {
           fs.copyFileSync(path.join(__dirname, n), path.join(helperDir, n));
         }
         const wantHash = new Map(st.stable.files.map(f => [f.name, f.sha256]));
@@ -1071,7 +1072,7 @@ async function rbExecuteRollback(r){
         const exe = path.join(targetDir, 'Dianshichengjin.exe');
         const child = spawn(runtimeExe,
           [path.join(helperDir, 'rollback-helper.js'), root,
-           String(process.pid), exe, readyFile],
+           String(process.pid), exe, readyFile, String(r.previous)],
           { detached: true, stdio: 'ignore', cwd: helperDir,
             env: Object.assign({}, process.env, { ELECTRON_RUN_AS_NODE: '1' }) });
         const helperReady = await new Promise(resolve => {
