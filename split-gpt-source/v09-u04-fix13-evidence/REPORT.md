@@ -79,3 +79,12 @@ NO-GO 维持，未打包、未部署、未覆盖正式版，未合并 main。经
 - M03/S06、834/745 BLOCKED 未闭环，不宣称 V09 通过。
 
 下一步：新 SHA 发 GPT 复审 U04，通过后再 M03。
+
+
+## fix14 集成分支补丁（GPT 独立修改，基线 fix14）
+
+- 集成基线：main HEAD `402c1e9ea84408fe7f11736d6e8aae2959b9a07e`（fix14）；本补丁仅在独立分支，不改 main。
+- `rollback-guard.js`：`prepareStableBackup()` 的文件 fsync 句柄和 `restoreStableFiles()` 的临时文件 fsync 句柄均由只读 `r` 改为可写 `r+`。修复覆盖备份与恢复两个文件写入路径；目录 fsync 的只读句柄仍由原有 best-effort try/catch 处理。
+- `probe-regression-fix4.cjs`：W04 按平台区分：Linux 创建真实大小写不同文件；Windows/NTFS 通过临时包装 `readdirSync` 注入大小写别名，恢复后立即还原原函数。
+- 新增 F01/F02：将只读文件句柄的 fsync 模拟为 Windows EBADF，实际运行 `prepareStableBackup` 与 `restoreStableFiles`，验证两个文件写入路径都不再使用只读句柄。
+- 待在本集成 SHA 上重新运行 fix13 全套 Ubuntu 24.04 / Windows 2022 Actions；CI 通过也不等同于真实 Windows 安装器验证。
