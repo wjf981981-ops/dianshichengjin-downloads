@@ -92,7 +92,7 @@ async function launchStable(journal) {
     if (exitResult) return exitResult;
     try {
       const marker = JSON.parse(fs.readFileSync(verifiedFile, 'utf8'));
-      if (marker && marker.helperPid === process.pid &&
+      if (marker && marker.pid === child.pid && marker.helperPid === process.pid &&
           marker.version === previousVersion && marker.digest === expectedDigest &&
           Number.isFinite(marker.at) && marker.at >= readyAt) {
         child.unref();
