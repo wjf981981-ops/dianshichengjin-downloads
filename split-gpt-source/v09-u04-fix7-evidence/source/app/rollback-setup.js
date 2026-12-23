@@ -178,7 +178,7 @@ function peIdentity(buf) {
       const valueBytes = type === 1 ? valueLength * 2 : valueLength;
       if (p + valueBytes > blockEnd) return false;
       if (type === 1 && depth >= 3 && (key === 'FileVersion' || key === 'ProductName')) {
-        const value = buf.toString('utf16le', p, p + valueBytes).replace(/\\0+$/, '').trim();
+        const value = buf.toString('utf16le', p, p + valueBytes).replace(/\0+$/, '').trim();
         if (value) (key === 'FileVersion' ? fileVersions : productNames).add(value);
       }
       p = align4(p + valueBytes);
