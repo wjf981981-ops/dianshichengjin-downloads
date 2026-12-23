@@ -1,0 +1,6 @@
+PASS N01 PATH-shadow fake node/python/sha256sum never execute
+PASS N02 credentialed proxy env inert, credentialed URL refused
+PASS N03 21:41 vs 21:45 log diff documented, loss admitted
+PASS N04 main protection evidence + unproven boundary honest
+PASS N05 independent Actions dual-runner gate prepared
+SUMMARY pass=5 fail=0

@@ -1,0 +1,18 @@
+fix38 vs fix37 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT fix37五项): PATH钉死可执行(删全部
+  shutil.which, pinned_exec固定目录绝对路径, JS
+  pinnedPython+fixedPath, 假二进制PATH首位负测);
+  代理凭据注入负测(ProxyHandler({})禁环境代理,
+  URL拒userinfo/fragment, workflow清proxy变量,
+  自测6例); 21:41失败日志差异(LOG-DIFF-2141.md,
+  原始日志丢失如实承认不冒充); main保护证据
+  (MAIN-PROTECTION-EVIDENCE.md, main=fix36远端已核,
+  平台保护未证按BLOCKED); 独立Actions准备
+  (workflow fix38双runner三步gate)。
+- 新增 probe38 N01-N05; workflow/INSTALL/run-probes
+  同步 fix38。verify-hashes表未改。
+- 旧探针适配(注明): workflow/审计分支/证据名改指
+  fix38, source-diff 期望改 fix38 vs fix37, which
+  断言改pinned断言, probe37 M01父提交改fix37。

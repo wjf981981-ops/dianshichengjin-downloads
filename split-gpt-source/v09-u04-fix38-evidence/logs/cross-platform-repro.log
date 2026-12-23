@@ -1,0 +1,4 @@
+simulated Windows default encoding (LC_ALL=C PYTHONUTF8=0):
+default ascii
+old-read_text-fail UnicodeDecodeError
+new-read_text-ok 3008
