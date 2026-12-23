@@ -1,0 +1,13 @@
+fix33 vs fix32 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT complete casefold): verify-hashes 双实现
+  完整 CaseFolding C+F + NFC, 钉死 Unicode 15.0.0 表
+  (CASEFOLD1530/DECOMP2061/CCC922/COMP941) 双实现逐字节
+  相同, 不用运行时 casefold/toLowerCase/normalize;
+  非 ASCII NFC 路径允许, non-nfc/format-control/C1 拒绝,
+  段长按 UTF-16 code unit; 向量 26 例期望更新;
+  新增 probe33; workflow/INSTALL/run-probes 同步 fix33。
+- 旧探针适配(注明): probe25/30/31 的 ASCII-only 断言改
+  complete-casefold 口径; workflow/审计分支/证据名改指
+  fix33, source-diff 期望改 fix33 vs fix32。

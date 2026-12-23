@@ -1,0 +1,7 @@
+PASS C01 generatedBy generator==verifier==manifest pinned
+PASS C02 sha256sum required, no 2-impl manifest
+PASS C03 workflow mkdir before tee, no wrapper.log at root
+PASS C04 source-diff current fix33 vs fix32
+PASS C05 workflow+install pin fix29 audit branch
+PASS C06 36 shards restored via downloads pc/ raw, manifest 18x8MB
+SUMMARY pass=6 fail=0
