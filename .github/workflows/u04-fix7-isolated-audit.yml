@@ -54,7 +54,6 @@ jobs:
         shell: bash
         env:
           DSCJ_APP: ${{ github.workspace }}/.u04app
-          DSCJ_VERIFY_HASHES: ${{ github.workspace }}/split-gpt-source/v09-u04-fix7-evidence/verify-hashes.py
           DSCJ_VERIFY_HASHES: split-gpt-source/v09-u04-fix7-evidence/verify-hashes.py
         run: |
           E=split-gpt-source/v09-u04-fix7-evidence
