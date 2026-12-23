@@ -6,6 +6,7 @@
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const { execFileSync, spawn } = require('child_process');
 const APP = process.env.DSCJ_APP || path.join(__dirname, '..', '..', '.dscj-build', 'app');
+const U04COPY = require(path.join(__dirname, '..', '..', 'copy-u04-modules.cjs'));
 const guard = require(path.join(APP, 'rollback-guard.js'));
 const M = require(path.join(APP, 'rollback-manifest.js'));
 const D = require(path.join(APP, 'rollback-deferred.js'));
@@ -213,6 +214,34 @@ async function helperRun(exeContent, exeName, chmodExe, relaunchArgs) {
     block.includes("child.on('error'") && block.includes('helper_not_ready'));
   ok('H09 helper失败不退出主进程落兜底',
     block.includes("writeCrashLog('version-deferred-spawn-failed'"));
+  /* build-gpt 每次会删除并重建 app; U04 canonical modules 必须完整恢复。 */
+  {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'u04-build-copy-'));
+    const source = path.join(root, 'u04'), target = path.join(root, 'app');
+    fs.mkdirSync(source); fs.mkdirSync(target);
+    for (const name of U04COPY.REQUIRED) fs.writeFileSync(path.join(source, name), 'canonical:' + name);
+    const copied = U04COPY.copyU04Modules(source, target);
+    ok('B01 rebuild helper copies all six canonical U04 modules',
+      copied.length === 6 && U04COPY.REQUIRED.every(n =>
+        fs.readFileSync(path.join(target, n), 'utf8') === 'canonical:' + n));
+    fs.writeFileSync(path.join(target, U04COPY.REQUIRED[0]), 'tampered');
+    U04COPY.copyU04Modules(source, target);
+    ok('B02 rebuild helper overwrites drift and verifies SHA-256',
+      fs.readFileSync(path.join(target, U04COPY.REQUIRED[0]), 'utf8') ===
+        'canonical:' + U04COPY.REQUIRED[0]);
+    fs.rmSync(path.join(source, U04COPY.REQUIRED[2]));
+    const empty = path.join(root, 'empty-app'); fs.mkdirSync(empty);
+    let rejected = false;
+    try { U04COPY.copyU04Modules(source, empty); } catch (e) {
+      rejected = /missing_or_unsafe_u04_module/.test(String(e.message));
+    }
+    ok('B03 missing canonical module fails before partial copy',
+      rejected && fs.readdirSync(empty).length === 0);
+    const build = fs.readFileSync(path.join(__dirname, '..', '..', 'build-gpt.cjs'), 'utf8');
+    ok('B04 build-gpt restores canonical U04 after app rebuild',
+      build.includes('copyU04Modules(U04,APP)'));
+    fs.rmSync(root, { recursive: true, force: true });
+  }
   /* Windows 路径语义补: UNC/盘符/ADS 已在 validName 拒绝 */
   ok('W01 validName拒绝UNC/盘符/ADS',
     ['//server/share/x', 'C:x', 'a.txt:ads', '\\\\server\\x']
