@@ -27,7 +27,7 @@ function writeJournal(root, j) {
   try { const d = fs.openSync(root, 'r'); try { fs.fsyncSync(d); } finally { fs.closeSync(d); } } catch (e) {}
   return j;
 }
-function readJournal(root) {
+function readJournal(root, expectedTargetDir) {
   let raw;
   try { raw = fs.readFileSync(journalFile(root), 'utf8'); }
   catch (e) {
@@ -43,7 +43,7 @@ function readJournal(root) {
     }
     if (!M.validManifest(j.files)) throw new Error('x');
     if (j.digest !== M.manifestDigest(j.files)) throw new Error('x');
-    if (!validJournalPaths(root, j)) throw new Error('x');
+    if (!validJournalPaths(root, j, expectedTargetDir)) throw new Error('x');
     return { ok: true, journal: j };
   } catch (e) { return { ok: false, error: 'journal_corrupt' }; }
 }
@@ -64,9 +64,10 @@ function isInside(child, parent) {
 function samePath(a, b) {
   return path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase();
 }
-function validJournalPaths(root, j) {
+function validJournalPaths(root, j, expectedTargetDir) {
+  if (typeof expectedTargetDir !== 'string' || !path.isAbsolute(expectedTargetDir)) return false;
   const target = path.resolve(j.targetDir);
-  if (target === path.parse(target).root) return false;
+  if (target === path.parse(target).root || !samePath(target, expectedTargetDir)) return false;
   const segs = target.split(path.sep).filter(Boolean)
     .map(x => x.toLowerCase());
   if (segs.length < 2) return false;
@@ -93,14 +94,14 @@ function sibling(targetDir, tag, digest) {
 }
 /* stage: 备份->staging 同级目录+复验+journal STAGED。
    失败不碰目标树。files=稳定清单。 */
-function stageDeferredRollback(root, backupDir, targetDir, files) {
+function stageDeferredRollback(root, backupDir, targetDir, files, expectedTargetDir) {
   if (!M.validManifest(files)) return { ok: false, error: 'invalid_manifest' };
   const target = path.resolve(targetDir), backup = path.resolve(backupDir);
   const digest0 = M.manifestDigest(files);
   const probe = { targetDir: target, backupDir: backup, digest: digest0,
     stagingDir: sibling(target, 'staging', digest0),
     failedDir: sibling(target, 'failed', digest0) };
-  if (target === backup || !validJournalPaths(root, probe)) {
+  if (target === backup || !validJournalPaths(root, probe, expectedTargetDir)) {
     return { ok: false, error: 'unsafe_target' };
   }
   const pre = M.verifyManifest(files, backup);
