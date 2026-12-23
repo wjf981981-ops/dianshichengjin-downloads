@@ -88,7 +88,7 @@ async function launchStable(journal) {
   child.on('error', e => { exitResult = { ok: false, error: 'spawn:' + (e && e.message) }; });
   child.on('exit', (code, signal) => { exitResult = { ok: false, error: 'exit:' + code + ':' + signal }; });
   const expectedDigest = journal && journal.digest;
-  const deadline = Date.now() + 30000;
+  const deadline = Date.now() + 60000;
   while (Date.now() < deadline) {
     if (exitResult) return exitResult;
     try {
