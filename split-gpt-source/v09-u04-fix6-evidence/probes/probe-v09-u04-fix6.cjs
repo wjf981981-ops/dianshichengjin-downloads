@@ -200,7 +200,7 @@ async function helperRun(exeContent, exeName, chmodExe, relaunchArgs) {
         [path.join(helperDir, 'rollback-helper.js'), t.data, '999999',
          '/etc/passwd', path.join(helperDir, 'ready.json')], { stdio: 'pipe' });
     } catch (e) { code = e.status; }
-    ok('H05 exe指向树外任意程序拒绝启动', code === 5, 'code=' + code);
+    ok('H05 exe指向树外任意程序在helper参数校验阶段拒绝', code === 6, 'code=' + code);
   }
   /* main 接线静态核验 */
   const main = fs.readFileSync(path.join(APP, 'main.js'), 'utf8');
