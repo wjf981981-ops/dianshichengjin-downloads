@@ -1,18 +1,9 @@
-# GPT 独立复跑: 装到审计分支 .github/workflows/v09-u04-fix17.yml 后
-# workflow_dispatch 触发, 输入 sha=fix17 固定提交完整 SHA。
-# 输入只经 env 传递, run shell 内零表达式插值(GPT fix14
-# 复审输入处理风险整改); 先严格校验 40 位小写 hex 再 checkout。
-# checkout 该 SHA 并断言 HEAD, ubuntu+windows 双 runner 跑
-# run-probes.cjs(组装探针 app/双哈希/逐探针计数), 原始日志+
-# summary artifact。SKIP 如实计数不计 PASS; 任一 FAIL job 失败。
+# Independent U04 fix17 rerun. The tested source is pinned to the exact main commit.
 name: v09-u04-fix17-independent-rerun
 on:
-  workflow_dispatch:
-    inputs:
-      sha:
-        description: 'fix17 固定提交完整 SHA(40位小写hex)'
-        required: true
-        type: string
+  push:
+    branches:
+      - audit/u04-fix17-independent-rerun
 permissions:
   contents: read
 jobs:
@@ -22,28 +13,23 @@ jobs:
       matrix:
         os: [ubuntu-24.04, windows-2022]
     runs-on: ${{ matrix.os }}
+    env:
+      FIXED_SHA: bef607d51de055f37d3345f56bd3826d04200a25
     steps:
-      - name: Validate sha input
+      - name: Validate fixed SHA
         shell: bash
-        env:
-          FIXED_SHA: ${{ inputs.sha }}
         run: |
           if [[ ! "$FIXED_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "bad sha input"; exit 1
+            echo "bad fixed sha"; exit 1
           fi
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.sha }}
+          ref: ${{ env.FIXED_SHA }}
           fetch-depth: 1
           persist-credentials: false
       - name: Assert HEAD is fixed SHA
         shell: bash
-        env:
-          FIXED_SHA: ${{ inputs.sha }}
         run: |
-          if [[ ! "$FIXED_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "bad sha input"; exit 1
-          fi
           HEAD="$(git rev-parse HEAD)"
           printf 'HEAD=%s expected=%s\n' "$HEAD" "$FIXED_SHA"
           test "$HEAD" = "$FIXED_SHA"
@@ -63,12 +49,9 @@ jobs:
       - name: Job summary
         if: always()
         shell: bash
-        env:
-          FIXED_SHA: ${{ inputs.sha }}
-          MATRIX_OS: ${{ matrix.os }}
         run: |
           {
-            printf '## U04 fix17 independent rerun (%s)\n' "$MATRIX_OS"
+            printf '## U04 fix17 independent rerun (%s)\n' "${{ matrix.os }}"
             printf 'fixed SHA: %s\n' "$FIXED_SHA"
             cat u04-runner-out/summary.txt || true
           } >> "$GITHUB_STEP_SUMMARY"
