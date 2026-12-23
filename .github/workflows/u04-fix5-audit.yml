@@ -6,6 +6,7 @@ on:
     paths:
       - 'split-gpt-source/app/**'
       - 'split-gpt-source/audit/**'
+      - 'split-gpt-source/v09-u04-fix4-evidence/probes/probe-v09-u04-fix4.cjs'
       - '.github/workflows/u04-fix5-audit.yml'
   workflow_dispatch:
 permissions:
