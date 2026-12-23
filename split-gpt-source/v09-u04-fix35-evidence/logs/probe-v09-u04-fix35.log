@@ -1,0 +1,8 @@
+PASS K01 oracle version !=15.0.0 fail-closed both scripts
+PASS K02 full differential py=node=oracle15 all categories
+PASS K03 NFC_QC=M contexts 111 alone/compose/noncompose +37 blocked
+PASS K04 workflow+install pin fix35 audit branch/blob/python3.12
+PASS K05 source-diff current fix35 vs fix34
+PASS K06 HASHES dual verifiers exact checked count mismatch=0
+PASS K07 pinned tables byte-identical py/cjs + 26 vectors
+SUMMARY pass=7 fail=0

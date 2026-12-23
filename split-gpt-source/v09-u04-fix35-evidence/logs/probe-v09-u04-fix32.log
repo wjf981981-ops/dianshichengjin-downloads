@@ -1,0 +1,7 @@
+PASS H01 probe-v09-u04-fix10.cjs runtime exists+size guard before write
+PASS H02 probe-v09-u04-fix8.cjs runtime exists+size guard before write
+PASS H03 W04 win32 SKIP, else collect throws, W03 manifest dup intact
+PASS H04 workflow+install pin fix35 audit branch/blob binding
+PASS H05 source-diff current fix35 vs fix34
+PASS H06 running-exe overwrite fails or guard reuses, reuse always
+SUMMARY pass=6 fail=0

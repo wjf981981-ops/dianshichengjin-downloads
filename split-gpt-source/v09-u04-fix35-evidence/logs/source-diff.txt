@@ -1,0 +1,16 @@
+fix35 vs fix34 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT fix34四项): 新增 unicode-full-test.cjs
+  (Node全量逐类计数+摘要) 与 unicode-full-differential.py
+  (Python同口径+15.0.0 oracle逐例+Node摘要比对), 10类
+  singles-nfc/casefold各1112064、mappings1530、decomp2061、
+  comp941、hangul11172、ccc-order2970、nfc-qc1231、
+  m-contexts370、dupkeys45; oracle非15.0.0 fail-closed
+  (unicode-full-test.py同改, 模拟参数只供负测);
+  NFC_QC=M 111个单独/组合/非组合上下文 + 等CCC阻断37;
+  HASHES双实现精确计数 probe35 K06 + wrapper断言,
+  26向量 probe33 + 差分dupkey。verify-hashes表未改。
+- 新增 probe35; workflow/INSTALL/run-probes 同步 fix35。
+- 旧探针适配(注明): workflow/审计分支/证据名改指
+  fix35, source-diff 期望改 fix35 vs fix34。
