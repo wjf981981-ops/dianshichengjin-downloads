@@ -30,7 +30,6 @@ jobs:
           }
       - name: Run fail-closed U04 gate
         shell: pwsh
-        continue-on-error: true
         run: node split-gpt-source/audit/u04-fix5-gate.cjs
       - name: Upload audit result
         if: always()
