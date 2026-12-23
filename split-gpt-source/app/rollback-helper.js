@@ -21,7 +21,8 @@ function log(msg) {
   try { fs.appendFileSync(path.join(root, 'rollback-helper.log'),
     new Date().toISOString() + ' ' + msg + '\n'); } catch (e) {}
 }
-const deadline = Date.now() + 120000;\nif (!targetDir || !path.isAbsolute(targetDir)) { log('missing-trusted-target'); process.exit(6); }
+const deadline = Date.now() + 120000;
+if (!targetDir || !path.isAbsolute(targetDir)) { log('missing-trusted-target'); process.exit(6); }
 (function waitExit() {
   if (alive(waitPid) && Date.now() < deadline) {
     setTimeout(waitExit, 250); return;
