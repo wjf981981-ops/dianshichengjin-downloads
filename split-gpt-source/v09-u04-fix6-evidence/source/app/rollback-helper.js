@@ -42,6 +42,7 @@ if (!root || !path.isAbsolute(root) || !Number.isInteger(waitPid) || waitPid <= 
     !exePath || !path.isAbsolute(exePath) ||
     path.basename(exePath).toLowerCase() !== 'dianshichengjin.exe' ||
     !readyFile || !path.isAbsolute(readyFile) ||
+    path.resolve(readyFile) !== path.join(path.resolve(root), 'rollback-helper', 'ready.json') ||
     !/^\d+\.\d+\.\d+$/.test(previousVersion) ||
     !expectedTargetDir) {
   process.exit(6);
