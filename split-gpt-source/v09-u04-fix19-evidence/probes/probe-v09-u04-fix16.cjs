@@ -1,5 +1,5 @@
 'use strict';
-/* U04 fix19 探针: Setup 信任锚登记真实已发布产物。
+/* U04 fix17 探针: Setup 信任锚登记真实已发布产物。
    GPT fix15 复审: setup-trust.json 空表 BLOCKED。本轮用
    gen-setup-trust.py 对真实 1.0.88/1.0.89 豪华版 Setup
    算 size/sha256 登记入应用内锚表(PE 身份已实测:
@@ -70,7 +70,7 @@ const dup = JSON.parse(JSON.stringify(raw));
 dup.setups.push(dup.setups[0]);
 t('A08 锚表重复版本整表作废',
   trust.validateAnchorTable(dup) === null);
-/* workflow/安装说明指向 fix19 */
+/* workflow/安装说明指向 fix17 */
 const HERE = __dirname;
 function read(name) {
   for (const d of [HERE, path.join(HERE, '..')])
@@ -78,13 +78,13 @@ function read(name) {
       return fs.readFileSync(path.join(d, name), 'utf8');
   return '';
 }
-const wf = read('workflow-u04-fix19.yml');
-t('A09 workflow指向fix19证据且双runner',
-  /v09-u04-fix19-evidence/.test(wf) && /ubuntu-24\.04/.test(wf) &&
+const wf = read('workflow-u04-fix17.yml');
+t('A09 workflow指向fix17证据且双runner',
+  /v09-u04-fix17-evidence/.test(wf) && /ubuntu-24\.04/.test(wf) &&
   /windows-2022/.test(wf));
 const inst = read('INSTALL-ACTIONS.md');
-t('A10 安装说明指向fix19审计分支不改main',
-  /v09-u04-fix19\.yml/.test(inst) && /audit\//.test(inst) &&
+t('A10 安装说明指向fix17审计分支不改main',
+  /v09-u04-fix17\.yml/.test(inst) && /audit\//.test(inst) &&
   /不修改 main/.test(inst));
 console.log('TOTAL ' + pass + '/' + (pass + fail));
 process.exit(fail ? 1 : 0);

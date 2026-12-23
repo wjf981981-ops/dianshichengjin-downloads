@@ -53,8 +53,15 @@ function runHelper(s, verifyMs) {
       'rollback-manifest.js'])
     fs.copyFileSync(path.join(APP, n), path.join(helperDir, n));
   const runtimeExe = path.join(helperDir, 'runtime', 'Dianshichengjin.exe');
-  try { fs.linkSync(process.execPath, runtimeExe); }
-  catch (e) { fs.copyFileSync(process.execPath, runtimeExe); }
+  if (process.platform !== 'win32') {
+    /* 不硬链接/复制当前正在运行的 Node ELF: Linux 可能 ETXTBSY。
+       可执行 wrapper 在新进程中调用同一 Node runtime。 */
+    fs.writeFileSync(runtimeExe,
+      '#!/bin/sh\nexec ' + JSON.stringify(process.execPath) + ' "$@"\n');
+  } else {
+    try { fs.linkSync(process.execPath, runtimeExe); }
+    catch (e) { fs.copyFileSync(process.execPath, runtimeExe); }
+  }
   fs.chmodSync(runtimeExe, 0o755);
   const env = Object.assign({}, process.env, {
     ELECTRON_RUN_AS_NODE: '1', DSCJ_RB_RETRY_MS: '100',

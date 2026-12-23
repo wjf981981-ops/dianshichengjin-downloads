@@ -1,5 +1,5 @@
 'use strict';
-/* U04 fix14 回归探针(fix19 适配: workflow 文件名改指 fix19,
+/* U04 fix14 回归探针(fix17 适配: workflow 文件名改指 fix17,
    其余断言不变): 独立 Actions 复跑件本身可核验。
    wrapper 计数/退出码用假探针真跑; workflow 固定 SHA 输入、
    HEAD 断言、双 runner、artifact/summary 静态核。
@@ -8,7 +8,7 @@ const fs = require('fs'), os = require('os'), path = require('path');
 const crypto = require('crypto');
 const { spawnSync } = require('child_process');
 const HERE = __dirname;
-const ROOT = fs.existsSync(path.join(HERE, 'workflow-u04-fix19.yml'))
+const ROOT = fs.existsSync(path.join(HERE, 'workflow-u04-fix17.yml'))
   ? HERE : path.join(HERE, '..');
 const EVID = process.env.DSCJ_EVIDENCE || ROOT;
 let pass = 0, fail = 0;
@@ -87,7 +87,7 @@ function runWrapper(dir, probes) {
   t('W06 HASHES篡改 wrapper 失败', r.status === 1 && r.summary && r.summary.fail >= 1);
 }
 {
-  const wf = read('workflow-u04-fix19.yml');
+  const wf = read('workflow-u04-fix17.yml');
   t('W07 workflow 存在', wf.length > 0);
   t('W08 dispatch 输入固定SHA且格式校验',
     /workflow_dispatch/.test(wf) && /inputs\.sha/.test(wf) &&

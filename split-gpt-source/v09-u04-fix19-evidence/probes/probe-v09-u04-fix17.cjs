@@ -1,5 +1,5 @@
 'use strict';
-/* U04 fix19 探针: 真实 Setup 摘要三实现复算清单。
+/* U04 fix17 探针: 真实 Setup 摘要三实现复算清单。
    GPT fix16 复审: 1.0.88/1.0.89 摘要未独立复算。本轮
    Python/Node/coreutils 三实现对真包复算一致, 22MB 分片
    与下载 setup-parts 逐片一致, 清单 setup-digest-manifest.json
@@ -10,7 +10,7 @@ const fs = require('fs'), os = require('os'), path = require('path'),
   crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const HERE = __dirname;
-const ROOT = fs.existsSync(path.join(HERE, 'workflow-u04-fix19.yml'))
+const ROOT = fs.existsSync(path.join(HERE, 'workflow-u04-fix17.yml'))
   ? HERE : path.join(HERE, '..');
 const APP = process.env.DSCJ_APP ||
   path.join(HERE, '..', '..', '.dscj-build', 'app');
@@ -43,7 +43,7 @@ t('D06 三实现复算声明齐全', manifest.setups.every((s) =>
   ['python-hashlib', 'node-crypto', 'coreutils-sha256sum']
     .every((x) => s.implementations.includes(x))));
 /* 复算脚本双实现对合成文件一致 + 篡改可检 */
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'u04fix19-'));
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'u04fix17-'));
 const fake = path.join(tmp, 'DianshichengjinPC-win-Setup.exe');
 fs.writeFileSync(fake, crypto.randomBytes(1500000));
 const py = process.env.DSCJ_PYTHON || 'python3';
@@ -70,13 +70,13 @@ try {
     '9.9.9', path.join(tmp, 'missing.exe')], { encoding: 'utf8' });
 } catch (e) { badExit = e.status === 2; }
 t('D09 复算脚本缺文件退出2不写半成品', badExit);
-const wf = fs.readFileSync(path.join(ROOT, 'workflow-u04-fix19.yml'), 'utf8');
-t('D10 workflow指向fix19证据且双runner',
-  /v09-u04-fix19-evidence/.test(wf) && /ubuntu-24\.04/.test(wf) &&
+const wf = fs.readFileSync(path.join(ROOT, 'workflow-u04-fix17.yml'), 'utf8');
+t('D10 workflow指向fix17证据且双runner',
+  /v09-u04-fix17-evidence/.test(wf) && /ubuntu-24\.04/.test(wf) &&
   /windows-2022/.test(wf));
 const inst = fs.readFileSync(path.join(ROOT, 'INSTALL-ACTIONS.md'), 'utf8');
-t('D11 安装说明指向fix19审计分支不改main',
-  /v09-u04-fix19\.yml/.test(inst) && /audit\//.test(inst) &&
+t('D11 安装说明指向fix17审计分支不改main',
+  /v09-u04-fix17\.yml/.test(inst) && /audit\//.test(inst) &&
   /main/.test(inst));
 console.log('SUMMARY pass=' + pass + ' fail=' + fail);
 process.exit(fail ? 1 : 0);
