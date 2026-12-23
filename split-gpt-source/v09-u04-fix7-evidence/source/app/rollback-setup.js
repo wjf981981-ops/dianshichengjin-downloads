@@ -93,6 +93,7 @@ function verifyPreviousSetup(root, previous) {
     } finally { fs.closeSync(fd); }
     if (sha256File(p) !== rec.sha256) return { ok: false, error: 'hash_mismatch' };
     const id = peIdentity(fs.readFileSync(p));
+    if (!id.validPe) return { ok: false, error: 'invalid_pe_version_resource' };
     if (!id.fileVersions.some(v => v === previous || v === previous + '.0'))
       return { ok: false, error: 'pe_version_mismatch:' + id.fileVersions.join('/') };
     if (!id.productNames.includes('点食成金'))
@@ -109,34 +110,117 @@ function verifyPreviousSetup(root, previous) {
    扫描 UTF-16LE 键值, 要求 FileVersion 与 previous 一致
    (允许 .0 后缀)且 ProductName=点食成金; 任一不符拒绝。
    证书表(Authenticode)存在性一并报告, 当前包未签名如实标。 */
-function peValues(buf, key) {
-  const kb = Buffer.from(key, 'utf16le'); const out = [];
-  let i = buf.indexOf(kb);
-  while (i >= 0 && out.length < 8) {
-    let j = i + kb.length;
-    while (j + 1 < buf.length && buf[j] === 0 && buf[j + 1] === 0) j += 2;
-    let v = '';
-    while (j + 1 < buf.length && !(buf[j] === 0 && buf[j + 1] === 0) && v.length < 64) {
-      v += String.fromCharCode(buf[j] | (buf[j + 1] << 8)); j += 2;
-    }
-    if (v) out.push(v.trim());
-    i = buf.indexOf(kb, i + kb.length);
-  }
-  return out;
-}
 function peIdentity(buf) {
-  const fv = peValues(buf, 'FileVersion').filter(v => /^\d+\.\d+\.\d+(\.\d+)?$/.test(v));
-  const pn = peValues(buf, 'ProductName');
-  let signed = false;
+  const empty = { validPe: false, fileVersions: [], productNames: [], signed: false };
   try {
+    if (!Buffer.isBuffer(buf) || buf.length < 0x100) return empty;
     const pe = buf.readUInt32LE(0x3c);
-    if (buf.toString('latin1', pe, pe + 4) === 'PE\0\0') {
-      const opt = pe + 24, magic = buf.readUInt16LE(opt);
-      const dd = opt + (magic === 0x20b ? 112 : 96);
-      signed = buf.readUInt32LE(dd + 32 + 4) > 0;
+    if (pe < 0x40 || pe + 24 > buf.length ||
+        buf.toString('latin1', pe, pe + 4) !== 'PE\\0\\0') return empty;
+    const sectionCount = buf.readUInt16LE(pe + 6);
+    const optionalSize = buf.readUInt16LE(pe + 20);
+    if (!sectionCount || sectionCount > 96 || optionalSize < 96) return empty;
+    const opt = pe + 24;
+    if (opt + optionalSize > buf.length) return empty;
+    const magic = buf.readUInt16LE(opt);
+    const dd = magic === 0x20b ? 112 : magic === 0x10b ? 96 : 0;
+    const numDirsOff = magic === 0x20b ? 108 : magic === 0x10b ? 92 : -1;
+    if (!dd || optionalSize < dd + 24 ||
+        buf.readUInt32LE(opt + numDirsOff) < 3) return empty;
+    const resRva = buf.readUInt32LE(opt + dd + 16);
+    const resSize = buf.readUInt32LE(opt + dd + 20);
+    const certSize = buf.readUInt32LE(opt + dd + 32 + 4);
+    if (!resRva || resSize < 16 || resSize > 16 * 1024 * 1024) return empty;
+    const sectionTable = opt + optionalSize;
+    if (sectionTable + sectionCount * 40 > buf.length) return empty;
+    const sections = [];
+    for (let i = 0; i < sectionCount; i++) {
+      const p = sectionTable + i * 40;
+      sections.push({
+        va: buf.readUInt32LE(p + 12),
+        virtualSize: buf.readUInt32LE(p + 8),
+        rawSize: buf.readUInt32LE(p + 16),
+        raw: buf.readUInt32LE(p + 20)
+      });
     }
-  } catch (e) {}
-  return { fileVersions: fv, productNames: pn, signed };
+    function rvaOffset(rva, size) {
+      if (!Number.isInteger(rva) || !Number.isInteger(size) || rva < 0 || size < 0) return -1;
+      for (const sec of sections) {
+        const span = Math.max(sec.virtualSize, sec.rawSize);
+        const delta = rva - sec.va;
+        if (delta >= 0 && delta + size <= sec.rawSize &&
+            delta < span && sec.raw + delta + size <= buf.length)
+          return sec.raw + delta;
+      }
+      return -1;
+    }
+    const root = rvaOffset(resRva, Math.min(resSize, 16));
+    if (root < 0 || root + resSize > buf.length) return empty;
+    const limit = root + resSize;
+    const fileVersions = new Set(), productNames = new Set();
+    function align4(n) { return (n + 3) & ~3; }
+    function parseVersionBlock(at, parentEnd, depth) {
+      if (depth > 10 || at + 6 > parentEnd) return false;
+      const length = buf.readUInt16LE(at);
+      const valueLength = buf.readUInt16LE(at + 2);
+      const type = buf.readUInt16LE(at + 4);
+      const blockEnd = at + length;
+      if (length < 6 || blockEnd > parentEnd || (type !== 0 && type !== 1)) return false;
+      let p = at + 6, key = '', terminated = false;
+      while (p + 1 < blockEnd) {
+        const c = buf.readUInt16LE(p); p += 2;
+        if (!c) { terminated = true; break; }
+        key += String.fromCharCode(c);
+        if (key.length > 128) return false;
+      }
+      if (!terminated) return false;
+      p = align4(p);
+      const valueBytes = type === 1 ? valueLength * 2 : valueLength;
+      if (p + valueBytes > blockEnd) return false;
+      if (type === 1 && (key === 'FileVersion' || key === 'ProductName')) {
+        const value = buf.toString('utf16le', p, p + valueBytes).replace(/\\0+$/, '').trim();
+        if (value) (key === 'FileVersion' ? fileVersions : productNames).add(value);
+      }
+      p = align4(p + valueBytes);
+      while (p + 6 <= blockEnd) {
+        const childLength = buf.readUInt16LE(p);
+        if (!childLength) break;
+        if (p + childLength > blockEnd || !parseVersionBlock(p, blockEnd, depth + 1)) return false;
+        p = align4(p + childLength);
+      }
+      return true;
+    }
+    const seenDirs = new Set();
+    function walkResource(rel, depth, versionBranch) {
+      if (depth > 4 || rel < 0 || root + rel + 16 > limit || seenDirs.has(rel)) return false;
+      seenDirs.add(rel);
+      const at = root + rel;
+      const named = buf.readUInt16LE(at + 12), ids = buf.readUInt16LE(at + 14);
+      const count = named + ids;
+      if (count > 4096 || at + 16 + count * 8 > limit) return false;
+      for (let i = 0; i < count; i++) {
+        const ep = at + 16 + i * 8;
+        const name = buf.readUInt32LE(ep), target = buf.readUInt32LE(ep + 4);
+        const id = (name & 0x80000000) ? -1 : (name & 0xffff);
+        if (depth === 0 && id !== 16) continue;
+        const sub = !!(target & 0x80000000), off = target & 0x7fffffff;
+        if (sub) {
+          if (!walkResource(off, depth + 1, true)) return false;
+        } else if (versionBranch) {
+          const de = root + off;
+          if (de + 16 > limit) return false;
+          const dataRva = buf.readUInt32LE(de), dataSize = buf.readUInt32LE(de + 4);
+          if (!dataSize || dataSize > 4 * 1024 * 1024) return false;
+          const dataAt = rvaOffset(dataRva, dataSize);
+          if (dataAt < 0 || !parseVersionBlock(dataAt, dataAt + dataSize, 0)) return false;
+        }
+      }
+      return true;
+    }
+    if (!walkResource(0, 0, false) || !fileVersions.size || !productNames.size) return empty;
+    return { validPe: true, fileVersions: Array.from(fileVersions),
+      productNames: Array.from(productNames), signed: certSize > 0 };
+  } catch (e) { return empty; }
 }
 /* Setup 安装尝试标记: openPath 成功只证明打开, 不证明装完。
    启动前记 attempts, 装完重启 cur===previous 复验通过才清;
