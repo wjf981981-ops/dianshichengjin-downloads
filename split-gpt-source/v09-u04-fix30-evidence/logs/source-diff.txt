@@ -1,0 +1,11 @@
+fix30 vs fix29 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT fix29 阻塞 A+B): A fetch 分片计数
+  报错文字 'must be 7' 改 '18 per version (36 total)'
+  并加 36 总数显式断言; B HASHES 路径规则正式定版
+  ASCII-only(HASHES-PATH-SPEC.md)+共享跨实现向量
+  unicode-path-vectors.json(20例), 双校验器逐例同
+  判定同计数; workflow/INSTALL/run-probes/assemble
+  同步 fix30, 旧探针适配注明: workflow/审计分支/
+  证据名改指 fix30。36 分片 URL 仍钉 fix26 SHA。
