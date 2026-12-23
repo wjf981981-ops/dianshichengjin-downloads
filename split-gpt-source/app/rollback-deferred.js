@@ -14,9 +14,33 @@
    journal 在 userData(root), 原子写+fsync。 */
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const M = require('./rollback-manifest.js');
 const PHASES = ['STAGED', 'SWAPPING', 'DONE', 'FAILED'];
+/* 事务身份(GPT U04 第十轮): rollback-verified.json 只核
+   version+digest 时, 上一事务的 stale 标记(同版本同摘要)
+   会被新事务 helper 直接复用报成功。每事务 stage 时生成
+   crypto 随机 transactionId(32 位小写 hex)写入 journal,
+   main 写标记必须带同一 ID, helper 要求 ID+version+digest
+   全一致; stage 前先清旧标记, 清除失败 fail-closed 不
+   stage。STAGED 续跑同一事务复用原 ID(标记已清, 必须由
+   本事务稳定版重新写入), 其余情况一律新 ID。 */
+const TRANSACTION_ID_RE = /^[0-9a-f]{32}$/;
+const STABLE_VERSION_RE = /^\d+(\.\d+){1,3}$/;
+function validTransactionId(v) {
+  return typeof v === 'string' && TRANSACTION_ID_RE.test(v);
+}
 function journalFile(root) { return path.join(root, 'rollback-deferred.json'); }
+function verifiedMarkerFile(root) {
+  return path.join(root, 'rollback-verified.json');
+}
+/* 清除旧复验标记; 清不掉抛错, 调用方 fail-closed。删除后
+   复查不存在, 防 force 吞错/目录冒充标记蒙混。 */
+function clearVerifiedMarker(root) {
+  const f = verifiedMarkerFile(root);
+  fs.rmSync(f, { force: true });
+  if (fs.existsSync(f)) throw new Error('verified_marker_still_exists');
+}
 function writeJournal(root, j) {
   fs.mkdirSync(root, { recursive: true });
   const f = journalFile(root), tmp = f + '.tmp-' + process.pid;
@@ -38,6 +62,11 @@ function readJournal(root, expectedTargetDir) {
     const j = JSON.parse(raw);
     if (!j || typeof j !== 'object' || Array.isArray(j)) throw new Error('x');
     if (!PHASES.includes(j.phase)) throw new Error('x');
+    /* transactionId/stableVersion 严格格式: 缺失/空/篡改
+       一律 corrupt fail-closed, 旧版无 ID journal 不放行。 */
+    if (!validTransactionId(j.transactionId)) throw new Error('x');
+    if (typeof j.stableVersion !== 'string' ||
+        !STABLE_VERSION_RE.test(j.stableVersion)) throw new Error('x');
     for (const k of ['targetDir', 'stagingDir', 'failedDir', 'backupDir']) {
       if (typeof j[k] !== 'string' || !path.isAbsolute(j[k])) throw new Error('x');
     }
@@ -109,6 +138,10 @@ function sibling(targetDir, tag, digest) {
    失败不碰目标树。files=稳定清单。 */
 function stageDeferredRollback(root, backupDir, targetDir, files, stableVersion) {
   if (!M.validManifest(files)) return { ok: false, error: 'invalid_manifest' };
+  if (typeof stableVersion !== 'string' ||
+      !STABLE_VERSION_RE.test(stableVersion)) {
+    return { ok: false, error: 'invalid_stable_version' };
+  }
   const target = path.resolve(targetDir), backup = path.resolve(backupDir);
   const digest0 = M.manifestDigest(files);
   const probe = { targetDir: target, backupDir: backup, digest: digest0,
@@ -117,6 +150,25 @@ function stageDeferredRollback(root, backupDir, targetDir, files, stableVersion)
   if (target === backup || !hasInstallMarkers(target) ||
       !validJournalPaths(root, probe, target)) {
     return { ok: false, error: 'unsafe_target' };
+  }
+  /* 事务 ID: 仅当已有合法 STAGED journal 与本次目标/备份/
+     摘要/版本全一致(STAGED 续跑同一事务)才复用原 ID;
+     DONE/FAILED/损坏/不一致一律新随机 ID, 旧标记永不
+     能冒充本事务。 */
+  let transactionId = crypto.randomBytes(16).toString('hex');
+  const existing = readJournal(root, target);
+  if (existing.ok && existing.journal &&
+      existing.journal.phase === 'STAGED' &&
+      existing.journal.digest === digest0 &&
+      existing.journal.stableVersion === stableVersion &&
+      samePath(existing.journal.backupDir, backup)) {
+    transactionId = existing.journal.transactionId;
+  }
+  /* stage 前清除旧复验标记(GPT U04 第十轮): 清除失败
+     fail-closed, 不 stage、不写 journal、不碰目标树。 */
+  try { clearVerifiedMarker(root); }
+  catch (e) {
+    return { ok: false, error: 'stale_verified_marker_clear_failed' };
   }
   const pre = M.verifyManifest(files, backup);
   if (!pre.ok) return { ok: false, error: 'backup_verify_failed', mismatches: pre.mismatches };
@@ -138,9 +190,10 @@ function stageDeferredRollback(root, backupDir, targetDir, files, stableVersion)
     try { fs.rmSync(staging, { recursive: true, force: true }); } catch (_) {}
     return { ok: false, error: String(e.message || e) };
   }
-  const journal = { phase: 'STAGED', targetDir: target, stagingDir: staging,
+  const journal = { phase: 'STAGED', transactionId,
+    targetDir: target, stagingDir: staging,
     failedDir: failed, backupDir: backup, files: M.cleanFiles(files),
-    digest, stableVersion: stableVersion || '', at: Date.now() };
+    digest, stableVersion, at: Date.now() };
   writeJournal(root, journal);
   return { ok: true, journal };
 }
@@ -224,5 +277,6 @@ function recoverDeferredRollback(root, opts) {
     : { ok: false, action: 'fail-closed', error: c.error, journal: j };
 }
 module.exports = { stageDeferredRollback, commitDeferredRollback, validJournalPaths,
-  hasInstallMarkers,
+  hasInstallMarkers, validTransactionId, verifiedMarkerFile,
+  clearVerifiedMarker,
   recoverDeferredRollback, readJournal, clearJournal, journalFile };

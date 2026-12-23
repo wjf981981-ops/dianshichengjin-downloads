@@ -84,6 +84,26 @@ function relaunch(r) {
     exeOk = exeOk && st.isFile() && !st.isSymbolicLink();
   } catch (e) { exeOk = false; }
   if (!exeOk) { log('relaunch-rejected exe=' + exePath); process.exit(5); }
+  /* relaunch 前清不匹配标记(GPT U04 第十轮纵深防御): stage
+     已清过, 但 stage 后被塞入的 stale 标记在此再清; 与本
+     事务三项全一致的标记保留(helper 重启时 main 已写好)。
+     清除失败不放行——poll 仍按三项全一致 fail-closed。 */
+  try {
+    const m = JSON.parse(fs.readFileSync(D.verifiedMarkerFile(root), 'utf8'));
+    const match = m && m.transactionId === r.journal.transactionId &&
+      m.version === r.journal.stableVersion &&
+      m.digest === r.journal.digest;
+    if (!match) {
+      D.clearVerifiedMarker(root);
+      log('stale-verified-marker-cleared transactionId=' +
+        r.journal.transactionId);
+    }
+  } catch (e) {
+    if (e && e.code !== 'ENOENT') {
+      try { D.clearVerifiedMarker(root); }
+      catch (_) { log('stale-verified-marker-clear-failed'); }
+    }
+  }
   let child;
   try {
     child = spawn(exe, [], { detached: true, stdio: 'ignore',
@@ -99,22 +119,29 @@ function relaunch(r) {
     log('relaunch-exited-early code=' + code + ' signal=' + signal);
     process.exit(5);
   });
-  /* 稳定版成功证明(GPT U04 第八轮): 活过观察窗不够。main
-     在 cur===previous 完整集合复验通过后写 rollback-verified
-     .json(版本+清单摘要); helper 等到标记与 journal 摘要/
-     stableVersion 一致才报 relaunch-ok。超时/标记不符非零
-     退出, journal DONE 保留待下次启动复验, 不假报成功。 */
+  /* 稳定版成功证明(GPT U04 第八/十轮): 活过观察窗不够。
+     main 在 cur===previous 完整集合复验通过后写 rollback-
+     verified.json(transactionId+版本+清单摘要); helper
+     要求标记与 journal 的 transactionId/stableVersion/
+     digest 三项全一致才报成功——同版本同摘要的上一事务
+     stale 标记、缺/空/篡改 transactionId 一律不接受。
+     超时/标记不符非零退出, journal DONE 保留待下次启动
+     复验, 不假报成功。 */
   const verifyMs = parseInt(process.env.DSCJ_RB_VERIFY_MS || '60000', 10);
   const t0 = Date.now();
   (function pollVerified() {
     if (settled) return;
     try {
       const m = JSON.parse(fs.readFileSync(
-        path.join(root, 'rollback-verified.json'), 'utf8'));
-      if (m && m.digest === r.journal.digest &&
-          (!r.journal.stableVersion || m.version === r.journal.stableVersion)) {
+        D.verifiedMarkerFile(root), 'utf8'));
+      if (m && D.validTransactionId(r.journal.transactionId) &&
+          m.transactionId === r.journal.transactionId &&
+          !!r.journal.stableVersion &&
+          m.version === r.journal.stableVersion &&
+          m.digest === r.journal.digest) {
         settled = true;
-        log('relaunch-verified pid=' + child.pid + ' version=' + m.version);
+        log('relaunch-verified pid=' + child.pid + ' version=' + m.version +
+          ' transactionId=' + m.transactionId);
         child.unref();
         process.exit(0);
       }

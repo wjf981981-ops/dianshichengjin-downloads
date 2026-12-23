@@ -1002,14 +1002,29 @@ async function rbExecuteRollback(r){
     const entries = rbVerifyEntries();
     const done = entries && rbGuard.completeRollbackEntries(root, entries);
     if (done && done.ok) {
-      /* 稳定版复验标记(GPT U04 第八轮): helper 等此标记
-         (版本+清单摘要)才报回滚成功, 不以存活秒数判定。 */
+      /* 稳定版复验标记(GPT U04 第八/十轮): helper 等此标记
+         (transactionId+版本+清单摘要三项全一致)才报回滚
+         成功, 不以存活秒数判定。transactionId 只从合法
+         journal 读(版本须与 previous 一致); 无 journal/
+         journal 损坏/版本不符时写空 ID 覆盖 stale 标记,
+         helper 不接受空 ID。原子写防 helper 读到半截。 */
       try {
         const stv = rbGuard.readState(root);
-        fs.writeFileSync(path.join(root, 'rollback-verified.json'),
-          JSON.stringify({ version: r.previous,
+        let transactionId = '';
+        if (rbDeferred) {
+          const jr = rbDeferred.readJournal(root, rbInstallDir());
+          if (jr.ok && jr.journal &&
+              jr.journal.stableVersion === r.previous) {
+            transactionId = jr.journal.transactionId;
+          }
+        }
+        const markerFile = path.join(root, 'rollback-verified.json');
+        const markerTmp = markerFile + '.tmp-' + process.pid;
+        fs.writeFileSync(markerTmp,
+          JSON.stringify({ transactionId, version: r.previous,
             digest: stv.stable ? rbGuard.manifestDigest(stv.stable.files) : '',
             at: Date.now() }));
+        fs.renameSync(markerTmp, markerFile);
       } catch(e){}
       if (rbDeferred) rbDeferred.clearJournal(root);
       if (rbSetup) rbSetup.clearSetupAttempt(root);
