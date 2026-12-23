@@ -6,14 +6,19 @@ const path = require('path');
 const crypto = require('crypto');
 const rootArg = process.argv[2];
 if (!rootArg) { console.error('usage: node verify-hashes.cjs <evidence-dir>'); process.exit(2); }
-const rootInput = path.resolve(rootArg);\nconst rootStat = fs.lstatSync(rootInput);\nif (!rootStat.isDirectory() || rootStat.isSymbolicLink()) { console.error('MISMATCH evidence root unsafe'); process.exit(1); }\nconst root = fs.realpathSync(rootInput);
+const rootInput = path.resolve(rootArg);
+const rootStat = fs.lstatSync(rootInput);
+if (!rootStat.isDirectory() || rootStat.isSymbolicLink()) {
+  console.error('MISMATCH evidence root unsafe'); process.exit(1);
+}
+const root = fs.realpathSync(rootInput);
 const manifest = path.join(root, 'HASHES.csv');
-const fail = m => { console.error(m); process.exitCode = 1; };
 const safeRel = rel => {
   if (typeof rel !== 'string' || !rel.startsWith('./')) return false;
   const body = rel.slice(2);
-  if (!body || body.includes('\\') || body.includes(':') ||
-      /[\x00-\x1f\x7f]/.test(body) || body !== body.normalize('NFC')) return false;
+  if (!body || body !== body.trim() || body.includes(',') || body.includes('\\') ||
+      body.includes(':') || /[\x00-\x1f\x7f]/.test(body) ||
+      body !== body.normalize('NFC')) return false;
   for (const part of body.split('/')) {
     if (!part || part === '.' || part === '..' || /[. ]$/.test(part) ||
         Buffer.byteLength(part, 'utf8') > 255 ||
@@ -26,21 +31,28 @@ const st = fs.lstatSync(manifest);
 if (!st.isFile() || st.isSymbolicLink()) { console.error('MISMATCH HASHES.csv unsafe'); process.exit(1); }
 const rows = fs.readFileSync(manifest, 'utf8').split(/\r?\n/).filter(Boolean);
 const listed = new Map();
+const seenRows = new Set();
 let bad = 0, checked = 0;
 for (const line of rows) {
-  const i = line.lastIndexOf(','), j = line.lastIndexOf(',', i - 1);
-  if (i < 0 || j < 0) { console.error('MALFORMED', line.slice(0, 100)); bad++; continue; }
-  const rel = line.slice(0, j), hash = line.slice(j + 1, i), sizeText = line.slice(i + 1);
+  const parts = line.split(',');
+  if (parts.length !== 3) { console.error('MALFORMED', line.slice(0, 100)); bad++; continue; }
+  const [rel, hash, sizeText] = parts;
+  const rowKey = keyOf(rel);
+  if (seenRows.has(rowKey)) { console.error('DUPLICATE', rel); bad++; continue; }
+  seenRows.add(rowKey);
   if (rel === './HASHES.csv') {
     if (hash !== '' || sizeText !== '0') { console.error('MALFORMED self row'); bad++; }
     continue;
   }
-  if (!safeRel(rel) || !/^[0-9a-f]{64}$/.test(hash) || !/^(0|[1-9][0-9]{0,17})$/.test(sizeText)) {
+  if (!safeRel(rel) || !/^[0-9a-f]{64}$/.test(hash) ||
+      !/^(0|[1-9][0-9]{0,17})$/.test(sizeText)) {
     console.error('MALFORMED', rel); bad++; continue;
   }
+  const size = Number(sizeText);
+  if (!Number.isSafeInteger(size)) { console.error('MALFORMED size', rel); bad++; continue; }
   const key = keyOf(rel.slice(2));
   if (listed.has(key)) { console.error('DUPLICATE', rel); bad++; continue; }
-  const size = Number(sizeText);\n  if (!Number.isSafeInteger(size)) { console.error('MALFORMED size', rel); bad++; continue; }\n  listed.set(key, { rel: rel.slice(2), hash, size });
+  listed.set(key, { rel: rel.slice(2), hash, size });
 }
 const actual = new Map();
 function walk(dir, rel) {
