@@ -1,4 +1,4 @@
-name: U04 fix8 isolated audit
+name: U04 fix8 isolated audit (digest-corrected rerun)
 on:
   push:
     branches:
