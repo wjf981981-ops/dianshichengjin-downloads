@@ -11,7 +11,7 @@
    (spawn 异步错误/快速退出都记日志非零退出, journal DONE
    保留给稳定版启动复验)。交换失败不重启失败版。
    用法: rollback-helper.js <userDataRoot> <waitPid> <exePath>
-         [readyFile] */
+         [readyFile] [relaunchArgsJSON] */
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -20,6 +20,12 @@ const root = process.argv[2];
 const waitPid = parseInt(process.argv[3], 10);
 const exePath = process.argv[4] || '';
 const readyFile = process.argv[5] || '';
+let relaunchArgs = [];
+try {
+  relaunchArgs = process.argv[6] ? JSON.parse(process.argv[6]) : [];
+  if (!Array.isArray(relaunchArgs) || relaunchArgs.length > 16 ||
+      !relaunchArgs.every(v => typeof v === 'string')) throw new Error('bad_args');
+} catch (e) { process.exit(8); }
 function alive(pid) {
   if (!pid || pid === process.pid) return false;
   try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
@@ -66,7 +72,7 @@ const deadline = Date.now() + 120000;
   if (!exeOk) { log('relaunch-rejected exe=' + exePath); process.exit(5); }
   let child;
   try {
-    child = spawn(exe, [], { detached: true, stdio: 'ignore',
+    child = spawn(exe, relaunchArgs, { detached: true, stdio: 'ignore',
       cwd: target });
   } catch (e) { log('relaunch-throw ' + (e && e.message)); process.exit(5); }
   let settled = false;
