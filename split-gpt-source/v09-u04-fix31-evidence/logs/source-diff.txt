@@ -1,0 +1,16 @@
+fix31 vs fix30 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT fix30 复审条件 A+B 实证补强):
+  A probe31 功能矩阵: 18+18 通过, shards 17+18/
+  18+17/17+19(总数仍36)、parts 17+18/17+19、
+  manifest/sources 缺一版本全部拒绝;
+  B unicode-path-vectors.json 20例加显式
+  expectChecked/expectMismatch(DOS保留名含 win32
+  变体), probe31 逐例跑双校验器精确对数, 非ASCII
+  行须被双实现点名 non-ascii 拒绝(e NFC/NFD 各自
+  拒绝), checked 由真实执行得出不写死;
+  workflow/INSTALL/run-probes/assemble 同步 fix31,
+  默认探针集加入 fix31; 旧探针适配注明: workflow/
+  审计分支/证据名改指 fix31。36 分片 URL 仍钉
+  fix26 SHA。
