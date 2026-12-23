@@ -29,7 +29,7 @@ function makePe(fv, pn) {
   const table = versionBlock('040904B0', 1, Buffer.alloc(0), [str('FileVersion', fv), str('ProductName', pn)]);
   const sfi = versionBlock('StringFileInfo', 1, Buffer.alloc(0), [table]);
   const vi = versionBlock('VS_VERSION_INFO', 0, Buffer.alloc(52), [sfi]);
-  const b = Buffer.alloc(0x600);
+  const b = Buffer.alloc(2 * 1024 * 1024);
   b.write('MZ', 0, 'ascii'); b.writeUInt32LE(0x80, 0x3c);
   b.write('PE\0\0', 0x80, 'binary');
   b.writeUInt16LE(0x8664, 0x84); b.writeUInt16LE(1, 0x86);
