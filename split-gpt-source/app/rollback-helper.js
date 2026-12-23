@@ -11,7 +11,7 @@ const { spawn } = require('child_process');
 const D = require('./rollback-deferred.js');
 const root = process.argv[2];
 const waitPid = parseInt(process.argv[3], 10);
-const exePath = process.argv[4] || '';
+const exePath = process.argv[4] || '';\nconst targetDir = process.argv[5] || (exePath ? path.dirname(exePath) : '');
 function alive(pid) {
   if (!pid || pid === process.pid) return false;
   try { process.kill(pid, 0); return true; } catch (e) { return e.code === 'EPERM'; }
@@ -20,14 +20,14 @@ function log(msg) {
   try { fs.appendFileSync(path.join(root, 'rollback-helper.log'),
     new Date().toISOString() + ' ' + msg + '\n'); } catch (e) {}
 }
-const deadline = Date.now() + 120000;
+const deadline = Date.now() + 120000;\nif (!targetDir || !path.isAbsolute(targetDir)) { log('missing-trusted-target'); process.exit(6); }
 (function waitExit() {
   if (alive(waitPid) && Date.now() < deadline) {
     setTimeout(waitExit, 250); return;
   }
   if (alive(waitPid)) { log('wait-timeout pid=' + waitPid); process.exit(2); }
   let r;
-  try { r = D.commitDeferredRollback(root); }
+  try { r = D.commitDeferredRollback(root, { targetDir }); }
   catch (e) { log('commit-throw ' + (e && e.message)); process.exit(3); }
   if (!r.ok) { log('commit-failed ' + r.error); process.exit(4); }
   log('commit-ok target=' + r.journal.targetDir);
