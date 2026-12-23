@@ -12,8 +12,8 @@
 ./probes/probe-regression-fix5.cjs,6c1f8a712915cfc7b5fb17883e2ed4bb735c9b94546fd52b169981148e57cd54,7324
 ./probes/probe-v09-u04-fix7.cjs,6c76da341fe43531d0c74ed3f15ba6874cc3e05229dd478a1d0ead1535f9619b,4664
 ./source/app/main.js,ca164b19af6901a7e5f803469ee8a813222e1f3df4643918a1f863cdc92d7ee0,296707
-./source/app/rollback-deferred.js,d0cfa7aaccae458c5ada501a08784b15ca4b5fb0fe34ef9b6e49f470e670de04,10444
-./source/app/rollback-guard.js,c4ecafedc5fe848f7300bd10dcfd69a3c28eae77b2d37f91cc89d2e6e4bef70f,23424
+./source/app/rollback-deferred.js,3b8e83def6686d753d4c4057fded52f236e517fb6cf2ccf413055709849119aa,10190
+./source/app/rollback-guard.js,178e2ebc8ff054309ab3009a01923f730155dc2b6c16ccea97ae07660a8eb84b,23423
 ./source/app/rollback-helper.js,7f5071961c6c1f3ee560ebc25f8e990e8fe68fb57896e6b32bb8835f2806cd8b,3982
 ./source/app/rollback-manifest.js,693730bde072ffef8af4d62ef1815031a36abfed63e36da0006c6378974746ee,11159
 ./source/app/rollback-setup.js,1600a26e45656013da38734b4ff9ff63ca431c239331f76bddbeb86ba8dfc6cd,8798
