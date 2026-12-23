@@ -1,0 +1,16 @@
+fix34 vs fix33 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT 官方Unicode): 新增官方 Unicode 15.0.0
+  UCD 原文件 unicode-official/(CaseFolding/UnicodeData/
+  DerivedNormalizationProps, SHA-256 钉死于 probe34 J01);
+  gen-unicode-tables.py 从官方文件逐条重导四表
+  (CASEFOLD C+F 1530/DECOMP 2061/CCC 922/COMP 941,
+  COMP 按 Full_Composition_Exclusion), 与双实现内嵌
+  字符串逐字节 MATCH; unicode-full-test.py 全码点
+  1112064 单字 NFC/casefold + 2061 分解串 + 11172 Hangul
+  + CCC 顺序对 + 官方 NFC_QC 1231 条, 全 PASS。
+  verify-hashes 双实现表内容未改(已证与官方一致)。
+- 新增 probe34; workflow/INSTALL/run-probes 同步 fix34。
+- 旧探针适配(注明): workflow/审计分支/证据名改指
+  fix34, source-diff 期望改 fix34 vs fix33。

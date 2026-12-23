@@ -1,0 +1,34 @@
+PASS stage to non-install dir refused
+PASS stage to real install tree ok
+PASS commit without expected target refused
+PASS commit expected mismatch refused
+PASS target untouched after refusals
+PASS forged journal target refused
+PASS victim intact after forged journal
+PASS forged journal recover fail-closed
+PASS system dir journal refused
+PASS busy commit leaves STAGED
+PASS recover reports staged for resume
+PASS resume commit ok + stable tree
+PASS copied-exe helper swap+verified exit0
+node:internal/fs/utils:349
+    throw err;
+    ^
+
+Error: ENOSPC: no space left on device, write
+    at Object.writeSync (node:fs:977:3)
+    at Object.writeFileSync (node:fs:2502:26)
+    at helperRun (/home/hatch/workspace/proactivity/v09-u04-fix33/probe-v09-u04-fix8.cjs:92:176)
+    at Object.<anonymous> (/home/hatch/workspace/proactivity/v09-u04-fix33/probe-v09-u04-fix8.cjs:110:5)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5) {
+  errno: -28,
+  syscall: 'write',
+  code: 'ENOSPC'
+}
+
+Node.js v24.22.1
