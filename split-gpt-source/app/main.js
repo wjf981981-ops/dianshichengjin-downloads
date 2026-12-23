@@ -991,7 +991,7 @@ function rbFailClosed(message){
 }
 /* 真实回滚链。返回 true=已处理(退出/重启/阻止启动),
    false=已回稳定版且完整集合复验通过, 可正常启动。 */
-function rbExecuteRollback(r){
+async function rbExecuteRollback(r){
   const root = rbRoot();
   const cur = currentVersion();
   /* 已回到稳定版(Setup 覆盖/上次恢复后重启): 先完整集合复验,
@@ -1079,10 +1079,19 @@ function rbExecuteRollback(r){
      装完重启走上面 cur===previous 复验放行。 */
   const setup = rbGuard.findPreviousSetup(root, r.previous);
   if (setup) {
-    try { shell.openPath(setup); } catch(e){}
-    try { dialog.showMessageBoxSync({ type:'warning', title:'软件回退',
-      message:'新版 v' + r.failed + ' 反复启动失败，已打开上一版 v' + r.previous + ' 安装包覆盖安装（数据保留）。' }); } catch(e){}
-    app.exit(0); return true;
+    try {
+      const openPathError = await shell.openPath(setup);
+      if (openPathError) {
+        writeCrashLog('version-setup-open-failed', new Error(String(openPathError)));
+        return rbFailClosed('上一版安装包无法打开，已阻止启动失败版本。请联系售后处理。');
+      }
+      try { dialog.showMessageBoxSync({ type:'warning', title:'软件回退',
+        message:'已请求打开上一版 v' + r.previous + ' 安装包；请完成安装后重新启动软件。' }); } catch(e){}
+      app.exit(0); return true;
+    } catch(e) {
+      writeCrashLog('version-setup-open-failed', e);
+      return rbFailClosed('上一版安装包打开失败，已阻止启动失败版本。请联系售后处理。');
+    }
   }
   /* 无任何恢复路径: fail-closed, 绝不启动失败/混合版本。 */
   return rbFailClosed('新版 v' + r.failed + ' 反复启动失败且自动恢复未成功，已阻止启动以防数据不一致（数据保存在本机）。请联系售后回退上一版 v' + (r.previous || '') + '。');
@@ -1091,7 +1100,7 @@ function rbExecuteRollback(r){
    状态目录不可用、检查/回滚链任何异常, 一律阻止启动,
    绝不 fail-open 放行未验证/混合版本。返回 true=已阻止/
    已处理回滚, false=确认可正常启动。 */
-function rbBootCheck(force){
+async function rbBootCheck(force){
   try {
     if (!rbGuard || !rbRoot()) {
       return rbFailClosed('版本校验组件缺失，已阻止启动以防数据不一致（数据保存在本机）。请联系售后重新安装。');
@@ -1122,7 +1131,7 @@ function rbBootCheck(force){
       return rbFailClosed('版本校验结果异常，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
     }
     try { writeCrashLog('version-rollback', new Error('新版 v' + r.failed + ' 未确认健康反复启动，自动回退上一版 v' + (r.previous || '?'))); } catch(e){}
-    return rbExecuteRollback(r);
+    return await rbExecuteRollback(r);
   } catch(e){
     try { writeCrashLog('version-boot-check-failed', e); } catch(_){}
     return rbFailClosed('版本校验异常，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
@@ -1841,7 +1850,7 @@ function createWindow() {
         buttons: ['重新打开', '回退上一版', '退出软件'], defaultId: 0, cancelId: 2
       });
       if (r === 0) { _renderGoneAt.length = 0; if (!win.isDestroyed()) win.webContents.reload(); }
-      else if (r === 1) { if (!rbBootCheck(true)) { allowQuit = true; app.quit(); } }
+      else if (r === 1) { rbBootCheck(true).then(blocked => { if (!blocked) { allowQuit = true; app.quit(); } }).catch(e => fatalCrashExit('render-process-gone-rollback', e)); }
       else { allowQuit = true; app.quit(); }
     } catch (e) { fatalCrashExit('render-process-gone-loop', e); }
   });
@@ -2010,8 +2019,8 @@ ipcMain.on('dscj-upgrade-bridge', async (event, msg) => {
 });
 
 if (gotSingleLock) {
-  app.whenReady().then(() => {
-    if (rbBootCheck()) return; // V09 U04/S06
+  app.whenReady().then(async () => {
+    if (await rbBootCheck()) return; // V09 U04/S06
     createWindow();
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();
