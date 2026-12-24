@@ -1,0 +1,19 @@
+fix50 vs fix49 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT fix49 静态 NO-GO): probe46 W01
+  HASHES 行只查前缀未完整格式、SUMMARY 未统计
+  全部 SUMMARY 开头行。现 W01 validateRun:
+  verify-hashes- 原始行恰 2 每条完整格式 py/cjs
+  各一、SUMMARY 原始行恰 1 完整格式、hashes-count
+  恰一完整格式、每一非空原始行白名单完整格式;
+  W01 内负向十六类(原十类+HASHES 缺字段/非法
+  字段/SUMMARY 缺字段/畸形额外 SUMMARY/
+  hashes-count 非法字段/未知记录)对同一
+  validateRun 全部判 FAIL。同轮真跑 wrapper 两遍
+  (logs/runner-sim-wrapper-run1.log 与
+  logs/runner-sim-wrapper-run2.log) 并重新生成全部
+  探针原始日志, 报告/probe/wrapper 三者数字一致;
+  GPT-PACKET-fix50.md 与
+  shots/v09-u04-fix50-circled.png 入证据并入
+  HASHES 全覆盖。

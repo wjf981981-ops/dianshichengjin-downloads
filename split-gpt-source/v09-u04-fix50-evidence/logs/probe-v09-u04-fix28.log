@@ -1,0 +1,9 @@
+# check=probe-v09-u04-fix28 started=2026-12-24T00:49:54.863Z platform=linux
+PASS D01 36 shard URLs all pinned to fix26 SHA, none main
+PASS D02 fetcher allowlist pinned SHA, no main/pc
+PASS D03 workflow 36-shard wording, no stale 14
+PASS D04 workflow+install pin fix29 audit branch
+PASS D05 source-diff current fix50 vs fix49
+PASS D06 manifest unchanged 18x8MB both versions
+SUMMARY pass=6 fail=0
+# exit=0 signal=
