@@ -1,0 +1,244 @@
+# GPT 独立复跑 (fix49: 安装 workflow 与证据逐字节绑定): workflow_dispatch 只在
+# workflow 位于默认分支时可触发, 审计分支装 workflow 后 dispatch
+# 无法首跑。故首跑走 push: 从 fix49 固定 SHA 建审计分支
+# audit/v09-u04-fix49-rerun, 只加 .github/workflows/v09-u04-fix49.yml
+# 一个提交并 push, 本 workflow 由该 push 触发; 固定 SHA 派生为
+# 安装提交的父提交, 并断言安装提交 diff 仅 workflow 文件, 再
+# checkout 父提交跑证据。workflow_dispatch 保留作默认分支重跑,
+# 输入 sha 只经 env 传递, run shell 内零表达式插值。
+# ubuntu+windows 双 runner 跑 run-probes.cjs, 再下载真实
+# 1.0.88/1.0.89 共 36 个原始分片(每版18片x8MB)逐片/整包/PE 复算。
+# 原始日志+summary artifact。SKIP 不计 PASS; 任一 FAIL job 失败。
+name: v09-u04-fix49-independent-rerun
+on:
+  push:
+    branches: ['audit/v09-u04-fix49-rerun']
+    paths: ['.github/workflows/v09-u04-fix49.yml']
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'fix49 固定提交完整 SHA(40位小写hex)'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  rerun:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    # fix49: job timeout 70 > step timeouts 10+25+15=50
+    # plus 20m checkout/setup/resolve/upload margin
+    timeout-minutes: 70
+    steps:
+      - name: Disable CRLF conversion (hash evidence is byte-exact)
+        shell: bash
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
+          printf 'core.autocrlf=%s\n' "$(git config --global core.autocrlf)"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Resolve and assert fixed SHA
+        id: assert
+        shell: bash
+        env:
+          FIXED_SHA: ${{ inputs.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "push" ]; then
+            INSTALL_HEAD="$(git rev-parse HEAD)"
+            FIXED_SHA="$(git rev-parse HEAD^)"
+            CHANGED="$(git diff --name-only --no-renames HEAD^ HEAD)"
+            printf 'install=%s fixed=%s changed=%s\n' "$INSTALL_HEAD" "$FIXED_SHA" "$CHANGED"
+            test "$CHANGED" = ".github/workflows/v09-u04-fix49.yml"
+            PARENTS="$(git rev-list --parents -n 1 HEAD)"
+            printf 'parents=%s\n' "$PARENTS"
+            test "$(printf '%s' "$PARENTS" | wc -w)" -eq 2
+            INSTALLED_BLOB="$(git rev-parse "HEAD:.github/workflows/v09-u04-fix49.yml")"
+            EVIDENCE_BLOB="$(git rev-parse "${FIXED_SHA}:split-gpt-source/v09-u04-fix49-evidence/workflow-u04-fix49.yml")"
+            printf 'installed_blob=%s evidence_blob=%s\n' "$INSTALLED_BLOB" "$EVIDENCE_BLOB"
+            test "$INSTALLED_BLOB" = "$EVIDENCE_BLOB"
+          fi
+          if [[ ! "$FIXED_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "bad sha"; exit 1
+          fi
+          PARENT_SHA="$(git rev-parse "${FIXED_SHA}^")"
+          printf 'parent=%s\n' "$PARENT_SHA"
+          test "$PARENT_SHA" = "350a2fe0ae0b0d4e60660babb831bd469cfbe24b"
+          git checkout --detach "$FIXED_SHA"
+          HEAD="$(git rev-parse HEAD)"
+          printf 'HEAD=%s expected=%s\n' "$HEAD" "$FIXED_SHA"
+          test "$HEAD" = "$FIXED_SHA"
+          test -f split-gpt-source/v09-u04-fix49-evidence/workflow-u04-fix49.yml
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Resolve and verify toolchain absolute paths (fix49: node 22.x only, highest numeric)
+        shell: bash
+        run: |
+          mkdir -p u04-runner-out
+          TC="$RUNNER_TOOL_CACHE"
+          case "$TC" in
+            [A-Za-z]:*) TC="$(cygpath -u "$TC")" ;;
+          esac
+          printf 'tool_cache=%s\n' "$TC" | tee u04-runner-out/toolchain-evidence.log
+          NODE_VER="$(ls "$TC/node" | grep -E '^22\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)"
+          PY_VER="$(ls "$TC/Python" | grep -E '^3\.12\.[0-9]+$' | sort -V | tail -n 1)"
+          test -n "$NODE_VER"
+          test -n "$PY_VER"
+          if [ -f "$TC/node/$NODE_VER/x64/node.exe" ]; then
+            U04_NODE="$TC/node/$NODE_VER/x64/node.exe"
+          else
+            U04_NODE="$TC/node/$NODE_VER/x64/bin/node"
+          fi
+          if [ -f "$TC/Python/$PY_VER/x64/python.exe" ]; then
+            U04_PYTHON="$TC/Python/$PY_VER/x64/python.exe"
+          else
+            U04_PYTHON="$TC/Python/$PY_VER/x64/bin/python3"
+          fi
+          test -x "$U04_NODE"
+          test -x "$U04_PYTHON"
+          NODE_OUT="$("$U04_NODE" --version)"
+          PY_OUT="$("$U04_PYTHON" -c 'import sys,unicodedata;sys.stdout.write("%d.%d.%d %s" % (sys.version_info[0],sys.version_info[1],sys.version_info[2],unicodedata.unidata_version))')"
+          printf 'node_path=%s node_version=%s\n' "$U04_NODE" "$NODE_OUT" | tee -a u04-runner-out/toolchain-evidence.log
+          printf 'python_path=%s python_version_unicodedata=%s\n' "$U04_PYTHON" "$PY_OUT" | tee -a u04-runner-out/toolchain-evidence.log
+          printf '%s' "$NODE_OUT" | grep -E '^v22\.[0-9]+\.[0-9]+$'
+          printf '%s' "$PY_OUT" | grep -E '^3\.12\.[0-9]+ 15\.0\.0$'
+          printf 'U04_NODE=%s\n' "$U04_NODE" >> "$GITHUB_ENV"
+          printf 'U04_PYTHON=%s\n' "$U04_PYTHON" >> "$GITHUB_ENV"
+      - name: Independent HASHES and vectors recalc (fix49)
+        id: recalc
+        timeout-minutes: 10
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          http_proxy: ''
+          https_proxy: ''
+          HTTP_PROXY: ''
+          HTTPS_PROXY: ''
+          ALL_PROXY: ''
+          all_proxy: ''
+          ftp_proxy: ''
+          FTP_PROXY: ''
+          socks_proxy: ''
+          SOCKS_PROXY: ''
+          no_proxy: ''
+          NO_PROXY: ''
+          NODE_OPTIONS: ''
+          NODE_PATH: ''
+          PYTHONPATH: ''
+          PYTHONHOME: ''
+          PYTHONSTARTUP: ''
+          SSL_CERT_FILE: ''
+          SSL_CERT_DIR: ''
+        run: |
+          E=split-gpt-source/v09-u04-fix49-evidence
+          mkdir -p u04-runner-out
+          "$U04_NODE" "$E/independent-recalc.cjs" "$E" 2>&1 | tee u04-runner-out/independent-recalc.log
+          test "${PIPESTATUS[0]}" -eq 0
+      - name: Run U04 probes via wrapper
+        id: probes
+        timeout-minutes: 25
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          http_proxy: ''
+          https_proxy: ''
+          HTTP_PROXY: ''
+          HTTPS_PROXY: ''
+          ALL_PROXY: ''
+          all_proxy: ''
+          ftp_proxy: ''
+          FTP_PROXY: ''
+          socks_proxy: ''
+          SOCKS_PROXY: ''
+          no_proxy: ''
+          NO_PROXY: ''
+          NODE_OPTIONS: ''
+          NODE_PATH: ''
+          PYTHONPATH: ''
+          PYTHONHOME: ''
+          PYTHONSTARTUP: ''
+          SSL_CERT_FILE: ''
+          SSL_CERT_DIR: ''
+          DSCJ_RUNNER_OUT: u04-runner-out
+        run: |
+          E=split-gpt-source/v09-u04-fix49-evidence
+          mkdir -p u04-runner-out && "$U04_NODE" "$E/run-probes.cjs" "$E" 2>&1 | tee u04-runner-out/wrapper.log
+          test "${PIPESTATUS[0]}" -eq 0
+      - name: Fetch and recalc real Setup shards
+        id: shards
+        timeout-minutes: 15
+        if: ${{ !cancelled() && steps.assert.outcome == 'success' }}
+        shell: bash
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          http_proxy: ''
+          https_proxy: ''
+          HTTP_PROXY: ''
+          HTTPS_PROXY: ''
+          ALL_PROXY: ''
+          all_proxy: ''
+          ftp_proxy: ''
+          FTP_PROXY: ''
+          socks_proxy: ''
+          SOCKS_PROXY: ''
+          no_proxy: ''
+          NO_PROXY: ''
+          NODE_OPTIONS: ''
+          NODE_PATH: ''
+          PYTHONPATH: ''
+          PYTHONHOME: ''
+          PYTHONSTARTUP: ''
+          SSL_CERT_FILE: ''
+          SSL_CERT_DIR: ''
+        run: |
+          E=split-gpt-source/v09-u04-fix49-evidence
+          mkdir -p u04-runner-out
+          "$U04_PYTHON" "$E/fetch-recalc-setup-shards.py" --out setup-recalc-out 2>&1 | tee u04-runner-out/setup-shards-recalc.log
+          test "${PIPESTATUS[0]}" -eq 0
+      - name: Final gate (recalc, probes and shards all must pass)
+        if: ${{ !cancelled() && steps.assert.outcome == 'success' }}
+        shell: bash
+        env:
+          RECALC_OUTCOME: ${{ steps.recalc.outcome }}
+          PROBES_OUTCOME: ${{ steps.probes.outcome }}
+          SHARDS_OUTCOME: ${{ steps.shards.outcome }}
+        run: |
+          printf 'recalc=%s probes=%s shards=%s\n' "$RECALC_OUTCOME" "$PROBES_OUTCOME" "$SHARDS_OUTCOME"
+          test "$RECALC_OUTCOME" = "success"
+          test "$PROBES_OUTCOME" = "success"
+          test "$SHARDS_OUTCOME" = "success"
+      - name: Job summary
+        if: always()
+        shell: bash
+        env:
+          MATRIX_OS: ${{ matrix.os }}
+        run: |
+          {
+            printf '## U04 fix49 independent rerun (%s)\n' "$MATRIX_OS"
+            printf 'fixed SHA: %s\n' "$(git rev-parse HEAD)"
+            cat u04-runner-out/summary.txt || true
+            printf '\n### FAIL lines  (fix49: visible without artifact)\n'
+            grep -h '^FAIL ' u04-runner-out/*.log || true
+            printf '\n### Real Setup shards\n'
+            cat u04-runner-out/setup-shards-recalc.log || true
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v09-u04-fix49-${{ matrix.os }}-logs
+          path: |
+            u04-runner-out/summary.txt
+            u04-runner-out/summary.json
+            u04-runner-out/*.log
+            u04-runner-out/wrapper.log
+            u04-runner-out/toolchain-evidence.log
+          if-no-files-found: error

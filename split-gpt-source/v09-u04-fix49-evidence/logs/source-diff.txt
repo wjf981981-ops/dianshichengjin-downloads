@@ -1,0 +1,19 @@
+fix49 vs fix48 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT fix48 静态 NO-GO): probe46 W01 未
+  拒绝格式错误/未知类型额外记录(probe- 格式错误
+  行、verify-hashes-other)。现 W01 validateRun
+  原始记录完整性: 全部 probe- 开头行计数等于
+  DEFAULT_PROBES 且全部完整解析、全部
+  verify-hashes- 开头行计数恰为 2 只允许 py/cjs,
+  保留精确清单/双行各一次/SUMMARY 恰一行;
+  W01 内负向十类(缺/重复/额外/非零/双行重复
+  缺失/未知探针格式/未知 HASHES 类型/格式错误
+  额外行)对同一 validateRun 全部判 FAIL。同轮真跑 wrapper 两遍
+  (logs/runner-sim-wrapper-run1.log 与
+  logs/runner-sim-wrapper-run2.log) 并重新生成全部
+  探针原始日志, 报告/probe/wrapper 三者数字一致;
+  GPT-PACKET-fix49.md 与
+  shots/v09-u04-fix49-circled.png 入证据并入
+  HASHES 全覆盖。
