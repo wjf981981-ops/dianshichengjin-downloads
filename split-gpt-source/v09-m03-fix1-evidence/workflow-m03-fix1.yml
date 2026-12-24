@@ -1,0 +1,41 @@
+name: v09-m03-fix1-independent-rerun
+on: [push]
+jobs:
+  rerun:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: assert parent is fix67
+        shell: bash
+        run: |
+          parent=$(git rev-parse HEAD^)
+          echo "parent=$parent"
+          test "$parent" = "b59e00810ef498c689b4764f8aeb8b99cca0a31d"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: run M03 probe wrapper
+        shell: bash
+        run: |
+          E=split-gpt-source/v09-m03-fix1-evidence
+          node "$E/run-probes.cjs" "$PWD/$E" 2>&1 | tee rerun.log
+          grep -q '^SUMMARY PASS=' rerun.log
+          ! grep -q '^FAIL ' rerun.log
+      - name: verify hashes dual
+        shell: bash
+        run: |
+          E=split-gpt-source/v09-m03-fix1-evidence
+          python3 "$E/verify-hashes.py" "$E" || python "$E/verify-hashes.py" "$E"
+          node "$E/verify-hashes.cjs" "$E"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v09-m03-fix1-${{ matrix.os }}-logs
+          path: rerun.log
