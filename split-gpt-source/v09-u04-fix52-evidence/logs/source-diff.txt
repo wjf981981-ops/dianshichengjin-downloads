@@ -1,0 +1,21 @@
+fix52 vs fix51 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT fix51 静态 NO-GO): Actions 实际
+  run-probes.cjs 输出无 # run/# finished 首尾,
+  workflow 未对实际 wrapper.log 跑同一 validateRun。
+  现 run-probes.cjs 统一生成唯一首尾记录(DSCJ_RUN_NAME
+  注入, workflow=actions-wrapper, 本地两遍=
+  runner-sim-wrapper-run1/run2, 早期失败 exit=1 尾行);
+  probe46 --validate-log 复用同一
+  parseRunText/validateRun, workflow 新增 validate 步
+  校验实际 u04-runner-out/wrapper.log 且 final gate
+  要求 validate success; W01 负向三十四类(原三十三类
+  +剥除首尾旧 Actions 形状)对同一 validateRun 全部
+  判 FAIL。同轮真跑 wrapper 两遍
+  (logs/runner-sim-wrapper-run1.log 与
+  logs/runner-sim-wrapper-run2.log) 并重新生成全部
+  探针原始日志, 报告/probe/wrapper 三者数字一致;
+  GPT-PACKET-fix52.md 与
+  shots/v09-u04-fix52-circled.png 入证据并入
+  HASHES 全覆盖。
