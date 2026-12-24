@@ -1,0 +1,20 @@
+fix53 vs fix52 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(fix52 审计 run 51485093464 零 Jobs):
+  workflow 第 83 行 toolchain step name 未引号
+  冒号加空格致 YAML ScannerError mapping values
+  are not allowed here, GitHub 未创建 job。现该
+  name 加双引号, 全 workflow plain scalar 同类
+  扫描无未引号冒号; 新增探针
+  探针断言 Y01-Y06 (折进 probe47 X05) 严格 YAML
+  (标准库严格子集解析器 + PyYAML 可导入时
+  safe_load 交叉核对) 与 on/jobs/steps 结构断言、
+  step name 原始行扫描、六类负向变异全拒绝,
+  总数保持 452/文件 152 避自引用死锁。同轮真跑
+  wrapper 两遍 (logs/runner-sim-wrapper-run1.log
+  与 logs/runner-sim-wrapper-run2.log) 并重新生成
+  全部探针原始日志, 报告/probe/wrapper 三者数字
+  一致; GPT-PACKET-fix53.md 与
+  shots/v09-u04-fix53-circled.png 入证据并入
+  HASHES 全覆盖。

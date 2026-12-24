@@ -1,0 +1,559 @@
+'use strict';
+/* U04 fix50 probe: GPT fix46 static review -- probe46 raw
+   log (444/2/4) contradicted final wrapper logs (446/0/4);
+   W01 did not assert exit=0 / FAIL=0 / per-probe exit=0;
+   GPT-PACKET + circled screenshot missing from commit.
+   fix50: W01 strengthened, wrapper truly run twice and
+   probe46/probe47 raw logs regenerated in the same round
+   so REPORT / probe logs / wrapper logs agree; packet +
+   screenshot inside evidence under HASHES coverage.
+   X01 embedded run1/run2 exit=0 FAIL=0 per-probe
+       exit=0/FAIL=0, W01 source carries the strict
+       assertions (negative: failing logs rejected),
+   X02 probe46 raw log W01/W02 numbers == wrapper
+       SUMMARY == REPORT numbers (same round),
+   X03 packet+screenshot present and HASHES-listed,
+   X04 HASHES full coverage incl hidden + packet/shot,
+   X05 workflow parent=fix52, audit fix53, timeout70,
+       dual runner + fix53 YAML probe Y01-Y06 folded in
+       (strict YAML parse, on/jobs/steps structure,
+       step-name unquoted-colon scan, six negatives,
+       PyYAML cross-check; folded into X05 keeping
+       total 452/files 152 to avoid embedded-log
+       self-reference deadlock, fix52 precedent),
+   X06 source-diff/governance + REPORT names logs,
+       packet, screenshot.
+   Local/headless only; independent Actions still required. */
+const fs = require('fs'), path = require('path');
+const crypto = require('crypto');
+const HERE = __dirname;
+const ROOT = fs.existsSync(path.join(HERE, 'workflow-u04-fix53.yml'))
+  ? HERE : path.join(HERE, '..');
+let pass = 0, fail = 0;
+function t(name, ok, extra) {
+  if (ok) { pass++; console.log('PASS ' + name + (extra ? ' ' + extra : '')); }
+  else { fail++; console.log('FAIL ' + name + (extra ? ' ' + extra : '')); }
+}
+function read(p) { return fs.readFileSync(path.join(ROOT, p), 'utf8'); }
+function exists(p) { return fs.existsSync(path.join(ROOT, p)); }
+function hashRows() {
+  return read('HASHES.csv').trim().split('\n')
+    .map(r => r.split(',')[0].replace(/^\.\//, ''));
+}
+
+/* X01: embedded wrapper logs strictly clean + W01 source
+   carries exit=0/FAIL=0/per-probe assertions. */
+function parseRun(p) {
+  const s = read(p);
+  const fin = s.match(/^# finished=\S+ exit=(-?[0-9]+)$/m);
+  const sum = s.match(/^SUMMARY PASS=([0-9]+) FAIL=([0-9]+) SKIP=([0-9]+)$/m);
+  const probes = [...s.matchAll(/^(probe-\S+) exit=(-?[0-9]+) PASS=([0-9]+) FAIL=([0-9]+) SKIP=([0-9]+)$/gm)]
+    .map(m => ({ name: m[1], exit: +m[2], pass: +m[3], fail: +m[4], skip: +m[5] }));
+  return { s, exit: fin && fin[1],
+           summary: sum && sum.slice(1).map(Number), probes };
+}
+const r1 = parseRun('logs/runner-sim-wrapper-run1.log');
+const r2 = parseRun('logs/runner-sim-wrapper-run2.log');
+{
+  const clean = (r) => r.exit === '0' && r.summary &&
+    r.summary[1] === 0 && r.probes.length > 0 &&
+    r.probes.every(p => p.exit === 0 && p.fail === 0) &&
+    /^verify-hashes-py exit=0 /m.test(r.s) &&
+    /^verify-hashes-cjs exit=0 /m.test(r.s);
+  const w01 = read('probes/probe-v09-u04-fix46.cjs');
+  const strict = w01.includes("r.exit === '0'") &&
+    w01.includes('r.summary[1] === 0') &&
+    w01.includes('p.exit === 0 && p.fail === 0');
+  const ok = clean(r1) && clean(r2) && strict &&
+    JSON.stringify(r1.summary) === JSON.stringify(r2.summary);
+  t('X01 run1/run2 exit=0 FAIL=0 per-probe exit=0, W01 strict', ok,
+    'run1=' + r1.summary + ' run2=' + r2.summary);
+}
+
+/* X02: probe46 raw log numbers == wrapper == REPORT. */
+{
+  const log = read('logs/probe-v09-u04-fix46.log');
+  const w01 = log.match(/W01 .*run1=([0-9]+),([0-9]+),([0-9]+) run2=([0-9]+),([0-9]+),([0-9]+)/);
+  const w02 = log.match(/W02 .*report=([0-9]+),([0-9]+),([0-9]+)/);
+  const rep = read('REPORT.md')
+    .match(/wrapper（模拟 runner）两遍 PASS=([0-9]+) FAIL=([0-9]+) SKIP=([0-9]+)/);
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const ok = w01 && w02 && rep &&
+    eq(w01.slice(1, 4).map(Number), r1.summary) &&
+    eq(w01.slice(4, 7).map(Number), r2.summary) &&
+    eq(w02.slice(1, 4).map(Number), r1.summary) &&
+    eq(rep.slice(1, 4).map(Number), r1.summary) &&
+    /^PASS W01 /m.test(log) && /^PASS W02 /m.test(log);
+  t('X02 probe46 log == wrapper SUMMARY == REPORT numbers', !!ok,
+    'summary=' + r1.summary);
+}
+
+/* X04: HASHES full coverage incl hidden + packet/shot. */
+{
+  const all = [];
+  (function walk(d, rel) {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const r = rel ? rel + '/' + e.name : e.name;
+      if (e.isDirectory()) walk(path.join(d, e.name), r);
+      else all.push(r);
+    }
+  })(ROOT, '');
+  const rows = hashRows();
+  const ok = JSON.stringify([...rows].sort()) ===
+      JSON.stringify([...all].sort()) &&
+    rows.includes('.gitattributes') &&
+    rows.includes('GPT-PACKET-fix53.md') &&
+    rows.includes('shots/v09-u04-fix53-circled.png');
+  t('X04 HASHES covers all files incl hidden+packet+shot', ok,
+    'files=' + all.length + ' rows=' + rows.length);
+}
+
+/* X03: GPT-PACKET + circled screenshot in evidence. */
+{
+  const rows = hashRows();
+  const shot = 'shots/v09-u04-fix53-circled.png';
+  const png = exists(shot) &&
+    fs.readFileSync(path.join(ROOT, shot)).subarray(0, 4)
+      .equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+  const ok = exists('GPT-PACKET-fix53.md') && png &&
+    rows.includes('GPT-PACKET-fix53.md') && rows.includes(shot) &&
+    /69d3e961f2539965103fabcff2cf733cc21185a4/
+      .test(read('GPT-PACKET-fix53.md'));
+  t('X03 GPT-PACKET + circled screenshot in evidence+HASHES', ok);
+}
+
+/* X05: workflow parent/audit/timeout/dual runner +
+   fix53 YAML probe Y01-Y06. fix52 audit run
+   51485093464 zero jobs: workflow line 83 step name
+   unquoted colon-space -> YAML ScannerError. Y01
+   strict YAML parse (embedded stdlib strict-subset
+   parser: duplicate keys/tab/plain-scalar unquoted
+   colon rejected), Y02 on/jobs/steps exact, Y03
+   step-name raw scan no unquoted colon + toolchain
+   quoted, Y04 six negative mutations rejected,
+   Y05 PyYAML safe_load cross-check when importable
+   (clean Actions python has no yaml: subset parser
+   is the gate, status reported), Y06 parent/audit.
+   Folded into X05: total/files unchanged avoids
+   embedded-log self-reference deadlock. */
+{
+  const wf = read('workflow-u04-fix53.yml');
+  const { spawnSync } = require('child_process');
+  const pinned = require(path.join(ROOT, 'pinned-exec.cjs'));
+  const pyAbs = pinned.pinnedPython();
+  const PY = String.raw`
+import json, re, sys
+
+class YErr(Exception): pass
+
+def strip_comment(s):
+    # trailing comment only when ' #' outside quotes/flow-expr
+    if s.lstrip().startswith('#'):
+        return ''
+    return s
+
+class Parser:
+    def __init__(self, text):
+        if '\t' in text:
+            # tabs anywhere in indentation/structure are rejected;
+            # block scalar content in this workflow has no tabs
+            for i, l in enumerate(text.split('\n'), 1):
+                if l.startswith('\t') or re.match(r'^ +\t', l):
+                    raise YErr('tab indentation line %d' % i)
+        self.lines = text.split('\n')
+        self.i = 0
+    def peek(self):
+        j = self.i
+        while j < len(self.lines):
+            l = self.lines[j]
+            if l.strip() == '' or l.lstrip().startswith('#'):
+                j += 1; continue
+            return j, l
+        return j, None
+    def indent_of(self, l):
+        return len(l) - len(l.lstrip(' '))
+    def parse(self):
+        obj = self.block(0)
+        j, l = self.peek()
+        if l is not None:
+            raise YErr('trailing content line %d: %r' % (j + 1, l))
+        return obj
+    def block(self, min_indent):
+        j, l = self.peek()
+        if l is None:
+            return None
+        ind = self.indent_of(l)
+        if ind < min_indent:
+            return None
+        content = l[ind:]
+        if content == '-' or content.startswith('- '):
+            return self.sequence(ind)
+        if self.split_key(content) is not None:
+            return self.mapping(ind)
+        # plain scalar block (single line)
+        self.i = j + 1
+        return self.scalar(content.strip(), j + 1)
+    def split_key(self, content):
+        # returns (key, rest) or None; key plain or quoted
+        if content.startswith(("'", '"')):
+            q = content[0]; k = 1
+            while k < len(content):
+                if content[k] == q:
+                    if q == "'" and k + 1 < len(content) and content[k+1] == "'":
+                        k += 2; continue
+                    break
+                k += 1
+            else:
+                raise YErr('unterminated quoted key')
+            rest = content[k+1:]
+            if rest.startswith(':') and (len(rest) == 1 or rest[1] == ' '):
+                return self.unquote(content[:k+1]), rest[1:].lstrip(' ')
+            return None
+        m = re.match(r'^([A-Za-z0-9_.\-/]+):($| )', content)
+        if m:
+            return m.group(1), content[m.end():].lstrip(' ') if m.group(2) == ' ' else ''
+        return None
+    def mapping(self, ind):
+        out = {}
+        while True:
+            j, l = self.peek()
+            if l is None: break
+            li = self.indent_of(l)
+            if li < ind: break
+            if li > ind:
+                raise YErr('bad indent line %d' % (j + 1))
+            content = l[ind:]
+            if content == '-' or content.startswith('- '):
+                break
+            kv = self.split_key(content)
+            if kv is None:
+                raise YErr('not a mapping line %d: %r' % (j + 1, l))
+            key, rest = kv
+            if key in out:
+                raise YErr('duplicate key %r line %d' % (key, j + 1))
+            self.i = j + 1
+            if rest == '':
+                # nested block: deeper indent, or sequence at >= ind
+                j2, l2 = self.peek()
+                if l2 is None:
+                    out[key] = None
+                else:
+                    ind2 = self.indent_of(l2)
+                    c2 = l2[ind2:]
+                    if ind2 > ind:
+                        out[key] = self.block(ind2)
+                    elif ind2 == ind and (c2 == '-' or c2.startswith('- ')):
+                        out[key] = self.sequence(ind2)
+                    else:
+                        out[key] = None
+            elif rest in ('|', '|-', '|+', '>', '>-', '>+'):
+                out[key] = self.block_scalar(ind, rest)
+            else:
+                out[key] = self.scalar(rest, j + 1)
+        return out
+    def sequence(self, ind):
+        out = []
+        while True:
+            j, l = self.peek()
+            if l is None: break
+            li = self.indent_of(l)
+            if li != ind: break
+            content = l[ind:]
+            if not (content == '-' or content.startswith('- ')):
+                break
+            item = content[2:] if content.startswith('- ') else ''
+            self.i = j + 1
+            if item == '':
+                out.append(self.block(ind + 1))
+            elif self.split_key(item) is not None:
+                # mapping whose first key is on the dash line;
+                # rewrite that line in place at virtual indent
+                # ind+2 (same index, line numbers stay exact)
+                orig = self.lines[j]
+                self.lines[j] = ' ' * (ind + 2) + item
+                self.i = j
+                try:
+                    out.append(self.mapping(ind + 2))
+                finally:
+                    self.lines[j] = orig
+            else:
+                out.append(self.scalar(item.strip(), j + 1))
+        return out
+    def block_scalar(self, parent_ind, style):
+        rows = []
+        base = None
+        while self.i < len(self.lines):
+            l = self.lines[self.i]
+            if l.strip() == '':
+                rows.append(''); self.i += 1; continue
+            ind = self.indent_of(l)
+            if base is None:
+                if ind <= parent_ind:
+                    break
+                base = ind
+            if ind < base:
+                break
+            rows.append(l[base:]); self.i += 1
+        while rows and rows[-1] == '':
+            rows.pop()
+        sep = ' ' if style.startswith('>') else '\n'
+        return sep.join(rows) + ('\n' if rows else '')
+    def unquote(self, s):
+        if s.startswith("'"):
+            if len(s) < 2 or not s.endswith("'"):
+                raise YErr('bad single-quoted scalar %r' % s)
+            return s[1:-1].replace("''", "'")
+        if s.startswith('"'):
+            try:
+                return json.loads(s)
+            except Exception:
+                raise YErr('bad double-quoted scalar %r' % s)
+        return s
+    def scalar(self, s, lineno):
+        s = s.strip()
+        if s == '':
+            return None
+        if s[0] in "'\"":
+            # quoted scalar must consume whole token
+            q = s[0]; k = 1
+            while k < len(s):
+                if q == '"' and s[k] == '\\':
+                    k += 2; continue
+                if s[k] == q:
+                    if q == "'" and k + 1 < len(s) and s[k+1] == "'":
+                        k += 2; continue
+                    break
+                k += 1
+            if k != len(s) - 1:
+                raise YErr('trailing junk after quoted scalar line %d' % lineno)
+            return self.unquote(s)
+        if s[0] == '[':
+            if not s.endswith(']'):
+                raise YErr('bad flow sequence line %d' % lineno)
+            inner = s[1:-1].strip()
+            if not inner: return []
+            return [self.scalar(x, lineno) for x in split_flow(inner)]
+        if s[0] == '{':
+            if not s.endswith('}'):
+                raise YErr('bad flow mapping line %d' % lineno)
+            inner = s[1:-1].strip()
+            out = {}
+            if inner:
+                for part in split_flow(inner):
+                    kv = self.split_key(part.strip())
+                    if kv is None:
+                        raise YErr('bad flow mapping entry line %d' % lineno)
+                    k, v = kv
+                    if k in out: raise YErr('duplicate flow key')
+                    out[k] = self.scalar(v, lineno)
+            return out
+        # plain scalar: strict YAML rules that bit fix52
+        if ': ' in s or s.endswith(':'):
+            raise YErr('unquoted colon in plain scalar line %d: %r' % (lineno, s))
+        if ' #' in s:
+            raise YErr('unquoted comment marker in plain scalar line %d' % lineno)
+        if s[0] in '*&!|>%@\`':
+            raise YErr('unsupported indicator line %d' % lineno)
+        if s in ('true', 'True'): return True
+        if s in ('false', 'False'): return False
+        if s in ('null', '~'): return None
+        if re.fullmatch(r'-?[0-9]+', s): return int(s)
+        return s
+
+def split_flow(inner):
+    parts, depth, q, cur = [], 0, None, ''
+    i = 0
+    while i < len(inner):
+        c = inner[i]
+        if q:
+            cur += c
+            if q == '"' and c == '\\' and i + 1 < len(inner):
+                cur += inner[i+1]; i += 2; continue
+            if c == q: q = None
+            i += 1; continue
+        if c in "'\"": q = c; cur += c
+        elif c in '[{': depth += 1; cur += c
+        elif c in ']}': depth -= 1; cur += c
+        elif c == ',' and depth == 0:
+            parts.append(cur); cur = ''
+        else: cur += c
+        i += 1
+    if q or depth != 0:
+        raise YErr('unbalanced flow scalar')
+    if cur.strip(): parts.append(cur)
+    return parts
+
+def parse_strict(text):
+    return Parser(text).parse()
+
+def structure_ok(d):
+    if not isinstance(d, dict): return False
+    on = d.get('on', d.get(True))
+    try:
+        steps = d['jobs']['rerun']['steps']
+        return (isinstance(on, dict) and 'push' in on and
+                'workflow_dispatch' in on and
+                isinstance(steps, list) and len(steps) > 0 and
+                all(isinstance(s, dict) for s in steps))
+    except Exception:
+        return False
+
+if __name__ == '__main__':
+    text = open(sys.argv[1], encoding='utf-8').read()
+    out = {}
+    try:
+        d = parse_strict(text)
+        out['subset_ok'] = True
+        out['structure_ok'] = structure_ok(d)
+        on = d.get('on', d.get(True))
+        steps = d['jobs']['rerun']['steps']
+        out['name'] = d.get('name')
+        out['on'] = on
+        out['permissions'] = d.get('permissions')
+        out['matrix_os'] = d['jobs']['rerun']['strategy']['matrix']['os']
+        out['runs_on'] = d['jobs']['rerun']['runs-on']
+        out['timeout'] = d['jobs']['rerun']['timeout-minutes']
+        out['step_names'] = [s.get('name') for s in steps]
+        out['step_uses'] = [s.get('uses') for s in steps]
+        out['step_ids'] = [s.get('id') for s in steps]
+        out['step_timeouts'] = [s.get('timeout-minutes') for s in steps
+                                if s.get('timeout-minutes') is not None]
+    except Exception as e:
+        out['subset_ok'] = False; out['error'] = str(e)
+    # PyYAML cross-check when importable (local); clean
+    # Actions python has no yaml, subset parser is the gate.
+    try:
+        import yaml
+        y = yaml.safe_load(text)
+        yon = y.get('on', y.get(True))
+        out['pyyaml'] = 'present'
+        out['pyyaml_ok'] = structure_ok(y)
+        out['pyyaml_step_names'] = [s.get('name') for s in
+                                    y['jobs']['rerun']['steps']]
+        out['pyyaml_on'] = yon
+    except ImportError:
+        out['pyyaml'] = 'absent'; out['pyyaml_ok'] = None
+    except Exception as e:
+        out['pyyaml'] = 'present'; out['pyyaml_ok'] = False
+        out['pyyaml_error'] = str(e)
+    # negatives: every mutation must be rejected by
+    # parse_strict+structure_ok (and PyYAML when present)
+    negs = {}
+    muts = {
+      'unquoted_toolchain_colon': text.replace(
+        '- name: "Resolve and verify toolchain',
+        '- name: Resolve and verify toolchain').replace(
+        'highest numeric)"', 'highest numeric)'),
+      'unquoted_other_step_colon': text.replace(
+        '- name: Job summary', '- name: Job summary: extra'),
+      'duplicate_top_key': text + '\nname: duplicate\n',
+      'tab_indent': text.replace('  push:', '\tpush:'),
+      'missing_jobs': text.split('jobs:')[0],
+      'unquoted_env_colon': text.replace(
+        "DSCJ_RUN_NAME: actions-wrapper",
+        'DSCJ_RUN_NAME: actions: wrapper'),
+    }
+    for k, m in muts.items():
+        try:
+            negs[k] = not structure_ok(parse_strict(m))
+        except Exception:
+            negs[k] = True
+    out['negatives_rejected'] = negs
+    print(json.dumps(out))
+
+`;
+  let out = null;
+  if (pyAbs) {
+    const r = spawnSync(pyAbs, ['-c', PY,
+      path.join(ROOT, 'workflow-u04-fix53.yml')],
+      { encoding: 'utf8', timeout: 120000,
+        env: { PYTHONDONTWRITEBYTECODE: '1',
+               PATH: pinned.fixedPath() } });
+    try { out = JSON.parse((r.stdout || '').trim().split('\n').pop()); }
+    catch (e) { out = null; }
+  }
+  const eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const y01 = !!(out && out.subset_ok && out.structure_ok);
+  const names = ['Disable CRLF conversion (hash evidence is byte-exact)',
+    null, 'Resolve and assert fixed SHA', null, null,
+    'Resolve and verify toolchain absolute paths (fix53: node 22.x only, highest numeric)',
+    'Independent HASHES and vectors recalc (fix53)',
+    'Run U04 probes via wrapper',
+    'Validate actual wrapper log schema (fix53)',
+    'Fetch and recalc real Setup shards',
+    'Final gate (recalc, probes and shards all must pass)',
+    'Job summary', null];
+  const y02 = !!out &&
+    out.name === 'v09-u04-fix53-independent-rerun' &&
+    eq(out.on && out.on.push && out.on.push.branches,
+       ['audit/v09-u04-fix53-rerun']) &&
+    eq(out.on && out.on.push && out.on.push.paths,
+       ['.github/workflows/v09-u04-fix53.yml']) &&
+    !!(out.on && out.on.workflow_dispatch &&
+       out.on.workflow_dispatch.inputs &&
+       out.on.workflow_dispatch.inputs.sha &&
+       out.on.workflow_dispatch.inputs.sha.required === true &&
+       out.on.workflow_dispatch.inputs.sha.type === 'string') &&
+    eq(out.permissions, { contents: 'read' }) &&
+    eq(out.matrix_os, ['ubuntu-24.04', 'windows-2022']) &&
+    out.runs_on === '${{ matrix.os }}' && out.timeout === 70 &&
+    eq(out.step_names, names) &&
+    eq(out.step_uses, [null, 'actions/checkout@v4', null,
+      'actions/setup-node@v4', 'actions/setup-python@v5',
+      null, null, null, null, null, null, null,
+      'actions/upload-artifact@v4']) &&
+    eq(out.step_ids, [null, null, 'assert', null, null, null,
+      'recalc', 'probes', 'validate', 'shards', null, null, null]) &&
+    eq(out.step_timeouts, [10, 25, 5, 15]);
+  const nameLines = wf.split('\n').filter(l => /^\s*- name:/.test(l));
+  const badNames = nameLines.filter(l => {
+    const v = l.replace(/^\s*- name:\s*/, '');
+    return v.includes(': ') && !(/^".*"$/.test(v) || /^'.*'$/.test(v));
+  });
+  const toolchain = wf.split('\n').filter(l =>
+    l.includes('Resolve and verify toolchain'));
+  const y03 = nameLines.length === 9 && badNames.length === 0 &&
+    toolchain.length === 1 &&
+    toolchain[0].trim() === '- name: "Resolve and verify toolchain absolute paths (fix53: node 22.x only, highest numeric)"';
+  const negs = (out && out.negatives_rejected) || {};
+  const y04 = ['unquoted_toolchain_colon',
+    'unquoted_other_step_colon', 'duplicate_top_key',
+    'tab_indent', 'missing_jobs', 'unquoted_env_colon']
+    .every(k => negs[k] === true);
+  let y05 = false;
+  if (out && out.pyyaml === 'present')
+    y05 = out.pyyaml_ok === true &&
+      eq(out.pyyaml_step_names, out.step_names) &&
+      eq(out.pyyaml_on, out.on);
+  else if (out && out.pyyaml === 'absent')
+    y05 = out.subset_ok === true && out.structure_ok === true;
+  const y06 = /timeout-minutes: 70/.test(wf) &&
+    /69d3e961f2539965103fabcff2cf733cc21185a4/.test(wf) &&
+    /audit\/v09-u04-fix53-rerun/.test(wf) &&
+    /v09-u04-fix53-evidence/.test(wf) &&
+    /ubuntu-24\.04/.test(wf) && /windows-2022/.test(wf) &&
+    !/- name: Resolve and verify toolchain/.test(wf);
+  const ok = y01 && y02 && y03 && y04 && y05 && y06;
+  t('X05 workflow parent=fix52 audit fix53 dual runner YAML Y01-Y06', ok,
+    'Y01=' + y01 + ' Y02=' + y02 + ' Y03=' + y03 +
+    ' Y04=' + y04 + ' Y05=' + y05 + '(' +
+    (out && out.pyyaml) + ') Y06=' + y06);
+}
+
+/* X06: source-diff + governance parent assertion. */
+{
+  const sd = read('logs/source-diff.txt');
+  const gov = read('MAIN-GOVERNANCE.md');
+  const rep = read('REPORT.md');
+  const ok = /^fix53 vs fix52/.test(sd) &&
+    rep.includes('runner-sim-wrapper-run1.log') &&
+    rep.includes('runner-sim-wrapper-run2.log') &&
+    rep.includes('GPT-PACKET-fix53.md') &&
+    rep.includes('v09-u04-fix53-circled.png') &&
+    /父提交必须是 fix52\s*\n?\s*`69d3e961f2539965103fabcff2cf733cc21185a4`/
+      .test(gov);
+  t('X06 source-diff fix53 vs fix52, governance parent=fix52', ok);
+}
+
+console.log('SUMMARY pass=' + pass + ' fail=' + fail);
+process.exit(fail ? 1 : 0);
