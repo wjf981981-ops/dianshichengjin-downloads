@@ -1,0 +1,70 @@
+started=2026-12-24T16:44:44.744Z platform=linux arch=x64 node=v24.22.1
+PASS M01 fresh ok
+PASS M01 fresh schema=2 constraint=1
+PASS M02 old migrate ok
+PASS M02 schema=2 constraint=1
+PASS M02 member preserved + phone_rev :: {"balance":12.5,"phone_rev":"00000000831"}
+PASS M02 orphan bill kept, member detached :: {"member_id":"","total":7}
+PASS M02 pre-migration backup + sha256 sidecar :: 恢复前-1798130684958.db 恢复前-1798130684958.db,恢复前-1798130684958.db.sha256
+PASS M07 reopen idempotent ok
+PASS M07 reopen no duplicate quarantine
+PASS M03 migration failure refused :: migration_failed: CHECK constraint failed: id=1
+PASS M03 schema stays 1
+PASS M03 constraint_v unset
+PASS M03 main db not isolated/renamed
+PASS M03 bad row intact after rollback
+PASS M03 retry after fix ok
+PASS M03 retry schema=2 constraint=1
+PASS M04 schema_too_new refused :: schema_too_new: 数据库版本 3 高于本程序支持的 2，请升级软件后再打开，不要用旧版营业
+PASS M04 schema stays 3, not isolated
+PASS M05 invalid numeric migrate ok
+PASS M05 row kept balance=0 pending review :: {"balance":0}
+PASS M05 quarantine keeps original abc :: invalid_numeric:balance
+PASS M05 migration warning meta written
+PASS M06 null-pk migrate ok
+PASS M06 valid kv kept
+PASS M06 null-pk quarantined
+PASS M09 missing-index-columns migrate ok
+PASS M09 member row preserved, defaults filled :: {"balance":88.5,"phone":"","card_no":"","phone_rev":""}
+PASS M09 bill row preserved :: {"member_id":"m1","total":42,"member_phone":""}
+PASS M09 schema=2 constraint=1, not isolated
+PASS M09 card index built after migration
+PASS M09 pre-migration backup written
+PASS M10 constraint_v=1 missing-cols heal ok
+PASS M10 member kept + card_no/phone_rev healed :: {"balance":10,"card_no":"","phone_rev":"22221111931"}
+PASS M10 device kept + emp_no/station healed :: {"name":"后厨屏","emp_no":"","station":""}
+PASS M10 not isolated + backup before rebuild
+PASS M11 DDL/add-column failure refused migration_failed :: migration_failed: Cannot add a column to a view
+PASS M11 schema stays 1, main not isolated
+PASS M11 existing data intact
+PASS M11 retry after repair ok
+PASS M11 retry schema=2, data still there
+PASS M12 index failure refused migration_failed :: migration_failed: there is already a table named idx_big_members_phone
+PASS M12 schema stays 1, main not isolated
+PASS M12 existing data intact
+PASS M12 retry after repair ok
+PASS M12 retry schema=2 + index built
+PASS M08 source order migrate-before-bump + no-isolate
+PASS M08 negative: bump-before-migrate mutation rejected
+PASS M08 negative: dropping migration_failed from regex rejected
+PASS M13 negative: pre-migration index loop mutation rejected
+PASS M13 negative: dropping migFail wrap mutation rejected
+PASS M13 negative: dropping missing-columns gate mutation rejected
+PASS M14 workflow exact fix11 parent SHA bec1addf both runners
+PASS M14 negative: wrong fix11 SHA rejected
+PASS M14 negative: fix9 SHA as parent rejected
+PASS M14 negative: fix8 SHA as parent rejected
+PASS M14 negative: fix7 SHA as parent rejected
+PASS M14 negative: fix6 SHA as parent rejected
+PASS M14 negative: fix5 SHA as parent rejected
+PASS M14 negative: fix4 SHA as parent rejected
+PASS M14 negative: fix3 SHA as parent rejected
+PASS M14 negative: fix2 SHA as parent rejected
+PASS M14 negative: dropping parent assertion rejected
+PASS M14 negative: dropping checkout parent assertion rejected
+PASS M14 negative: single-runner matrix rejected
+PASS M14 negative: shallow fetch-depth rejected
+SOURCE db.js sha256=e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13 bytes=256936
+PASS M08 source sha256 recorded
+SUMMARY PASS=66 FAIL=0 SKIP=0
+finished=2026-12-24T16:44:45.352Z exit=0
