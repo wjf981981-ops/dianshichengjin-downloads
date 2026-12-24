@@ -1,0 +1,18 @@
+fix55 vs fix54 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(fix54 静态合格, 审计 run 51493528481
+  双 runner 双 failure): Ubuntu probe41 R03 夹具
+  假设 /usr/bin/node 存在, 改临时模拟系统候选
+  确定性测试, 保留 fail-closed; Windows 三向量
+  大小写不敏感 FS 计数不符, 清单内部 casefold
+  重复与 FS 精确路径别名分离建模 (29 向量),
+  双实现先遍历精确目录项拼写才哈希, 不降标准;
+  validate 缺 wrapper.log 报 BLOCKED 退出码仍 1。
+  总数保持 452/文件 152 避自引用死锁。同轮真跑
+  wrapper 两遍 (logs/runner-sim-wrapper-run1.log 与
+  logs/runner-sim-wrapper-run2.log) 并重新生成全部
+  探针原始日志, 报告/probe/wrapper 三者数字一致;
+  GPT-PACKET-fix55.md 与
+  shots/v09-u04-fix55-circled.png 入证据并入
+  HASHES 全覆盖。
