@@ -1,0 +1,17 @@
+fix56 vs fix55 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(fix55 GPT 静态不合格, 未建审计分支):
+  self-row 两例输入结构不同 (变体 paths=
+  [a.txt,HASHES.CSV] 2/3, 重复 paths=[HASHES.csv]
+  0/3), 期望实际逻辑推导; 全部 Unicode 重复对
+  files 只建一种 NFC 合法拼写, Windows 无从合并
+  目录项, 双平台 checked=1 mismatch=1; 向量 29 例
+  paths=49 loader/recalc/probe36/37 同步。
+  总数保持 452/文件 152 避自引用死锁。同轮真跑
+  wrapper 两遍 (logs/runner-sim-wrapper-run1.log 与
+  logs/runner-sim-wrapper-run2.log) 并重新生成全部
+  探针原始日志, 报告/probe/wrapper 三者数字一致;
+  GPT-PACKET-fix56.md 与
+  shots/v09-u04-fix56-circled.png 入证据并入
+  HASHES 全覆盖。

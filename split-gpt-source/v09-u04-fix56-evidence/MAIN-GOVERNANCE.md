@@ -1,0 +1,102 @@
+# main 分支治理（fix53）
+
+- `main` 当前固定在 fix36
+  `3569c2c67a57abfff994e192e5375572e8990b13`，
+  **protected=true**（2026-12-24 00:49 CST API 回读，
+  ruleset 30341435 protect-main active，
+  deletion + non_fast_forward，bypass 空；
+  见 MAIN-PROTECTION-EVIDENCE.md 当前状态节与
+  logs/main-protection-current.log）。
+  历史证据提交不强退：禁止 force-push、reset、revert
+  改写或删除 main 历史，禁止覆盖既有证据目录。
+  开启前的 protected=false 记录是历史快照
+  （logs/main-protection-readback.log），已被当前
+  回读取代，不得当当前状态引用。
+- fix37 证据在独立分支 `v09-u04-fix37-evidence`
+  HEAD `8f28ac6150b58e1f17c8d0e1b0d7f6480cea2613`，
+  父提交 fix36（远端已核）。
+- fix38 证据在独立分支 `v09-u04-fix38-evidence`
+  HEAD `e4e098bd340b2f19318ab4d8fc43ad26a6e1fc9d`，
+  父提交 fix37（远端已核）。
+- fix39 证据在独立分支 `v09-u04-fix39-evidence`
+  HEAD `2827580b3fa2a6bf1ea5c6f9f0db01cf2b157ee2`，
+  父提交 fix38（远端已核）。
+- fix40 证据在独立分支 `v09-u04-fix40-evidence`
+  HEAD `d5ffa628d55b2e479d4e33197d0bb594c73df2eb`，
+  父提交 fix39（远端已核）。
+- fix41 证据在独立分支 `v09-u04-fix41-evidence`
+  HEAD `3108c54396c8f9863d38cb6b85790f793464b6c0`，
+  父提交 fix40（远端已核）。
+- fix42 证据在独立分支 `v09-u04-fix42-evidence`
+  HEAD `cc2d96001c91f382bddc1807630329ab3f10079e`，
+  父提交 fix41 `3108c54396c8f9863d38cb6b85790f793464b6c0`
+  （远端已核；fix42 本文件曾把父 SHA 误写为 fix40
+  d5ffa628，fix43 已纠正）。
+- fix43 证据在独立分支 `v09-u04-fix43-evidence`
+  HEAD `186f9bd7c32fd88f1a6bcc0ea4480b4114c65bc5`，
+  父提交 fix42 `cc2d96001c91f382bddc1807630329ab3f10079e`
+  （远端已核）。
+- fix44 证据在独立分支 `v09-u04-fix44-evidence`
+  HEAD `63461b02f74d044b99d5b5777aa12f01eab3247e`，
+  父提交 fix43 `186f9bd7c32fd88f1a6bcc0ea4480b4114c65bc5`
+  （远端已核）。
+- fix45 证据在独立分支 `v09-u04-fix45-evidence`
+  HEAD `9d3ca51cab784e2e0986ade3cb9859277204f424`，
+  父提交 fix44 `63461b02f74d044b99d5b5777aa12f01eab3247e`
+  （远端已核）。
+- fix46 证据在独立分支 `v09-u04-fix46-evidence`
+  HEAD `dabaa9001ef75f647013131c2167ba277ace19d8`，
+  父提交 fix45 `9d3ca51cab784e2e0986ade3cb9859277204f424`
+  （远端已核）。
+- fix47 证据在独立分支 `v09-u04-fix47-evidence`
+  HEAD `66cb9bc9d5df6d4ae3fe69ea3d7f96ee9b6a39da`，
+  父提交 fix46 `dabaa9001ef75f647013131c2167ba277ace19d8`
+  （远端已核）。
+- fix48 证据在独立分支 `v09-u04-fix48-evidence`
+  HEAD `350a2fe0ae0b0d4e60660babb831bd469cfbe24b`，
+  父提交 fix47 `66cb9bc9d5df6d4ae3fe69ea3d7f96ee9b6a39da`
+  （远端已核）。
+- fix49 证据在独立分支 `v09-u04-fix49-evidence`
+  HEAD `8a38cde1fb464cb4ea538a9617153828f9800d81`，
+  父提交 fix48 `350a2fe0ae0b0d4e60660babb831bd469cfbe24b`
+  （远端已核）。
+- fix51 证据在独立分支 `v09-u04-fix51-evidence`
+  HEAD `dcb3353b5599d1bda56b480e14e20745cdf0c4a9`，
+  父提交 fix50 `0aaca2b7cde545af54c6d89fe45811acd21af01f`
+  （远端已核）。
+- fix52 证据在独立分支 `v09-u04-fix52-evidence`
+  HEAD `69d3e961f2539965103fabcff2cf733cc21185a4`，
+  父提交 fix51 `dcb3353b5599d1bda56b480e14e20745cdf0c4a9`
+  （远端已核；其审计 run 51485093464 因 workflow
+  第 83 行未引号冒号 YAML ScannerError 零 jobs，
+  fix53 整改）。
+- fix53 证据在独立分支 `v09-u04-fix53-evidence`
+  HEAD `3b96d9ff442b81902f8d0de8e991b12a8e417354`，
+  父提交 fix52 `69d3e961f2539965103fabcff2cf733cc21185a4`
+  （远端已核；GPT 静态合格，其审计 run
+  51489424978 因 workflow env 大小写重复键校验
+  失败零 jobs，fix55 整改）。
+- fix55 证据在独立分支 `v09-u04-fix55-evidence`
+  HEAD `bc3789cd297428acf50b1e612e9173315c858781`，
+  父提交 fix54 `a11d25e70ec76add9e4a32dc684363753c61b544`
+  （远端已核；GPT 静态不合格：self-row 两向量输入
+  相同期望矛盾、其他 Unicode 大小写对双拼写建文件
+  Windows 可能合并，未建审计分支，fix56 整改）。
+- fix56 证据不直接推进 main：上传到独立分支
+  `v09-u04-fix56-evidence`，其父提交必须是 fix55
+  `bc3789cd297428acf50b1e612e9173315c858781`
+  （workflow 在 runner 上断言固定 SHA 的父提交）。
+  上传前核远端 main HEAD 仍为 fix36、目标分支基点
+  为 fix55；若 main 已被他人推进，停下对账，
+  不强推、不覆盖。
+- 审计分支 `audit/v09-u04-fix56-rerun` 从 fix56 固定
+  SHA 建，只加 `.github/workflows/v09-u04-fix56.yml`
+  一个文件；不修改 main、不修改证据分支。
+- 合并回 main 的条件：GPT 对 fix56 固定 SHA 签署
+  U04、独立 Actions 双 runner 原始日志/artifact
+  齐全、main 平台级保护回读 protected=true（已满足，
+  见上）、且经罗夏批准；合并只能 fast-forward 或
+  正常 merge commit，禁止强退改写。
+- 证据提交 unsigned（如实记录）：无 GPG/SSH 签名。
+- 正式源零改动，M03/S06 未动，未打包、未部署、
+  未覆盖正式版，经典 1.0.89 仍禁装，NO-GO 维持。

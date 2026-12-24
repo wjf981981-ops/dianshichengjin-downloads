@@ -1,0 +1,9 @@
+# check=probe-v09-u04-fix32 started=2026-12-24T03:20:14.488Z platform=linux
+PASS H01 probe-v09-u04-fix10.cjs runtime exists+size guard before write
+PASS H02 probe-v09-u04-fix8.cjs runtime exists+size guard before write
+PASS H03 W04 win32 SKIP, else collect throws, W03 manifest dup intact
+PASS H04 workflow+install pin fix41 audit branch/blob binding
+PASS H05 source-diff current fix56 vs fix55
+PASS H06 running-exe overwrite fails or guard reuses, reuse always
+SUMMARY pass=6 fail=0
+# exit=0 signal=
