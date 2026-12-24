@@ -1,0 +1,9 @@
+# check=probe-v09-u04-fix47 started=2026-12-24T01:07:25.302Z platform=linux
+PASS X01 run1/run2 exit=0 FAIL=0 per-probe exit=0, W01 strict run1=452,0,4 run2=452,0,4
+PASS X02 probe46 log == wrapper SUMMARY == REPORT numbers summary=452,0,4
+PASS X04 HASHES covers all files incl hidden+packet+shot files=152 rows=152
+PASS X03 GPT-PACKET + circled screenshot in evidence+HASHES
+PASS X05 workflow timeout70 parent=fix50 audit fix51 dual runner
+PASS X06 source-diff fix51 vs fix50, governance parent=fix50
+SUMMARY pass=6 fail=0
+# exit=0 signal=

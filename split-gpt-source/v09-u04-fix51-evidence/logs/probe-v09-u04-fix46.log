@@ -1,0 +1,9 @@
+# check=probe-v09-u04-fix46 started=2026-12-24T01:07:25.367Z platform=linux
+PASS W01 wrapper run1+run2 exact-list exit=0 FAIL=0 negatives rejected run1=452,0,4 run2=452,0,4 probes=42 negatives=33
+PASS W02 REPORT two-run numbers match run1+run2 SUMMARY report=452,0,4
+PASS W03 same-class two-run claims backed, single log gone bad=
+PASS W04 HASHES covers all files incl hidden + run1/run2 files=152 rows=152
+PASS W05 workflow timeout70 parent=fix50 audit fix51 dual runner
+PASS W06 run1/run2 distinct, hashes-count matches HASHES checked=151
+SUMMARY pass=6 fail=0
+# exit=0 signal=
