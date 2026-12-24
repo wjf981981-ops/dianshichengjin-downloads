@@ -1,0 +1,119 @@
+--- /home/hatch/workspace/.dscj-build/app/db.js.bak-pre-v09-m03-fix2	2026-12-24 15:06:08.819788115 +0000
++++ /home/hatch/workspace/.dscj-build/app/db.js	2026-12-24 15:06:42.832124392 +0000
+@@ -287,8 +287,11 @@
+     if (tables.includes('meta')) {
+       try {
+         const r = db.prepare("SELECT v FROM meta WHERE k='constraint_v'").get();
+-        if (r && r.v === '1') return '';
+-      } catch (e) {}
++        // fix2: constraint_v=1 却缺列仍要重建, 重建前同样先备份
++        if (r && r.v === '1' && !hasMissingColumns()) return '';
++      } catch (e) {
++        if (/^(migration_failed|pre_migration_backup_failed)/.test(String((e && e.message) || e))) throw e;
++      }
+     }
+     let ts = Date.now(), dest = '';
+     do { dest = path.join(backupDir, '恢复前-' + ts + '.db'); ts++; } while (fs.existsSync(dest));
+@@ -358,6 +361,24 @@
+     'CREATE INDEX IF NOT EXISTS idx_waiter_pay_table_status ON waiter_pay_orders(table_id,status,created_at)',
+     'CREATE INDEX IF NOT EXISTS idx_waiter_ops_created ON waiter_ops(created_at)'
+   ];
++  /* V09 M03 fix2: 任一现存表缺 TABLE_DDL 列(缺索引列旧表/constraint_v=1
++     却缺列)都必须走整表重建补齐, 不许只靠 constraint_v 标记跳过后在
++     建索引时 no such column。期望列由 TABLE_DDL 临时表实测, 不手抄清单。 */
++  function hasMissingColumns() {
++    for (const name of Object.keys(TABLE_DDL)) {
++      const actual = db.pragma('table_info(' + name + ')').map(c => c.name);
++      if (!actual.length) continue; // 表不存在由 TABLE_DDL 新建, 非缺列
++      const tmp = '__cols_' + name;
++      db.exec('DROP TABLE IF EXISTS temp.' + tmp);
++      try {
++        db.exec(TABLE_DDL[name].replace('CREATE TABLE IF NOT EXISTS ' + name + '(',
++          'CREATE TEMP TABLE ' + tmp + '('));
++        const expected = db.pragma('temp.table_info(' + tmp + ')').map(c => c.name);
++        if (expected.some(c => !actual.includes(c))) return true;
++      } finally { try { db.exec('DROP TABLE IF EXISTS temp.' + tmp); } catch (e) {} }
++    }
++    return false;
++  }
+   /* 散客/已删会员账单的 member_id='' 指向哨兵会员行, 外键才成立; 哨兵不计入会员数/搜索/列表 */
+   function ensureSentinel(key) {
+     const j = '{"id":"","_sentinel":true}';
+@@ -398,7 +419,7 @@
+   function migrateConstraints() {
+     let done = false;
+     try { const r = db.prepare("SELECT v FROM meta WHERE k='constraint_v'").get(); done = !!(r && r.v === '1'); } catch (e) {}
+-    if (done) { createTriggers(); return; }
++    if (done && !hasMissingColumns()) { createTriggers(); return; } // fix2 缺列不跳过, 重建补齐保行
+     db.pragma('foreign_keys = OFF');
+     try {
+       const tx = db.transaction(() => {
+@@ -509,17 +530,24 @@
+       if (_sv0 > SCHEMA_VERSION) throw new Error('schema_too_new: 数据库版本 ' + _sv0 + ' 高于本程序支持的 ' + SCHEMA_VERSION + '，请升级软件后再打开，不要用旧版营业');
+     }
+     preMigrationBackupIfNeeded(); // DB005: 失败抛错中止, 不带病迁移
+-    for (const _t of Object.keys(TABLE_DDL)) db.exec(TABLE_DDL[_t]);
+-    /* T739 旧库补 phone_rev 列(尾号后缀索引)须在建索引前 */
++    /* V09 M03 fix2: 迁移前 DDL/补列与迁移后索引/回填失败一律
++       migration_failed 拒开(不隔离主库、不恢复覆盖、版本不动可重试),
++       绝不让 no such column 之类健康旧库错误走损坏隔离丢数据。
++       索引绝不在约束迁移前建: 缺 card_no/phone 等索引列的旧表先由
++       migrateConstraints() 整表重建补齐全列(缺列落默认值, 行保留),
++       之后再建索引; 已迁移库(constraint_v=1)同样在此补建索引。 */
++    const migFail = e => {
++      const m = String((e && e.message) || e);
++      if (/^(migration_failed|schema_too_new|pre_migration_backup_failed)/.test(m)) throw e;
++      throw new Error('migration_failed: ' + m);
++    };
+     try {
++      for (const _t of Object.keys(TABLE_DDL)) db.exec(TABLE_DDL[_t]);
++      /* T739 旧库补 phone_rev 列(尾号后缀索引) */
+       const mcols = db.pragma('table_info(big_members)').map(c => c.name);
+       if (mcols.length && !mcols.includes('phone_rev'))
+         db.exec("ALTER TABLE big_members ADD COLUMN phone_rev TEXT NOT NULL DEFAULT ''");
+-    } catch (e) {}
+-    for (const _ix of INDEX_DDL) db.exec(_ix);
+-    _bigRowCache = {}; // T708 重开/恢复备份后行缓存失效, 防旧行比对误判未变更
+-    // 旧版 kds_local_devices 无 emp_no/station 列时补列(同库迁移, 不丢已批准设备)
+-    try {
++      // 旧版 kds_local_devices 无 emp_no/station 列时补列(同库迁移, 不丢已批准设备)
+       const cols = db.pragma('table_info(kds_local_devices)').map(c => c.name);
+       if (!cols.includes('emp_no')) db.exec('ALTER TABLE kds_local_devices ADD COLUMN emp_no TEXT');
+       if (!cols.includes('station')) db.exec('ALTER TABLE kds_local_devices ADD COLUMN station TEXT');
+@@ -532,7 +560,8 @@
+         db.exec('ALTER TABLE kds_local_events ADD COLUMN claimed_until INTEGER');
+       if (evcols.length && !evcols.includes('claim_id'))
+         db.exec("ALTER TABLE kds_local_events ADD COLUMN claim_id TEXT NOT NULL DEFAULT ''");
+-    } catch (e) {}
++    } catch (e) { migFail(e); }
++    _bigRowCache = {}; // T708 重开/恢复备份后行缓存失效, 防旧行比对误判未变更
+     /* T747 schema 门禁: 库版本高于本程序直接拒开(不隔离健康库、不覆盖)。
+        V09 M03: schema_version 只在约束迁移成功后才升。旧顺序先升版本
+        再迁移, 迁移失败时库已标新版、constraint_v 未置, 旧版再开撞
+@@ -544,11 +573,11 @@
+       if (_svBefore > SCHEMA_VERSION) throw new Error('schema_too_new: 数据库版本 ' + _svBefore + ' 高于本程序支持的 ' + SCHEMA_VERSION + '，请升级软件后再打开，不要用旧版营业');
+     }
+     try { migrateConstraints(); } // T558/T559/T562 旧库约束迁移(事务, 不丢数据)
+-    catch (e) { throw new Error('migration_failed: ' + String((e && e.message) || e)); } // V09 M03 迁移失败不是损坏, 不隔离主库
+-    if (_svBefore < SCHEMA_VERSION)
+-      db.prepare("INSERT INTO meta(k,v) VALUES('schema_version',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(String(SCHEMA_VERSION));
+-    /* T739 phone_rev 回填(旧库/约束迁移重建后为空): 一次性, 之后增量维护 */
++    catch (e) { migFail(e); } // V09 M03 迁移失败不是损坏, 不隔离主库
+     try {
++      for (const _ix of INDEX_DDL) db.exec(_ix); // fix2: 索引在迁移补齐全列后建, 失败同拒开不隔离
++      /* T739 phone_rev 回填(旧库/约束迁移重建后为空): 一次性, 之后增量维护;
++         fix2 移到升版前且失败抛 migration_failed, 不静默留空尾号索引。 */
+       const need = db.prepare("SELECT store_key,id,phone FROM big_members WHERE phone<>'' AND phone_rev=''").all();
+       if (need.length) {
+         const up = db.prepare('UPDATE big_members SET phone_rev=? WHERE store_key=? AND id=?');
+@@ -557,7 +586,9 @@
+         });
+         (tx.immediate || tx)();
+       }
+-    } catch (e) {}
++    } catch (e) { migFail(e); }
++    if (_svBefore < SCHEMA_VERSION)
++      db.prepare("INSERT INTO meta(k,v) VALUES('schema_version',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").run(String(SCHEMA_VERSION));
+     const row = db.prepare("SELECT v FROM meta WHERE k='last_backup'").get();
+     if (row) lastBackup = row.v || '';
+     return true;
