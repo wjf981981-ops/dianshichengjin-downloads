@@ -1,0 +1,22 @@
+# check=probe-v09-u04-fix10 started=2026-12-24T09:02:11.528Z platform=linux
+PASS T01 stage生成32hex transactionId入journal
+PASS T02 readJournal接受合法ID
+PASS T03 readJournal拒绝缺失/空/坏格式transactionId
+PASS T04 readJournal拒绝空stableVersion
+PASS T05 新事务transactionId不同
+PASS T06 stage无stableVersion拒绝
+PASS T07 stage清除同version同digest旧标记
+PASS T08 清除失败fail-closed不stage
+PASS T09 清除失败不建staging目录
+PASS T10 stale标记异transactionId helper拒绝超时
+PASS T11 本事务标记三项一致 helper成功
+PASS T12 无transactionId旧格式标记拒绝
+PASS T13 空transactionId标记拒绝
+PASS T14 标记篡改ID/version/digest均拒绝
+PASS T15 STAGED resume同transactionId且清stale标记
+PASS T16 STAGED resume helper同事务完成
+PASS T17 helper重启同事务标记可完成
+PASS T18 main标记带journal transactionId无journal写空
+PASS T19 helper poll三项全一致+清stale
+TOTAL 19/19
+# exit=0 signal=

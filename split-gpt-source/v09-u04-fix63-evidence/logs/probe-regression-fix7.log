@@ -1,0 +1,25 @@
+# check=probe-regression-fix7 started=2026-12-24T09:02:32.416Z platform=linux
+PASS P01 PE自报身份与真实锚不符拒绝(fix16)
+PASS P02 sidecar+exe一起换成错版本PE拒绝
+PASS P03 产品名不符拒绝
+PASS P04 .0后缀与真实锚不符仍拒绝(fix16)
+PASS P05 合成无效PE身份fail-closed为空(真实包BLOCKED)
+PASS P06 合成Setup未签名如实signed=false
+BLOCKED 真实1.0.69 Setup包不在证据内, PE身份真实核验未覆盖
+PASS A01 初始无标记
+PASS A02 第一次尝试记1
+PASS A03 第二次尝试记2
+PASS A04 换版本重置计数
+PASS A05 装完清除标记
+PASS A06 标记损坏按无标记不抛错
+PASS W01 main尝试上限接线
+PASS W02 main装完清标记接线
+PASS W03 win32路径拒绝:尾点
+PASS W03 win32路径拒绝:尾空格
+PASS W03 win32路径拒绝:保留名CON.txt
+PASS W03 win32路径拒绝:保留名lpt1
+PASS W03 win32路径拒绝:ADS冒号
+PASS W03 win32路径拒绝:反斜杠
+PASS W03 win32路径拒绝:控制字符
+TOTAL pass=21 fail=0
+# exit=0 signal=
