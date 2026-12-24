@@ -1,0 +1,9 @@
+# check=probe-v09-u04-fix39 started=2026-12-24T06:50:08.503Z platform=linux
+PASS P01 main protection historical-vs-current distinguished
+PASS P02 JS pinnedPython refuses writable-tree realpath
+PASS P03 no bare python/node/sha256sum spawn in evidence
+PASS P04 proxy redaction/URL-allowlist/CA-env negatives
+PASS P05 workflow clears proxy+interpreter-injection env x3 steps
+PASS P06 runner logs framed, rotated not overwritten, sha in summary
+SUMMARY pass=6 fail=0
+# exit=0 signal=

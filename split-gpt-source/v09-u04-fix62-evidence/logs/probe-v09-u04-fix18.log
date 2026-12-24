@@ -1,0 +1,15 @@
+# check=probe-v09-u04-fix18 started=2026-12-24T06:51:22.806Z platform=linux
+PASS S01 exactly 36 real shards for 1.0.88/1.0.89 (fix29 8MB pc/)
+PASS S02 shard URLs/names/order exact and HTTPS
+PASS S03 sources align manifest versions/parts
+PASS S04 manifest generator has no maintainer absolute path
+PASS S05 fetch script bounded exact-size HTTPS with retries
+PASS S06 fetch script Python+Node+PE whole-file recalc
+PASS S07 workflow fetches real shards on both runners
+PASS S08 workflow run blocks have no expression interpolation
+PASS S09 install doc requires audit branch and real shard run
+PASS S10 tampered/fake manifest rejected by trust anchor (fix24 adaptation: pinned sources/manifest path rejects earlier)
+PASS S11 fake manifest rejected before offline read (fix24 adaptation: pinned sources/manifest path rejects earlier)
+PASS S12 generator relative-path usage from foreign cwd
+SUMMARY pass=12 fail=0
+# exit=0 signal=

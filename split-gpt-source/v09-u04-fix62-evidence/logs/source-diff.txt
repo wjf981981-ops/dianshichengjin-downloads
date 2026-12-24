@@ -1,0 +1,16 @@
+fix62 vs fix61 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(fix62 只修 workflow 父提交断言):
+  workflow-u04-fix62.yml fetch-depth 4, 直接父提交
+  断言 0eec6569(前缀), 祖父提交断言 fix60
+  34446040ae6118b59cd534ef5b3db91acd9ea751;
+  probe46 W05/probe47 X05 同步断言。fix61 的 SKIP
+  覆盖整改原样保留, 其余不变。本地总数 457/文件
+  152。同轮真跑 wrapper 两遍
+  (logs/runner-sim-wrapper-run1.log 与
+  logs/runner-sim-wrapper-run2.log) 并重新生成全部
+  探针原始日志, 报告/probe/wrapper 三者数字一致;
+  GPT-PACKET-fix62.md 与
+  shots/v09-u04-fix62-circled.png 入证据并入
+  HASHES 全覆盖。

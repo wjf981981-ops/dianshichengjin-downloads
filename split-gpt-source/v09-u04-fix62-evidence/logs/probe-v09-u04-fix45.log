@@ -1,0 +1,9 @@
+# check=probe-v09-u04-fix45 started=2026-12-24T06:50:06.574Z platform=linux
+PASS V01 byte capture+strict utf8 both modules, text=True pinned, no raw-echo fake files=60
+PASS V02 fake source pure ASCII, exact UTF-8 bytes out (non-ASCII+ASCII)
+PASS V03 ASCII dual-accept, non-ASCII dual-reject by format (JS+Python)
+PASS V04 invalid UTF-8 exact bytes rejected both, launch failure distinct
+PASS V05 HASHES covers all files incl .gitattributes files=152 rows=152 checked=151 hidden=.gitattributes
+PASS V06 workflow timeout70 parent=fix60 audit fix62 dual runner, pinned resolve
+SUMMARY pass=6 fail=0
+# exit=0 signal=

@@ -1,0 +1,197 @@
+{
+ "note": "真实已发布豪华版 Setup 8MB 原始分片公开下载源 (downloads 仓 pc/); workflow 逐片下载后按 setup-digest-manifest.json 复算, 任一 HTTP/大小/摘要不符 job 失败",
+ "setups": [
+  {
+   "version": "1.0.88",
+   "filename": "DianshichengjinPC-win-Setup.exe",
+   "shards": [
+    {
+     "index": 1,
+     "name": "DianshichengjinPC-1.0.88-Setup.exe.part000",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.88-Setup.exe.part000"
+    },
+    {
+     "index": 2,
+     "name": "DianshichengjinPC-1.0.88-Setup.exe.part001",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.88-Setup.exe.part001"
+    },
+    {
+     "index": 3,
+     "name": "DianshichengjinPC-1.0.88-Setup.exe.part002",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.88-Setup.exe.part002"
+    },
+    {
+     "index": 4,
+     "name": "DianshichengjinPC-1.0.88-Setup.exe.part003",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.88-Setup.exe.part003"
+    },
+    {
+     "index": 5,
+     "name": "DianshichengjinPC-1.0.88-Setup.exe.part004",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.88-Setup.exe.part004"
+    },
+    {
+     "index": 6,
+     "name": "DianshichengjinPC-1.0.88-Setup.exe.part005",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.88-Setup.exe.part005"
+    },
+    {
+     "index": 7,
+     "name": "DianshichengjinPC-1.0.88-Setup.exe.part006",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.88-Setup.exe.part006"
+    },
+    {
+     "index": 8,
+     "name": "DianshichengjinPC-1.0.88-Setup.exe.part007",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.88-Setup.exe.part007"
+    },
+    {
+     "index": 9,
+     "name": "DianshichengjinPC-1.0.88-Setup.exe.part008",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.88-Setup.exe.part008"
+    },
+    {
+     "index": 10,
+     "name": "DianshichengjinPC-1.0.88-Setup.exe.part009",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.88-Setup.exe.part009"
+    },
+    {
+     "index": 11,
+     "name": "DianshichengjinPC-1.0.88-Setup.exe.part010",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.88-Setup.exe.part010"
+    },
+    {
+     "index": 12,
+     "name": "DianshichengjinPC-1.0.88-Setup.exe.part011",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.88-Setup.exe.part011"
+    },
+    {
+     "index": 13,
+     "name": "DianshichengjinPC-1.0.88-Setup.exe.part012",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.88-Setup.exe.part012"
+    },
+    {
+     "index": 14,
+     "name": "DianshichengjinPC-1.0.88-Setup.exe.part013",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.88-Setup.exe.part013"
+    },
+    {
+     "index": 15,
+     "name": "DianshichengjinPC-1.0.88-Setup.exe.part014",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.88-Setup.exe.part014"
+    },
+    {
+     "index": 16,
+     "name": "DianshichengjinPC-1.0.88-Setup.exe.part015",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.88-Setup.exe.part015"
+    },
+    {
+     "index": 17,
+     "name": "DianshichengjinPC-1.0.88-Setup.exe.part016",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.88-Setup.exe.part016"
+    },
+    {
+     "index": 18,
+     "name": "DianshichengjinPC-1.0.88-Setup.exe.part017",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.88-Setup.exe.part017"
+    }
+   ]
+  },
+  {
+   "version": "1.0.89",
+   "filename": "DianshichengjinPC-win-Setup.exe",
+   "shards": [
+    {
+     "index": 1,
+     "name": "DianshichengjinPC-1.0.89-Setup.exe.part000",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.89-Setup.exe.part000"
+    },
+    {
+     "index": 2,
+     "name": "DianshichengjinPC-1.0.89-Setup.exe.part001",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.89-Setup.exe.part001"
+    },
+    {
+     "index": 3,
+     "name": "DianshichengjinPC-1.0.89-Setup.exe.part002",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.89-Setup.exe.part002"
+    },
+    {
+     "index": 4,
+     "name": "DianshichengjinPC-1.0.89-Setup.exe.part003",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.89-Setup.exe.part003"
+    },
+    {
+     "index": 5,
+     "name": "DianshichengjinPC-1.0.89-Setup.exe.part004",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.89-Setup.exe.part004"
+    },
+    {
+     "index": 6,
+     "name": "DianshichengjinPC-1.0.89-Setup.exe.part005",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.89-Setup.exe.part005"
+    },
+    {
+     "index": 7,
+     "name": "DianshichengjinPC-1.0.89-Setup.exe.part006",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.89-Setup.exe.part006"
+    },
+    {
+     "index": 8,
+     "name": "DianshichengjinPC-1.0.89-Setup.exe.part007",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.89-Setup.exe.part007"
+    },
+    {
+     "index": 9,
+     "name": "DianshichengjinPC-1.0.89-Setup.exe.part008",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.89-Setup.exe.part008"
+    },
+    {
+     "index": 10,
+     "name": "DianshichengjinPC-1.0.89-Setup.exe.part009",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.89-Setup.exe.part009"
+    },
+    {
+     "index": 11,
+     "name": "DianshichengjinPC-1.0.89-Setup.exe.part010",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.89-Setup.exe.part010"
+    },
+    {
+     "index": 12,
+     "name": "DianshichengjinPC-1.0.89-Setup.exe.part011",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.89-Setup.exe.part011"
+    },
+    {
+     "index": 13,
+     "name": "DianshichengjinPC-1.0.89-Setup.exe.part012",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.89-Setup.exe.part012"
+    },
+    {
+     "index": 14,
+     "name": "DianshichengjinPC-1.0.89-Setup.exe.part013",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.89-Setup.exe.part013"
+    },
+    {
+     "index": 15,
+     "name": "DianshichengjinPC-1.0.89-Setup.exe.part014",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.89-Setup.exe.part014"
+    },
+    {
+     "index": 16,
+     "name": "DianshichengjinPC-1.0.89-Setup.exe.part015",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.89-Setup.exe.part015"
+    },
+    {
+     "index": 17,
+     "name": "DianshichengjinPC-1.0.89-Setup.exe.part016",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.89-Setup.exe.part016"
+    },
+    {
+     "index": 18,
+     "name": "DianshichengjinPC-1.0.89-Setup.exe.part017",
+     "url": "https://raw.githubusercontent.com/wjf981981-ops/dianshichengjin-downloads/35ba365ef13eb22e2a52381ca17fbaaed7dfbcab/pc/DianshichengjinPC-1.0.89-Setup.exe.part017"
+    }
+   ]
+  }
+ ]
+}
