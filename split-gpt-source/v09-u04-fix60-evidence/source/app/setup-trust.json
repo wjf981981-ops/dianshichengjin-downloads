@@ -1,0 +1,16 @@
+{
+ "setups": [
+  {
+   "version": "1.0.88",
+   "filename": "DianshichengjinPC-win-Setup.exe",
+   "size": 149810493,
+   "sha256": "1f6e1f30c814019cee61e204a6b13dddcf32a134cc155fd69392e5386bce64cc"
+  },
+  {
+   "version": "1.0.89",
+   "filename": "DianshichengjinPC-win-Setup.exe",
+   "size": 149920972,
+   "sha256": "d20ef9c48cdf40f3574b2d061b2a5702b20582cd03db511dac117e26a91db5d7"
+  }
+ ]
+}

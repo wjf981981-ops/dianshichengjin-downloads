@@ -1,0 +1,11 @@
+# check=probe-v09-u04-fix41 started=2026-12-24T04:22:10.077Z platform=linux
+PASS R01 workflow node from 22.x only numeric-highest, v22 assert
+PASS R02 job timeout 70 > steps 10+25+5+15=55 + prep margin
+PASS R03 cjs highest-matching-only, no-match fail-closed
+PASS R04 py highest-matching-only, identical to cjs
+PASS R05 single candidate verified, no lower-version retry
+PASS R06 node22/python3.12 prefixes consistent everywhere
+PASS R07 main current/historical, 21:41 missing, unsigned
+PASS R08 proxy selftest via unified pinned python
+SUMMARY pass=8 fail=0
+# exit=0 signal=

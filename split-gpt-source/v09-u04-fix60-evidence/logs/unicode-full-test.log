@@ -1,0 +1,12 @@
+{"node":"v24.22.1","nodeUnicode":"17.0"}
+{"category":"singles-nfc","count":1112064,"sha256":"37a152fd8230dbe91ce413d8a1ba9b175aab7b660ddab478579e09763c3920e6"}
+{"category":"singles-casefold","count":1112064,"sha256":"f5632a679be286eef9e15be9c29617be3aa08944836bb1f38dff7a35e7e043ed"}
+{"category":"casefold-mappings","count":1530,"sha256":"0a6bdc71a3d9384dc16943529cdcf9ddb0218d2da6b2bd344106f6f6683b6e39"}
+{"category":"decomp-strings","count":2061,"sha256":"4ec5a61c546603c6c6c34b092e7041271c43b843a2147209ce9fcea74bf19ce4"}
+{"category":"comp-pairs","count":941,"sha256":"f4cb66f92e57090b5afb599b2512e29839d2395b60f9790aad56a8f105af53d2"}
+{"category":"hangul","count":11172,"sha256":"998c9214f8743d7821db3df4bc15293398ecd9b259ed7fb0df7290a7bc1d9d6d"}
+{"category":"ccc-order","count":2970,"sha256":"023e4d6038a984883bcdb5f6d02e5e5e5575594cc69740223c81de3787b31509"}
+{"category":"nfc-qc-entries","count":1231,"sha256":"4d563c7ca8822d191280454f29ade21245c3bdef8a243d2052923c9c84edd101"}
+{"category":"nfc-qc-m-contexts","count":370,"sha256":"6539df1f39ec4dc2b8d593c05a5664f293def3c8c7a15540ccc6c1e4b7f72720"}
+{"category":"nfc-qc-m-semantics","m":111,"aloneUnchanged":111,"composingChanged":111,"noncomposingUnchanged":111,"blocked":37,"blockedNotComposed":37}
+{"category":"path-vector-dupkeys","count":61,"sha256":"4dcc9e9c9b8ce8a22003bf2606fcc027fd1ab73211606fafa93f34aac5fd4226"}

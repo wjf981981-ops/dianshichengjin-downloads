@@ -1,0 +1,14 @@
+fix60 vs fix59 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(fix59 GPT 静态不合格, Windows 11 失败):
+  CRLF 五处规范化、上标保留名跳过正则同步、
+  Q/q 单拼写重复检测、Git 模拟 JS 化带诊断、
+  X06 补 35 例负向、REPORT 身份修正。
+  总数保持 452/文件 152 避自引用死锁。同轮真跑
+  wrapper 两遍 (logs/runner-sim-wrapper-run1.log 与
+  logs/runner-sim-wrapper-run2.log) 并重新生成全部
+  探针原始日志, 报告/probe/wrapper 三者数字一致;
+  GPT-PACKET-fix60.md 与
+  shots/v09-u04-fix60-circled.png 入证据并入
+  HASHES 全覆盖。

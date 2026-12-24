@@ -1,0 +1,10 @@
+# check=probe-v09-u04-fix29 started=2026-12-24T04:23:12.894Z platform=linux
+PASS E01 rollback copy fsync opens r+ (guard x2, deferred x1), no r-fsync copy
+PASS E02 verify-hashes.py cp1252 stdout: counts present, parity with cjs
+PASS E03 fetch node subprocess encoding utf-8 x2 + stdout reconfigure
+PASS E04 probe10 runtime exe read+write fallback, no copyFile execPath
+PASS E05 probe24 caseDir skips windows-illegal names on win32
+PASS E06 workflow+install pin fix41 audit branch/blob binding
+PASS E07 source-diff current fix60 vs fix59
+SUMMARY pass=7 fail=0
+# exit=0 signal=
