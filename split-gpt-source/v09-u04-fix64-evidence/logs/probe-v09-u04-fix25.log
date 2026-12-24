@@ -1,0 +1,9 @@
+# check=probe-v09-u04-fix25 started=2026-12-24T10:17:44.396Z platform=linux
+PASS A01 workflow+install pin fix29 audit branch/blob binding
+PASS A02 verifiers embed pinned complete-casefold+NFC tables, no runtime fold/normalize
+PASS A03 verifier parity verdict+counts on 20 fix29 fold/parity cases
+PASS A04 micro/mu duplicate under complete casefold by both verifiers
+PASS A05 unreadable listed file: both MISMATCH, same counts
+PASS A06 unreadable directory: both UNREADABLE, same counts
+SUMMARY pass=6 fail=0
+# exit=0 signal=

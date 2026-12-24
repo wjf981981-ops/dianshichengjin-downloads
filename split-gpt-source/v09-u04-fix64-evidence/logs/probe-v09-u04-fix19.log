@@ -1,0 +1,15 @@
+# check=probe-v09-u04-fix19 started=2026-12-24T10:17:54.226Z platform=linux
+PASS T01 exact allowlist validator present
+PASS T02 redirects refused + final URL checked
+PASS T03 manifest cross-checked vs pinned trust anchor
+PASS T04 PE parser pinned, no env override
+PASS T05 offline symlink shard rejected in code
+PASS T06 workflow fix24 dual runner real shards
+PASS T07 install doc fix24 audit branch
+PASS T08 real sources/manifest/anchor accepted
+PASS T09 evil host rejected
+PASS T10 traversal name rejected
+PASS T11 anchor tamper rejected
+PASS T12 extra version + filename rejected
+SUMMARY pass=12 fail=0
+# exit=0 signal=
