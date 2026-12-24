@@ -1,0 +1,9 @@
+# check=probe-v09-u04-fix47 started=2026-12-24T13:05:32.526Z platform=linux
+PASS X01 run1/run2 exit=0 FAIL=0 per-probe exit=0, W01 strict run1=457,0,0 run2=457,0,0
+PASS X02 probe46 log == wrapper SUMMARY == REPORT numbers summary=457,0,0
+PASS X04 HASHES covers all files incl hidden+packet+shot files=152 rows=152
+PASS X03 GPT-PACKET + circled screenshot in evidence+HASHES
+PASS X05 workflow chain fix66=c9632069 fix65=f209c438 fix64=2412b423 fix63=25282a89 fix62=881dd1d5 parent=99522700 grandparent=b1bf78e5 third=0eec6569 fourth=fix60 fetch-depth12 audit fix67 dual runner YAML Y01-Y06 Y01=true Y02=true Y03=true Y04=true Y05=true(present) Y06=true
+PASS X06 source-diff fix67 vs fix66 body pos+neg old-sample rejected, gov titles fix67, MAIN-PROTECTION parent fix66=c9632069 unified pos+neg old-contradiction rejected, governance chain fix66=c9632069 fix65=f209c438 fix64=2412b423 fix63=25282a89 fix62=881dd1d5 parent=99522700 grandparent=b1bf78e5 third=0eec6569 fourth=fix60, vectors deterministic
+SUMMARY pass=6 fail=0
+# exit=0 signal=

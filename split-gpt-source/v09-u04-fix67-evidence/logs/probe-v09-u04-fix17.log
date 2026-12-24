@@ -1,0 +1,14 @@
+# check=probe-v09-u04-fix17 started=2026-12-24T13:08:04.856Z platform=linux
+PASS D01 清单两条真实产物
+PASS D02 清单与锚表逐项一致
+PASS D03 分片大小合计=整包且每片<=8MB
+PASS D04 分片/整包摘要格式合法且互不相同
+PASS D05 PE身份与版本一致且未签名如实
+PASS D06 三实现复算声明齐全
+PASS D07 复算脚本双实现合成文件一致
+PASS D08 篡改一字节摘要必变
+PASS D09 复算脚本缺文件退出2不写半成品
+PASS D10 workflow指向fix24证据且双runner
+PASS D11 安装说明指向fix24审计分支不改main
+SUMMARY pass=11 fail=0
+# exit=0 signal=

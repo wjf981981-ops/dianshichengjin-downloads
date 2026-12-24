@@ -1,0 +1,25 @@
+fix67 vs fix66
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(fix67 只修 fix66 GPT 静态一项):
+  MAIN-PROTECTION-EVIDENCE 父 SHA 矛盾(父轮 fix65
+  f209c4387f117ace76b74ff8fd5c441cb336f5ff, 父提交
+  却写 2412b423af7f7b8ca840a1b55c6c9cb99ce57c1f
+  =fix64, 应为 fix65)。fix67 全文件统一父轮/父提交
+  为 fix66 c9632069fdd7d00f36a43cbf8aac7c7095dca050,
+  probe47 X06 新增父 SHA 正向断言+旧矛盾样本与
+  变异样本负测, INSTALL-ACTIONS 同步断言。
+  workflow-u04-fix67.yml fetch-depth 12, 上传单
+  提交全文本, 父提交 fix66
+  c9632069fdd7d00f36a43cbf8aac7c7095dca050,
+  祖先 fix65 f209c438、fix64 2412b423、fix63
+  25282a89、fix62 881dd1d5, 其后
+  99522700/b1bf78e5/0eec6569/fix60
+  34446040ae6118b59cd534ef5b3db91acd9ea751 全链断言。
+  GPT-PACKET-fix67.md 与
+  shots/v09-u04-fix67-circled.svg 入证据并入
+  HASHES 全覆盖。其余不变, fix61 SKIP 覆盖整改
+  原样保留。本地总数 457/文件 152。同轮真跑
+  wrapper 两遍 (logs/runner-sim-wrapper-run1.log 与
+  logs/runner-sim-wrapper-run2.log) 并重新生成全部
+  探针原始日志, 报告/probe/wrapper 三者数字一致。
