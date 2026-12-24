@@ -1,0 +1,17 @@
+# check=probe-v09-u04-fix9 started=2026-12-24T00:27:03.134Z platform=linux
+PASS P01 合成PE真实解析版本/产品
+PASS P02 字符串拼接伪造PE拒绝
+PASS P03 截断PE拒绝
+PASS P04 e_lfanew篡改拒绝
+PASS P05 锚一致+PE一致放行
+PASS P06 无锚条目拒绝
+PASS P07 合成包与应用内真实锚不符默认拒绝(fix16锚已登记)
+PASS P08 exe+sidecar一起被换拒绝
+PASS P09 PE产品名不符拒绝
+PASS P10 PE版本不符拒绝
+PASS P11 锚表重复版本整表作废
+PASS P12 锚表坏摘要整表作废
+PASS P13 内嵌锚表可读且结构合法
+PASS P14 必需核心含pe-identity/setup-trust
+RESULT 14/14
+# exit=0 signal=

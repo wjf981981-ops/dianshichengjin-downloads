@@ -1,0 +1,16 @@
+# check=probe-v09-u04-fix14 started=2026-12-24T00:26:41.216Z platform=linux
+PASS W01 全过 wrapper 退出0
+PASS W02 计数 PASS/SKIP 分开 SKIP不计PASS
+PASS W03 summary.txt/json 与逐探针日志落盘
+PASS W04 FAIL/崩溃 wrapper 退出非零
+PASS W05 崩溃无FAIL行也计FAIL不吞
+PASS W06 HASHES篡改 wrapper 失败
+PASS W07 workflow 存在
+PASS W08 dispatch 输入固定SHA且格式校验
+PASS W09 checkout 固定SHA且HEAD断言
+PASS W10 ubuntu+windows-2022 双runner
+PASS W11 setup-node/python 固定版本
+PASS W12 wrapper真跑+artifact含summary日志
+PASS W13 安装说明写明审计分支路径与dispatch SHA
+TOTAL 13/13
+# exit=0 signal=

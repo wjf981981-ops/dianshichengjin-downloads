@@ -1,0 +1,18 @@
+fix48 vs fix47 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT fix47 静态 NO-GO): probe46 W01 未强制
+  探针清单一一对应(长度/恰好一次/无重复额外/
+  verify-hashes 双行各一次)。现 W01 validateRun
+  精确清单约束: 解析探针名集合与 DEFAULT_PROBES
+  完全一致、每名恰好一次、verify-hashes-py/cjs
+  各恰好一次 exit=0 且无额外行、SUMMARY 恰一行;
+  W01 内负向测试(缺行/重复行/额外行/非零
+  退出/双行重复缺失)对同一 validateRun 全部判
+  FAIL。同轮真跑 wrapper 两遍
+  (logs/runner-sim-wrapper-run1.log 与
+  logs/runner-sim-wrapper-run2.log) 并重新生成全部
+  探针原始日志, 报告/probe/wrapper 三者数字一致;
+  GPT-PACKET-fix48.md 与
+  shots/v09-u04-fix48-circled.png 入证据并入
+  HASHES 全覆盖。
