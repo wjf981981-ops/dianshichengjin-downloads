@@ -1,0 +1,118 @@
+# V09-M03 fix13 independent rerun: audit branch audit/v09-m03-fix13-rerun
+# is built from the fix13 fixed SHA and adds ONLY
+# .github/workflows/v09-m03-fix13.yml (byte-identical to this evidence
+# file); that push triggers this workflow. HEAD=install commit,
+# HEAD^=fix13 fixed SHA, HEAD^^=fix12 parent asserted EXACTLY
+# (2f1c5fa299700676fbc578c7ef0797ee6c066688) below on BOTH matrix runners
+# (ubuntu-24.04 and windows-2022), HEAD^^^=fix11, HEAD^^^^=fix10,
+# HEAD^^^^^=fix9, HEAD^^^^^^=fix8, HEAD^^^^^^^=fix7,
+# HEAD^^^^^^^^=fix6, HEAD^^^^^^^^^=fix5, HEAD^^^^^^^^^^=fix4,
+# HEAD^^^^^^^^^^^=fix3, HEAD^^^^^^^^^^^^=fix2, HEAD^^^^^^^^^^^^^=fix1.
+name: v09-m03-fix13-independent-rerun
+on:
+  push:
+    branches: ['audit/v09-m03-fix13-rerun']
+    paths: ['.github/workflows/v09-m03-fix13.yml']
+permissions:
+  contents: read
+jobs:
+  rerun:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - name: Disable CRLF conversion (hash evidence is byte-exact)
+        shell: bash
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 14
+          persist-credentials: false
+      - name: Assert exact parent SHA (both runners)
+        shell: bash
+        env:
+          MATRIX_OS: ${{ matrix.os }}
+        run: |
+          echo "runner=$MATRIX_OS"
+          install="$(git rev-parse HEAD)"
+          fixed="$(git rev-parse HEAD^)"
+          parent="$(git rev-parse HEAD^^)"
+          grandparent="$(git rev-parse HEAD^^^)"
+          great="$(git rev-parse HEAD^^^^)"
+          greatgreat="$(git rev-parse HEAD^^^^^)"
+          ancestor_fix8="$(git rev-parse HEAD^^^^^^)"
+          ancestor_fix7="$(git rev-parse HEAD^^^^^^^)"
+          ancestor_fix6="$(git rev-parse HEAD^^^^^^^^)"
+          ancestor_fix5="$(git rev-parse HEAD^^^^^^^^^)"
+          ancestor_fix4="$(git rev-parse HEAD^^^^^^^^^^)"
+          ancestor_fix3="$(git rev-parse HEAD^^^^^^^^^^^)"
+          ancestor_fix2="$(git rev-parse HEAD^^^^^^^^^^^^)"
+          ancestor_fix1="$(git rev-parse HEAD^^^^^^^^^^^^^)"
+          echo "install=$install"
+          echo "fixed_fix13=$fixed"
+          echo "parent_fix12=$parent"
+          echo "grandparent_fix11=$grandparent"
+          echo "great_fix10=$great"
+          echo "greatgreat_fix9=$greatgreat"
+          echo "ancestor_fix8=$ancestor_fix8"
+          echo "ancestor_fix7=$ancestor_fix7"
+          echo "ancestor_fix6=$ancestor_fix6"
+          echo "ancestor_fix5=$ancestor_fix5"
+          echo "ancestor_fix4=$ancestor_fix4"
+          echo "ancestor_fix3=$ancestor_fix3"
+          echo "ancestor_fix2=$ancestor_fix2"
+          echo "ancestor_fix1=$ancestor_fix1"
+          test "$parent" = "2f1c5fa299700676fbc578c7ef0797ee6c066688"
+          test "$grandparent" = "3cde49838e6db5c7dc0587a2b4390fc23d37ef83"
+          test "$great" = "bec1addf6de13cb5b000ab1f59eec55e3551df4e"
+          test "$greatgreat" = "fab3c50fac3c90179190c9199dbd872660ec8b19"
+          test "$ancestor_fix8" = "a3f1995386898acfe7ff88d5bfaa25f48d491745"
+          test "$ancestor_fix7" = "da3a2e74149a0685c53dde3d9712d77819843ef4"
+          test "$ancestor_fix6" = "0c024dc8ebe7d52f5243b61ba3abca8989f7e6b7"
+          test "$ancestor_fix5" = "c87429c860a3f673359c8b4793de4e4c612437ce"
+          test "$ancestor_fix4" = "e50f45e52aa8b7cdae4fb41b9518c9a03d6d44cf"
+          test "$ancestor_fix3" = "e58bcf3eabf5bfb7e3549743ce724d3cd1dbb1ab"
+          test "$ancestor_fix2" = "6c0e5466457d561a21ff7a0ec05e1e44a8c2d658"
+          test "$ancestor_fix1" = "064bd2b59e790aeb51719d3546888ec38d2bfc9f"
+          changed="$(git diff --name-only --no-renames HEAD^ HEAD)"
+          echo "changed=$changed"
+          test "$changed" = ".github/workflows/v09-m03-fix13.yml"
+          parents="$(git rev-list --parents -n 1 HEAD)"
+          test "$(printf '%s' "$parents" | wc -w)" -eq 2
+          installed_blob="$(git rev-parse "HEAD:.github/workflows/v09-m03-fix13.yml")"
+          evidence_blob="$(git rev-parse "HEAD^:split-gpt-source/v09-m03-fix13-evidence/workflow-m03-fix13.yml")"
+          echo "installed_blob=$installed_blob evidence_blob=$evidence_blob"
+          test "$installed_blob" = "$evidence_blob"
+          git cat-file -e "HEAD^:split-gpt-source/v09-m03-fix13-evidence/REPORT.md"
+          git cat-file -e "HEAD^^:split-gpt-source/v09-m03-fix12-evidence/REPORT.md"
+          ! git cat-file -e "HEAD^^:split-gpt-source/v09-m03-fix13-evidence/REPORT.md" 2>/dev/null
+          git checkout --detach "$fixed"
+          test "$(git rev-parse HEAD)" = "$fixed"
+          test "$(git rev-parse HEAD^)" = "2f1c5fa299700676fbc578c7ef0797ee6c066688"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run M03 fix13 probe wrapper
+        shell: bash
+        run: |
+          E=split-gpt-source/v09-m03-fix13-evidence
+          node "$E/run-probes.cjs" "$PWD/$E" 2>&1 | tee rerun.log
+          test "${PIPESTATUS[0]}" -eq 0
+          grep -q '^SUMMARY PASS=' rerun.log
+          ! grep -q '^FAIL ' rerun.log
+      - name: Verify hashes dual
+        shell: bash
+        run: |
+          E=split-gpt-source/v09-m03-fix13-evidence
+          python3 "$E/verify-hashes.py" "$E" || python "$E/verify-hashes.py" "$E"
+          node "$E/verify-hashes.cjs" "$E"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v09-m03-fix13-${{ matrix.os }}-logs
+          path: rerun.log
