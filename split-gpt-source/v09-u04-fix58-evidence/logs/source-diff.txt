@@ -1,0 +1,15 @@
+fix58 vs fix57 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(fix57 GPT 静态不合格 A02, 未建审计分支):
+  HASHES-PATH-SPEC.md 同步 35 例/61 paths、六上标
+  保留名 COM¹/COM²/COM³/LPT¹/LPT²/LPT³ 裸名+扩展名
+  负向、probe47 当前引用; probe47 X06 折叠断言
+  规格/向量/REPORT 一致。向量与双验证器不变。
+  总数保持 452/文件 152 避自引用死锁。同轮真跑
+  wrapper 两遍 (logs/runner-sim-wrapper-run1.log 与
+  logs/runner-sim-wrapper-run2.log) 并重新生成全部
+  探针原始日志, 报告/probe/wrapper 三者数字一致;
+  GPT-PACKET-fix58.md 与
+  shots/v09-u04-fix58-circled.png 入证据并入
+  HASHES 全覆盖。

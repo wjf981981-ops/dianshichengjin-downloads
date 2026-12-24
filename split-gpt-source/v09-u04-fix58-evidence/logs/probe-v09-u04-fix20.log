@@ -1,0 +1,15 @@
+# check=probe-v09-u04-fix20 started=2026-12-24T03:47:44.191Z platform=linux
+PASS U01 node executable pinned, no env override
+PASS U02 exact field sets for sources/manifest/trust
+PASS U03 PE + sha512 expectations pinned in validator
+PASS U04 part size pattern + sum pinned
+PASS U05 symlink download/setup targets refused
+PASS U06 offline parent symlink + containment checked
+PASS U07 Content-Length/Encoding checked, subprocess timeouts
+PASS U08 workflow fix24 dual runner real shards
+PASS U09 install doc fix24 audit branch
+PASS U10 real sources/manifest/anchor accepted
+PASS U11 extra fields + duplicate anchor rejected
+PASS U12 forged PE/sha512-format/part-size/bool-size rejected
+SUMMARY pass=12 fail=0
+# exit=0 signal=
