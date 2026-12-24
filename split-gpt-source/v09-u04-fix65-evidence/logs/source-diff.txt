@@ -1,0 +1,26 @@
+fix65 vs fix64
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(fix65 只修 GPT 对 fix64 静态三项):
+  1) 本文件按 fix65 正文重写: workflow-u04-fix65.yml
+     fetch-depth 10, 上传单提交全文本, 父提交 fix64
+     2412b423af7f7b8ca840a1b55c6c9cb99ce57c1f,
+     祖先 fix63 25282a89、fix62 881dd1d5, 其后
+     99522700/b1bf78e5/0eec6569/fix60
+     34446040ae6118b59cd534ef5b3db91acd9ea751 全链断言。
+  2) probe47 X06 加强: source-diff 正文正向断言
+     (workflow-u04-fix65.yml / fetch-depth 10 /
+     GPT-PACKET-fix65.md /
+     shots/v09-u04-fix65-circled.svg / 父 SHA) +
+     旧文件名与旧深度负向断言, 并以旧正文样本及
+     变异样本实际负测证明会失败。
+  3) MAIN-GOVERNANCE.md 与
+     MAIN-PROTECTION-EVIDENCE.md 标题更新为 fix65
+     并标注历史基线; X06 断言两标题。
+  GPT-PACKET-fix65.md 与
+  shots/v09-u04-fix65-circled.svg 入证据并入
+  HASHES 全覆盖。其余不变, fix61 SKIP 覆盖整改
+  原样保留。本地总数 457/文件 152。同轮真跑
+  wrapper 两遍 (logs/runner-sim-wrapper-run1.log 与
+  logs/runner-sim-wrapper-run2.log) 并重新生成全部
+  探针原始日志, 报告/probe/wrapper 三者数字一致。

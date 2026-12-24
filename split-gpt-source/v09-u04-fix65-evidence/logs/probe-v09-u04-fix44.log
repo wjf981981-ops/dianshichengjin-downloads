@@ -1,0 +1,8 @@
+# check=probe-v09-u04-fix44 started=2026-12-24T11:47:24.460Z platform=linux
+PASS U01 verify .cmd/.bat via cmd.exe /c both modules, no direct batch spawn files=60
+PASS U02 ASCII node+python controls accept, non-ASCII reject (content not launch)
+PASS U03 HASHES covers all files incl .gitattributes files=152 rows=152 checked=151 hidden=.gitattributes
+PASS U04 workflow timeout70 parent=fix60 audit fix65 dual runner
+PASS U05 pinned python/node resolve, prefixes unchanged
+SUMMARY pass=5 fail=0
+# exit=0 signal=

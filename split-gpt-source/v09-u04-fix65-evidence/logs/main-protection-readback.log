@@ -1,0 +1,9 @@
+tool=list_branches owner=wjf981981-ops repo=dianshichengjin-downloads perPage=100 page=1
+count=64 protected_any=0
+main sha=3569c2c67a57abfff994e192e5375572e8990b13 protected=false
+v09-u04-fix37-evidence sha=8f28ac6150b58e1f17c8d0e1b0d7f6480cea2613 protected=false
+v09-u04-fix38-evidence sha=e4e098bd340b2f19318ab4d8fc43ad26a6e1fc9d protected=false
+page2 count=0
+mcp_tools_total=47 branch_protection_tools=0 ruleset_tools=0
+gh_auth=not-logged-in deploy_key_scope=wjf981981-ops/dianshichengjin-only
+conclusion=existing-authorization-cannot-enable BLOCKED
