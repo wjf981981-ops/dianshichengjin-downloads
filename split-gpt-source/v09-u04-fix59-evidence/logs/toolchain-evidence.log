@@ -1,0 +1,2 @@
+python /usr/bin/python3.12 3.12.3 unicodedata=15.0.0
+node /usr/bin/node v24.22.1
