@@ -1,0 +1,3 @@
+node /usr/bin/node
+python3 /usr/bin/python3.12
+sha256sum /usr/bin/sha256sum

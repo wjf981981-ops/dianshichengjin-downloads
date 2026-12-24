@@ -1,0 +1,9 @@
+toolchain python=/usr/bin/python3.12 version=3.12.3 unicodedata=15.0.0
+toolchain node=/usr/bin/node v24.22.1
+PASS recalc-hashes-strict-parse rows=151
+PASS recalc-hashes-dual checked=151 mismatch=0 py=checked=151 mismatch=0 cjs=checked=151 mismatch=0
+PASS recalc-vectors-strict-loaders cases=35 paths=61 unicodedata 15.0.0 effective 15.0.0 | vectors ok cases=35 paths=61 | vectors ok cases=35 paths=61
+PASS recalc-vectors-functional all-35 both-impls exact
+PASS recalc-oracle15+parser-selftest rejected=42/42 vectors=17/17 oracle=15.0.0
+recalc-env platform=linux node=v24.22.1 python-pinned=/usr/bin/python3.12 hashes-rows=151
+SUMMARY pass=5 fail=0

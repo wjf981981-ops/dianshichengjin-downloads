@@ -1,0 +1,21 @@
+# check=probe-v09-u04-fix37 started=2026-12-24T12:47:51.812Z platform=linux
+PASS K01 oracle version !=15.0.0 fail-closed both scripts
+PASS K02 full differential py=node=oracle15 all categories
+PASS K03 NFC_QC=M contexts 111 alone/compose/noncompose +37 blocked
+PASS K04 workflow+install pin fix41 audit branch/blob/python3.12
+PASS K05 source-diff current fix66 vs fix65
+PASS K06 HASHES dual verifiers exact checked count mismatch=0
+PASS K07 pinned tables byte-identical py/cjs + 35 vectors
+PASS L01 node-output strict parser fault-injection 42+17 rejected
+PASS L02 subprocess timeout fail-closed differential+probe+wrapper+workflow
+PASS L03 vectors fault-injection rejected both loaders (10 muts)
+PASS L04 independent recalc HASHES+vectors exact (runner step)
+PASS L05 live node output strict order/unique/total verified
+PASS M01 main governance no-force-revert branch+parent pinned
+PASS M02 duplicate Node run deleted single strict execution
+PASS M03 number lexeme boundaries rejected both loaders (8)
+PASS M04 subprocess env injection ignored pinned executables
+PASS M05 surrogate/C1/DEL/overlong UTF-8 rejected both (6)
+PASS M06 independent recalc prepared strict dump+oracle+gate
+SUMMARY pass=18 fail=0
+# exit=0 signal=
