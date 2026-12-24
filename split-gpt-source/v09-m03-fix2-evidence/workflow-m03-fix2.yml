@@ -1,0 +1,43 @@
+name: v09-m03-fix2-independent-rerun
+on: [push]
+jobs:
+  rerun:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: assert parent is m03 fix1 evidence
+        shell: bash
+        run: |
+          parent=$(git rev-parse HEAD^)
+          echo "parent=$parent"
+          git cat-file -e "HEAD^:split-gpt-source/v09-m03-fix1-evidence/REPORT.md"
+          git cat-file -e "HEAD:split-gpt-source/v09-m03-fix2-evidence/REPORT.md"
+          ! git cat-file -e "HEAD^:split-gpt-source/v09-m03-fix2-evidence/REPORT.md" 2>/dev/null
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: run M03 fix2 probe wrapper
+        shell: bash
+        run: |
+          E=split-gpt-source/v09-m03-fix2-evidence
+          node "$E/run-probes.cjs" "$PWD/$E" 2>&1 | tee rerun.log
+          grep -q '^SUMMARY PASS=' rerun.log
+          ! grep -q '^FAIL ' rerun.log
+      - name: verify hashes dual
+        shell: bash
+        run: |
+          E=split-gpt-source/v09-m03-fix2-evidence
+          python3 "$E/verify-hashes.py" "$E" || python "$E/verify-hashes.py" "$E"
+          node "$E/verify-hashes.cjs" "$E"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v09-m03-fix2-${{ matrix.os }}-logs
+          path: rerun.log
