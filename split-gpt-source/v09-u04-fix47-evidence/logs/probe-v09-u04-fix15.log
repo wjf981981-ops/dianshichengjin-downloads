@@ -1,0 +1,15 @@
+# check=probe-v09-u04-fix15 started=2026-12-24T00:09:58.129Z platform=linux
+PASS X01 workflow 存在且 run 块齐全
+PASS X02 run shell 内零表达式插值
+PASS X03 inputs.sha 只出现在 env/with 非 shell 处
+PASS X04 resolve 步先严格校验再用
+PASS X05 shell 内变量全引号使用
+PASS X06 最小权限与不留凭据
+PASS X07 双runner/固定版本/artifact 不回退
+PASS X08 合法40位小写hex放行
+PASS X09 命令替换注入拒绝且未执行
+PASS X10 反引号/分号/引号注入拒绝
+PASS X11 大写/长度不对/空/换行拒绝
+PASS X12 安装说明指向fix24审计分支与env输入
+TOTAL 12/12
+# exit=0 signal=

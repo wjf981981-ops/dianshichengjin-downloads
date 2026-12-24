@@ -1,0 +1,13 @@
+fix47 vs fix46 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(GPT fix46 静态 NO-GO): probe46 原始日志
+  记录 444/2/4 与最终 wrapper 日志 446/0/4 矛盾;
+  W01 未断言 exit=0/FAIL=0/逐探针退出码 0;
+  GPT-PACKET 与画圈截图未入提交。现同一轮真跑
+  wrapper 两遍 (logs/runner-sim-wrapper-run1.log 与
+  logs/runner-sim-wrapper-run2.log) 并重新生成
+  probe46/probe47 原始日志, 报告/probe/wrapper
+  三者数字一致; W01 加强断言; GPT-PACKET-fix47.md
+  与 shots/v09-u04-fix47-circled.png 入证据并入
+  HASHES 全覆盖。

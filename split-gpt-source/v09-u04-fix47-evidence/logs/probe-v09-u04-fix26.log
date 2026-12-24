@@ -1,0 +1,9 @@
+# check=probe-v09-u04-fix26 started=2026-12-24T00:09:47.436Z platform=linux
+PASS B01 workflow+install pin fix29 audit branch, node 22
+PASS B02 shard download: 12 attempts, backoff, small-body detail, identity
+PASS B03 download unit: 35-byte bodies retried, never accepted, 12 cap
+PASS B04 win32 reserved-name file creation skipped in fix24/fix25 probes
+PASS B05 fix10 timing margins: sleep 30, good-case window 20000
+PASS B06 workflow job summary surfaces FAIL lines
+SUMMARY pass=6 fail=0
+# exit=0 signal=
