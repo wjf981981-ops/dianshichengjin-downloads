@@ -1,0 +1,10 @@
+# check=probe-v09-u04-fix30 started=2026-12-24T03:34:25.584Z platform=linux
+PASS F01 fetcher shard-count text 18/version 36 total, no must-be-7
+PASS F02 validate_sources: 18+18=36 good passes, 17 rejected w/ 18/36 msg
+PASS F03 HASHES-PATH-SPEC complete-casefold formal spec + vectors referenced
+PASS F04 shared unicode vectors parity verdict+counts (35 cases)
+PASS F05 verifiers pinned complete-casefold+NFC tables, no runtime fold/normalize
+PASS F06 workflow+install pin fix41 audit branch/blob binding
+PASS F07 source-diff current fix57 vs fix56
+SUMMARY pass=7 fail=0
+# exit=0 signal=

@@ -1,0 +1,11 @@
+# check=probe-v09-u04-fix24 started=2026-12-24T03:34:33.926Z platform=linux
+PASS W01 workflow pins installed blob == evidence blob, single parent, no-renames
+PASS W02 install doc states blob byte-binding
+PASS W03 git sim: exact workflow copy install derives fixed SHA
+PASS W04 git sim: tampered workflow copy rejected by blob binding
+PASS W05 git sim: rename into workflow path rejected (--no-renames)
+PASS W06 verifier parity verdict+counts on 11 fix24 cases
+PASS W07 wrapper hashes-count PASS on consistent evidence
+PASS W08 wrapper rejects verifier lying about checked count
+SUMMARY pass=8 fail=0
+# exit=0 signal=
