@@ -1,0 +1,63 @@
+# V09-M03 GPT整改报告（第三轮 fix3）
+
+NO-GO 维持，未打包、未部署、未覆盖正式版，未合并 main。
+S06 冻结，经典 1.0.89 仍禁装未执行。本轮只修 workflow
+父提交断言不精确一项，db.js 源码与 fix2 逐字节相同。
+
+## fix2 阻塞与本轮修复
+fix2 workflow 只断言 HEAD^ 含 fix1 证据、HEAD 含 fix2
+证据，未绑定精确父 SHA，换父提交也能过。fix3：
+- 父提交精确绑定 fix2 固定 SHA
+  6c0e5466457d561a21ff7a0ec05e1e44a8c2d658
+  （远端 v09-m03-fix2-evidence 分支 HEAD 回读，单提交，
+  其父 fix1 064bd2b59e790aeb51719d3546888ec38d2bfc9f）。
+- workflow-m03-fix3.yml：审计分支
+  audit/v09-m03-fix3-rerun 从 fix3 固定 SHA 建、只加
+  .github/workflows/v09-m03-fix3.yml 一提交 push 首跑；
+  HEAD=安装提交、HEAD^=fix3、HEAD^^=fix2 父提交，
+  双 runner（ubuntu-24.04 + windows-2022，matrix
+  fail-fast:false）同一步断言
+  test "$parent" = "6c0e5466457d561a21ff7a0ec05e1e44a8c2d658"，
+  并断言祖父 fix1 精确 SHA、安装 diff 仅 workflow
+  文件、安装 blob 与证据 workflow blob 逐字节相同、
+  fix3 证据在 HEAD^ 不在 HEAD^^、checkout fix3 后
+  HEAD^ 仍精确等于父 SHA。fetch-depth: 4。
+  checkout 前关 CRLF 转换保 HASHES 字节精确。
+- 探针新增 M14：workflow 精确父 SHA/双 runner/fetch
+  深度/blob 绑定正向断言 + 四项变异负测（错 SHA、
+  删断言、单 runner、浅 fetch 均实际证明会失败）。
+
+## 源码（未动，未部署）
+source/app/db.js sha256=e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13
+bytes=256936，与 fix2 及正式源同字节；fix2 迁移修复
+（索引迁移后建、DDL/补列失败 migration_failed 不隔离、
+hasMissingColumns 门禁）全保留，完整 diff 见
+logs/source-diff.txt（fix2 原 diff，本轮源码零改动）。
+
+## 验证（Linux headless，非真机，非独立 Actions）
+- wrapper 两遍均 PASS=57 FAIL=0 SKIP=0（M01-M14，
+  fix2 的 52 项 + M14 新增 5 项），原始日志
+  logs/runner-sim-wrapper-run1.log 与 run2.log。
+- HASHES 双实现 checked=16 mismatch=0（17 文件），
+  logs/verify-hashes-dual.log，全文件覆盖含隐藏
+  .gitattributes，证据全 UTF-8 文本（截图 SVG 内嵌 PNG）。
+- node:sqlite 垫片模拟 better-sqlite3 接口，不是
+  Electron/Windows 真机证明。
+
+## 上传口径
+拟分支 v09-m03-fix3-evidence，从 v09-m03-fix2-evidence
+分支 HEAD（6c0e5466457d561a21ff7a0ec05e1e44a8c2d658）单提交上传，
+父提交精确为该 SHA；证据目录
+split-gpt-source/v09-m03-fix3-evidence，17 文件全文本，
+自身 SHA 以远端回读为准，不自引用。
+
+## 未做/边界（如实 BLOCKED，不算 PASS）
+- 独立 Actions 尚未跑 fix3：须 GPT 静态全过后从 fix3
+  固定 SHA 建 audit/v09-m03-fix3-rerun 只加
+  .github/workflows/v09-m03-fix3.yml 跑双 runner，
+  双 runner 均须实测父 SHA 断言通过。
+- Windows 真机（better-sqlite3/Electron、商家真实旧库、
+  杀毒/权限/占用、断电中断迁移）未验 BLOCKED。
+- 列类型不符不在缺列自愈范围（同 fix2）。
+- 提交 unsigned；21:41 原始日志永久缺失与 834 BLOCKED
+  不变；整体 NO-GO，M03 未签，S06 冻结。
