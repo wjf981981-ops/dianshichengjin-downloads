@@ -1,0 +1,19 @@
+fix54 vs fix53 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(fix53 静态合格, 审计 run 51489424978
+  零 Jobs): workflow 三 step env 大小写双写代理
+  变量(http_proxy/HTTP_PROXY 等六对), GitHub env
+  键大小写不敏感校验失败, 未创建 job。现 env 只
+  留大写六个, 小写变体 run 首行 unset 清除, 清除
+  语义不减弱; probe39 P05 同步断言大写 env x3 +
+  小写 unset x3 + 无小写 env 行; probe47 X05 新增
+  env 键大小写不敏感重复拒绝 + 负向变异(大小写
+  重复 env 键判 FAIL), 总数保持 452/文件 152 避
+  自引用死锁。同轮真跑 wrapper 两遍
+  (logs/runner-sim-wrapper-run1.log 与
+  logs/runner-sim-wrapper-run2.log) 并重新生成全部
+  探针原始日志, 报告/probe/wrapper 三者数字一致;
+  GPT-PACKET-fix54.md 与
+  shots/v09-u04-fix54-circled.png 入证据并入
+  HASHES 全覆盖。
