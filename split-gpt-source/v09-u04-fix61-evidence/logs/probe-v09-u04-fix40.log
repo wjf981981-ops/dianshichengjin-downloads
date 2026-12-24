@@ -1,0 +1,12 @@
+# check=probe-v09-u04-fix40 started=2026-12-24T05:39:21.264Z platform=linux
+PASS Q01 no hardcoded python version path, unified resolver
+PASS Q02 versionDirs numeric-desc, python restricted 3.12.x
+PASS Q03 python/node executed+version-verified, fake rejected
+  toolchain python=/usr/bin/python3.12 3.12.3 unicodedata=15.0.0 node=/usr/bin/node v24.22.1
+PASS Q04 no string-sort version selection anywhere
+PASS Q05 workflow resolved absolute node/python + verified
+PASS Q06 main historical false vs current protected=true
+PASS Q07 21:41 log missing admitted, unsigned recorded
+PASS Q08 proxy selftest via unified pinned python
+SUMMARY pass=8 fail=0
+# exit=0 signal=

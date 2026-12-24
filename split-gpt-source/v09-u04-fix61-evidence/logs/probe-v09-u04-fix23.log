@@ -1,0 +1,13 @@
+# check=probe-v09-u04-fix23 started=2026-12-24T05:41:47.354Z platform=linux
+PASS Z01 push trigger on audit branch workflow path only
+PASS Z02 dispatch retained, input only via env/ref
+PASS Z03 fixed SHA derived as install parent + diff pinned
+PASS Z04 install doc push-first, no dispatch-first claim
+PASS Z05 push resolve sim: workflow-only install derives fixed SHA
+PASS Z06 push resolve sim: extra file in install commit rejected
+PASS Z07 verifier parity verdict+counts on 18 cases
+PASS Z08 symlink in tree rejected by both verifiers
+PASS Z09 assemble hashes/dual-log fixpoint loop
+PASS Z10 dual log checked == HASHES non-self rows (151)
+SUMMARY pass=10 fail=0
+# exit=0 signal=

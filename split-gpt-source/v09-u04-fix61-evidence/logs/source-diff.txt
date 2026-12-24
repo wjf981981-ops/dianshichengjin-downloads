@@ -1,0 +1,16 @@
+fix61 vs fix60 正式源无改动:
+- 正式源零改动; index.html 冻结未动; 安装输入整树
+  385=app362+运行时23, diff=0。
+- 证据整改(fix60 双 runner 成功后补 SKIP 覆盖):
+  P05/P06 合成无效 PE fail-closed(真实包 BLOCKED)、
+  S12 合成 slim-stage 枚举(真实舞台 BLOCKED)、
+  fix15 Git Bash 经 git.exe 定位、fix25 root 降权
+  nobody 跑双验证器、fix10 Windows 合成 exe
+  (node 副本+标记脚本); W04 大小写双文件仍
+  BLOCKED。本地总数 457/文件 152。同轮真跑
+  wrapper 两遍 (logs/runner-sim-wrapper-run1.log 与
+  logs/runner-sim-wrapper-run2.log) 并重新生成全部
+  探针原始日志, 报告/probe/wrapper 三者数字一致;
+  GPT-PACKET-fix61.md 与
+  shots/v09-u04-fix61-circled.png 入证据并入
+  HASHES 全覆盖。

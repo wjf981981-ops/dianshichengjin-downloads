@@ -1,0 +1,21 @@
+# check=probe-v09-u04-fix22 started=2026-12-24T05:41:53.426Z platform=linux
+PASS V01 strict json duplicate-key + symlink reject
+PASS V02 sources/manifest paths pinned to evidence files
+PASS V03 generatedBy/implementations/note pinned
+PASS V04 out/work/offline-dest symlink refused
+PASS V05 exclusive tmp create, no follow/truncate
+PASS V06 explicit TLS verify + subprocess env scrub
+PASS V07 node/PE subprocess output exact schema
+PASS V08 workflow fix24 dual runner real shards
+PASS V09 install doc fix24 audit branch
+PASS V10 real sources/manifest/anchor accepted
+PASS V11 forged generatedBy/implementations/note/anchor/setups rejected
+PASS V12 duplicate json key + symlink json + exclusive tmp victim intact
+PASS Y01 unit JSON read_text explicit utf-8 (cp1252 root cause)
+PASS Y02 CRLF checkout prevented (autocrlf off + gitattributes -text)
+PASS Y03 shards step independent of probe failure + final gate
+PASS Y04 win bash resolution/SKIP + fix10 verify window widened
+PASS Y05 validator passes under non-UTF8 default encoding
+PASS Y06 LF evidence verifies, CRLF copy mismatches (root cause)
+SUMMARY pass=18 fail=0
+# exit=0 signal=
