@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="470">
+<rect width="1180" height="470" fill="#111"/>
+<text x="24" y="36" fill="#ffffff" font-family="monospace" font-size="20">V10 fix12 fix11 identity binding + doc history only (fetch-depth 61)</text>
+<text x="24" y="74" fill="#dddddd" font-family="monospace" font-size="16">git fetch --no-tags origin &quot;+refs/heads/v10-fix11-evidence:...&quot;</text>
+<text x="24" y="108" fill="#dddddd" font-family="monospace" font-size="16">evidence_tip=&quot;$(git rev-parse refs/remotes/origin/v10-fix11-evidence)&quot;</text>
+<text x="24" y="142" fill="#dddddd" font-family="monospace" font-size="16">test &quot;$evidence_tip&quot; = &quot;5a0d3523127cb735d93cf907b46b0eca47dbd2e1&quot;</text>
+<text x="24" y="176" fill="#dddddd" font-family="monospace" font-size="16">test &quot;$parent&quot; = &quot;$evidence_tip&quot;</text>
+<text x="24" y="210" fill="#dddddd" font-family="monospace" font-size="16">git checkout --detach &quot;$fixed&quot;  # HEAD=v10-fix12</text>
+<text x="24" y="244" fill="#dddddd" font-family="monospace" font-size="16">fixed=&quot;$(git rev-parse HEAD^)&quot;  # =v10-fix11</text>
+<text x="24" y="278" fill="#dddddd" font-family="monospace" font-size="16">test &quot;$fixed&quot; = &quot;$evidence_tip&quot;</text>
+<text x="24" y="312" fill="#dddddd" font-family="monospace" font-size="16">test &quot;$sibling_v10fix11_tip&quot; = &quot;bf0a93c1760f9020807088ee4219d3050345c9f3&quot;</text>
+<text x="24" y="346" fill="#dddddd" font-family="monospace" font-size="16">test &quot;$sibling_v10fix11_tip&quot; != &quot;$parent&quot;</text>
+<text x="24" y="380" fill="#dddddd" font-family="monospace" font-size="16">F10-FIX10 closed by v10-fix11, doc history only, probe-locked</text>
+<ellipse cx="430" cy="170" rx="420" ry="24" fill="none" stroke="red" stroke-width="4"/>
+</svg>

@@ -1,0 +1,473 @@
+'use strict';
+// V10 fix12 slim probe. Doc history only, no status line for
+// any later review round: v10/V10-REPRODUCE.md records
+// F10-FIX10-DOC-01 closed by v10-fix11, F10-FIX9-DOC-01
+// closed by v10-fix10, F10-FIX8 closed by v10-fix9 and
+// F10-FIX7 closed by v10-fix8 (historical IDs retained);
+// probe verifies those closed markings and rejects any added
+// status statement about a later round. Identity binding
+// extended: v10-fix11 own SHA 5a0d3523127cb735d93cf907b46b0eca47dbd2e1 bound --
+// remote refs/heads/v10-fix11-evidence fetched, tip asserted
+// EXACTLY = v10-fix11 SHA, compared against parent
+// (parent=HEAD^^=v10-fix11) install and fixed (fixed=HEAD^)
+// after checkout, five steps exact order, fetch-depth 61,
+// twenty-four generations (v10-fix11, v10-fix10, v10-fix9, v10-fix8, v10-fix7, v10-fix6,
+// v10-fix5, v10-fix4, v10-fix3, v10-fix2, v10-fix1, full-fix29..full-fix17)
+// fetch/tip/compare exact order, per-caret exact SHA
+// install+checkout, cat-file per level; probe locks order +
+// delete/wrong-gen/flip mutations, and install fixed=tip
+// (wrong generation) is rejected.
+// Evidence status text snapshot-worded (retained):
+// REPORT/GPT-PACKET carry the snapshot note and no stale
+// not-uploaded claim; probe-locked below.
+// Real sibling actual-rejection path retained, extended:
+// bf0a93c1760f9020807088ee4219d3050345c9f3 (sibling of v10-fix11, parent=v10-fix10),
+// e4764b07ed0e81067c3e8444b5ddec5c998dada3 (sibling of v10-fix10, parent=v10-fix9),
+// 3b6523f4c2c5d37483140fa55cb3719f75e9867b (sibling of v10-fix9, parent=v10-fix8),
+// 5c9fc8de (sibling of v10-fix8, parent=v10-fix7),
+// c4bf0913 (sibling of v10-fix7, parent=v10-fix6),
+// 66ac0c25 (sibling of v10-fix6, parent=v10-fix5),
+// 9ad9e068 (sibling of v10-fix5, parent=v10-fix4),
+// af35c1e3 (sibling of v10-fix4, parent=v10-fix3),
+// de6f1f95 (sibling of v10-fix3, parent=v10-fix2),
+// 29dfbc43 (sibling of v10-fix2), bb7790d5 (sibling of
+// v10-fix1), ca1d8a6c (sibling of full-fix28): sibling branch
+// fetched, tip/parent asserted EXACTLY, parent compared to
+// real ancestor/tip, replacement identity actually rejected
+// (tip != real identity, tip != evidence tip); probe locks
+// exact command order and delete/wrong-SHA/wrong-branch/
+// wrong-parent/flipped-rejection mutations (occurrence-aware:
+// shared parent-compare lines mutated in their own block);
+// REFERENCES three-field exact for all.
+// evidence_blob is THIS package file split-gpt-source/
+// v10-fix12-evidence/workflow-v10-fix12.yml. 834 retained.
+const fs=require('fs'),path=require('path'),cp=require('child_process'),os=require('os');
+const E=process.argv[2]?path.resolve(process.argv[2]):path.join(__dirname,'..');
+let pass=0,fail=0;
+const ok=(id,c)=>{if(c){pass++;console.log('PASS '+id);}else{fail++;console.log('FAIL '+id);}};
+const wf=fs.readFileSync(path.join(E,'workflow-v10-fix12.yml'),'utf8');
+const refs=JSON.parse(fs.readFileSync(path.join(E,'REFERENCES.json'),'utf8'));
+const sum=JSON.parse(fs.readFileSync(path.join(E,'mapping834','834-mapping-summary.json'),'utf8'));
+const doc=fs.readFileSync(path.join(E,'v10','V10-REPRODUCE.md'),'utf8');
+const rerunSrc=fs.readFileSync(path.join(E,'v10','rerun_v10.py'),'utf8');
+const V10F11='5a0d3523127cb735d93cf907b46b0eca47dbd2e1';
+const V10F10='6ff3438dc6629f7256376057e1c25dcd1d5010f7';
+const V10F9='078b84405cd073a629dc6eecea9d235d033b7320';
+const V10F8='630b2365decabaadc8a2ced318a7dd38aad047d3';
+const V10F7='48fe31f2d410eb432cb55419aa74fac951fe69a3';
+const V10F6='a44dc02474708899983e8665491550f8ef3dd415';
+const V10F5='e666392d69adb136bc24f7db5ce4e66bc6de2bd1';
+const V10F4='1e9c0f83806043e54dbec3633323d577041b684c';
+const V10F3='4b884cc1fa3623dfaf38d286257bfc79f7d7cf52';
+const V10F2='ce846c8a78912254745455f4c21357db6b67beca';
+const V10F1='897092bfefd60af79a7c30278cc3055fc62b6776';
+const BB='bb7790d5302a732af900f3e4eedc635712c47089';
+const CA='ca1d8a6cfba5f977813078b7619a10f802331fd4';
+const BF='bf0a93c1760f9020807088ee4219d3050345c9f3';
+const ER='e4764b07ed0e81067c3e8444b5ddec5c998dada3';
+const TB='3b6523f4c2c5d37483140fa55cb3719f75e9867b';
+const FC='5c9fc8dea1aab4465bd061504a42625650c4fa05';
+const CB='c4bf09130645c95f02ea3a3a2ebc3ba3291b3618';
+const SG='66ac0c2515727eaacd36cf473a20fb9bfd4a39a0';
+const NN='9ad9e068e7baaaeee08937d80379072eef370ba1';
+const AF='af35c1e3b18c2d9cc500c798e4566f0cfaee6408';
+const DE='de6f1f956656edc3794c7131b1dd964097ccdeeb';
+const S29='29dfbc43d2565df206151c511de61e76ad547347';
+const GENS=[["v10fix11", "5a0d3523127cb735d93cf907b46b0eca47dbd2e1", "v10-fix11-evidence", "evidence_tip", "parent", "fixed"], ["v10fix10", "6ff3438dc6629f7256376057e1c25dcd1d5010f7", "v10-fix10-evidence", "evidence_tip_v10fix10", "ancestor_v10fix10", "parent"], ["v10fix9", "078b84405cd073a629dc6eecea9d235d033b7320", "v10-fix9-evidence", "evidence_tip_v10fix9", "ancestor_v10fix9", "ancestor_v10fix9_checkout"], ["v10fix8", "630b2365decabaadc8a2ced318a7dd38aad047d3", "v10-fix8-evidence", "evidence_tip_v10fix8", "ancestor_v10fix8", "ancestor_v10fix8_checkout"], ["v10fix7", "48fe31f2d410eb432cb55419aa74fac951fe69a3", "v10-fix7-evidence", "evidence_tip_v10fix7", "ancestor_v10fix7", "ancestor_v10fix7_checkout"], ["v10fix6", "a44dc02474708899983e8665491550f8ef3dd415", "v10-fix6-evidence", "evidence_tip_v10fix6", "ancestor_v10fix6", "ancestor_v10fix6_checkout"], ["v10fix5", "e666392d69adb136bc24f7db5ce4e66bc6de2bd1", "v10-fix5-evidence", "evidence_tip_v10fix5", "ancestor_v10fix5", "ancestor_v10fix5_checkout"], ["v10fix4", "1e9c0f83806043e54dbec3633323d577041b684c", "v10-fix4-evidence", "evidence_tip_v10fix4", "ancestor_v10fix4", "ancestor_v10fix4_checkout"], ["v10fix3", "4b884cc1fa3623dfaf38d286257bfc79f7d7cf52", "v10-fix3-evidence", "evidence_tip_v10fix3", "ancestor_v10fix3", "ancestor_v10fix3_checkout"], ["v10fix2", "ce846c8a78912254745455f4c21357db6b67beca", "v10-fix2-evidence", "evidence_tip_v10fix2", "ancestor_v10fix2", "ancestor_v10fix2_checkout"], ["v10fix1", "897092bfefd60af79a7c30278cc3055fc62b6776", "v10-fix1-evidence", "evidence_tip_v10fix1", "ancestor_v10fix1", "ancestor_v10fix1_checkout"], ["fullfix29", "f63747581e6923d7c433d5223711ffd9bb418c5b", "v09-full-fix29-evidence", "evidence_tip29", "ancestor_fullfix29", "ancestor29_checkout"], ["fullfix28", "9ddbd113358362a40890dc050406d330579db535", "v09-full-fix28-evidence", "evidence_tip28", "ancestor_fullfix28", "ancestor28_checkout"], ["fullfix27", "6d998b9a0d2ab8b87cef7091cfa618f5dcba6955", "v09-full-fix27-evidence", "evidence_tip27", "ancestor_fullfix27", "ancestor27_checkout"], ["fullfix26", "704607e5f48b87964f21459ac37792e26df1764f", "v09-full-fix26-evidence", "evidence_tip26", "ancestor_fullfix26", "ancestor26_checkout"], ["fullfix25", "7a3b8d7431c5105ff62596ddabc83a1915df7cad", "v09-full-fix25-evidence", "evidence_tip25", "ancestor_fullfix25", "ancestor25_checkout"], ["fullfix24", "39bbfaa1b007fdb7fc5b52e73d7c39c23615fb92", "v09-full-fix24-evidence", "evidence_tip24", "ancestor_fullfix24", "ancestor24_checkout"], ["fullfix23", "eb1dd7830e5ce3f0db748f9952f00ae3e25ca378", "v09-full-fix23-evidence", "evidence_tip23", "ancestor_fullfix23", "ancestor23_checkout"], ["fullfix22", "cc92c4c1d8389317e1a3540537b028ec59ce52ef", "v09-full-fix22-evidence", "evidence_tip22", "ancestor_fullfix22", "ancestor22_checkout"], ["fullfix21", "1a08604c76d016962485b0b746eade2745f84e2e", "v09-full-fix21-evidence", "evidence_tip21", "ancestor_fullfix21", "ancestor21_checkout"], ["fullfix20", "33b526c139c8734a08f31f6fa8eedf1885e66dd2", "v09-full-fix20-evidence", "evidence_tip20", "ancestor_fullfix20", "ancestor20_checkout"], ["fullfix19", "028d8aac2c2246f0994e198c871942b31ae65a0b", "v09-full-fix19-evidence", "evidence_tip19", "ancestor_fullfix19", "ancestor19_checkout"], ["fullfix18", "24c9dad723420c83d36379782aaff40db21283c6", "v09-full-fix18-evidence", "evidence_tip18", "ancestor_fullfix18", "ancestor18_checkout"], ["fullfix17", "87ac2fcbaf7119b64f7be86fb02a7d75446cb3cf", "v09-full-fix17-evidence", "evidence_tip17", "ancestor_fullfix17", "ancestor17_checkout"]];
+const INSTALL=[["parent", 2, "5a0d3523127cb735d93cf907b46b0eca47dbd2e1"], ["ancestor_v10fix10", 3, "6ff3438dc6629f7256376057e1c25dcd1d5010f7"], ["ancestor_v10fix9", 4, "078b84405cd073a629dc6eecea9d235d033b7320"], ["ancestor_v10fix8", 5, "630b2365decabaadc8a2ced318a7dd38aad047d3"], ["ancestor_v10fix7", 6, "48fe31f2d410eb432cb55419aa74fac951fe69a3"], ["ancestor_v10fix6", 7, "a44dc02474708899983e8665491550f8ef3dd415"], ["ancestor_v10fix5", 8, "e666392d69adb136bc24f7db5ce4e66bc6de2bd1"], ["ancestor_v10fix4", 9, "1e9c0f83806043e54dbec3633323d577041b684c"], ["ancestor_v10fix3", 10, "4b884cc1fa3623dfaf38d286257bfc79f7d7cf52"], ["ancestor_v10fix2", 11, "ce846c8a78912254745455f4c21357db6b67beca"], ["ancestor_v10fix1", 12, "897092bfefd60af79a7c30278cc3055fc62b6776"], ["ancestor_fullfix29", 13, "f63747581e6923d7c433d5223711ffd9bb418c5b"], ["ancestor_fullfix28", 14, "9ddbd113358362a40890dc050406d330579db535"], ["ancestor_fullfix27", 15, "6d998b9a0d2ab8b87cef7091cfa618f5dcba6955"], ["ancestor_fullfix26", 16, "704607e5f48b87964f21459ac37792e26df1764f"], ["ancestor_fullfix25", 17, "7a3b8d7431c5105ff62596ddabc83a1915df7cad"], ["ancestor_fullfix24", 18, "39bbfaa1b007fdb7fc5b52e73d7c39c23615fb92"], ["ancestor_fullfix23", 19, "eb1dd7830e5ce3f0db748f9952f00ae3e25ca378"], ["ancestor_fullfix22", 20, "cc92c4c1d8389317e1a3540537b028ec59ce52ef"], ["ancestor_fullfix21", 21, "1a08604c76d016962485b0b746eade2745f84e2e"], ["ancestor_fullfix20", 22, "33b526c139c8734a08f31f6fa8eedf1885e66dd2"], ["ancestor_fullfix19", 23, "028d8aac2c2246f0994e198c871942b31ae65a0b"], ["ancestor_fullfix18", 24, "24c9dad723420c83d36379782aaff40db21283c6"], ["ancestor_fullfix17", 25, "87ac2fcbaf7119b64f7be86fb02a7d75446cb3cf"], ["ancestor_fullfix16", 26, "4bcf5a3459d7b02902093d5084f3e181fc38b6ac"], ["ancestor_fullfix15", 27, "0b75c08209b081d5df9e9502782518373389a5c0"], ["ancestor_fullfix14", 28, "4b229e1bdf99eda02516407222e8112e104c0761"], ["ancestor_fullfix13", 29, "ba6085767515af4c1cbe695560397a88cd220fe9"], ["ancestor_fullfix12", 30, "95f04bfa31e6af13fd99dcbfca2a6b45552b0ac2"], ["ancestor_fullfix11", 31, "ed1e6e4e8ff43738c4a6c8f76d964467c5447f57"], ["ancestor_fullfix10", 32, "20c26e88e985706b1be9d74fa10055ba54eb04e4"], ["ancestor_fullfix9", 33, "5892bb1010b29e9d4582cc15d04079e3b304904e"], ["ancestor_fullfix8", 34, "ebf744d2b8138c28d2f85d877b6d856d5b0dd83b"], ["ancestor_fullfix7", 35, "5210fc26722f3405c37cdb48dd2b3e5ecb854ab9"], ["ancestor_fullfix6", 36, "865fb4fee25a09e8c8d3b330bad4ed99c545d400"], ["ancestor_fullfix5", 37, "7997d59bd2ad45d5ca2af9fb09d9910801130805"], ["ancestor_fullfix4", 38, "3ceb0499f5a4d9ab61a7107cc89fbb636f11ef39"], ["ancestor_fullfix3", 39, "38750f7a173ef8a37d9862d7e49634be3de83caf"], ["ancestor_fullfix2", 40, "cd98b835bff23ee8090b0a9b5054e3c969c779c0"], ["ancestor_fullfix1", 41, "e05aa94df7981d0268c32c9e385494de77f0c583"], ["ancestor_s06fix4", 42, "1c225a473fc590cc1f150503fa8092910e20044f"], ["ancestor_s06fix3", 43, "39ae26a30f3d6bb087313a45eaf610cb8fe9fc23"], ["ancestor_s06fix2", 44, "31fb9937ee08948ee0e90f2bbb5129774ab90d6f"], ["ancestor_s06fix1", 45, "12ba2edfe57534d5a2fe2863eb8ee97437488b04"], ["ancestor_fix15", 46, "3e271d76443d16a3f67d992bb1f29e77ac173530"], ["ancestor_fix14", 47, "55233f519b7eed22ce803e076ecafac9f3091214"], ["ancestor_fix13", 48, "c42851712230e36cc4036dd576d684598f6f7fa1"], ["ancestor_fix12", 49, "2f1c5fa299700676fbc578c7ef0797ee6c066688"], ["ancestor_fix11", 50, "3cde49838e6db5c7dc0587a2b4390fc23d37ef83"], ["ancestor_fix10", 51, "bec1addf6de13cb5b000ab1f59eec55e3551df4e"], ["ancestor_fix9", 52, "fab3c50fac3c90179190c9199dbd872660ec8b19"], ["ancestor_fix8", 53, "a3f1995386898acfe7ff88d5bfaa25f48d491745"], ["ancestor_fix7", 54, "da3a2e74149a0685c53dde3d9712d77819843ef4"], ["ancestor_fix6", 55, "0c024dc8ebe7d52f5243b61ba3abca8989f7e6b7"], ["ancestor_fix5", 56, "c87429c860a3f673359c8b4793de4e4c612437ce"], ["ancestor_fix4", 57, "e50f45e52aa8b7cdae4fb41b9518c9a03d6d44cf"], ["ancestor_fix3", 58, "e58bcf3eabf5bfb7e3549743ce724d3cd1dbb1ab"], ["ancestor_fix2", 59, "6c0e5466457d561a21ff7a0ec05e1e44a8c2d658"], ["ancestor_fix1", 60, "064bd2b59e790aeb51719d3546888ec38d2bfc9f"]];
+const CHECKOUT=[[1, "5a0d3523127cb735d93cf907b46b0eca47dbd2e1"], [2, "6ff3438dc6629f7256376057e1c25dcd1d5010f7"], [3, "078b84405cd073a629dc6eecea9d235d033b7320"], [4, "630b2365decabaadc8a2ced318a7dd38aad047d3"], [5, "48fe31f2d410eb432cb55419aa74fac951fe69a3"], [6, "a44dc02474708899983e8665491550f8ef3dd415"], [7, "e666392d69adb136bc24f7db5ce4e66bc6de2bd1"], [8, "1e9c0f83806043e54dbec3633323d577041b684c"], [9, "4b884cc1fa3623dfaf38d286257bfc79f7d7cf52"], [10, "ce846c8a78912254745455f4c21357db6b67beca"], [11, "897092bfefd60af79a7c30278cc3055fc62b6776"], [12, "f63747581e6923d7c433d5223711ffd9bb418c5b"], [13, "9ddbd113358362a40890dc050406d330579db535"], [14, "6d998b9a0d2ab8b87cef7091cfa618f5dcba6955"], [15, "704607e5f48b87964f21459ac37792e26df1764f"], [16, "7a3b8d7431c5105ff62596ddabc83a1915df7cad"], [17, "39bbfaa1b007fdb7fc5b52e73d7c39c23615fb92"], [18, "eb1dd7830e5ce3f0db748f9952f00ae3e25ca378"], [19, "cc92c4c1d8389317e1a3540537b028ec59ce52ef"], [20, "1a08604c76d016962485b0b746eade2745f84e2e"], [21, "33b526c139c8734a08f31f6fa8eedf1885e66dd2"], [22, "028d8aac2c2246f0994e198c871942b31ae65a0b"], [23, "24c9dad723420c83d36379782aaff40db21283c6"], [24, "87ac2fcbaf7119b64f7be86fb02a7d75446cb3cf"], [25, "4bcf5a3459d7b02902093d5084f3e181fc38b6ac"], [26, "0b75c08209b081d5df9e9502782518373389a5c0"], [27, "4b229e1bdf99eda02516407222e8112e104c0761"], [28, "ba6085767515af4c1cbe695560397a88cd220fe9"], [29, "95f04bfa31e6af13fd99dcbfca2a6b45552b0ac2"], [30, "ed1e6e4e8ff43738c4a6c8f76d964467c5447f57"], [31, "20c26e88e985706b1be9d74fa10055ba54eb04e4"], [32, "5892bb1010b29e9d4582cc15d04079e3b304904e"], [33, "ebf744d2b8138c28d2f85d877b6d856d5b0dd83b"], [34, "5210fc26722f3405c37cdb48dd2b3e5ecb854ab9"], [35, "865fb4fee25a09e8c8d3b330bad4ed99c545d400"], [36, "7997d59bd2ad45d5ca2af9fb09d9910801130805"], [37, "3ceb0499f5a4d9ab61a7107cc89fbb636f11ef39"], [38, "38750f7a173ef8a37d9862d7e49634be3de83caf"], [39, "cd98b835bff23ee8090b0a9b5054e3c969c779c0"], [40, "e05aa94df7981d0268c32c9e385494de77f0c583"], [41, "1c225a473fc590cc1f150503fa8092910e20044f"], [42, "39ae26a30f3d6bb087313a45eaf610cb8fe9fc23"], [43, "31fb9937ee08948ee0e90f2bbb5129774ab90d6f"], [44, "12ba2edfe57534d5a2fe2863eb8ee97437488b04"], [45, "3e271d76443d16a3f67d992bb1f29e77ac173530"], [46, "55233f519b7eed22ce803e076ecafac9f3091214"], [47, "c42851712230e36cc4036dd576d684598f6f7fa1"], [48, "2f1c5fa299700676fbc578c7ef0797ee6c066688"], [49, "3cde49838e6db5c7dc0587a2b4390fc23d37ef83"], [50, "bec1addf6de13cb5b000ab1f59eec55e3551df4e"], [51, "fab3c50fac3c90179190c9199dbd872660ec8b19"], [52, "a3f1995386898acfe7ff88d5bfaa25f48d491745"], [53, "da3a2e74149a0685c53dde3d9712d77819843ef4"], [54, "0c024dc8ebe7d52f5243b61ba3abca8989f7e6b7"], [55, "c87429c860a3f673359c8b4793de4e4c612437ce"], [56, "e50f45e52aa8b7cdae4fb41b9518c9a03d6d44cf"], [57, "e58bcf3eabf5bfb7e3549743ce724d3cd1dbb1ab"], [58, "6c0e5466457d561a21ff7a0ec05e1e44a8c2d658"], [59, "064bd2b59e790aeb51719d3546888ec38d2bfc9f"]];
+const CATFILE=[[1, "v10-fix12-evidence"], [2, "v10-fix11-evidence"], [3, "v10-fix10-evidence"], [4, "v10-fix9-evidence"], [5, "v10-fix8-evidence"], [6, "v10-fix7-evidence"], [7, "v10-fix6-evidence"], [8, "v10-fix5-evidence"], [9, "v10-fix4-evidence"], [10, "v10-fix3-evidence"], [11, "v10-fix2-evidence"], [12, "v10-fix1-evidence"], [13, "v09-full-fix29-evidence"], [14, "v09-full-fix28-evidence"], [15, "v09-full-fix27-evidence"], [16, "v09-full-fix26-evidence"], [17, "v09-full-fix25-evidence"], [18, "v09-full-fix24-evidence"], [19, "v09-full-fix23-evidence"], [20, "v09-full-fix22-evidence"], [21, "v09-full-fix21-evidence"], [22, "v09-full-fix20-evidence"], [23, "v09-full-fix19-evidence"], [24, "v09-full-fix18-evidence"], [25, "v09-full-fix17-evidence"], [26, "v09-full-fix16-evidence"], [27, "v09-full-fix15-evidence"], [28, "v09-full-fix14-evidence"], [29, "v09-full-fix13-evidence"], [30, "v09-full-fix12-evidence"], [31, "v09-full-fix11-evidence"], [32, "v09-full-fix10-evidence"], [33, "v09-full-fix9-evidence"], [34, "v09-full-fix8-evidence"], [35, "v09-full-fix7-evidence"], [36, "v09-full-fix6-evidence"], [37, "v09-full-fix5-evidence"], [38, "v09-full-fix4-evidence"], [39, "v09-full-fix3-evidence"], [40, "v09-full-fix2-evidence"], [41, "v09-full-fix1-evidence"]];
+const SIBWF=[["bb7790d5", "sibling_v10fix1", "v10-fix1-sibling-probe", "bb7790d5302a732af900f3e4eedc635712c47089", "f63747581e6923d7c433d5223711ffd9bb418c5b", "ancestor_fullfix29", "evidence_tip29", "ancestor_v10fix1", "evidence_tip_v10fix1"], ["ca1d8a6c", "sibling_fullfix28", "v09-full-fix28-sibling-probe", "ca1d8a6cfba5f977813078b7619a10f802331fd4", "6d998b9a0d2ab8b87cef7091cfa618f5dcba6955", "ancestor_fullfix27", "evidence_tip27", "ancestor_fullfix28", "evidence_tip28"], ["29dfbc43", "sibling_v10fix2", "v10-fix2-sibling-probe", "29dfbc43d2565df206151c511de61e76ad547347", "897092bfefd60af79a7c30278cc3055fc62b6776", "ancestor_v10fix1", "evidence_tip_v10fix1", "ancestor_v10fix2", "evidence_tip_v10fix2"], ["de6f1f95", "sibling_v10fix3", "v10-fix3-sibling-probe", "de6f1f956656edc3794c7131b1dd964097ccdeeb", "ce846c8a78912254745455f4c21357db6b67beca", "ancestor_v10fix2", "evidence_tip_v10fix2", "ancestor_v10fix3", "evidence_tip_v10fix3"], ["af35c1e3", "sibling_v10fix4", "v10-fix4-sibling-probe", "af35c1e3b18c2d9cc500c798e4566f0cfaee6408", "4b884cc1fa3623dfaf38d286257bfc79f7d7cf52", "ancestor_v10fix3", "evidence_tip_v10fix3", "ancestor_v10fix4", "evidence_tip_v10fix4"], ["9ad9e068", "sibling_v10fix5", "v10-fix5-sibling-probe", "9ad9e068e7baaaeee08937d80379072eef370ba1", "1e9c0f83806043e54dbec3633323d577041b684c", "ancestor_v10fix4", "evidence_tip_v10fix4", "ancestor_v10fix5", "evidence_tip_v10fix5"], ["66ac0c25", "sibling_v10fix6", "v10-fix6-sibling-probe", "66ac0c2515727eaacd36cf473a20fb9bfd4a39a0", "e666392d69adb136bc24f7db5ce4e66bc6de2bd1", "ancestor_v10fix5", "evidence_tip_v10fix5", "ancestor_v10fix6", "evidence_tip_v10fix6"], ["c4bf0913", "sibling_v10fix7", "v10-fix7-sibling-probe", "c4bf09130645c95f02ea3a3a2ebc3ba3291b3618", "a44dc02474708899983e8665491550f8ef3dd415", "ancestor_v10fix6", "evidence_tip_v10fix6", "ancestor_v10fix7", "evidence_tip_v10fix7"], ["5c9fc8de", "sibling_v10fix8", "v10-fix8-sibling-probe", "5c9fc8dea1aab4465bd061504a42625650c4fa05", "48fe31f2d410eb432cb55419aa74fac951fe69a3", "ancestor_v10fix7", "evidence_tip_v10fix7", "ancestor_v10fix8", "evidence_tip_v10fix8"], ["3b6523f4", "sibling_v10fix9", "v10-fix9-sibling-probe", "3b6523f4c2c5d37483140fa55cb3719f75e9867b", "630b2365decabaadc8a2ced318a7dd38aad047d3", "ancestor_v10fix8", "evidence_tip_v10fix8", "ancestor_v10fix9", "evidence_tip_v10fix9"], ["e4764b07", "sibling_v10fix10", "v10-fix10-sibling-probe", "e4764b07ed0e81067c3e8444b5ddec5c998dada3", "078b84405cd073a629dc6eecea9d235d033b7320", "ancestor_v10fix9", "evidence_tip_v10fix9", "ancestor_v10fix10", "evidence_tip_v10fix10"], ["bf0a93c1", "sibling_v10fix11", "v10-fix11-sibling-probe", "bf0a93c1760f9020807088ee4219d3050345c9f3", "6ff3438dc6629f7256376057e1c25dcd1d5010f7", "ancestor_v10fix10", "evidence_tip_v10fix10", "parent", "evidence_tip"]];
+function sibLines(s){
+  const [label,p,br,sha,psha,pvar,ptip,r1,r2]=s;
+  return [
+   'git fetch --no-tags origin "+refs/heads/'+br+':refs/remotes/origin/'+br+'"',
+   p+'_tip="$(git rev-parse refs/remotes/origin/'+br+')"',
+   'echo "'+p+'_tip=$'+p+'_tip"',
+   'test "$'+p+'_tip" = "'+sha+'"',
+   p+'_parent="$(git rev-parse "$'+p+'_tip^")"',
+   'echo "'+p+'_parent=$'+p+'_parent"',
+   'test "$'+p+'_parent" = "'+psha+'"',
+   'test "$'+p+'_parent" = "$'+pvar+'"',
+   'test "$'+p+'_parent" = "$'+ptip+'"',
+   'test "$'+p+'_tip" != "$'+r1+'"',
+   'test "$'+p+'_tip" != "$'+r2+'"'];
+}
+function wfOk(w){
+  const idx=(s,from)=>w.indexOf(s,from||0);
+  const need=['fetch-depth: 61','ubuntu-24.04','windows-2022',
+    'name: v10-fix12-independent-rerun',
+    "branches: ['audit/v10-fix12-rerun']",
+    'test "$changed" = ".github/workflows/v10-fix12.yml"',
+    'installed_blob="$(git rev-parse "HEAD:.github/workflows/v10-fix12.yml")"',
+    'evidence_blob="$(git rev-parse "HEAD^:split-gpt-source/v10-fix12-evidence/workflow-v10-fix12.yml")"',
+    'test "$installed_blob" = "$evidence_blob"',
+    'git checkout --detach "$fixed"',
+    '# refs/heads/v10-fix11-evidence; its tip is asserted EXACTLY =',
+    '# '+BB+' (branch v10-fix1-sibling-probe,',
+    '# Historical fix28 sibling '+CA,
+    '# '+S29+' (branch v10-fix2-sibling-probe,',
+    '# '+DE+' (branch v10-fix3-sibling-probe,',
+    '# '+AF+' (branch v10-fix4-sibling-probe,',
+    '# '+NN+' (branch v10-fix5-sibling-probe,',
+    '# '+SG+' (branch v10-fix6-sibling-probe,',
+    '# '+CB+' (branch v10-fix7-sibling-probe,',
+    '# '+FC+' (branch v10-fix8-sibling-probe,',
+    '# '+TB+' (branch v10-fix9-sibling-probe,',
+    '# '+ER+' (branch v10-fix10-sibling-probe,',
+    '# '+BF+' (branch v10-fix11-sibling-probe,'];
+  for(const n of need) if(!w.includes(n)) return false;
+  if(w.includes('fetch-depth: 60')) return false;
+  const co=idx('git checkout --detach "$fixed"');
+  if(co<0) return false;
+  const firstFetch=idx('git fetch --no-tags origin "+refs/heads/v10-fix11-evidence');
+  if(!(idx('# refs/heads/v10-fix11-evidence')>=0&&idx('# refs/heads/v10-fix11-evidence')<firstFetch)) return false;
+  if(!(idx('# '+BB)>=0&&idx('# '+BB)<firstFetch)) return false;
+  if(!(idx('# Historical fix28 sibling '+CA)>=0&&idx('# Historical fix28 sibling '+CA)<firstFetch)) return false;
+  if(!(idx('# '+S29)>=0&&idx('# '+S29)<firstFetch)) return false;
+  if(!(idx('# '+DE)>=0&&idx('# '+DE)<firstFetch)) return false;
+  if(!(idx('# '+AF)>=0&&idx('# '+AF)<firstFetch)) return false;
+  if(!(idx('# '+NN)>=0&&idx('# '+NN)<firstFetch)) return false;
+  if(!(idx('# '+SG)>=0&&idx('# '+SG)<firstFetch)) return false;
+  if(!(idx('# '+CB)>=0&&idx('# '+CB)<firstFetch)) return false;
+  if(!(idx('# '+FC)>=0&&idx('# '+FC)<firstFetch)) return false;
+  if(!(idx('# '+TB)>=0&&idx('# '+TB)<firstFetch)) return false;
+  if(!(idx('# '+ER)>=0&&idx('# '+ER)<firstFetch)) return false;
+  if(!(idx('# '+BF)>=0&&idx('# '+BF)<firstFetch)) return false;
+  if(!(idx('fixed="$(git rev-parse HEAD^)"')>=0&&idx('fixed="$(git rev-parse HEAD^)"')<firstFetch)) return false;
+  if(!(idx('parent="$(git rev-parse HEAD^^)"')>=0&&idx('parent="$(git rev-parse HEAD^^)"')<firstFetch)) return false;
+  let prevInstallCompare=-1;
+  for(let g=0;g<GENS.length;g++){
+    const [label,sha,ev,tip,install,checkout]=GENS[g];
+    const fetch='git fetch --no-tags origin "+refs/heads/'+ev+':refs/remotes/origin/'+ev+'"';
+    const tipAssign=tip+'="$(git rev-parse refs/remotes/origin/'+ev+')"';
+    const tipTest='test "$'+tip+'" = "'+sha+'"';
+    const installCompare='test "$'+install+'" = "$'+tip+'"';
+    const iF=idx(fetch),iA=idx(tipAssign),iT=idx(tipTest),iC=idx(installCompare);
+    if([iF,iA,iT,iC].some(i=>i<0)) return false;
+    if(!(prevInstallCompare<iF&&iF<iA&&iA<iT&&iT<iC&&iC<co)) return false;
+    const assign=install+'="$(git rev-parse HEAD';
+    const iAssign=idx(assign);
+    if(iAssign<0||!(iAssign<iF)) return false;
+    prevInstallCompare=iC;
+  }
+  // sibling actual-rejection blocks: exact command order, after
+  // generation groups, before blob, all before checkout
+  let spos=prevInstallCompare;
+  for(const s of SIBWF){
+    for(const line of sibLines(s)){
+      const p=w.indexOf(line,spos);
+      if(p<0||!(p<co)) return false;
+      spos=p+line.length;
+    }
+  }
+  const iIB=idx('installed_blob="$(git rev-parse "HEAD:.github/workflows/v10-fix12.yml")"');
+  const iEB=idx('evidence_blob="$(git rev-parse "HEAD^:split-gpt-source/v10-fix12-evidence/workflow-v10-fix12.yml")"');
+  const iBE=idx('test "$installed_blob" = "$evidence_blob"');
+  if(!(spos<iIB&&iIB<iEB&&iEB<iBE&&iBE<co)) return false;
+  for(const [v,caret,sha] of INSTALL){
+    if(!w.includes(v+'="$(git rev-parse HEAD'+'^'.repeat(caret)+')"')) return false;
+    const t='test "$'+v+'" = "'+sha+'"';
+    const i=idx(t);
+    if(i<0||!(i<co)) return false;
+  }
+  for(const [caret,ev] of CATFILE){
+    const s='git cat-file -e "HEAD'+'^'.repeat(caret)+':split-gpt-source/'+ev+'/REPORT.md"';
+    const i=idx(s);
+    if(i<0||!(i<co)) return false;
+  }
+  if(!w.includes('! git cat-file -e "HEAD^^:split-gpt-source/v10-fix12-evidence/REPORT.md"')) return false;
+  const steps=['test "$(git rev-parse HEAD)" = "$fixed"',
+    'fixed="$(git rev-parse HEAD^)"',
+    'test "$fixed" = "'+V10F11+'"',
+    'test "$fixed" = "$evidence_tip"',
+    'test "$(git rev-parse HEAD^)" = "'+V10F11+'"'];
+  let pos=co;
+  for(const st of steps){const p=w.indexOf(st,pos);if(p<0)return false;pos=p+st.length;}
+  for(let g=1;g<GENS.length;g++){
+    const [label,sha,ev,tip,install,checkout]=GENS[g];
+    const caret=g+1;
+    const assign=checkout+'="$(git rev-parse HEAD'+'^'.repeat(caret)+')"';
+    const exact='test "$'+checkout+'" = "'+sha+'"';
+    const cmp='test "$'+checkout+'" = "$'+tip+'"';
+    const headExact='test "$(git rev-parse HEAD'+'^'.repeat(caret)+')" = "'+sha+'"';
+    for(const s of [assign,exact,cmp,headExact]){
+      const p=w.indexOf(s,pos); if(p<0) return false; pos=p+s.length;
+    }
+  }
+  for(const [caret,sha] of CHECKOUT.slice(24)){
+    const s='test "$(git rev-parse HEAD'+'^'.repeat(caret)+')" = "'+sha+'"';
+    const p=w.indexOf(s,pos); if(p<0) return false; pos=p+s.length;
+  }
+  return true;
+}
+ok('workflow positive',wfOk(wf));
+function neg(name,mut){ok('neg '+name,mut!==wf&&!wfOk(mut));}
+function delLine(s,needle){
+  const i=s.indexOf(needle); if(i<0) return s;
+  const ls=s.lastIndexOf('\n',i)+1; let le=s.indexOf('\n',i);
+  if(le<0) le=s.length; return s.slice(0,ls)+s.slice(le+1);
+}
+for(let g=0;g<GENS.length;g++){
+  const [label,sha,ev,tip,install,checkout]=GENS[g];
+  const next=GENS[(g+1)%GENS.length];
+  neg(label+' delete fetch',delLine(wf,'git fetch --no-tags origin "+refs/heads/'+ev));
+  neg(label+' delete tip assign',delLine(wf,tip+'="$(git rev-parse refs/remotes/origin/'+ev+')"'));
+  neg(label+' delete tip assert',delLine(wf,'test "$'+tip+'" = "'+sha+'"'));
+  neg(label+' delete install compare',delLine(wf,'test "$'+install+'" = "$'+tip+'"'));
+  neg(label+' wrong-gen tip sha',wf.replace('test "$'+tip+'" = "'+sha+'"','test "$'+tip+'" = "'+next[1]+'"'));
+  neg(label+' wrong-gen fetch branch',wf.replace('refs/heads/'+ev+':','refs/heads/'+next[2]+':'));
+  neg(label+' wrong-gen install compare',wf.replace('test "$'+install+'" = "$'+tip+'"','test "$'+next[4]+'" = "$'+tip+'"'));
+  if(g>=1){
+    neg(label+' delete checkout compare',delLine(wf,'test "$'+checkout+'" = "$'+tip+'"'));
+    neg(label+' wrong-gen checkout compare',wf.replace('test "$'+checkout+'" = "$'+tip+'"','test "$'+checkout+'" = "$'+next[3]+'"'));
+  }
+}
+{
+  const l2=wf.split('\n');
+  const i1=l2.findIndex(l=>l.includes('git fetch --no-tags origin "+refs/heads/v10-fix11-evidence'));
+  const grp=l2.splice(i1,5);
+  const i2=l2.findIndex(l=>l.includes('test "$ancestor_v10fix10" = "$evidence_tip_v10fix10"'));
+  l2.splice(i2+1,0,...grp);
+  neg('generation order swap v10fix11/v10fix10',l2.join('\n'));
+}
+// sibling actual-rejection mutations (bf0a + e476 + 3b65 + 5c9f + c4bf + 66ac + 9ad9 + af35 + de6f + 29df + bb/ca)
+// occurrence-aware: mutate inside each sibling's own block so
+// shared parent-compare lines cannot mask a missing check.
+function afterAnchor(s,anchor,needle,repl){
+  const a=s.indexOf(anchor); if(a<0) return s;
+  const i=s.indexOf(needle,a); if(i<0) return s;
+  return s.slice(0,i)+repl+s.slice(i+needle.length);
+}
+function delAfter(s,anchor,needle){
+  const a=s.indexOf(anchor); if(a<0) return s;
+  const i=s.indexOf(needle,a); if(i<0) return s;
+  const ls=s.lastIndexOf('\n',i)+1; let le=s.indexOf('\n',i);
+  if(le<0) le=s.length; return s.slice(0,ls)+s.slice(le+1);
+}
+for(const s of SIBWF){
+  const [label,p,br,sha,psha,pvar,ptip,r1,r2]=s;
+  const lines=sibLines(s);
+  const anchor=lines[0];
+  const delIdx=[0,1,3,4,6,7,8,9,10];
+  const delNames=['delete fetch','delete tip assign','delete tip assert','delete parent assign','delete parent assert','delete parent compare','delete parent tip compare','delete reject identity','delete reject tip'];
+  delIdx.forEach((li,k)=>neg(label+' sibling '+delNames[k],
+    li===0?delLine(wf,lines[0]):delAfter(wf,anchor,lines[li])));
+  neg(label+' sibling wrong sha',afterAnchor(wf,anchor,lines[3],'test "$'+p+'_tip" = "'+'0'.repeat(40)+'"'));
+  neg(label+' sibling wrong branch',afterAnchor(wf,anchor,'refs/heads/'+br+':','refs/heads/'+br+'-wrong:'));
+  neg(label+' sibling wrong parent sha',afterAnchor(wf,anchor,lines[6],'test "$'+p+'_parent" = "'+sha+'"'));
+  neg(label+' sibling wrong parent var',afterAnchor(wf,anchor,lines[7],'test "$'+p+'_parent" = "$'+r1+'"'));
+  neg(label+' sibling wrong parent tip',afterAnchor(wf,anchor,lines[8],'test "$'+p+'_parent" = "$'+r2+'"'));
+  neg(label+' sibling flip reject identity',afterAnchor(wf,anchor,lines[9],'test "$'+p+'_tip" = "$'+r1+'"'));
+  neg(label+' sibling flip reject tip',afterAnchor(wf,anchor,lines[10],'test "$'+p+'_tip" = "$'+r2+'"'));
+}
+// identity replacement negatives
+neg('tip sibling bf0a93c1',wf.replace('test "$evidence_tip" = "'+V10F11+'"','test "$evidence_tip" = "'+BF+'"'));
+neg('ancestor_v10fix10 sibling e4764b07',wf.replace('test "$ancestor_v10fix10" = "'+V10F10+'"','test "$ancestor_v10fix10" = "'+ER+'"'));
+neg('evidence_tip_v10fix10 sibling e4764b07',wf.replace('test "$evidence_tip_v10fix10" = "'+V10F10+'"','test "$evidence_tip_v10fix10" = "'+ER+'"'));
+neg('ancestor_v10fix9 sibling 3b6523f4',wf.replace('test "$ancestor_v10fix9" = "'+V10F9+'"','test "$ancestor_v10fix9" = "'+TB+'"'));
+neg('evidence_tip_v10fix9 sibling 3b6523f4',wf.replace('test "$evidence_tip_v10fix9" = "'+V10F9+'"','test "$evidence_tip_v10fix9" = "'+TB+'"'));
+neg('ancestor_v10fix8 sibling 5c9fc8de',wf.replace('test "$ancestor_v10fix8" = "'+V10F8+'"','test "$ancestor_v10fix8" = "'+FC+'"'));
+neg('evidence_tip_v10fix8 sibling 5c9fc8de',wf.replace('test "$evidence_tip_v10fix8" = "'+V10F8+'"','test "$evidence_tip_v10fix8" = "'+FC+'"'));
+neg('parent sibling bf0a93c1',wf.replace('test "$parent" = "'+V10F11+'"','test "$parent" = "'+BF+'"'));
+neg('ancestor_v10fix7 sibling c4bf0913',wf.replace('test "$ancestor_v10fix7" = "'+V10F7+'"','test "$ancestor_v10fix7" = "'+CB+'"'));
+neg('evidence_tip_v10fix7 sibling c4bf0913',wf.replace('test "$evidence_tip_v10fix7" = "'+V10F7+'"','test "$evidence_tip_v10fix7" = "'+CB+'"'));
+neg('ancestor_v10fix6 sibling 66ac0c25',wf.replace('test "$ancestor_v10fix6" = "'+V10F6+'"','test "$ancestor_v10fix6" = "'+SG+'"'));
+neg('evidence_tip_v10fix6 sibling 66ac0c25',wf.replace('test "$evidence_tip_v10fix6" = "'+V10F6+'"','test "$evidence_tip_v10fix6" = "'+SG+'"'));
+neg('ancestor_v10fix5 sibling 9ad9e068',wf.replace('test "$ancestor_v10fix5" = "'+V10F5+'"','test "$ancestor_v10fix5" = "'+NN+'"'));
+neg('evidence_tip_v10fix5 sibling 9ad9e068',wf.replace('test "$evidence_tip_v10fix5" = "'+V10F5+'"','test "$evidence_tip_v10fix5" = "'+NN+'"'));
+neg('ancestor_v10fix4 sibling af35c1e3',wf.replace('test "$ancestor_v10fix4" = "'+V10F4+'"','test "$ancestor_v10fix4" = "'+AF+'"'));
+neg('evidence_tip_v10fix4 sibling af35c1e3',wf.replace('test "$evidence_tip_v10fix4" = "'+V10F4+'"','test "$evidence_tip_v10fix4" = "'+AF+'"'));
+neg('ancestor_v10fix3 sibling de6f1f95',wf.replace('test "$ancestor_v10fix3" = "'+V10F3+'"','test "$ancestor_v10fix3" = "'+DE+'"'));
+neg('evidence_tip_v10fix3 sibling de6f1f95',wf.replace('test "$evidence_tip_v10fix3" = "'+V10F3+'"','test "$evidence_tip_v10fix3" = "'+DE+'"'));
+neg('ancestor_v10fix2 sibling 29dfbc43',wf.replace('test "$ancestor_v10fix2" = "'+V10F2+'"','test "$ancestor_v10fix2" = "'+S29+'"'));
+neg('evidence_tip_v10fix2 sibling 29dfbc43',wf.replace('test "$evidence_tip_v10fix2" = "'+V10F2+'"','test "$evidence_tip_v10fix2" = "'+S29+'"'));
+neg('ancestor_v10fix1 sibling bb7790',wf.replace('test "$ancestor_v10fix1" = "'+V10F1+'"','test "$ancestor_v10fix1" = "'+BB+'"'));
+neg('evidence_tip_v10fix1 sibling bb7790',wf.replace('test "$evidence_tip_v10fix1" = "'+V10F1+'"','test "$evidence_tip_v10fix1" = "'+BB+'"'));
+neg('ancestor_fullfix28 sibling ca1d8a6',wf.replace('test "$ancestor_fullfix28" = "'+'9ddbd113358362a40890dc050406d330579db535'+'"','test "$ancestor_fullfix28" = "'+CA+'"'));
+neg('evidence_tip28 sibling ca1d8a6',wf.replace('test "$evidence_tip28" = "'+'9ddbd113358362a40890dc050406d330579db535'+'"','test "$evidence_tip28" = "'+CA+'"'));
+neg('install fixed=tip wrong generation',wf.replace('test "$parent" = "$evidence_tip"','test "$fixed" = "$evidence_tip"'));
+neg('delete fixed=tip checkout',delLine(wf,'test "$fixed" = "$evidence_tip"'));
+neg('delete HEAD check',delLine(wf,'test "$(git rev-parse HEAD)" = "$fixed"'));
+neg('delete checkout',delLine(wf,'git checkout --detach "$fixed"'));
+neg('wrong evidence_blob name',wf.replace('workflow-v10-fix12.yml")"','workflow-v10-fix11.yml")"'));
+neg('wrong evidence_blob dir',wf.replace('HEAD^:split-gpt-source/v10-fix12-evidence/workflow-v10-fix12.yml','HEAD^:split-gpt-source/v10-fix11-evidence/workflow-v10-fix12.yml'));
+neg('delete blob compare',delLine(wf,'test "$installed_blob" = "$evidence_blob"'));
+neg('shallow fetch-depth 51',wf.replace('fetch-depth: 61','fetch-depth: 51'));
+neg('single runner',wf.replace('windows-2022','ubuntu-24.04'));
+neg('wrong changed path',wf.replace('test "$changed" = ".github/workflows/v10-fix12.yml"','test "$changed" = ".github/workflows/v10-fix2.yml"'));
+{
+  const steps=['test "$(git rev-parse HEAD)" = "$fixed"','fixed="$(git rev-parse HEAD^)"',
+    'test "$fixed" = "'+V10F11+'"','test "$fixed" = "$evidence_tip"',
+    'test "$(git rev-parse HEAD^)" = "'+V10F11+'"'];
+  for(let i=0;i<4;i++){
+    const co=wf.indexOf('git checkout --detach');
+    const head=wf.slice(0,co),tail=wf.slice(co);
+    const a=tail.indexOf(steps[i]),b=tail.indexOf(steps[i+1]);
+    neg('five-step swap '+(i+1),head+tail.slice(0,a)+steps[i+1]+tail.slice(a+steps[i].length,b)+steps[i]+tail.slice(b+steps[i+1].length));
+  }
+}
+neg('ancestor caret off-by-one',wf.replace('ancestor_fullfix29="$(git rev-parse HEAD^^^^^^^^^^^^^)"','ancestor_fullfix29="$(git rev-parse HEAD^^^^^^^^^^^^)"'));
+neg('checkout caret off-by-one',wf.replace('ancestor28_checkout="$(git rev-parse HEAD^^^^^^^^^^^^^)"','ancestor28_checkout="$(git rev-parse HEAD^^^^^^^^^^^^)"'));
+neg('cat-file level off-by-one',wf.replace('HEAD^^^^^^^^^^^^:split-gpt-source/v10-fix1-evidence/REPORT.md','HEAD^^^^^^^^^^^:split-gpt-source/v10-fix1-evidence/REPORT.md'));
+// REFERENCES three-field
+const SIBTABLE={
+ sibling_negative:[BF,'v10-fix11-sibling-probe',V10F10],
+ fix10_sibling_negative:[ER,'v10-fix10-sibling-probe',V10F9],
+ fix9_sibling_negative:[TB,'v10-fix9-sibling-probe',V10F8],
+ fix8_sibling_negative:[FC,'v10-fix8-sibling-probe',V10F7],
+ fix7_sibling_negative:[CB,'v10-fix7-sibling-probe',V10F6],
+ fix6_sibling_negative:[SG,'v10-fix6-sibling-probe',V10F5],
+ fix5_sibling_negative:[NN,'v10-fix5-sibling-probe',V10F4],
+ fix4_sibling_negative:[AF,'v10-fix4-sibling-probe',V10F3],
+ fix3_sibling_negative:[DE,'v10-fix3-sibling-probe',V10F2],
+ fix2_sibling_negative:[S29,'v10-fix2-sibling-probe',V10F1],
+ fix1_sibling_negative:[BB,'v10-fix1-sibling-probe','f63747581e6923d7c433d5223711ffd9bb418c5b'],
+ fix28_sibling_negative:[CA,'v09-full-fix28-sibling-probe','6d998b9a0d2ab8b87cef7091cfa618f5dcba6955'],
+ fix27_sibling_negative:['b9eaeab9e0a0dc62e6135a5b33a4bce44c8cbeb3','v09-full-fix27-sibling-probe','704607e5f48b87964f21459ac37792e26df1764f'],
+ fix26_sibling_negative:['569f1763dc69cd5e4995629df1e1321e70aae6cd','v09-full-fix26-sibling-probe','7a3b8d7431c5105ff62596ddabc83a1915df7cad'],
+ fix25_sibling_negative:['ec1540403fe1f6b27fecbdc4b8ad52388902eef6','v09-full-fix25-sibling-probe','39bbfaa1b007fdb7fc5b52e73d7c39c23615fb92'],
+ fix24_sibling_negative:['1e80485f66e3c676c26f1403babd051a0c9402c3','v09-full-fix24-sibling-probe','eb1dd7830e5ce3f0db748f9952f00ae3e25ca378'],
+ old_sibling_negative:['eb8e36beb5452adb6d40f3f57ba45d965d197ed2','v09-s06-fix4-sibling-probe','39ae26a30f3d6bb087313a45eaf610cb8fe9fc23'],
+};
+function refsOk(r){
+  if(r.parent!==V10F11||r.parent_branch!=='v10-fix11-evidence')return false;
+  for(const k in SIBTABLE){const e=r[k];if(!e)return false;
+    if(e.sha!==SIBTABLE[k][0]||e.branch!==SIBTABLE[k][1]||e.parent!==SIBTABLE[k][2])return false;}
+  const v09=r.stages.find(s=>s.stage==='V09-full');
+  if(!v09||v09.sha!=='f63747581e6923d7c433d5223711ffd9bb418c5b'||v09.audit_run_id!==51772054944)return false;
+  const v1011=r.stages.find(s=>s.stage==='V10-fix11');
+  if(!v1011||v1011.sha!==V10F11||v1011.audit_run_id!==null)return false;
+  const v1010=r.stages.find(s=>s.stage==='V10-fix10');
+  if(!v1010||v1010.sha!==V10F10||v1010.audit_run_id!==null)return false;
+  const v109=r.stages.find(s=>s.stage==='V10-fix9');
+  if(!v109||v109.sha!==V10F9||v109.audit_run_id!==null)return false;
+  const v108=r.stages.find(s=>s.stage==='V10-fix8');
+  if(!v108||v108.sha!==V10F8||v108.audit_run_id!==null)return false;
+  const v107=r.stages.find(s=>s.stage==='V10-fix7');
+  if(!v107||v107.sha!==V10F7||v107.audit_run_id!==null)return false;
+  const v106=r.stages.find(s=>s.stage==='V10-fix6');
+  if(!v106||v106.sha!==V10F6||v106.audit_run_id!==null)return false;
+  const v105=r.stages.find(s=>s.stage==='V10-fix5');
+  if(!v105||v105.sha!==V10F5||v105.audit_run_id!==null)return false;
+  const v104=r.stages.find(s=>s.stage==='V10-fix4');
+  if(!v104||v104.sha!==V10F4||v104.audit_run_id!==null)return false;
+  const v103=r.stages.find(s=>s.stage==='V10-fix3');
+  if(!v103||v103.sha!==V10F3||v103.audit_run_id!==null)return false;
+  const v10=r.stages.find(s=>s.stage==='V10-fix2');
+  if(!v10||v10.sha!==V10F2||v10.audit_run_id!==null)return false;
+  const v101=r.stages.find(s=>s.stage==='V10-fix1');
+  if(!v101||v101.sha!==V10F1||v101.audit_run_id!==null)return false;
+  return true;
+}
+ok('references positive',refsOk(refs));
+for(const k of Object.keys(SIBTABLE)){
+  for(const field of ['sha','branch','parent']){
+    const m=JSON.parse(JSON.stringify(refs));m[k][field]='mutated';
+    ok('neg refs '+k+' '+field,!refsOk(m));
+  }
+  const m=JSON.parse(JSON.stringify(refs));delete m[k].branch;
+  ok('neg refs '+k+' missing branch',!refsOk(m));
+}
+{const m=JSON.parse(JSON.stringify(refs));m.parent=BF;ok('neg refs parent sibling bf0a',!refsOk(m));}
+{const m=JSON.parse(JSON.stringify(refs));m.parent=ER;ok('neg refs parent sibling e476',!refsOk(m));}
+{const m=JSON.parse(JSON.stringify(refs));m.parent=TB;ok('neg refs parent sibling 3b65',!refsOk(m));}
+{const m=JSON.parse(JSON.stringify(refs));m.parent=FC;ok('neg refs parent sibling 5c9f',!refsOk(m));}
+{const m=JSON.parse(JSON.stringify(refs));m.parent=CB;ok('neg refs parent sibling c4bf',!refsOk(m));}
+{const m=JSON.parse(JSON.stringify(refs));m.parent=SG;ok('neg refs parent sibling 66ac',!refsOk(m));}
+{const m=JSON.parse(JSON.stringify(refs));m.parent=NN;ok('neg refs parent sibling 9ad9',!refsOk(m));}
+{const m=JSON.parse(JSON.stringify(refs));m.parent=AF;ok('neg refs parent sibling af35',!refsOk(m));}
+{const m=JSON.parse(JSON.stringify(refs));m.parent=DE;ok('neg refs parent sibling de6f',!refsOk(m));}
+{const m=JSON.parse(JSON.stringify(refs));m.parent=S29;ok('neg refs parent sibling 29df',!refsOk(m));}
+{const m=JSON.parse(JSON.stringify(refs));m.parent=BB;ok('neg refs parent bb',!refsOk(m));}
+{const m=JSON.parse(JSON.stringify(refs));m.parent=CA;ok('neg refs parent ca',!refsOk(m));}
+function sumOk(s){
+  const ids=new Set();
+  for(let i=1;i<=25;i++)ids.add('R'+String(i).padStart(3,'0'));
+  for(let i=1;i<=809;i++)ids.add('T'+String(i).padStart(3,'0'));
+  return ids.size===834&&s.total===834&&s.unique_ids===834
+    &&s.strict.PASS===74&&s.strict.FAIL===14&&s.strict.EXPECTED_REJECTION===1&&s.strict.BLOCKED===745
+    &&Object.values(s.strict).reduce((a,b)=>a+b,0)===834
+    &&s.historical.PASS===749&&s.historical.FAIL===5&&s.historical.BLOCKED===75&&s.historical.UNTESTED===5
+    &&Object.values(s.historical).reduce((a,b)=>a+b,0)===834
+    &&JSON.stringify(s.label_mismatches)===JSON.stringify(['T548','T583','T630','T680','T681','T735']);
+}
+ok('834 summary positive',sumOk(sum));
+{const m=JSON.parse(JSON.stringify(sum));m.strict.BLOCKED=0;m.strict.PASS=819;ok('neg 834 blocked erased',!sumOk(m));}
+{const m=JSON.parse(JSON.stringify(sum));m.historical.PASS=834;ok('neg 834 historical inflated',!sumOk(m));}
+{const m=JSON.parse(JSON.stringify(sum));m.label_mismatches=[];ok('neg 834 mismatches erased',!sumOk(m));}
+for(const needle of ['NO-GO','split-deep/app','split-deep2/app','audit-fail-fix','build-gpt.cjs','package.json','acorn','playwright-core','BLOCKED','1.0.89','clean-clone','rerun_v10.py','--clone-url','--clone-dir','porcelain',V10F10,V10F9,V10F8,V10F7,V10F6,V10F5,V10F4,V10F3,V10F2,V10F1,'bb7790d5','ca1d8a6c','29dfbc43','de6f1f95','af35c1e3','9ad9e068','66ac0c25','c4bf0913','5c9fc8de','3b6523f4','e4764b07','bf0a93c1','F10-FIX10-DOC-01','F10-FIX9-DOC-01','F10-FIX7-IDENTITY-01','F10-FIX7-DOC-01','F10-FIX8-IDENTITY-01','F10-FIX8-DOC-01'])
+  ok('doc contains '+needle,doc.includes(needle));
+function docClosed(d){return d.includes('F10-FIX10-DOC-01 已由 v10-fix11 修复关闭')
+  &&d.includes('F10-FIX9-DOC-01 已由 v10-fix10 修复关闭')
+  &&d.includes('F10-FIX8-IDENTITY-01 与 F10-FIX8-DOC-01 已由 v10-fix9 修复关闭')
+  &&d.includes('F10-FIX7-IDENTITY-01 与 F10-FIX7-DOC-01 已由 v10-fix8 修复关闭')
+  &&d.includes('历史编号保留')
+  &&!d.includes('当前唯一阻塞')&&!d.includes('唯一阻塞')
+  &&!d.includes('当前阻塞')&&!d.includes('GPT 唯一阻塞')
+  &&!d.includes('sole blocker')&&!d.includes('current blocker');}
+ok('doc history-only closed markings F10-FIX10/F9/F8/F7',docClosed(doc));
+ok('neg doc F10 closed marking removed',!docClosed(doc.replace('已由 v10-fix11 修复关闭','待修复')));
+ok('neg doc F9 closed marking removed',!docClosed(doc.replace('已由 v10-fix10 修复关闭','待修复')));
+ok('neg doc F8 closed record erased',!docClosed(doc.replace('已由 v10-fix9 修复关闭','待修复')));
+ok('neg doc F7 closed record erased',!docClosed(doc.replace('已由 v10-fix8 修复关闭','待修复')));
+ok('neg doc F10 historical IDs erased',!docClosed(doc.replace(/F10-FIX10-DOC-01/g,'F10-FIX11-DOC-01')));
+ok('neg doc F9 historical IDs erased',!docClosed(doc.replace(/F10-FIX9-DOC-01/g,'F10-FIX10-DOC-01')));
+ok('neg doc F8 historical IDs erased',!docClosed(doc.replace(/F10-FIX8-(IDENTITY|DOC)-01/g,'F10-FIX9-$1-01')));
+ok('neg doc F7 historical IDs erased',!docClosed(doc.replace(/F10-FIX7-(IDENTITY|DOC)-01/g,'F10-FIX8-$1-01')));
+ok('neg doc added current sole blocker statement',!docClosed(doc+'\n当前唯一阻塞为 F10-FIX11-DOC-01。'));
+ok('neg doc added sole blocker statement',!docClosed(doc+'\n唯一阻塞 F10-FIX11-DOC-01。'));
+ok('neg doc added current blocker statement',!docClosed(doc+'\n当前阻塞 F10-FIX11-DOC-01。'));
+ok('neg doc added GPT sole blocker statement',!docClosed(doc+'\nGPT 唯一阻塞 F10-FIX11-DOC-01。'));
+ok('neg doc added english sole blocker statement',!docClosed(doc+'\nsole blocker F10-FIX11-DOC-01.'));
+ok('neg doc added english current blocker statement',!docClosed(doc+'\ncurrent blocker F10-FIX11-DOC-01.'));
+ok('doc no stale sibling-only list',doc.includes('bf0a93c1/e4764b07/3b6523f4')&&doc.includes('tip != parent/evidence_tip'));
+ok('doc does not claim V10 pass',!doc.includes('V10 已通过')&&doc.includes('V10 未闭合'));
+const report=fs.readFileSync(path.join(E,'REPORT.md'),'utf8');
+const packet=fs.readFileSync(path.join(E,'GPT-PACKET-v10-fix12.md'),'utf8');
+ok('report snapshot status wording',report.includes('打包时快照')&&report.includes('以远端回读为准'));
+ok('report no stale not-uploaded claim',!report.includes('本地，未上传')&&!report.includes('本地未上传')&&!report.includes('父提交拟')&&!report.includes('父拟'));
+ok('packet snapshot status wording',packet.includes('打包时快照')&&packet.includes('以远端回读为准'));
+ok('packet no stale not-uploaded claim',!packet.includes('本地未上传')&&!packet.includes('本地，未上传')&&!packet.includes('父拟')&&!packet.includes('分支拟'));
+for(const needle of ['FIXED_SHA = "'+V10F11+'"','--clone-url','--clone-dir','--expected-sha','porcelain','"clone", "--no-local"','"checkout", "--detach"','run-probes.cjs','verify-hashes.py','verify-hashes.cjs','V10 NOT CLOSED'])
+  ok('rerun src contains '+needle,rerunSrc.includes(needle));
+function py(args){
+  const r=cp.spawnSync('python3',[path.join(E,'v10','rerun_v10.py')].concat(args),{encoding:'utf8'});
+  return {status:r.status,out:(r.stdout||'')+(r.stderr||'')};
+}
+{
+  const r=py(['--self-test','--evidence-dir',E]);
+  ok('rerun self-test exit0 + NO-GO',r.status===0&&r.out.includes('V10 NOT CLOSED')&&r.out.includes('BLOCKED'));
+  const r2=py(['--clone-dir',E]);
+  ok('rerun clone-dir non-git fail-closed',r2.status===1&&r2.out.includes('FAIL')&&r2.out.includes('V10 NOT CLOSED'));
+  const r3=py(['--clone-url','https://example.invalid/x.git']);
+  ok('rerun clone-url requires dest exit2',r3.status===2);
+}
+{
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'v10fix12-fixture-'));
+  const clone=path.join(tmp,'clone');
+  const evSub='split-gpt-source/v10-fix11-evidence';
+  fs.mkdirSync(path.join(clone,evSub),{recursive:true});
+  fs.writeFileSync(path.join(clone,evSub,'run-probes.cjs'),
+    "console.log('SUMMARY PASS=1 FAIL=0 SKIP=0');\n");
+  fs.writeFileSync(path.join(clone,evSub,'verify-hashes.py'),
+    "print('checked=1 mismatch=0')\n");
+  fs.writeFileSync(path.join(clone,evSub,'verify-hashes.cjs'),
+    "console.log('checked=1 mismatch=0');\n");
+  const g=(args)=>cp.spawnSync('git',['-C',clone].concat(args),{encoding:'utf8'});
+  g(['init','-q']);g(['config','user.email','probe@example.invalid']);
+  g(['config','user.name','probe']);g(['add','-A']);g(['commit','-qm','fixture']);
+  const head=g(['rev-parse','HEAD']).stdout.trim();
+  const clean=py(['--clone-dir',clone,'--expected-sha',head]);
+  ok('fixture clean clone HEAD+porcelain pass',clean.out.includes('PASS HEAD exact fixed SHA')&&clean.out.includes('PASS clean working tree'));
+  ok('fixture runnable tests executed',clean.out.includes('PASS executed evidence probe wrapper exit=0')&&clean.out.includes('PASS executed hashes verify python exit=0')&&clean.out.includes('PASS executed hashes verify node exit=0'));
+  ok('fixture gaps nonzero exit',clean.status===1&&clean.out.includes('FAIL missing in clean clone split-deep/app')&&clean.out.includes('BLOCKED 834 BLOCKED 745'));
+  const wrong=py(['--clone-dir',clone,'--expected-sha',V10F11]);
+  ok('fixture wrong SHA rejected',wrong.status===1&&wrong.out.includes('!= fixed SHA'));
+  fs.writeFileSync(path.join(clone,'dirty.txt'),'x');
+  const dirty=py(['--clone-dir',clone,'--expected-sha',head]);
+  ok('fixture dirty tree rejected',dirty.status===1&&dirty.out.includes('not clean'));
+  fs.rmSync(tmp,{recursive:true,force:true});
+}
+console.log('SUMMARY PASS='+pass+' FAIL='+fail+' SKIP=0');
+process.exit(fail?1:0);
