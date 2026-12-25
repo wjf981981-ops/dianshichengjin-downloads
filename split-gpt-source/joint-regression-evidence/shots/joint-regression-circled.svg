@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="470">
+<rect width="1180" height="470" fill="#111"/>
+<text x="24" y="36" fill="#ffffff" font-family="monospace" font-size="20">JOINT REGRESSION five baselines + JR-01..05 (fetch-depth 68)</text>
+<text x="24" y="70" fill="#dddddd" font-family="monospace" font-size="16">git fetch --no-tags origin &quot;+refs/heads/v10-fix18-evidence:...&quot;</text>
+<text x="24" y="104" fill="#dddddd" font-family="monospace" font-size="16">evidence_tip=&quot;$(git rev-parse refs/remotes/origin/v10-fix18-evidence)&quot;</text>
+<text x="24" y="138" fill="#dddddd" font-family="monospace" font-size="16">test &quot;$evidence_tip&quot; = &quot;d0e790b118dc4a4060f5023b9232cc098f08422c&quot;</text>
+<text x="24" y="172" fill="#dddddd" font-family="monospace" font-size="16">test &quot;$parent&quot; = &quot;$evidence_tip&quot;</text>
+<text x="24" y="206" fill="#dddddd" font-family="monospace" font-size="16">git checkout --detach &quot;$fixed&quot;  # HEAD=joint-regression</text>
+<text x="24" y="240" fill="#dddddd" font-family="monospace" font-size="16">fixed=&quot;$(git rev-parse HEAD^)&quot;  # =v10-fix18</text>
+<text x="24" y="274" fill="#dddddd" font-family="monospace" font-size="16">test &quot;$fixed&quot; = &quot;$evidence_tip&quot;</text>
+<text x="24" y="308" fill="#dddddd" font-family="monospace" font-size="16">test &quot;$sibling_v10fix18_tip&quot; = &quot;35ee8d2567429d1756e04cf7424ef497fbacfffa&quot;</text>
+<text x="24" y="342" fill="#dddddd" font-family="monospace" font-size="16">test &quot;$sibling_v10fix18_tip&quot; != &quot;$parent&quot;</text>
+<text x="24" y="376" fill="#dddddd" font-family="monospace" font-size="16">JR-01..05 synthetic true-run; synthetic != real materials</text>
+<ellipse cx="430" cy="166" rx="420" ry="24" fill="none" stroke="red" stroke-width="4"/></svg>

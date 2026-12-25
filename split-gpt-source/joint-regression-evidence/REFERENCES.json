@@ -1,0 +1,474 @@
+{
+  "doc_banned_canonical": [
+    "结论",
+    "状态",
+    "NO-GO",
+    "未闭合",
+    "FAIL",
+    "BLOCKED",
+    "当前阻塞",
+    "唯一阻塞",
+    "待修复",
+    "阻塞",
+    "未关闭",
+    "未解决",
+    "已通过",
+    "签字",
+    "放行",
+    "禁装",
+    "PASS",
+    "UNTESTED",
+    "EXPECTED_REJECTION",
+    "sole blocker",
+    "current blocker",
+    "status",
+    "conclusion",
+    "unclosed",
+    "pending",
+    "not closed",
+    "V10 NOT CLOSED"
+  ],
+  "fix10_sibling_negative": {
+    "branch": "v10-fix10-sibling-probe",
+    "note": "real same-parent sibling of v10-fix10; workflow actual-rejection path",
+    "parent": "078b84405cd073a629dc6eecea9d235d033b7320",
+    "sha": "e4764b07ed0e81067c3e8444b5ddec5c998dada3"
+  },
+  "fix11_sibling_negative": {
+    "branch": "v10-fix11-sibling-probe",
+    "note": "real same-parent sibling of v10-fix11; workflow actual-rejection path",
+    "parent": "6ff3438dc6629f7256376057e1c25dcd1d5010f7",
+    "sha": "bf0a93c1760f9020807088ee4219d3050345c9f3"
+  },
+  "fix12_sibling_negative": {
+    "branch": "v10-fix12-sibling-probe",
+    "note": "real same-parent sibling of v10-fix12; workflow actual-rejection path",
+    "parent": "5a0d3523127cb735d93cf907b46b0eca47dbd2e1",
+    "sha": "9df4d098eeb904ede2c0cedeb31e94314593c117"
+  },
+  "fix13_sibling_negative": {
+    "branch": "v10-fix13-sibling-probe",
+    "note": "real same-parent sibling of v10-fix13; workflow actual-rejection path",
+    "parent": "06b0a63b08ab007289074e822c872839d4f29a0f",
+    "sha": "7d2814b6fcfd3790f7589cddccf1723c7134b030"
+  },
+  "fix14_sibling_negative": {
+    "branch": "v10-fix14-sibling-probe",
+    "note": "real same-parent sibling of v10-fix14; workflow actual-rejection path",
+    "parent": "a6b24cba2d824f6375cc3c3465156e835a795c71",
+    "sha": "4f86cfb886810d0e98e67249eb8b5250c96fa277"
+  },
+  "fix15_sibling_negative": {
+    "branch": "v10-fix15-sibling-probe",
+    "note": "real same-parent sibling of v10-fix15; workflow actual-rejection path",
+    "parent": "496f645e913787912f12b92931947cfd0b5ebe49",
+    "sha": "075b98d1ef60e469006b3986936f60570b94f798"
+  },
+  "fix16_sibling_negative": {
+    "branch": "v10-fix16-sibling-probe",
+    "note": "real same-parent sibling of v10-fix16; workflow actual-rejection path",
+    "parent": "7711eedf82f301aaf9395b937fbd5b31f562f827",
+    "sha": "5dfd1f6594ce818d28715c9a1f073bf82658a274"
+  },
+  "fix17_sibling_negative": {
+    "branch": "v10-fix17-sibling-probe",
+    "note": "real same-parent sibling of v10-fix17; workflow actual-rejection path",
+    "parent": "1a27be9eb33d1048200f5f4a2545c4e03ce1b613",
+    "sha": "96468b80a0b92781177d190f6dc63c484b1d0b3d"
+  },
+  "fix1_sibling_negative": {
+    "branch": "v10-fix1-sibling-probe",
+    "note": "real same-parent sibling of v10-fix1; workflow actual-rejection path (GPT blocker)",
+    "parent": "f63747581e6923d7c433d5223711ffd9bb418c5b",
+    "sha": "bb7790d5302a732af900f3e4eedc635712c47089"
+  },
+  "fix24_sibling_negative": {
+    "branch": "v09-full-fix24-sibling-probe",
+    "note": "real same-parent sibling of full-fix24",
+    "parent": "eb1dd7830e5ce3f0db748f9952f00ae3e25ca378",
+    "sha": "1e80485f66e3c676c26f1403babd051a0c9402c3"
+  },
+  "fix25_sibling_negative": {
+    "branch": "v09-full-fix25-sibling-probe",
+    "note": "real same-parent sibling of full-fix25",
+    "parent": "39bbfaa1b007fdb7fc5b52e73d7c39c23615fb92",
+    "sha": "ec1540403fe1f6b27fecbdc4b8ad52388902eef6"
+  },
+  "fix26_sibling_negative": {
+    "branch": "v09-full-fix26-sibling-probe",
+    "note": "real same-parent sibling of full-fix26",
+    "parent": "7a3b8d7431c5105ff62596ddabc83a1915df7cad",
+    "sha": "569f1763dc69cd5e4995629df1e1321e70aae6cd"
+  },
+  "fix27_sibling_negative": {
+    "branch": "v09-full-fix27-sibling-probe",
+    "note": "real same-parent sibling of full-fix27",
+    "parent": "704607e5f48b87964f21459ac37792e26df1764f",
+    "sha": "b9eaeab9e0a0dc62e6135a5b33a4bce44c8cbeb3"
+  },
+  "fix28_sibling_negative": {
+    "branch": "v09-full-fix28-sibling-probe",
+    "note": "real same-parent sibling of full-fix28; workflow actual-rejection path (GPT blocker)",
+    "parent": "6d998b9a0d2ab8b87cef7091cfa618f5dcba6955",
+    "sha": "ca1d8a6cfba5f977813078b7619a10f802331fd4"
+  },
+  "fix2_sibling_negative": {
+    "branch": "v10-fix2-sibling-probe",
+    "note": "real same-parent sibling of v10-fix2; workflow actual-rejection path",
+    "parent": "897092bfefd60af79a7c30278cc3055fc62b6776",
+    "sha": "29dfbc43d2565df206151c511de61e76ad547347"
+  },
+  "fix3_sibling_negative": {
+    "branch": "v10-fix3-sibling-probe",
+    "note": "real same-parent sibling of v10-fix3; workflow actual-rejection path",
+    "parent": "ce846c8a78912254745455f4c21357db6b67beca",
+    "sha": "de6f1f956656edc3794c7131b1dd964097ccdeeb"
+  },
+  "fix4_sibling_negative": {
+    "branch": "v10-fix4-sibling-probe",
+    "note": "real same-parent sibling of v10-fix4; workflow actual-rejection path",
+    "parent": "4b884cc1fa3623dfaf38d286257bfc79f7d7cf52",
+    "sha": "af35c1e3b18c2d9cc500c798e4566f0cfaee6408"
+  },
+  "fix5_sibling_negative": {
+    "branch": "v10-fix5-sibling-probe",
+    "note": "real same-parent sibling of v10-fix5; workflow actual-rejection path",
+    "parent": "1e9c0f83806043e54dbec3633323d577041b684c",
+    "sha": "9ad9e068e7baaaeee08937d80379072eef370ba1"
+  },
+  "fix6_sibling_negative": {
+    "branch": "v10-fix6-sibling-probe",
+    "note": "real same-parent sibling of v10-fix6; workflow actual-rejection path",
+    "parent": "e666392d69adb136bc24f7db5ce4e66bc6de2bd1",
+    "sha": "66ac0c2515727eaacd36cf473a20fb9bfd4a39a0"
+  },
+  "fix7_sibling_negative": {
+    "branch": "v10-fix7-sibling-probe",
+    "note": "real same-parent sibling of v10-fix7; workflow actual-rejection path",
+    "parent": "a44dc02474708899983e8665491550f8ef3dd415",
+    "sha": "c4bf09130645c95f02ea3a3a2ebc3ba3291b3618"
+  },
+  "fix8_sibling_negative": {
+    "branch": "v10-fix8-sibling-probe",
+    "note": "real same-parent sibling of v10-fix8; workflow actual-rejection path",
+    "parent": "48fe31f2d410eb432cb55419aa74fac951fe69a3",
+    "sha": "5c9fc8dea1aab4465bd061504a42625650c4fa05"
+  },
+  "fix9_sibling_negative": {
+    "branch": "v10-fix9-sibling-probe",
+    "note": "real same-parent sibling of v10-fix9; workflow actual-rejection path",
+    "parent": "630b2365decabaadc8a2ced318a7dd38aad047d3",
+    "sha": "3b6523f4c2c5d37483140fa55cb3719f75e9867b"
+  },
+  "joint_regression": {
+    "baselines": [
+      {
+        "audit_run_id": 51593712131,
+        "sha": "b59e00810ef498c689b4764f8aeb8b99cca0a31d",
+        "stage": "U04"
+      },
+      {
+        "audit_run_id": 51686634906,
+        "sha": "3e271d76443d16a3f67d992bb1f29e77ac173530",
+        "stage": "M03"
+      },
+      {
+        "audit_run_id": 51702638894,
+        "sha": "1c225a473fc590cc1f150503fa8092910e20044f",
+        "stage": "S06"
+      },
+      {
+        "audit_run_id": 51772054944,
+        "sha": "f63747581e6923d7c433d5223711ffd9bb418c5b",
+        "stage": "V09-full"
+      },
+      {
+        "audit_run_id": 51806849372,
+        "sha": "d0e790b118dc4a4060f5023b9232cc098f08422c",
+        "stage": "V10"
+      }
+    ],
+    "blockers_retained": [
+      "834 BLOCKED 745",
+      "real 1.0.69 materials missing",
+      "unsigned/Authenticode unverified",
+      "Windows/Android real-device unverified",
+      "2026-12-23 21:41 raw failure log missing",
+      "V10 generator/dependency/input gaps",
+      "classic 1.0.89 banned"
+    ],
+    "cases": [
+      "JR-01 安装完整性",
+      "JR-02 数据迁移",
+      "JR-03 中断恢复",
+      "JR-04 模块集成",
+      "JR-05 证据复现"
+    ],
+    "excluded": [
+      {
+        "record": "excluded from joint regression; not signed",
+        "scope": "V01"
+      },
+      {
+        "record": "source-tree only; excluded, not signed",
+        "scope": "V02"
+      },
+      {
+        "record": "limited; excluded, not signed",
+        "scope": "V03"
+      },
+      {
+        "record": "limited closed at 8122193e; excluded from this joint scope",
+        "scope": "V04"
+      },
+      {
+        "record": "HOLD; excluded, not signed",
+        "scope": "V05"
+      },
+      {
+        "record": "FAIL unsigned; excluded, not signed",
+        "scope": "V06"
+      },
+      {
+        "record": "limited; excluded, not signed",
+        "scope": "V07"
+      },
+      {
+        "record": "FAIL unsigned; excluded, not signed",
+        "scope": "V08"
+      },
+      {
+        "record": "prototype 2.0.0-alpha.5 not integrated; excluded, NO-GO",
+        "scope": "TS"
+      }
+    ],
+    "synthetic_note": "JR synthetic paths run in probe with negatives; synthetic does NOT substitute real materials / real-device / Authenticode evidence."
+  },
+  "note": "Joint regression slim package: five baselines U04/M03/S06/V09-full/V10 by fixed SHA + independent Actions run ID; JR-01..JR-05 cross-module synthetic paths with negatives, synthetic does NOT substitute real materials; V01-V08/TS excluded records retained; blockers 834 BLOCKED 745 / real materials / unsigned / real-device / 21:41 log retained. Slim package: prior stage originals NOT copied. Referenced by fixed SHA + branch + independent Actions run ID; originals remain on GitHub at those SHAs. 834 slim csv original at ancestor full-fix29 SHA split-gpt-source/v09-full-fix29-evidence/mapping834/834-mapping-slim.csv; summary retained here. F10-FIX17-PROBE-01: diagCompleteOk locks diag_complete actual logic (splitlines per line, pos=0, line.find(field, pos), pos advance, same-line in-order only True); semantic mutations fields-split-two-lines/adjacent-swap/pos-advance-deleted/global-out.find all rejected, runtime same-line-ordered-only verified. F10-FIX16-DIAG-01 retained: fail_full appends full seven-field DIAG unless diag_complete() confirms all seven fields command/args/status/signal/error/stdout/stderr in order on one line; incomplete output (incl. untracked file name containing \"DIAG command=\" spoof) unconditionally appends complete DIAG; per-field deletion/tamper mutations rejected. F10-FIX15-DIAG-01 retained: every subprocess failure branch prints COMPLETE out untruncated (no last-line-only, no [:120]/[:200]); git/test-script/Python-Git-missing negatives verify final output seven diagnostic fields. F10-FIX14-WIN-01 retained: fix14 audit run 51803078860 Windows PASS=737 FAIL=1 rerun self-test; every text open() explicit encoding=utf-8, V10_PYTHON pinned Python 3.12.7 both runners, Windows UTF-8/missing-Python negatives; V10-REPRODUCE.md keeps ONLY F10-FIX10/F9/F8/F7 historical closed records with no current-status wording; DOC_BANNED independent fixed canonical list exact validation retained; REPORT/GPT-PACKET still state NO-GO and unclosed items in full; fix17 own SHA identity binding extended per generation pattern; V10 itself remains NO-GO.",
+  "old_sibling_negative": {
+    "branch": "v09-s06-fix4-sibling-probe",
+    "note": "real same-parent sibling of S06 fix4",
+    "parent": "39ae26a30f3d6bb087313a45eaf610cb8fe9fc23",
+    "sha": "eb8e36beb5452adb6d40f3f57ba45d965d197ed2"
+  },
+  "package": "joint-regression-slim",
+  "parent": "d0e790b118dc4a4060f5023b9232cc098f08422c",
+  "parent_audit_run_id": 51806849372,
+  "parent_branch": "v10-fix18-evidence",
+  "repo": "wjf981981-ops/dianshichengjin-downloads",
+  "sibling_negative": {
+    "branch": "v10-fix18-sibling-probe",
+    "note": "real same-parent sibling of v10-fix18; workflow actual-rejection path",
+    "parent": "a713cb6c4cea0bdd35712f560727d82c82a8d7fa",
+    "sha": "35ee8d2567429d1756e04cf7424ef497fbacfffa"
+  },
+  "stages": [
+    {
+      "audit_result": "success (ubuntu 457/0/0; windows 454/0/3)",
+      "audit_run_id": 51593712131,
+      "branch": "v09-u04-fix67-evidence",
+      "evidence_path": "split-gpt-source/v09-u04-fix67-evidence",
+      "fix": "fix67",
+      "sha": "b59e00810ef498c689b4764f8aeb8b99cca0a31d",
+      "stage": "U04"
+    },
+    {
+      "audit_result": "success (both runners)",
+      "audit_run_id": 51686634906,
+      "branch": "v09-m03-fix15-evidence",
+      "evidence_path": "split-gpt-source/v09-m03-fix15-evidence",
+      "fix": "fix15",
+      "sha": "3e271d76443d16a3f67d992bb1f29e77ac173530",
+      "stage": "M03"
+    },
+    {
+      "audit_result": "success (both runners 70/0/0)",
+      "audit_run_id": 51702638894,
+      "branch": "v09-s06-fix4-evidence",
+      "evidence_path": "split-gpt-source/v09-s06-fix4-evidence",
+      "fix": "fix4",
+      "sha": "1c225a473fc590cc1f150503fa8092910e20044f",
+      "stage": "S06"
+    },
+    {
+      "audit_result": "success (both runners, per parent task; verify independently)",
+      "audit_run_id": 51772054944,
+      "branch": "v09-full-fix29-evidence",
+      "evidence_path": "split-gpt-source/v09-full-fix29-evidence",
+      "fix": "fix29",
+      "sha": "f63747581e6923d7c433d5223711ffd9bb418c5b",
+      "stage": "V09-full"
+    },
+    {
+      "audit_result": "NO-GO: 21 items 14 PASS / 4 FAIL / 3 BLOCKED; rerun 12 items 7 PASS / 5 FAIL exit=1",
+      "audit_run_id": null,
+      "branch": "(prior evidence)",
+      "evidence_path": "split-gpt-source/v10-closure-evidence",
+      "fix": "closure",
+      "sha": "856ff5e1b7d0f28f877f7044e7ab4c9371558567",
+      "stage": "V10-closure-prior"
+    },
+    {
+      "audit_result": "NO-GO GPT four blockers F10-IDENTITY-01/F10-PROBE-02/F10-SIBLING-03/F10-REPRO-04",
+      "audit_run_id": null,
+      "branch": "v10-fix1-evidence",
+      "evidence_path": "split-gpt-source/v10-fix1-evidence",
+      "fix": "fix1",
+      "sha": "897092bfefd60af79a7c30278cc3055fc62b6776",
+      "stage": "V10-fix1"
+    },
+    {
+      "audit_result": "NO-GO GPT two blockers: bb7790d5/ca1d8a6c sibling not in workflow actual rejection path",
+      "audit_run_id": null,
+      "branch": "v10-fix2-evidence",
+      "evidence_path": "split-gpt-source/v10-fix2-evidence",
+      "fix": "fix2",
+      "sha": "ce846c8a78912254745455f4c21357db6b67beca",
+      "stage": "V10-fix2"
+    },
+    {
+      "audit_result": "NO-GO GPT blocker F10-FIX3-IDENTITY-01: fix3 own SHA identity binding",
+      "audit_run_id": null,
+      "branch": "v10-fix3-evidence",
+      "evidence_path": "split-gpt-source/v10-fix3-evidence",
+      "fix": "fix3",
+      "sha": "4b884cc1fa3623dfaf38d286257bfc79f7d7cf52",
+      "stage": "V10-fix3"
+    },
+    {
+      "audit_result": "NO-GO GPT blockers F10-FIX4-IDENTITY-01/F10-FIX4-DOC-01: fix4 own SHA identity binding + stale not-uploaded doc text",
+      "audit_run_id": null,
+      "branch": "v10-fix4-evidence",
+      "evidence_path": "split-gpt-source/v10-fix4-evidence",
+      "fix": "fix4",
+      "sha": "1e9c0f83806043e54dbec3633323d577041b684c",
+      "stage": "V10-fix4"
+    },
+    {
+      "audit_result": "NO-GO GPT blocker F10-FIX5-IDENTITY-01: fix5 own SHA identity binding",
+      "audit_run_id": null,
+      "branch": "v10-fix5-evidence",
+      "evidence_path": "split-gpt-source/v10-fix5-evidence",
+      "fix": "fix5",
+      "sha": "e666392d69adb136bc24f7db5ce4e66bc6de2bd1",
+      "stage": "V10-fix5"
+    },
+    {
+      "audit_result": "NO-GO GPT blocker F10-FIX6-IDENTITY-01: fix6 own SHA identity binding",
+      "audit_run_id": null,
+      "branch": "v10-fix6-evidence",
+      "evidence_path": "split-gpt-source/v10-fix6-evidence",
+      "fix": "fix6",
+      "sha": "a44dc02474708899983e8665491550f8ef3dd415",
+      "stage": "V10-fix6"
+    },
+    {
+      "audit_result": "NO-GO GPT blockers F10-FIX7-IDENTITY-01: fix7 own SHA identity binding; F10-FIX7-DOC-01: V10-REPRODUCE.md stale blocker status",
+      "audit_run_id": null,
+      "branch": "v10-fix7-evidence",
+      "evidence_path": "split-gpt-source/v10-fix7-evidence",
+      "fix": "fix7",
+      "sha": "48fe31f2d410eb432cb55419aa74fac951fe69a3",
+      "stage": "V10-fix7"
+    },
+    {
+      "audit_result": "NO-GO GPT blockers F10-FIX8-IDENTITY-01: fix8 own SHA identity binding; F10-FIX8-DOC-01: V10-REPRODUCE.md does not mark F10-FIX7 blockers closed by fix8",
+      "audit_run_id": null,
+      "branch": "v10-fix8-evidence",
+      "evidence_path": "split-gpt-source/v10-fix8-evidence",
+      "fix": "fix8",
+      "sha": "630b2365decabaadc8a2ced318a7dd38aad047d3",
+      "stage": "V10-fix8"
+    },
+    {
+      "audit_result": "NO-GO GPT sole blocker F10-FIX9-DOC-01: V10-REPRODUCE.md does not mark F10-FIX8 blockers closed by fix9",
+      "audit_run_id": null,
+      "branch": "v10-fix9-evidence",
+      "evidence_path": "split-gpt-source/v10-fix9-evidence",
+      "fix": "fix9",
+      "sha": "078b84405cd073a629dc6eecea9d235d033b7320",
+      "stage": "V10-fix9"
+    },
+    {
+      "audit_result": "NO-GO GPT sole blocker F10-FIX10-DOC-01: V10-REPRODUCE.md does not mark F10-FIX9-DOC-01 closed by fix10",
+      "audit_run_id": null,
+      "branch": "v10-fix10-evidence",
+      "evidence_path": "split-gpt-source/v10-fix10-evidence",
+      "fix": "fix10",
+      "sha": "6ff3438dc6629f7256376057e1c25dcd1d5010f7",
+      "stage": "V10-fix10"
+    },
+    {
+      "audit_result": "NO-GO GPT sole blocker F10-FIX10-DOC-01: V10-REPRODUCE.md does not mark F10-FIX9-DOC-01 closed by fix10",
+      "audit_run_id": null,
+      "branch": "v10-fix11-evidence",
+      "evidence_path": "split-gpt-source/v10-fix11-evidence",
+      "fix": "fix11",
+      "sha": "5a0d3523127cb735d93cf907b46b0eca47dbd2e1",
+      "stage": "V10-fix11"
+    },
+    {
+      "audit_result": "NO-GO GPT blockers: V10-REPRODUCE.md still carries current-status wording (conclusion/status/NO-GO/unclosed/FAIL/BLOCKED); docClosed does not truly verify absence of status wording",
+      "audit_run_id": null,
+      "branch": "v10-fix12-evidence",
+      "evidence_path": "split-gpt-source/v10-fix12-evidence",
+      "fix": "fix12",
+      "sha": "06b0a63b08ab007289074e822c872839d4f29a0f",
+      "stage": "V10-fix12"
+    },
+    {
+      "audit_result": "NO-GO GPT sole blocker F10-FIX13-PROBE-01: DOC_BANNED lacks independent fixed canonical list exact validation (content/count/order) with delete/replace/tamper negatives",
+      "audit_run_id": null,
+      "branch": "v10-fix13-evidence",
+      "evidence_path": "split-gpt-source/v10-fix13-evidence",
+      "fix": "fix13",
+      "sha": "a6b24cba2d824f6375cc3c3465156e835a795c71",
+      "stage": "V10-fix13"
+    },
+    {
+      "audit_result": "NO-GO F10-FIX14-WIN-01: audit run 51803078860 Windows PASS=737 FAIL=1 rerun self-test (local PASS=738); rerun text open() default locale encoding + probe unconditional python3",
+      "audit_run_id": 51803078860,
+      "branch": "v10-fix14-evidence",
+      "evidence_path": "split-gpt-source/v10-fix14-evidence",
+      "fix": "fix14",
+      "sha": "496f645e913787912f12b92931947cfd0b5ebe49",
+      "stage": "V10-fix14"
+    },
+    {
+      "audit_result": "NO-GO GPT sole blocker F10-FIX15-DIAG-01: rerun_v10.py check_clone/clone_fresh subprocess failure branches truncate out (last-line/[:120]/[:200]); full output + seven diagnostic fields required",
+      "audit_run_id": null,
+      "branch": "v10-fix15-evidence",
+      "evidence_path": "split-gpt-source/v10-fix15-evidence",
+      "fix": "fix15",
+      "sha": "7711eedf82f301aaf9395b937fbd5b31f562f827",
+      "stage": "V10-fix15"
+    },
+    {
+      "audit_result": "NO-GO GPT sole blocker F10-FIX16-DIAG-01: fail_full skips DIAG append on lone \"DIAG command=\" substring; seven-field completeness confirmation required, incomplete output must unconditionally append full DIAG (untracked-file-name spoof + per-field deletion negatives)",
+      "audit_run_id": null,
+      "branch": "v10-fix16-evidence",
+      "evidence_path": "split-gpt-source/v10-fix16-evidence",
+      "fix": "fix16",
+      "sha": "1a27be9eb33d1048200f5f4a2545c4e03ce1b613",
+      "stage": "V10-fix16"
+    },
+    {
+      "audit_result": "NO-GO GPT sole blocker F10-FIX17-PROBE-01: diagCompleteOk does not lock diag_complete actual logic (splitlines per line / pos=0 / line.find(field, pos) / pos advance / same-line in-order only); semantic mutations (fields split across two lines, adjacent swap, pos advance deleted, global out.find) must be rejected",
+      "audit_run_id": null,
+      "branch": "v10-fix17-evidence",
+      "evidence_path": "split-gpt-source/v10-fix17-evidence",
+      "fix": "fix17",
+      "sha": "a713cb6c4cea0bdd35712f560727d82c82a8d7fa",
+      "stage": "V10-fix17"
+    },
+    {
+      "audit_result": "success (both runners, per parent task; verify independently)",
+      "audit_run_id": 51806849372,
+      "branch": "v10-fix18-evidence",
+      "evidence_path": "split-gpt-source/v10-fix18-evidence",
+      "fix": "fix18",
+      "sha": "d0e790b118dc4a4060f5023b9232cc098f08422c",
+      "stage": "V10-fix18"
+    }
+  ]
+}
