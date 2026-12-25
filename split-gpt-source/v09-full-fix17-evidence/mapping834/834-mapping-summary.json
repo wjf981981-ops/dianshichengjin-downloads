@@ -1,0 +1,56 @@
+{
+ "total": 834,
+ "unique_ids": 834,
+ "historical": {
+  "PASS": 749,
+  "BLOCKED": 75,
+  "UNTESTED": 5,
+  "FAIL": 5
+ },
+ "strict": {
+  "BLOCKED": 745,
+  "FAIL": 14,
+  "PASS": 74,
+  "EXPECTED_REJECTION": 1
+ },
+ "strict_raw": {
+  "BLOCKED_no_executable_probe": 611,
+  "FAIL_item": 14,
+  "PASS_item": 74,
+  "BLOCKED_suite_no_item_verdict": 122,
+  "BLOCKED_probe_nonzero_exit": 12,
+  "EXPECTED_REJECTION": 1
+ },
+ "rollback_related_ids": [
+  "T005",
+  "T016",
+  "T558",
+  "T559",
+  "T562",
+  "T598",
+  "T600",
+  "T619",
+  "T624",
+  "T625",
+  "T626",
+  "T629",
+  "T630",
+  "T734",
+  "T745",
+  "T746",
+  "T747",
+  "T800"
+ ],
+ "mismatch_ids": [
+  "T548",
+  "T583",
+  "T630",
+  "T680",
+  "T681",
+  "T735"
+ ],
+ "detail_sha256": "82c09f8d390fa631af5e8502f5f23aa5d28fc84ce6ddbe904d3d3bf2d3c876e2",
+ "verdict_sha256": "86556315e42cad0311bcc92e1c28fd7d575c18b8eb9dadf77d59f757c6e7aa12",
+ "note": "A-F cross-module chains are NOT in the 834 rows (809 T + 25 R); historical PASS is suite-level, strict verdict is exit-bound per item; the two columns must not be merged",
+ "fail_blocked_untested_rows": 85
+}
