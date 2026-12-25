@@ -1,0 +1,50 @@
+started=2026-12-24T23:36:07.069Z platform=linux arch=x64 node=v24.22.1
+PASS S01 healthy COMMITTED lastGood=1.0.89
+PASS S01 previous anchor retained 1.0.88 with backup
+PASS S01 new stable backup landed
+PASS S01 normal boot ok
+PASS S02 single crash counted
+PASS S02 single crash boot still ok
+PASS S03 two crashes boot still ok
+PASS S03 loop rollback failed=1.0.89 previous=1.0.88 :: rollback
+PASS S03 state ROLLBACK stable restored to previous anchor
+PASS S04 restore ok, new-only file removed
+PASS S04 restored content is previous version
+PASS S04 completeRollback committed previous
+PASS S04 merchant data untouched
+PASS S05 legacy no prev anchor
+PASS S05 no anchor boot ok not fail-closed
+PASS S05 fresh no state files watch
+PASS S06 expired crashes pruned on next note
+PASS S06 expired loop boot ok
+PASS S07 clear resets count
+PASS S07 boot ok after clear
+PASS S08 manual rollback previous=1.0.88
+PASS S09 corrupt loop file recounts to 1
+PASS S09 boot ok
+PASS S10 fatal crash notes crash loop
+PASS S10 render loop notes crash loop
+PASS S10 healthy 10min clear scheduled
+PASS S10 manual rollback button kept
+PASS W01 workflow exact fix15 own SHA 3e271d76 binding both runners
+PASS W01 negative: wrong fix15 own SHA rejected
+PASS W01 negative: real same-parent sibling SHA b8616def replacing fix13 binding rejected
+PASS W01 negative: fix14 SHA as fix15 own rejected
+PASS W01 negative: fix13 SHA as fix15 own rejected
+PASS W01 negative: fix12 SHA as fix15 own rejected
+PASS W01 negative: fix11 SHA as fix15 own rejected
+PASS W01 negative: fix10 SHA as fix15 own rejected
+PASS W01 negative: fix9 SHA as fix15 own rejected
+PASS W01 negative: fix8 SHA as fix15 own rejected
+PASS W01 negative: fix7 SHA as fix15 own rejected
+PASS W01 negative: fix6 SHA as fix15 own rejected
+PASS W01 negative: fix5 SHA as fix15 own rejected
+PASS W01 negative: fix4 SHA as fix15 own rejected
+PASS W01 negative: fix3 SHA as fix15 own rejected
+PASS W01 negative: fix2 SHA as fix15 own rejected
+PASS W01 negative: fix1 SHA as fix15 own rejected
+PASS W01 negative: parent assertion deleted rejected
+PASS W01 negative: single runner rejected
+PASS W01 negative: shallow fetch rejected
+SUMMARY PASS=47 FAIL=0 SKIP=0
+finished=2026-12-24T23:36:07.198Z exit=0

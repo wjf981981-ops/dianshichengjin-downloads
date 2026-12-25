@@ -1,0 +1,3 @@
+# 历史负向对照: S06 fix1 整改前 rollback-guard.js (bak-pre-v09-s06-fix1), 非本轮结果
+OLD-CODE committed crash loop x3 -> checkBoot action=ok (expected ok = S06 gap reproduced, no version fallback)
+OLD-CODE prev anchor file exists=false

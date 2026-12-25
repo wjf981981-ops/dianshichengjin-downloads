@@ -1,0 +1,220 @@
+--- rollback-guard.js.bak-pre-v09-s06-fix1	2026-12-24 23:34:32.080536430 +0000
++++ rollback-guard.js	2026-12-24 23:34:54.001341475 +0000
+@@ -31,6 +31,50 @@
+ };
+ function isVer(v) { return /^\d+\.\d+\.\d+$/.test(String(v || '')); }
+ function stateFile(root) { return path.join(root, 'version-health.json'); }
++/* V09 S06: 已 COMMITTED 健康版崩溃循环回退。上一稳定锚点与
++   崩溃计数放独立文件, 不改 version-health.json schema:
++   回退到旧版后旧代码读状态文件不会因新字段判损坏。
++   旧版无此二文件=无标记兼容, 不回退、不报错。 */
++const CRASH_LOOP_MAX = 3;
++const CRASH_LOOP_WINDOW_MS = 30 * 60 * 1000;
++function prevStableFile(root) { return path.join(root, 'version-prev-stable.json'); }
++function crashLoopFile(root) { return path.join(root, 'version-crash-loop.json'); }
++function writeJsonAtomic(file, obj) {
++  fs.mkdirSync(path.dirname(file), { recursive: true });
++  const tmp = file + '.tmp-' + process.pid;
++  const fd = fs.openSync(tmp, 'w');
++  try { fs.writeSync(fd, JSON.stringify(obj)); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
++  fs.renameSync(tmp, file);
++  try { const dfd = fs.openSync(path.dirname(file), 'r'); try { fs.fsyncSync(dfd); } finally { fs.closeSync(dfd); } } catch (e) {}
++}
++function readPrevStable(root) {
++  try {
++    const p = JSON.parse(fs.readFileSync(prevStableFile(root), 'utf8'));
++    if (!p || !isVer(p.version) || !validManifest(p.files)) return null;
++    if (p.digest !== manifestDigest(p.files)) return null;
++    if (p.backup !== undefined && !validName(p.backup)) return null;
++    const out = { version: p.version, at: isNum(p.at) ? p.at : 0,
++      files: cleanFiles(p.files), digest: p.digest };
++    if (p.backup !== undefined) out.backup = p.backup;
++    return out;
++  } catch (e) { return null; }
++}
++function readCrashLoop(root) {
++  try {
++    const c = JSON.parse(fs.readFileSync(crashLoopFile(root), 'utf8'));
++    if (!c || !isVer(c.version) || !Array.isArray(c.crashes) ||
++        !c.crashes.every(isNum)) return null;
++    return { version: c.version, crashes: c.crashes.slice(-20) };
++  } catch (e) { return null; }
++}
++function clearCrashLoop(root, current) {
++  try {
++    const c = readCrashLoop(root);
++    if (c && (!current || c.version === current)) {
++      fs.rmSync(crashLoopFile(root), { force: true });
++    }
++  } catch (e) {}
++}
+ function emptyState() {
+   return { schema: 2, phase: 'COMMITTED', lastGood: '', stable: null,
+     pending: null, failed: [], rollback: null };
+@@ -285,6 +329,25 @@
+     writeState(root, s);
+     return { action: 'recovered-stable', interrupted, phase: 'COMMITTED', state: s };
+   }
++  /* S06: 已提交健康版在窗口内崩溃达阈值且有上一稳定锚点
++     (版本不同+备份目录存在) -> 恢复上一锚点进真实回滚链。
++     无锚点/锚点同版/备份缺失: 不回退、不丢数据, 照常启动
++     (商家仍可手动回滚入口/售后处理), 计数保留待锚点补齐。 */
++  if (s.phase === 'COMMITTED' && s.lastGood === current && !s.pending) {
++    const loop = readCrashLoop(root);
++    const now = Date.now();
++    if (loop && loop.version === current &&
++        loop.crashes.filter(t => now - t <= CRASH_LOOP_WINDOW_MS).length >= CRASH_LOOP_MAX) {
++      const prev = readPrevStable(root);
++      if (prev && prev.version !== current && prev.backup &&
++          fs.existsSync(path.join(root, prev.backup))) {
++        s.stable = prev;
++        s.lastGood = prev.version;
++        clearCrashLoop(root, current);
++        return enterRollback(root, s, current, prev.version, 'crash-loop-committed');
++      }
++    }
++  }
+   if (s.lastGood === current && (!s.pending || s.pending.to !== current)) {
+     if (s.pending && s.pending.to !== current) { s.pending = null; s.phase = 'COMMITTED'; writeState(root, s); }
+     return { action: 'ok', phase: s.phase, state: s };
+@@ -303,7 +366,7 @@
+   writeState(root, s);
+   return { action: 'watch', attempts: s.pending.attempts, phase: s.phase, state: s };
+ }
+-function noteCrash(root, current) {
++function noteCrash(root, current, now) {
+   const r = readStateRaw(root);
+   if (!r.ok) return r.state;
+   const s = r.state;
+@@ -311,6 +374,21 @@
+     s.pending.crashes += 1;
+     s.pending.attempts = Math.max(s.pending.attempts, s.pending.crashes);
+     writeState(root, s);
++    return s;
++  }
++  /* S06: 已提交健康版崩溃也计数(窗口内), 单次不回退,
++     达阈值由下次 checkBoot 判定回退; 本函数不改版本状态,
++     不碰商家数据。计数文件损坏=重新计数, 不判状态损坏。 */
++  if (s.phase === 'COMMITTED' && s.lastGood === current && isVer(current)) {
++    try {
++      const t = isNum(now) ? now : Date.now();
++      const prevLoop = readCrashLoop(root);
++      const crashes = (prevLoop && prevLoop.version === current
++        ? prevLoop.crashes : [])
++        .filter(x => t - x <= CRASH_LOOP_WINDOW_MS);
++      crashes.push(t);
++      writeJsonAtomic(crashLoopFile(root), { version: current, crashes });
++    } catch (e) {}
+   }
+   return s;
+ }
+@@ -365,8 +443,24 @@
+   } else if (s.phase !== 'COMMITTED') {
+     throw new Error('invalid_transition:' + s.phase + '->COMMITTED');
+   }
++  /* S06: 提交新版前保留上一稳定锚点(含备份路径), 并给新版
++     落稳定备份; 否则健康版日后崩溃循环无上一版可回。
++     保留/备份失败不阻断提交(健康确认优先), 但无锚点时
++     崩溃循环只计数不回退, 不猜目标版本。 */
++  try {
++    if (s.stable && s.stable.version !== current) {
++      writeJsonAtomic(prevStableFile(root), s.stable);
++    }
++  } catch (e) {}
++  let backupRel;
++  try {
++    if (opts && opts.entries) {
++      backupRel = prepareStableBackup(root, current, opts.entries).rel;
++    }
++  } catch (e) {}
+   s.stable = { version: current, at: Date.now(), files,
+     digest: manifestDigest(files) };
++  if (backupRel) s.stable.backup = backupRel;
+   s.lastGood = current;
+   s.pending = null;
+   s.failed = s.failed.filter(v => v !== current);
+@@ -378,7 +472,21 @@
+   const r = readStateRaw(root);
+   if (!r.ok) return { action: 'fail-closed', reason: r.error, state: r.state };
+   const s = r.state;
+-  const previous = (s.pending && s.pending.from) || (s.lastGood !== current ? s.lastGood : '');
++  let previous = (s.pending && s.pending.from) || (s.lastGood !== current ? s.lastGood : '');
++  /* S06: 已提交健康版手动回退(渲染崩溃弹框按钮): 上一锚点
++     恢复为 stable 再进回滚链, 否则 previous 为空回退无目标。 */
++  if (!previous || previous === current) {
++    const prev = readPrevStable(root);
++    if (prev && prev.version !== current && prev.backup &&
++        fs.existsSync(path.join(root, prev.backup))) {
++      s.stable = prev;
++      s.lastGood = prev.version;
++      previous = prev.version;
++    } else {
++      previous = '';
++    }
++  }
++  clearCrashLoop(root, current);
+   return enterRollback(root, s, current, previous, 'crash-loop');
+ }
+ /* 从稳定版备份目录恢复到目标版本目录并完整集合复验:
+@@ -481,12 +589,14 @@
+   } catch (e) {}
+   return null;
+ }
+-module.exports = { MAX_ATTEMPTS, PHASES, REQUIRED_CORE: M.REQUIRED_CORE, REQUIRED_RUNTIME: M.REQUIRED_RUNTIME,
++module.exports = { MAX_ATTEMPTS, CRASH_LOOP_MAX, CRASH_LOOP_WINDOW_MS,
++  PHASES, REQUIRED_CORE: M.REQUIRED_CORE, REQUIRED_RUNTIME: M.REQUIRED_RUNTIME,
+   isVer, sha256: M.sha256, isExcluded, collectEntries: M.collectEntries,
+   installRootOf: M.installRootOf, collectInstallEntries: M.collectInstallEntries,
+   installScopeInfo: M.installScopeInfo, validName: M.validName,
+   readState, readStateRaw, writeState, buildManifest, manifestDigest,
+   verifyManifest, verifyEntries: M.verifyEntries, verifyStable,
+   prepareStableBackup, markPhase, recordPending, checkBoot, noteCrash,
++  readPrevStable, readCrashLoop, clearCrashLoop,
+   markVerified, markGood, forceRollback, restoreStableFiles,
+   completeRollback, completeRollbackEntries, isFailed, findPreviousSetup };
+--- main.js.bak-pre-v09-s06-fix1	2026-12-24 23:34:32.076312118 +0000
++++ main.js	2026-12-24 23:35:03.830341436 +0000
+@@ -972,7 +972,9 @@
+     const cur = currentVersion();
+     const st = rbGuard.readState(rbRoot());
+     if (!st.pending && st.phase === 'COMMITTED' && st.stable &&
+-        st.stable.version === cur && st.lastGood === cur) return;
++        st.stable.version === cur && st.lastGood === cur) {
++      rbScheduleCrashLoopClear(); return;
++    }
+     const entries = rbStableEntries();
+     if (!entries) return;
+     if (st.pending && st.pending.to === cur) {
+@@ -981,11 +983,24 @@
+     } else {
+       rbGuard.markGood(rbRoot(), cur, { entries });
+     }
++    rbScheduleCrashLoopClear();
+   } catch(e){
+     try { writeCrashLog('version-mark-good-failed', e); } catch(_){}
+   }
+ }
+ function rbNoteCrash(){ try { if (rbGuard && rbRoot()) rbGuard.noteCrash(rbRoot(), currentVersion()); } catch(e){} }
++/* V09 S06: 健康运行满10分钟才清崩溃循环计数; 刚加载就清会让
++   "加载后崩溃"每轮清零, 循环永远达不到回退阈值。 */
++let _rbHealthyTimer = null;
++function rbScheduleCrashLoopClear(){
++  try {
++    if (_rbHealthyTimer || !rbGuard) return;
++    _rbHealthyTimer = setTimeout(() => {
++      try { if (rbRoot()) rbGuard.clearCrashLoop(rbRoot(), currentVersion()); } catch(e){}
++    }, 10 * 60 * 1000);
++    if (_rbHealthyTimer.unref) _rbHealthyTimer.unref();
++  } catch(e){}
++}
+ function rbFailClosed(message){
+   try { dialog.showMessageBoxSync({ type:'error', title:'软件异常', message }); } catch(e){}
+   try { app.exit(1); } catch(e){ process.exit(1); }
+@@ -1973,6 +1988,7 @@
+         800 * _renderGoneAt.length);
+       return;
+     }
++    try { rbNoteCrash(); } catch(e){} // V09 S06 渲染崩溃循环计数
+     try {
+       const r = dialog.showMessageBoxSync(win, {
+         type: 'error', title: '软件异常',
