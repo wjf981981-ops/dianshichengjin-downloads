@@ -1,0 +1,73 @@
+started=2026-12-25T00:58:38.183Z platform=linux arch=x64 node=v24.22.1
+PASS S01 healthy COMMITTED lastGood=1.0.89
+PASS S01 previous anchor retained 1.0.88 with backup
+PASS S01 normal boot ok
+PASS T01 healthy timer scheduled 10min
+PASS T01 crash1 cancels healthy timer, count=1, no判定 yet
+PASS T01 crash2 after reload cancels timer again, count=2
+PASS T01 crash3 threshold auto判定 called, blocked=rollback :: rollback
+PASS T01 state ROLLBACK to previous 1.0.88 without manual button
+PASS T02 schedule healthy
+PASS T02 duplicate schedule refused while active
+PASS T02 crash during timer cancels it, count kept=2
+PASS T02 cancelled timer does not clear count
+PASS T02 reschedule after cancel
+PASS T02 full healthy period clears count, timer reset
+PASS T02 schedule again after timer fired
+PASS T02 second healthy period fires cleanly
+PASS T03 healthy clear before new crashes
+PASS T03 crash after timer end count=1 no判定
+PASS T03 second crash count=2 still no rollback
+PASS T03 healthy again clears, boot ok
+PASS T04 reopen判定 below threshold not blocked
+PASS T04 reopen判定 at threshold blocks reload, rollback entered
+PASS T05 no anchor rollbackTarget not ok
+PASS T05 forceRollback no-rollback-target explicit :: no-rollback-target
+PASS T05 state stays COMMITTED, no rollback record/request
+PASS T05 crash count preserved, boot ok
+PASS T06 corrupt anchor target not ok
+PASS T06 forceRollback refused, COMMITTED kept
+PASS T07 missing backup target not ok
+PASS T07 forceRollback refused, COMMITTED kept
+PASS T08 corrupt backup target not ok
+PASS T08 forceRollback refused, COMMITTED kept
+PASS T08 auto判定 with corrupt backup does not enter ROLLBACK
+PASS T09 valid anchor target ok previous=1.0.88
+PASS T09 manual rollback previous=1.0.88
+PASS T09 restore ok, previous content, merchant data untouched
+PASS T09 completeRollback committed previous
+PASS S09 corrupt loop file recounts to 1, boot ok
+PASS S10 render crash calls monitor noteRenderCrash auto判定
+PASS S10 reopen goes through checkBeforeReopen
+PASS S10 healthy timer synced/reset via onTimer
+PASS S10 rollback button checks anchor first
+PASS S10 no-rollback-target handled, stays committed
+PASS S10 fatal crash cancels healthy timer + counts
+PASS W01 workflow exact s06-fix3 own SHA 39ae26a3 binding both runners
+PASS W01 negative: wrong s06-fix3 own SHA rejected
+PASS W01 negative: real same-parent sibling SHA 33d34f57 replacing fix3 binding rejected
+PASS W01 negative: real same-parent sibling SHA c088a0b6 replacing fix2 binding rejected
+PASS W01 negative: real same-parent sibling SHA b8616def replacing fix13 binding rejected
+PASS W01 negative: s06fix2 SHA as s06-fix3 own rejected
+PASS W01 negative: s06fix1 SHA as s06-fix3 own rejected
+PASS W01 negative: fix15 SHA as s06-fix3 own rejected
+PASS W01 negative: fix14 SHA as s06-fix3 own rejected
+PASS W01 negative: fix13 SHA as s06-fix3 own rejected
+PASS W01 negative: fix12 SHA as s06-fix3 own rejected
+PASS W01 negative: fix11 SHA as s06-fix3 own rejected
+PASS W01 negative: fix10 SHA as s06-fix3 own rejected
+PASS W01 negative: fix9 SHA as s06-fix3 own rejected
+PASS W01 negative: fix8 SHA as s06-fix3 own rejected
+PASS W01 negative: fix7 SHA as s06-fix3 own rejected
+PASS W01 negative: fix6 SHA as s06-fix3 own rejected
+PASS W01 negative: fix5 SHA as s06-fix3 own rejected
+PASS W01 negative: fix4 SHA as s06-fix3 own rejected
+PASS W01 negative: fix3 SHA as s06-fix3 own rejected
+PASS W01 negative: fix2 SHA as s06-fix3 own rejected
+PASS W01 negative: fix1 SHA as s06-fix3 own rejected
+PASS W01 negative: parent assertion deleted rejected
+PASS W01 negative: fixed assertion deleted rejected
+PASS W01 negative: single runner rejected
+PASS W01 negative: shallow fetch rejected
+SUMMARY PASS=70 FAIL=0 SKIP=0
+finished=2026-12-25T00:58:38.417Z exit=0
