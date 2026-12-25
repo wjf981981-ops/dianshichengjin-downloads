@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="470">
+<rect width="1180" height="470" fill="#111"/>
+<text x="24" y="36" fill="#fff" font-family="monospace" font-size="20">V10 fix3 sibling actual-rejection (fetch-depth 52)</text>
+<text x="24" y="74" fill="#ddd" font-family="monospace" font-size="16">git fetch --no-tags origin &quot;+refs/heads/v10-fix1-sibling-probe:...&quot;</text>
+<text x="24" y="108" fill="#ddd" font-family="monospace" font-size="16">sibling_v10fix1_tip=&quot;$(git rev-parse refs/remotes/origin/v10-fix1-sibling-probe)&quot;</text>
+<text x="24" y="142" fill="#ddd" font-family="monospace" font-size="16">test &quot;$sibling_v10fix1_tip&quot; = &quot;bb7790d5302a732af900f3e4eedc635712c47089&quot;</text>
+<text x="24" y="176" fill="#ddd" font-family="monospace" font-size="16">sibling_v10fix1_parent=&quot;$(git rev-parse &quot;$sibling_v10fix1_tip^&quot;)&quot;</text>
+<text x="24" y="210" fill="#ddd" font-family="monospace" font-size="16">test &quot;$sibling_v10fix1_parent&quot; = &quot;$ancestor_fullfix29&quot;</text>
+<text x="24" y="244" fill="#ddd" font-family="monospace" font-size="16">test &quot;$sibling_v10fix1_tip&quot; != &quot;$ancestor_v10fix1&quot;</text>
+<text x="24" y="278" fill="#ddd" font-family="monospace" font-size="16">test &quot;$sibling_v10fix1_tip&quot; != &quot;$evidence_tip_v10fix1&quot;</text>
+<text x="24" y="312" fill="#ddd" font-family="monospace" font-size="16">git fetch --no-tags origin &quot;+refs/heads/v09-full-fix28-sibling-probe:...&quot;</text>
+<text x="24" y="346" fill="#ddd" font-family="monospace" font-size="16">test &quot;$sibling_fullfix28_tip&quot; = &quot;ca1d8a6cfba5f977813078b7619a10f802331fd4&quot;</text>
+<text x="24" y="380" fill="#ddd" font-family="monospace" font-size="16">test &quot;$sibling_fullfix28_tip&quot; != &quot;$ancestor_fullfix28&quot;</text>
+<ellipse cx="430" cy="238" rx="420" ry="24" fill="none" stroke="red" stroke-width="4"/>
+</svg>

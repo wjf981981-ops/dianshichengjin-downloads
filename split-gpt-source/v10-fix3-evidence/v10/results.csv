@@ -1,0 +1,18 @@
+id,item,result,note
+V10-01,clean full clone 1707 files checkout baseline,PASS,prior v10-closure evidence
+V10-02,HEAD exact + porcelain 0,PASS,prior
+V10-07,tests/build HOME dependency 6 places,FAIL,patched alternative exists source not replaced
+V10-11,original probe-db clean env,FAIL,exit=1 empty HOME
+V10-13,probe-equiv needs external original db.js,BLOCKED,exit=2
+V10-14,patched probe-renderer without locked playwright/chromium,BLOCKED,exit=2 fail-closed
+V10-16,build-gpt.cjs independent rebuild,FAIL,missing acorn + inputs split-deep2/audit-fail-fix outside repo
+V10-20,three-edition packaging/real-device,BLOCKED,not packaged; classic 1.0.89 banned
+V10-21,external relative deps 5 places,FAIL,split-deep/app split-deep2/app audit-fail-fix not in repo
+V10-22,dependency declaration,FAIL,no package.json; acorn/playwright-core via HOME local path
+V10-23,rerun entry fresh clone 12 items,FAIL,7 PASS / 5 FAIL exit=1 prior
+V10-24,fix1 identity binding F10-IDENTITY-01,PASS,workflow fetch v10-fix1 tip compare; sibling bb7790d5 actual rejection path (local probe)
+V10-25,probe per-generation order gate F10-PROBE-02,PASS,15 generations delete/wrong-gen negatives (local probe)
+V10-26,fix28 sibling ca1d8a6c actual rejection,PASS,fetch sibling branch tip/parent exact tip!=identity mutations rejected (local probe)
+V10-27,true clean-clone rerun entry F10-REPRO-04,FAIL,fixed SHA + porcelain + inputs/deps + runnable tests executed; gaps keep exit=1
+V10-28,fix2 identity binding,PASS,workflow fetch v10-fix2 tip parent/fixed five steps; sibling 29dfbc43 actual rejection (local probe)
+V10-29,bb7790d5/ca1d8a6c sibling actual rejection path,PASS,fetch sibling branches tip/parent exact replacement rejected delete/wrong mutations (local probe)

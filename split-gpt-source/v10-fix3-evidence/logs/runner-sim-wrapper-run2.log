@@ -1,0 +1,284 @@
+PASS workflow positive
+PASS neg v10fix2 delete fetch
+PASS neg v10fix2 delete tip assign
+PASS neg v10fix2 delete tip assert
+PASS neg v10fix2 delete install compare
+PASS neg v10fix2 wrong-gen tip sha
+PASS neg v10fix2 wrong-gen fetch branch
+PASS neg v10fix2 wrong-gen install compare
+PASS neg v10fix1 delete fetch
+PASS neg v10fix1 delete tip assign
+PASS neg v10fix1 delete tip assert
+PASS neg v10fix1 delete install compare
+PASS neg v10fix1 wrong-gen tip sha
+PASS neg v10fix1 wrong-gen fetch branch
+PASS neg v10fix1 wrong-gen install compare
+PASS neg v10fix1 delete checkout compare
+PASS neg v10fix1 wrong-gen checkout compare
+PASS neg fullfix29 delete fetch
+PASS neg fullfix29 delete tip assign
+PASS neg fullfix29 delete tip assert
+PASS neg fullfix29 delete install compare
+PASS neg fullfix29 wrong-gen tip sha
+PASS neg fullfix29 wrong-gen fetch branch
+PASS neg fullfix29 wrong-gen install compare
+PASS neg fullfix29 delete checkout compare
+PASS neg fullfix29 wrong-gen checkout compare
+PASS neg fullfix28 delete fetch
+PASS neg fullfix28 delete tip assign
+PASS neg fullfix28 delete tip assert
+PASS neg fullfix28 delete install compare
+PASS neg fullfix28 wrong-gen tip sha
+PASS neg fullfix28 wrong-gen fetch branch
+PASS neg fullfix28 wrong-gen install compare
+PASS neg fullfix28 delete checkout compare
+PASS neg fullfix28 wrong-gen checkout compare
+PASS neg fullfix27 delete fetch
+PASS neg fullfix27 delete tip assign
+PASS neg fullfix27 delete tip assert
+PASS neg fullfix27 delete install compare
+PASS neg fullfix27 wrong-gen tip sha
+PASS neg fullfix27 wrong-gen fetch branch
+PASS neg fullfix27 wrong-gen install compare
+PASS neg fullfix27 delete checkout compare
+PASS neg fullfix27 wrong-gen checkout compare
+PASS neg fullfix26 delete fetch
+PASS neg fullfix26 delete tip assign
+PASS neg fullfix26 delete tip assert
+PASS neg fullfix26 delete install compare
+PASS neg fullfix26 wrong-gen tip sha
+PASS neg fullfix26 wrong-gen fetch branch
+PASS neg fullfix26 wrong-gen install compare
+PASS neg fullfix26 delete checkout compare
+PASS neg fullfix26 wrong-gen checkout compare
+PASS neg fullfix25 delete fetch
+PASS neg fullfix25 delete tip assign
+PASS neg fullfix25 delete tip assert
+PASS neg fullfix25 delete install compare
+PASS neg fullfix25 wrong-gen tip sha
+PASS neg fullfix25 wrong-gen fetch branch
+PASS neg fullfix25 wrong-gen install compare
+PASS neg fullfix25 delete checkout compare
+PASS neg fullfix25 wrong-gen checkout compare
+PASS neg fullfix24 delete fetch
+PASS neg fullfix24 delete tip assign
+PASS neg fullfix24 delete tip assert
+PASS neg fullfix24 delete install compare
+PASS neg fullfix24 wrong-gen tip sha
+PASS neg fullfix24 wrong-gen fetch branch
+PASS neg fullfix24 wrong-gen install compare
+PASS neg fullfix24 delete checkout compare
+PASS neg fullfix24 wrong-gen checkout compare
+PASS neg fullfix23 delete fetch
+PASS neg fullfix23 delete tip assign
+PASS neg fullfix23 delete tip assert
+PASS neg fullfix23 delete install compare
+PASS neg fullfix23 wrong-gen tip sha
+PASS neg fullfix23 wrong-gen fetch branch
+PASS neg fullfix23 wrong-gen install compare
+PASS neg fullfix23 delete checkout compare
+PASS neg fullfix23 wrong-gen checkout compare
+PASS neg fullfix22 delete fetch
+PASS neg fullfix22 delete tip assign
+PASS neg fullfix22 delete tip assert
+PASS neg fullfix22 delete install compare
+PASS neg fullfix22 wrong-gen tip sha
+PASS neg fullfix22 wrong-gen fetch branch
+PASS neg fullfix22 wrong-gen install compare
+PASS neg fullfix22 delete checkout compare
+PASS neg fullfix22 wrong-gen checkout compare
+PASS neg fullfix21 delete fetch
+PASS neg fullfix21 delete tip assign
+PASS neg fullfix21 delete tip assert
+PASS neg fullfix21 delete install compare
+PASS neg fullfix21 wrong-gen tip sha
+PASS neg fullfix21 wrong-gen fetch branch
+PASS neg fullfix21 wrong-gen install compare
+PASS neg fullfix21 delete checkout compare
+PASS neg fullfix21 wrong-gen checkout compare
+PASS neg fullfix20 delete fetch
+PASS neg fullfix20 delete tip assign
+PASS neg fullfix20 delete tip assert
+PASS neg fullfix20 delete install compare
+PASS neg fullfix20 wrong-gen tip sha
+PASS neg fullfix20 wrong-gen fetch branch
+PASS neg fullfix20 wrong-gen install compare
+PASS neg fullfix20 delete checkout compare
+PASS neg fullfix20 wrong-gen checkout compare
+PASS neg fullfix19 delete fetch
+PASS neg fullfix19 delete tip assign
+PASS neg fullfix19 delete tip assert
+PASS neg fullfix19 delete install compare
+PASS neg fullfix19 wrong-gen tip sha
+PASS neg fullfix19 wrong-gen fetch branch
+PASS neg fullfix19 wrong-gen install compare
+PASS neg fullfix19 delete checkout compare
+PASS neg fullfix19 wrong-gen checkout compare
+PASS neg fullfix18 delete fetch
+PASS neg fullfix18 delete tip assign
+PASS neg fullfix18 delete tip assert
+PASS neg fullfix18 delete install compare
+PASS neg fullfix18 wrong-gen tip sha
+PASS neg fullfix18 wrong-gen fetch branch
+PASS neg fullfix18 wrong-gen install compare
+PASS neg fullfix18 delete checkout compare
+PASS neg fullfix18 wrong-gen checkout compare
+PASS neg fullfix17 delete fetch
+PASS neg fullfix17 delete tip assign
+PASS neg fullfix17 delete tip assert
+PASS neg fullfix17 delete install compare
+PASS neg fullfix17 wrong-gen tip sha
+PASS neg fullfix17 wrong-gen fetch branch
+PASS neg fullfix17 wrong-gen install compare
+PASS neg fullfix17 delete checkout compare
+PASS neg fullfix17 wrong-gen checkout compare
+PASS neg generation order swap v10fix2/v10fix1
+PASS neg bb7790d5 sibling delete fetch
+PASS neg bb7790d5 sibling delete tip assign
+PASS neg bb7790d5 sibling delete tip assert
+PASS neg bb7790d5 sibling delete parent assign
+PASS neg bb7790d5 sibling delete parent assert
+PASS neg bb7790d5 sibling delete parent compare
+PASS neg bb7790d5 sibling delete reject identity
+PASS neg bb7790d5 sibling delete reject tip
+PASS neg bb7790d5 sibling wrong sha
+PASS neg bb7790d5 sibling wrong branch
+PASS neg bb7790d5 sibling wrong parent sha
+PASS neg bb7790d5 sibling wrong parent var
+PASS neg bb7790d5 sibling wrong parent tip
+PASS neg bb7790d5 sibling flip reject identity
+PASS neg bb7790d5 sibling flip reject tip
+PASS neg ca1d8a6c sibling delete fetch
+PASS neg ca1d8a6c sibling delete tip assign
+PASS neg ca1d8a6c sibling delete tip assert
+PASS neg ca1d8a6c sibling delete parent assign
+PASS neg ca1d8a6c sibling delete parent assert
+PASS neg ca1d8a6c sibling delete parent compare
+PASS neg ca1d8a6c sibling delete reject identity
+PASS neg ca1d8a6c sibling delete reject tip
+PASS neg ca1d8a6c sibling wrong sha
+PASS neg ca1d8a6c sibling wrong branch
+PASS neg ca1d8a6c sibling wrong parent sha
+PASS neg ca1d8a6c sibling wrong parent var
+PASS neg ca1d8a6c sibling wrong parent tip
+PASS neg ca1d8a6c sibling flip reject identity
+PASS neg ca1d8a6c sibling flip reject tip
+PASS neg 29dfbc43 sibling delete fetch
+PASS neg 29dfbc43 sibling delete tip assign
+PASS neg 29dfbc43 sibling delete tip assert
+PASS neg 29dfbc43 sibling delete parent assign
+PASS neg 29dfbc43 sibling delete parent assert
+PASS neg 29dfbc43 sibling delete parent compare
+PASS neg 29dfbc43 sibling delete reject identity
+PASS neg 29dfbc43 sibling delete reject tip
+PASS neg 29dfbc43 sibling wrong sha
+PASS neg 29dfbc43 sibling wrong branch
+PASS neg 29dfbc43 sibling wrong parent sha
+PASS neg 29dfbc43 sibling wrong parent var
+PASS neg 29dfbc43 sibling wrong parent tip
+PASS neg 29dfbc43 sibling flip reject identity
+PASS neg 29dfbc43 sibling flip reject tip
+PASS neg tip sibling 29dfbc43
+PASS neg parent sibling 29dfbc43
+PASS neg ancestor_v10fix1 sibling bb7790
+PASS neg evidence_tip_v10fix1 sibling bb7790
+PASS neg ancestor_fullfix28 sibling ca1d8a6
+PASS neg evidence_tip28 sibling ca1d8a6
+PASS neg install fixed=tip wrong generation
+PASS neg delete fixed=tip checkout
+PASS neg delete HEAD check
+PASS neg delete checkout
+PASS neg wrong evidence_blob name
+PASS neg wrong evidence_blob dir
+PASS neg delete blob compare
+PASS neg shallow fetch-depth 51
+PASS neg single runner
+PASS neg wrong changed path
+PASS neg five-step swap 1
+PASS neg five-step swap 2
+PASS neg five-step swap 3
+PASS neg five-step swap 4
+PASS neg ancestor caret off-by-one
+PASS neg checkout caret off-by-one
+PASS neg cat-file level off-by-one
+PASS references positive
+PASS neg refs sibling_negative sha
+PASS neg refs sibling_negative branch
+PASS neg refs sibling_negative parent
+PASS neg refs sibling_negative missing branch
+PASS neg refs fix1_sibling_negative sha
+PASS neg refs fix1_sibling_negative branch
+PASS neg refs fix1_sibling_negative parent
+PASS neg refs fix1_sibling_negative missing branch
+PASS neg refs fix28_sibling_negative sha
+PASS neg refs fix28_sibling_negative branch
+PASS neg refs fix28_sibling_negative parent
+PASS neg refs fix28_sibling_negative missing branch
+PASS neg refs fix27_sibling_negative sha
+PASS neg refs fix27_sibling_negative branch
+PASS neg refs fix27_sibling_negative parent
+PASS neg refs fix27_sibling_negative missing branch
+PASS neg refs fix26_sibling_negative sha
+PASS neg refs fix26_sibling_negative branch
+PASS neg refs fix26_sibling_negative parent
+PASS neg refs fix26_sibling_negative missing branch
+PASS neg refs fix25_sibling_negative sha
+PASS neg refs fix25_sibling_negative branch
+PASS neg refs fix25_sibling_negative parent
+PASS neg refs fix25_sibling_negative missing branch
+PASS neg refs fix24_sibling_negative sha
+PASS neg refs fix24_sibling_negative branch
+PASS neg refs fix24_sibling_negative parent
+PASS neg refs fix24_sibling_negative missing branch
+PASS neg refs old_sibling_negative sha
+PASS neg refs old_sibling_negative branch
+PASS neg refs old_sibling_negative parent
+PASS neg refs old_sibling_negative missing branch
+PASS neg refs parent sibling 29df
+PASS neg refs parent bb
+PASS neg refs parent ca
+PASS 834 summary positive
+PASS neg 834 blocked erased
+PASS neg 834 historical inflated
+PASS neg 834 mismatches erased
+PASS doc contains NO-GO
+PASS doc contains split-deep/app
+PASS doc contains split-deep2/app
+PASS doc contains audit-fail-fix
+PASS doc contains build-gpt.cjs
+PASS doc contains package.json
+PASS doc contains acorn
+PASS doc contains playwright-core
+PASS doc contains BLOCKED
+PASS doc contains 1.0.89
+PASS doc contains clean-clone
+PASS doc contains rerun_v10.py
+PASS doc contains --clone-url
+PASS doc contains --clone-dir
+PASS doc contains porcelain
+PASS doc contains ce846c8a78912254745455f4c21357db6b67beca
+PASS doc contains 897092bfefd60af79a7c30278cc3055fc62b6776
+PASS doc contains bb7790d5
+PASS doc contains ca1d8a6c
+PASS doc contains 29dfbc43
+PASS doc does not claim V10 pass
+PASS rerun src contains FIXED_SHA = "ce846c8a78912254745455f4c21357db6b67beca"
+PASS rerun src contains --clone-url
+PASS rerun src contains --clone-dir
+PASS rerun src contains --expected-sha
+PASS rerun src contains porcelain
+PASS rerun src contains "clone", "--no-local"
+PASS rerun src contains "checkout", "--detach"
+PASS rerun src contains run-probes.cjs
+PASS rerun src contains verify-hashes.py
+PASS rerun src contains verify-hashes.cjs
+PASS rerun src contains V10 NOT CLOSED
+PASS rerun self-test exit0 + NO-GO
+PASS rerun clone-dir non-git fail-closed
+PASS rerun clone-url requires dest exit2
+PASS fixture clean clone HEAD+porcelain pass
+PASS fixture runnable tests executed
+PASS fixture gaps nonzero exit
+PASS fixture wrong SHA rejected
+PASS fixture dirty tree rejected
+SUMMARY PASS=283 FAIL=0 SKIP=0
