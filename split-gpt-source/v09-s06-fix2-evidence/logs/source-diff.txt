@@ -1,0 +1,285 @@
+--- rollback-guard.js.bak-pre-v09-s06-fix2	2026-12-24 23:34:54.001341475 +0000
++++ rollback-guard.js	2026-12-25 00:22:27.640330205 +0000
+@@ -75,6 +75,89 @@
+     }
+   } catch (e) {}
+ }
++/* S06 fix2: 有效回退锚点判定(自动/手动共用)。锚点须版本
++   不同、带备份路径、备份目录存在且与锚点清单完整集合
++   复验一致; 锚点损坏(readPrevStable 返 null)/备份缺失/
++   备份内容不符一律无效, 不许拿它进 ROLLBACK 事务。 */
++function validAnchor(root, anchor, current) {
++  if (!anchor || !isVer(anchor.version) || anchor.version === current) return null;
++  if (!anchor.backup || !validName(anchor.backup)) return null;
++  const dir = path.join(root, anchor.backup);
++  try { if (!fs.statSync(dir).isDirectory()) return null; } catch (e) { return null; }
++  if (!verifyManifest(anchor.files, dir).ok) return null;
++  return anchor;
++}
++function prevAnchor(root, current) {
++  return validAnchor(root, readPrevStable(root), current);
++}
++/* 手动回退按钮先查锚点: 有有效上一锚点才显示/启用回退,
++   无则明确无可回退版本, 不启动回滚事务。 */
++function rollbackTarget(root, current) {
++  const r = readStateRaw(root);
++  if (!r.ok) return { ok: false, reason: r.error, previous: '' };
++  const s = r.state;
++  const stablePrev = validAnchor(root, s.stable, current);
++  if (s.pending && isVer(s.pending.from) && s.pending.from !== current &&
++      stablePrev && stablePrev.version === s.pending.from) {
++    return { ok: true, previous: s.pending.from, anchor: stablePrev };
++  }
++  if (s.lastGood !== current && stablePrev &&
++      stablePrev.version === s.lastGood) {
++    return { ok: true, previous: s.lastGood, anchor: stablePrev };
++  }
++  const prev = prevAnchor(root, current);
++  if (prev) return { ok: true, previous: prev.version, anchor: prev };
++  return { ok: false, reason: 'no_rollback_target', previous: '' };
++}
++/* S06 fix2: 崩溃循环监控(纯逻辑, 计时器可注入供行为级探针)。
++   渲染崩溃: 取消健康计时(持续健康中断) -> 计数 -> 达阈值
++   立即调用自动回退判定 checkRollback, 不等手动按钮。
++   健康计时: 只有持续健康满 healthyMs 才清计数; 崩溃取消后
++   须重新安排满时长; 计时结束先复位 timer 再清计数, 之后
++   可再次安排。deps: noteCrash/crashCount/clearCrashLoop/
++   checkRollback(异步返 blocked 布尔)/onTimer(同步外部句柄)。 */
++function createCrashLoopMonitor(deps) {
++  const d = deps || {};
++  const healthyMs = isNum(d.healthyMs) && d.healthyMs > 0 ? d.healthyMs : 10 * 60 * 1000;
++  const max = Number.isInteger(d.max) && d.max > 0 ? d.max : CRASH_LOOP_MAX;
++  const setT = d.setTimeout || setTimeout;
++  const clearT = d.clearTimeout || clearTimeout;
++  let timer = null;
++  function syncTimer() { if (d.onTimer) { try { d.onTimer(timer); } catch (e) {} } }
++  function scheduleHealthy() {
++    if (timer) return false;
++    timer = setT(() => {
++      timer = null; syncTimer();
++      try { if (d.clearCrashLoop) d.clearCrashLoop(); } catch (e) {}
++    }, healthyMs);
++    if (timer && timer.unref) timer.unref();
++    syncTimer();
++    return true;
++  }
++  function cancelHealthy() {
++    if (!timer) return false;
++    clearT(timer); timer = null; syncTimer();
++    return true;
++  }
++  async function noteRenderCrash() {
++    cancelHealthy();
++    if (d.noteCrash) d.noteCrash();
++    const count = d.crashCount ? d.crashCount() : 0;
++    if (count >= max) {
++      const blocked = d.checkRollback ? await d.checkRollback() : false;
++      return { count, checked: true, blocked: !!blocked };
++    }
++    return { count, checked: false, blocked: false };
++  }
++  /* 弹框选「重新打开」也先走自动回退判定, 判定要回退/
++     阻止时不许直接 reload 绕过。 */
++  async function checkBeforeReopen() {
++    const blocked = d.checkRollback ? await d.checkRollback() : false;
++    return { checked: true, blocked: !!blocked };
++  }
++  return { scheduleHealthy, cancelHealthy, noteRenderCrash,
++    checkBeforeReopen, healthyTimerActive: () => !!timer };
++}
+ function emptyState() {
+   return { schema: 2, phase: 'COMMITTED', lastGood: '', stable: null,
+     pending: null, failed: [], rollback: null };
+@@ -338,9 +421,8 @@
+     const now = Date.now();
+     if (loop && loop.version === current &&
+         loop.crashes.filter(t => now - t <= CRASH_LOOP_WINDOW_MS).length >= CRASH_LOOP_MAX) {
+-      const prev = readPrevStable(root);
+-      if (prev && prev.version !== current && prev.backup &&
+-          fs.existsSync(path.join(root, prev.backup))) {
++      const prev = prevAnchor(root, current);
++      if (prev) {
+         s.stable = prev;
+         s.lastGood = prev.version;
+         clearCrashLoop(root, current);
+@@ -472,22 +554,23 @@
+   const r = readStateRaw(root);
+   if (!r.ok) return { action: 'fail-closed', reason: r.error, state: r.state };
+   const s = r.state;
+-  let previous = (s.pending && s.pending.from) || (s.lastGood !== current ? s.lastGood : '');
+-  /* S06: 已提交健康版手动回退(渲染崩溃弹框按钮): 上一锚点
+-     恢复为 stable 再进回滚链, 否则 previous 为空回退无目标。 */
+-  if (!previous || previous === current) {
+-    const prev = readPrevStable(root);
+-    if (prev && prev.version !== current && prev.backup &&
+-        fs.existsSync(path.join(root, prev.backup))) {
+-      s.stable = prev;
+-      s.lastGood = prev.version;
+-      previous = prev.version;
+-    } else {
+-      previous = '';
+-    }
++  /* S06 fix2: 无有效上一锚点/备份(无锚点、锚点损坏、备份
++     缺失或内容不符)明确返回无可回退版本, 保持原状态
++     (COMMITTED 不变), 不启动回滚事务、不清崩溃计数、
++     不写 rollback-request。按钮侧亦先查 rollbackTarget。 */
++  const target = rollbackTarget(root, current);
++  if (!target.ok) {
++    return { action: 'no-rollback-target', reason: target.reason,
++      previous: '', phase: s.phase, state: s };
++  }
++  /* 已提交健康版手动回退: 上一锚点恢复为 stable 再进回滚链;
++     pending/lastGood 锚点已是 stable 时不覆盖。 */
++  if (!s.stable || s.stable.version !== target.previous) {
++    s.stable = target.anchor;
++    s.lastGood = target.previous;
+   }
+   clearCrashLoop(root, current);
+-  return enterRollback(root, s, current, previous, 'crash-loop');
++  return enterRollback(root, s, current, target.previous, 'crash-loop');
+ }
+ /* 从稳定版备份目录恢复到目标版本目录并完整集合复验:
+    逐文件原子替换 + 删除新版独有文件(清单外非排除文件)。
+@@ -598,5 +681,6 @@
+   verifyManifest, verifyEntries: M.verifyEntries, verifyStable,
+   prepareStableBackup, markPhase, recordPending, checkBoot, noteCrash,
+   readPrevStable, readCrashLoop, clearCrashLoop,
++  prevAnchor, rollbackTarget, createCrashLoopMonitor,
+   markVerified, markGood, forceRollback, restoreStableFiles,
+   completeRollback, completeRollbackEntries, isFailed, findPreviousSetup };
+--- main.js.bak-pre-v09-s06-fix2	2026-12-24 23:35:03.830341436 +0000
++++ main.js	2026-12-25 00:22:45.832330133 +0000
+@@ -988,18 +988,46 @@
+     try { writeCrashLog('version-mark-good-failed', e); } catch(_){}
+   }
+ }
+-function rbNoteCrash(){ try { if (rbGuard && rbRoot()) rbGuard.noteCrash(rbRoot(), currentVersion()); } catch(e){} }
+-/* V09 S06: 健康运行满10分钟才清崩溃循环计数; 刚加载就清会让
+-   "加载后崩溃"每轮清零, 循环永远达不到回退阈值。 */
++function rbNoteCrash(){
++  try { rbMonitor().cancelHealthy(); } catch(e){}
++  try { if (rbGuard && rbRoot()) rbGuard.noteCrash(rbRoot(), currentVersion()); } catch(e){}
++}
++/* V09 S06 fix2: 崩溃循环监控。健康运行持续满10分钟才清计数
++   (刚加载就清会让"加载后崩溃"每轮清零); 渲染/致命崩溃取消
++   计时, reload 后重新安排满10分钟; 计时结束复位
++   _rbHealthyTimer 可再安排。渲染崩溃达阈值由监控器立即调用
++   rbBootCheck 自动回退判定, 不只计数弹框等手动。 */
+ let _rbHealthyTimer = null;
++let _rbMonitorInst = null;
++function rbMonitor(){
++  if (!_rbMonitorInst) {
++    _rbMonitorInst = rbGuard.createCrashLoopMonitor({
++      healthyMs: 10 * 60 * 1000,
++      max: rbGuard.CRASH_LOOP_MAX,
++      onTimer: t => { _rbHealthyTimer = t; },
++      noteCrash: () => { if (rbRoot()) rbGuard.noteCrash(rbRoot(), currentVersion()); },
++      crashCount: () => {
++        if (!rbRoot()) return 0;
++        const loop = rbGuard.readCrashLoop(rbRoot());
++        if (!loop || loop.version !== currentVersion()) return 0;
++        const now = Date.now();
++        return loop.crashes.filter(t => now - t <= rbGuard.CRASH_LOOP_WINDOW_MS).length;
++      },
++      clearCrashLoop: () => { if (rbRoot()) rbGuard.clearCrashLoop(rbRoot(), currentVersion()); },
++      checkRollback: () => rbBootCheck(false)
++    });
++  }
++  return _rbMonitorInst;
++}
+ function rbScheduleCrashLoopClear(){
++  try { if (rbGuard) rbMonitor().scheduleHealthy(); } catch(e){}
++}
++/* 手动回退按钮先检查锚点: 无有效上一锚点/备份不显示回退。 */
++function rbRollbackTarget(){
+   try {
+-    if (_rbHealthyTimer || !rbGuard) return;
+-    _rbHealthyTimer = setTimeout(() => {
+-      try { if (rbRoot()) rbGuard.clearCrashLoop(rbRoot(), currentVersion()); } catch(e){}
+-    }, 10 * 60 * 1000);
+-    if (_rbHealthyTimer.unref) _rbHealthyTimer.unref();
++    if (rbGuard && rbRoot()) return rbGuard.rollbackTarget(rbRoot(), currentVersion());
+   } catch(e){}
++  return { ok: false, reason: 'no_rollback_target', previous: '' };
+ }
+ function rbFailClosed(message){
+   try { dialog.showMessageBoxSync({ type:'error', title:'软件异常', message }); } catch(e){}
+@@ -1272,6 +1300,12 @@
+       return false;
+     }
+     if (r.action === 'ok' || r.action === 'watch') return false;
++    if (r.action === 'no-rollback-target') {
++      /* S06 fix2: 无可回退版本, 保持 COMMITTED 照常启动,
++         不进回滚事务、不 fail-closed。 */
++      try { writeCrashLog('version-no-rollback-target', new Error('手动回退无有效上一锚点/备份，保持当前版')); } catch(e){}
++      return false;
++    }
+     if (r.action !== 'rollback') {
+       return rbFailClosed('版本校验结果异常，已阻止启动以防数据不一致（数据保存在本机）。请联系售后处理。');
+     }
+@@ -1976,29 +2010,56 @@
+      自动恢复3次防崩溃-重载死循环, 超限弹框让商家选重新打开/退出。
+      clean-exit 是正常退出不误 reload。 */
+   const _renderGoneAt = [];
+-  win.webContents.on('render-process-gone', (event, details) => {
++  win.webContents.on('render-process-gone', async (event, details) => {
+     writeCrashLog('render-process-gone', new Error(JSON.stringify(details || {})));
+     const reason = details && details.reason;
+     if (reason === 'clean-exit' || win.isDestroyed()) return;
+     const now = Date.now();
+     while (_renderGoneAt.length && now - _renderGoneAt[0] > 5 * 60 * 1000) _renderGoneAt.shift();
+     _renderGoneAt.push(now);
+-    if (_renderGoneAt.length <= 3) {
++    /* V09 S06 fix2: 每次渲染崩溃取消健康计时并计数; 达阈值
++       监控器立即调用 rbBootCheck 自动回退判定, 不只计数弹框
++       等手动。判定已回退/阻止(blocked)不再 reload/弹框。 */
++    let crashRes = { count: 0, checked: false, blocked: false };
++    try { crashRes = await rbMonitor().noteRenderCrash(); }
++    catch (e) { fatalCrashExit('render-process-gone-loop', e); return; }
++    if (crashRes.blocked || win.isDestroyed()) return;
++    if (_renderGoneAt.length <= 3 && !crashRes.checked) {
+       setTimeout(() => { try { if (!win.isDestroyed()) win.webContents.reload(); } catch (e) {} },
+         800 * _renderGoneAt.length);
+       return;
+     }
+-    try { rbNoteCrash(); } catch(e){} // V09 S06 渲染崩溃循环计数
+     try {
++      /* 手动回退按钮先检查锚点: 无有效上一锚点/备份不显示
++         「回退上一版」, 明确无可回退版本。 */
++      const target = rbRollbackTarget();
++      const buttons = target.ok
++        ? ['重新打开', '回退上一版', '退出软件']
++        : ['重新打开', '退出软件'];
+       const r = dialog.showMessageBoxSync(win, {
+         type: 'error', title: '软件异常',
+-        message: '页面反复崩溃，已停止自动恢复。已结账数据保存在本机数据库，请重新打开；仍崩溃请联系售后并提供崩溃日志。',
+-        buttons: ['重新打开', '回退上一版', '退出软件'], defaultId: 0, cancelId: 2
++        message: '页面反复崩溃，已停止自动恢复。已结账数据保存在本机数据库，请重新打开；仍崩溃请联系售后并提供崩溃日志。' +
++          (target.ok ? '' : '当前没有可回退的上一版本。'),
++        buttons, defaultId: 0, cancelId: buttons.length - 1
+       });
+-      if (r === 0) { _renderGoneAt.length = 0; if (!win.isDestroyed()) win.webContents.reload(); }
+-      else if (r === 1) { rbBootCheck(true).then(blocked => {
+-        if (!blocked) { allowQuit = true; app.quit(); }
+-      }).catch(() => { allowQuit = true; app.exit(1); }); }
++      if (r === 0) {
++        /* 选重新打开也先走自动回退判定, 不绕过回退直接 reload */
++        const chk = await rbMonitor().checkBeforeReopen();
++        if (chk.blocked || win.isDestroyed()) return;
++        _renderGoneAt.length = 0;
++        if (!win.isDestroyed()) win.webContents.reload();
++      }
++      else if (target.ok && r === 1) {
++        if (!rbRollbackTarget().ok) {
++          try { dialog.showMessageBoxSync(win, { type: 'warning', title: '软件回退',
++            message: '当前没有可回退的上一版本，已保持当前版。' }); } catch (e) {}
++          if (!win.isDestroyed()) win.webContents.reload();
++          return;
++        }
++        rbBootCheck(true).then(blocked => {
++          if (!blocked) { allowQuit = true; app.quit(); }
++        }).catch(() => { allowQuit = true; app.exit(1); });
++      }
+       else { allowQuit = true; app.quit(); }
+     } catch (e) { fatalCrashExit('render-process-gone-loop', e); }
+   });
