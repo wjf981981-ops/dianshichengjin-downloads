@@ -1,0 +1,244 @@
+started=2026-12-25T01:42:19.813Z platform=linux arch=x64 node=v24.22.1
+=== u04-fix67 ===
+# run=u04-fix67 started=2026-12-25T01:42:19.925Z platform=linux wrapper=node run-probes.cjs evidence=split-gpt-source/u04
+env platform=linux arch=x64 node=v24.22.1 os=Linux 7.0.0-58-generic
+evidence=/home/hatch/workspace/proactivity/v09-full-fix1/staging/split-gpt-source/v09-full-fix1-evidence/u04
+toolchain python=/usr/bin/python3.12 version=3.12.3 unicodedata=15.0.0
+toolchain node=/usr/bin/node version=v24.22.1
+verify-hashes-py exit=0 PASS=0 FAIL=0 SKIP=0
+verify-hashes-cjs exit=0 PASS=0 FAIL=0 SKIP=0
+PASS hashes-count checked=151
+probe-v09-u04-fix47 exit=0 PASS=6 FAIL=0 SKIP=0
+probe-v09-u04-fix46 exit=0 PASS=6 FAIL=0 SKIP=0
+probe-v09-u04-fix45 exit=0 PASS=6 FAIL=0 SKIP=0
+probe-v09-u04-fix44 exit=0 PASS=5 FAIL=0 SKIP=0
+probe-v09-u04-fix43 exit=0 PASS=6 FAIL=0 SKIP=0
+probe-v09-u04-fix42 exit=0 PASS=5 FAIL=0 SKIP=0
+probe-v09-u04-fix41 exit=0 PASS=8 FAIL=0 SKIP=0
+probe-v09-u04-fix40 exit=0 PASS=8 FAIL=0 SKIP=0
+probe-v09-u04-fix39 exit=0 PASS=6 FAIL=0 SKIP=0
+probe-v09-u04-fix38 exit=0 PASS=5 FAIL=0 SKIP=0
+probe-v09-u04-fix37 exit=0 PASS=18 FAIL=0 SKIP=0
+probe-v09-u04-fix36 exit=0 PASS=12 FAIL=0 SKIP=0
+probe-v09-u04-fix34 exit=0 PASS=5 FAIL=0 SKIP=0
+probe-v09-u04-fix33 exit=0 PASS=7 FAIL=0 SKIP=0
+probe-v09-u04-fix32 exit=0 PASS=6 FAIL=0 SKIP=0
+probe-v09-u04-fix31 exit=0 PASS=4 FAIL=0 SKIP=0
+probe-v09-u04-fix30 exit=0 PASS=7 FAIL=0 SKIP=0
+probe-v09-u04-fix29 exit=0 PASS=7 FAIL=0 SKIP=0
+probe-v09-u04-fix28 exit=0 PASS=6 FAIL=0 SKIP=0
+probe-v09-u04-fix27 exit=0 PASS=6 FAIL=0 SKIP=0
+probe-v09-u04-fix26 exit=0 PASS=6 FAIL=0 SKIP=0
+probe-v09-u04-fix25 exit=0 PASS=6 FAIL=0 SKIP=0
+probe-v09-u04-fix24 exit=0 PASS=8 FAIL=0 SKIP=0
+probe-v09-u04-fix23 exit=0 PASS=10 FAIL=0 SKIP=0
+probe-v09-u04-fix22 exit=0 PASS=18 FAIL=0 SKIP=0
+probe-v09-u04-fix21 exit=0 PASS=12 FAIL=0 SKIP=0
+probe-v09-u04-fix20 exit=0 PASS=12 FAIL=0 SKIP=0
+probe-v09-u04-fix19 exit=0 PASS=12 FAIL=0 SKIP=0
+probe-v09-u04-fix18 exit=0 PASS=12 FAIL=0 SKIP=0
+probe-v09-u04-fix17 exit=0 PASS=11 FAIL=0 SKIP=0
+probe-v09-u04-fix16 exit=0 PASS=11 FAIL=0 SKIP=0
+probe-v09-u04-fix15 exit=0 PASS=12 FAIL=0 SKIP=0
+probe-v09-u04-fix14 exit=0 PASS=13 FAIL=0 SKIP=0
+probe-v09-u04-fix13 exit=0 PASS=17 FAIL=0 SKIP=0
+probe-v09-u04-fix12 exit=0 PASS=8 FAIL=0 SKIP=0
+probe-v09-u04-fix11 exit=0 PASS=15 FAIL=0 SKIP=0
+probe-v09-u04-fix10 exit=0 PASS=19 FAIL=0 SKIP=0
+probe-v09-u04-fix9 exit=0 PASS=14 FAIL=0 SKIP=0
+probe-regression-fix7 exit=0 PASS=21 FAIL=0 SKIP=0
+probe-regression-fix5 exit=0 PASS=27 FAIL=0 SKIP=0
+probe-regression-fix4 exit=0 PASS=22 FAIL=0 SKIP=0
+probe-regression-fix3 exit=0 PASS=31 FAIL=0 SKIP=0
+SUMMARY PASS=457 FAIL=0 SKIP=0
+# finished=2026-12-25T01:44:04.926Z exit=0
+--- u04-fix67 exit=0
+=== m03-fix15 ===
+started=2026-12-25T01:44:05.018Z platform=linux arch=x64 node=v24.22.1
+PASS M01 fresh ok
+PASS M01 fresh schema=2 constraint=1
+PASS M02 old migrate ok
+PASS M02 schema=2 constraint=1
+PASS M02 member preserved + phone_rev :: {"balance":12.5,"phone_rev":"00000000831"}
+PASS M02 orphan bill kept, member detached :: {"member_id":"","total":7}
+PASS M02 pre-migration backup + sha256 sidecar :: 恢复前-1798163045156.db 恢复前-1798163045156.db,恢复前-1798163045156.db.sha256
+PASS M07 reopen idempotent ok
+PASS M07 reopen no duplicate quarantine
+PASS M03 migration failure refused :: migration_failed: CHECK constraint failed: id=1
+PASS M03 schema stays 1
+PASS M03 constraint_v unset
+PASS M03 main db not isolated/renamed
+PASS M03 bad row intact after rollback
+PASS M03 retry after fix ok
+PASS M03 retry schema=2 constraint=1
+PASS M04 schema_too_new refused :: schema_too_new: 数据库版本 3 高于本程序支持的 2，请升级软件后再打开，不要用旧版营业
+PASS M04 schema stays 3, not isolated
+PASS M05 invalid numeric migrate ok
+PASS M05 row kept balance=0 pending review :: {"balance":0}
+PASS M05 quarantine keeps original abc :: invalid_numeric:balance
+PASS M05 migration warning meta written
+PASS M06 null-pk migrate ok
+PASS M06 valid kv kept
+PASS M06 null-pk quarantined
+PASS M09 missing-index-columns migrate ok
+PASS M09 member row preserved, defaults filled :: {"balance":88.5,"phone":"","card_no":"","phone_rev":""}
+PASS M09 bill row preserved :: {"member_id":"m1","total":42,"member_phone":""}
+PASS M09 schema=2 constraint=1, not isolated
+PASS M09 card index built after migration
+PASS M09 pre-migration backup written
+PASS M10 constraint_v=1 missing-cols heal ok
+PASS M10 member kept + card_no/phone_rev healed :: {"balance":10,"card_no":"","phone_rev":"22221111931"}
+PASS M10 device kept + emp_no/station healed :: {"name":"后厨屏","emp_no":"","station":""}
+PASS M10 not isolated + backup before rebuild
+PASS M11 DDL/add-column failure refused migration_failed :: migration_failed: Cannot add a column to a view
+PASS M11 schema stays 1, main not isolated
+PASS M11 existing data intact
+PASS M11 retry after repair ok
+PASS M11 retry schema=2, data still there
+PASS M12 index failure refused migration_failed :: migration_failed: there is already a table named idx_big_members_phone
+PASS M12 schema stays 1, main not isolated
+PASS M12 existing data intact
+PASS M12 retry after repair ok
+PASS M12 retry schema=2 + index built
+PASS M08 source order migrate-before-bump + no-isolate
+PASS M08 negative: bump-before-migrate mutation rejected
+PASS M08 negative: dropping migration_failed from regex rejected
+PASS M13 negative: pre-migration index loop mutation rejected
+PASS M13 negative: dropping migFail wrap mutation rejected
+PASS M13 negative: dropping missing-columns gate mutation rejected
+PASS M14 workflow exact fix14 own SHA 55233f51 binding both runners
+PASS M14 negative: wrong fix14 own SHA rejected
+PASS M14 negative: real same-parent sibling SHA b8616def replacing fix13 binding SHA rejected
+PASS M14 negative: fix12 SHA as fix14 own rejected
+PASS M14 negative: fix11 SHA as fix14 own rejected
+PASS M14 negative: fix10 SHA as fix14 own rejected
+PASS M14 negative: fix9 SHA as fix14 own rejected
+PASS M14 negative: fix8 SHA as fix14 own rejected
+PASS M14 negative: fix7 SHA as fix14 own rejected
+PASS M14 negative: fix6 SHA as fix14 own rejected
+PASS M14 negative: fix5 SHA as fix14 own rejected
+PASS M14 negative: fix4 SHA as fix14 own rejected
+PASS M14 negative: fix3 SHA as fix14 own rejected
+PASS M14 negative: fix2 SHA as fix14 own rejected
+PASS M14 negative: fix1 SHA as fix14 own rejected
+PASS M14 negative: dropping fix14 own assertion rejected
+PASS M14 negative: dropping checkout fix14 own assertion rejected
+PASS M14 negative: single-runner matrix rejected
+PASS M14 negative: shallow fetch-depth rejected
+SOURCE db.js sha256=e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13 bytes=256936
+PASS M08 source sha256 recorded
+SUMMARY PASS=71 FAIL=0 SKIP=0
+finished=2026-12-25T01:44:05.558Z exit=0
+--- m03-fix15 exit=0
+=== s06-fix4 ===
+started=2026-12-25T01:44:05.664Z platform=linux arch=x64 node=v24.22.1
+PASS S01 healthy COMMITTED lastGood=1.0.89
+PASS S01 previous anchor retained 1.0.88 with backup
+PASS S01 normal boot ok
+PASS T01 healthy timer scheduled 10min
+PASS T01 crash1 cancels healthy timer, count=1, no判定 yet
+PASS T01 crash2 after reload cancels timer again, count=2
+PASS T01 crash3 threshold auto判定 called, blocked=rollback :: rollback
+PASS T01 state ROLLBACK to previous 1.0.88 without manual button
+PASS T02 schedule healthy
+PASS T02 duplicate schedule refused while active
+PASS T02 crash during timer cancels it, count kept=2
+PASS T02 cancelled timer does not clear count
+PASS T02 reschedule after cancel
+PASS T02 full healthy period clears count, timer reset
+PASS T02 schedule again after timer fired
+PASS T02 second healthy period fires cleanly
+PASS T03 healthy clear before new crashes
+PASS T03 crash after timer end count=1 no判定
+PASS T03 second crash count=2 still no rollback
+PASS T03 healthy again clears, boot ok
+PASS T04 reopen判定 below threshold not blocked
+PASS T04 reopen判定 at threshold blocks reload, rollback entered
+PASS T05 no anchor rollbackTarget not ok
+PASS T05 forceRollback no-rollback-target explicit :: no-rollback-target
+PASS T05 state stays COMMITTED, no rollback record/request
+PASS T05 crash count preserved, boot ok
+PASS T06 corrupt anchor target not ok
+PASS T06 forceRollback refused, COMMITTED kept
+PASS T07 missing backup target not ok
+PASS T07 forceRollback refused, COMMITTED kept
+PASS T08 corrupt backup target not ok
+PASS T08 forceRollback refused, COMMITTED kept
+PASS T08 auto判定 with corrupt backup does not enter ROLLBACK
+PASS T09 valid anchor target ok previous=1.0.88
+PASS T09 manual rollback previous=1.0.88
+PASS T09 restore ok, previous content, merchant data untouched
+PASS T09 completeRollback committed previous
+PASS S09 corrupt loop file recounts to 1, boot ok
+PASS S10 render crash calls monitor noteRenderCrash auto判定
+PASS S10 reopen goes through checkBeforeReopen
+PASS S10 healthy timer synced/reset via onTimer
+PASS S10 rollback button checks anchor first
+PASS S10 no-rollback-target handled, stays committed
+PASS S10 fatal crash cancels healthy timer + counts
+PASS W01 workflow exact s06-fix3 own SHA 39ae26a3 binding both runners
+PASS W01 negative: wrong s06-fix3 own SHA rejected
+PASS W01 negative: real same-parent sibling SHA 33d34f57 replacing fix3 binding rejected
+PASS W01 negative: real same-parent sibling SHA c088a0b6 replacing fix2 binding rejected
+PASS W01 negative: real same-parent sibling SHA b8616def replacing fix13 binding rejected
+PASS W01 negative: s06fix2 SHA as s06-fix3 own rejected
+PASS W01 negative: s06fix1 SHA as s06-fix3 own rejected
+PASS W01 negative: fix15 SHA as s06-fix3 own rejected
+PASS W01 negative: fix14 SHA as s06-fix3 own rejected
+PASS W01 negative: fix13 SHA as s06-fix3 own rejected
+PASS W01 negative: fix12 SHA as s06-fix3 own rejected
+PASS W01 negative: fix11 SHA as s06-fix3 own rejected
+PASS W01 negative: fix10 SHA as s06-fix3 own rejected
+PASS W01 negative: fix9 SHA as s06-fix3 own rejected
+PASS W01 negative: fix8 SHA as s06-fix3 own rejected
+PASS W01 negative: fix7 SHA as s06-fix3 own rejected
+PASS W01 negative: fix6 SHA as s06-fix3 own rejected
+PASS W01 negative: fix5 SHA as s06-fix3 own rejected
+PASS W01 negative: fix4 SHA as s06-fix3 own rejected
+PASS W01 negative: fix3 SHA as s06-fix3 own rejected
+PASS W01 negative: fix2 SHA as s06-fix3 own rejected
+PASS W01 negative: fix1 SHA as s06-fix3 own rejected
+PASS W01 negative: parent assertion deleted rejected
+PASS W01 negative: fixed assertion deleted rejected
+PASS W01 negative: single runner rejected
+PASS W01 negative: shallow fetch rejected
+SUMMARY PASS=70 FAIL=0 SKIP=0
+finished=2026-12-25T01:44:05.851Z exit=0
+--- s06-fix4 exit=0
+=== full-fix1 ===
+PASS F01 workflow binds S06 fix4 own SHA exact (parent+fixed)
+PASS F01-neg wrong SHA rejected
+PASS F01-neg ancestor0 impersonating S06fix4 rejected
+PASS F01-neg ancestor1 impersonating S06fix4 rejected
+PASS F01-neg ancestor2 impersonating S06fix4 rejected
+PASS F01-neg ancestor3 impersonating S06fix4 rejected
+PASS F01-neg ancestor4 impersonating S06fix4 rejected
+PASS F01-neg ancestor5 impersonating S06fix4 rejected
+PASS F01-neg ancestor6 impersonating S06fix4 rejected
+PASS F01-neg ancestor7 impersonating S06fix4 rejected
+PASS F01-neg ancestor8 impersonating S06fix4 rejected
+PASS F01-neg ancestor9 impersonating S06fix4 rejected
+PASS F01-neg ancestor10 impersonating S06fix4 rejected
+PASS F01-neg ancestor11 impersonating S06fix4 rejected
+PASS F01-neg ancestor12 impersonating S06fix4 rejected
+PASS F01-neg ancestor13 impersonating S06fix4 rejected
+PASS F01-neg ancestor14 impersonating S06fix4 rejected
+PASS F01-neg ancestor15 impersonating S06fix4 rejected
+PASS F01-neg ancestor16 impersonating S06fix4 rejected
+PASS F01-neg ancestor17 impersonating S06fix4 rejected
+PASS F01-neg delete parent assertion rejected
+PASS F01-neg delete fixed assertion rejected
+PASS F01-neg single runner rejected
+PASS F01-neg shallow fetch rejected
+PASS F01-neg real sibling rejected
+PASS F02 u04 evidence
+PASS F03 m03 evidence
+PASS F04 s06 evidence
+PASS F05 report
+PASS F06 hashes spec
+PASS F07 report 834 strict caliber
+PASS F08 report NO-GO
+SUMMARY PASS=32 FAIL=0 SKIP=0
+--- full-fix1 exit=0
+SUMMARY PASS=630 FAIL=0 SKIP=0
+finished=2026-12-25T01:44:05.953Z exit=0
