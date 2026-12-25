@@ -1,0 +1,199 @@
+# V09 full fix10 independent rerun: audit branch audit/v09-full-fix10-rerun
+# from full-fix10 fixed SHA, adds ONLY .github/workflows/v09-full-fix10.yml
+# (byte-identical to this evidence file). Install context: fixed=HEAD^ is
+# full-fix10 (unknown pre-upload); parent=HEAD^^ asserted EXACTLY =
+# full-fix9 own SHA 5892bb1010b29e9d4582cc15d04079e3b304904e; ancestors full-fix8, full-fix7, full-fix6, full-fix5, full-fix4, full-fix3, full-fix2, full-fix1, S06 fix4..fix1,
+# M03 fix15..fix1 exact, BOTH runners. After checkout of full-fix10:
+# HEAD=full-fix10 (test HEAD = captured fixed), fixed=HEAD^ asserted EXACTLY
+# via test "$fixed" = "5892bb1010b29e9d4582cc15d04079e3b304904e"
+# (full-fix9 own SHA, GPT V09-FULL-F9-01); HEAD^=full-fix9,
+# HEAD^^=full-fix8 and HEAD^^^=full-fix7 asserted after checkout.
+# SLIM package: stage originals not copied; REFERENCES.json pins U04 fix67
+# b59e0081 run51593712131, M03 fix15 3e271d76 run51686634906, S06 fix4
+# 1c225a47 run51702638894.
+# Real same-parent sibling of full-fix9: 0d76674320afdd5fb02c97727a9c81bbfeabed31
+# (branch v09-full-fix9-sibling-probe, parent=full-fix8 ebf744d2).
+name: v09-full-fix10-independent-rerun
+on:
+  push:
+    branches: ['audit/v09-full-fix10-rerun']
+    paths: ['.github/workflows/v09-full-fix10.yml']
+permissions:
+  contents: read
+jobs:
+  rerun:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - name: Disable CRLF conversion
+        shell: bash
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 30
+          persist-credentials: false
+      - name: Assert exact parent SHA (both runners)
+        shell: bash
+        env:
+          MATRIX_OS: ${{ matrix.os }}
+        run: |
+          echo "runner=$MATRIX_OS"
+          install="$(git rev-parse HEAD)"
+          fixed="$(git rev-parse HEAD^)"
+          parent="$(git rev-parse HEAD^^)"
+          ancestor_fullfix8="$(git rev-parse HEAD^^^)"
+          ancestor_fullfix7="$(git rev-parse HEAD^^^^)"
+          ancestor_fullfix6="$(git rev-parse HEAD^^^^^)"
+          ancestor_fullfix5="$(git rev-parse HEAD^^^^^^)"
+          ancestor_fullfix4="$(git rev-parse HEAD^^^^^^^)"
+          ancestor_fullfix3="$(git rev-parse HEAD^^^^^^^^)"
+          ancestor_fullfix2="$(git rev-parse HEAD^^^^^^^^^)"
+          ancestor_fullfix1="$(git rev-parse HEAD^^^^^^^^^^)"
+          ancestor_s06fix4="$(git rev-parse HEAD^^^^^^^^^^^)"
+          ancestor_s06fix3="$(git rev-parse HEAD^^^^^^^^^^^^)"
+          ancestor_s06fix2="$(git rev-parse HEAD^^^^^^^^^^^^^)"
+          ancestor_s06fix1="$(git rev-parse HEAD^^^^^^^^^^^^^^)"
+          ancestor_fix15="$(git rev-parse HEAD^^^^^^^^^^^^^^^)"
+          ancestor_fix14="$(git rev-parse HEAD^^^^^^^^^^^^^^^^)"
+          ancestor_fix13="$(git rev-parse HEAD^^^^^^^^^^^^^^^^^)"
+          ancestor_fix12="$(git rev-parse HEAD^^^^^^^^^^^^^^^^^^)"
+          ancestor_fix11="$(git rev-parse HEAD^^^^^^^^^^^^^^^^^^^)"
+          ancestor_fix10="$(git rev-parse HEAD^^^^^^^^^^^^^^^^^^^^)"
+          ancestor_fix9="$(git rev-parse HEAD^^^^^^^^^^^^^^^^^^^^^)"
+          ancestor_fix8="$(git rev-parse HEAD^^^^^^^^^^^^^^^^^^^^^^)"
+          ancestor_fix7="$(git rev-parse HEAD^^^^^^^^^^^^^^^^^^^^^^^)"
+          ancestor_fix6="$(git rev-parse HEAD^^^^^^^^^^^^^^^^^^^^^^^^)"
+          ancestor_fix5="$(git rev-parse HEAD^^^^^^^^^^^^^^^^^^^^^^^^^)"
+          ancestor_fix4="$(git rev-parse HEAD^^^^^^^^^^^^^^^^^^^^^^^^^^)"
+          ancestor_fix3="$(git rev-parse HEAD^^^^^^^^^^^^^^^^^^^^^^^^^^^)"
+          ancestor_fix2="$(git rev-parse HEAD^^^^^^^^^^^^^^^^^^^^^^^^^^^^)"
+          ancestor_fix1="$(git rev-parse HEAD^^^^^^^^^^^^^^^^^^^^^^^^^^^^^)"
+          echo "install=$install"
+          echo "fixed_fullfix10=$fixed"
+          echo "parent_fullfix9=$parent"
+          echo "ancestor_fullfix8=$ancestor_fullfix8"
+          echo "ancestor_fullfix7=$ancestor_fullfix7"
+          echo "ancestor_fullfix6=$ancestor_fullfix6"
+          echo "ancestor_fullfix5=$ancestor_fullfix5"
+          echo "ancestor_fullfix4=$ancestor_fullfix4"
+          echo "ancestor_fullfix3=$ancestor_fullfix3"
+          echo "ancestor_fullfix2=$ancestor_fullfix2"
+          echo "ancestor_fullfix1=$ancestor_fullfix1"
+          echo "ancestor_s06fix4=$ancestor_s06fix4"
+          echo "ancestor_s06fix3=$ancestor_s06fix3"
+          echo "ancestor_s06fix2=$ancestor_s06fix2"
+          echo "ancestor_s06fix1=$ancestor_s06fix1"
+          echo "ancestor_fix15=$ancestor_fix15"
+          echo "ancestor_fix14=$ancestor_fix14"
+          echo "ancestor_fix13=$ancestor_fix13"
+          echo "ancestor_fix12=$ancestor_fix12"
+          echo "ancestor_fix11=$ancestor_fix11"
+          echo "ancestor_fix10=$ancestor_fix10"
+          echo "ancestor_fix9=$ancestor_fix9"
+          echo "ancestor_fix8=$ancestor_fix8"
+          echo "ancestor_fix7=$ancestor_fix7"
+          echo "ancestor_fix6=$ancestor_fix6"
+          echo "ancestor_fix5=$ancestor_fix5"
+          echo "ancestor_fix4=$ancestor_fix4"
+          echo "ancestor_fix3=$ancestor_fix3"
+          echo "ancestor_fix2=$ancestor_fix2"
+          echo "ancestor_fix1=$ancestor_fix1"
+          test "$parent" = "5892bb1010b29e9d4582cc15d04079e3b304904e"
+          test "$ancestor_fullfix8" = "ebf744d2b8138c28d2f85d877b6d856d5b0dd83b"
+          test "$ancestor_fullfix7" = "5210fc26722f3405c37cdb48dd2b3e5ecb854ab9"
+          test "$ancestor_fullfix6" = "865fb4fee25a09e8c8d3b330bad4ed99c545d400"
+          test "$ancestor_fullfix5" = "7997d59bd2ad45d5ca2af9fb09d9910801130805"
+          test "$ancestor_fullfix4" = "3ceb0499f5a4d9ab61a7107cc89fbb636f11ef39"
+          test "$ancestor_fullfix3" = "38750f7a173ef8a37d9862d7e49634be3de83caf"
+          test "$ancestor_fullfix2" = "cd98b835bff23ee8090b0a9b5054e3c969c779c0"
+          test "$ancestor_fullfix1" = "e05aa94df7981d0268c32c9e385494de77f0c583"
+          test "$ancestor_s06fix4" = "1c225a473fc590cc1f150503fa8092910e20044f"
+          test "$ancestor_s06fix3" = "39ae26a30f3d6bb087313a45eaf610cb8fe9fc23"
+          test "$ancestor_s06fix2" = "31fb9937ee08948ee0e90f2bbb5129774ab90d6f"
+          test "$ancestor_s06fix1" = "12ba2edfe57534d5a2fe2863eb8ee97437488b04"
+          test "$ancestor_fix15" = "3e271d76443d16a3f67d992bb1f29e77ac173530"
+          test "$ancestor_fix14" = "55233f519b7eed22ce803e076ecafac9f3091214"
+          test "$ancestor_fix13" = "c42851712230e36cc4036dd576d684598f6f7fa1"
+          test "$ancestor_fix12" = "2f1c5fa299700676fbc578c7ef0797ee6c066688"
+          test "$ancestor_fix11" = "3cde49838e6db5c7dc0587a2b4390fc23d37ef83"
+          test "$ancestor_fix10" = "bec1addf6de13cb5b000ab1f59eec55e3551df4e"
+          test "$ancestor_fix9" = "fab3c50fac3c90179190c9199dbd872660ec8b19"
+          test "$ancestor_fix8" = "a3f1995386898acfe7ff88d5bfaa25f48d491745"
+          test "$ancestor_fix7" = "da3a2e74149a0685c53dde3d9712d77819843ef4"
+          test "$ancestor_fix6" = "0c024dc8ebe7d52f5243b61ba3abca8989f7e6b7"
+          test "$ancestor_fix5" = "c87429c860a3f673359c8b4793de4e4c612437ce"
+          test "$ancestor_fix4" = "e50f45e52aa8b7cdae4fb41b9518c9a03d6d44cf"
+          test "$ancestor_fix3" = "e58bcf3eabf5bfb7e3549743ce724d3cd1dbb1ab"
+          test "$ancestor_fix2" = "6c0e5466457d561a21ff7a0ec05e1e44a8c2d658"
+          test "$ancestor_fix1" = "064bd2b59e790aeb51719d3546888ec38d2bfc9f"
+          changed="$(git diff --name-only --no-renames HEAD^ HEAD)"
+          echo "changed=$changed"
+          test "$changed" = ".github/workflows/v09-full-fix10.yml"
+          parents="$(git rev-list --parents -n 1 HEAD)"
+          test "$(printf '%s' "$parents" | wc -w)" -eq 2
+          installed_blob="$(git rev-parse "HEAD:.github/workflows/v09-full-fix10.yml")"
+          evidence_blob="$(git rev-parse "HEAD^:split-gpt-source/v09-full-fix10-evidence/workflow-full-fix10.yml")"
+          echo "installed_blob=$installed_blob evidence_blob=$evidence_blob"
+          test "$installed_blob" = "$evidence_blob"
+          git cat-file -e "HEAD^:split-gpt-source/v09-full-fix10-evidence/REPORT.md"
+          git cat-file -e "HEAD^^:split-gpt-source/v09-full-fix9-evidence/REPORT.md"
+          git cat-file -e "HEAD^^^:split-gpt-source/v09-full-fix8-evidence/REPORT.md"
+          git cat-file -e "HEAD^:split-gpt-source/v09-full-fix10-evidence/REFERENCES.json"
+          git cat-file -e "HEAD^:split-gpt-source/v09-full-fix10-evidence/mapping834/834-mapping-slim.csv"
+          git cat-file -e "HEAD^:split-gpt-source/v09-full-fix10-evidence/logs/merged-local-run1.log"
+          git cat-file -e "HEAD^^^^:split-gpt-source/v09-full-fix7-evidence/REPORT.md"
+          git cat-file -e "HEAD^^^^^:split-gpt-source/v09-full-fix6-evidence/REPORT.md"
+          git cat-file -e "HEAD^^^^^^:split-gpt-source/v09-full-fix5-evidence/REPORT.md"
+          git cat-file -e "HEAD^^^^^^^:split-gpt-source/v09-full-fix4-evidence/REPORT.md"
+          git cat-file -e "HEAD^^^^^^^^:split-gpt-source/v09-full-fix3-evidence/REPORT.md"
+          git cat-file -e "HEAD^^^^^^^^^:split-gpt-source/v09-full-fix2-evidence/REPORT.md"
+          git cat-file -e "HEAD^^^^^^^^^^:split-gpt-source/v09-full-fix1-evidence/REPORT.md"
+          ! git cat-file -e "HEAD^^:split-gpt-source/v09-full-fix10-evidence/REPORT.md" 2>/dev/null
+          git checkout --detach "$fixed"
+          test "$(git rev-parse HEAD)" = "$fixed"
+          fixed="$(git rev-parse HEAD^)"
+          test "$fixed" = "5892bb1010b29e9d4582cc15d04079e3b304904e"
+          test "$(git rev-parse HEAD^)" = "5892bb1010b29e9d4582cc15d04079e3b304904e"
+          parent="$(git rev-parse HEAD^^)"
+          test "$parent" = "ebf744d2b8138c28d2f85d877b6d856d5b0dd83b"
+          test "$(git rev-parse HEAD^^)" = "ebf744d2b8138c28d2f85d877b6d856d5b0dd83b"
+          test "$(git rev-parse HEAD^^^)" = "5210fc26722f3405c37cdb48dd2b3e5ecb854ab9"
+          test "$(git rev-parse HEAD^^^^)" = "865fb4fee25a09e8c8d3b330bad4ed99c545d400"
+          test "$(git rev-parse HEAD^^^^^)" = "7997d59bd2ad45d5ca2af9fb09d9910801130805"
+          test "$(git rev-parse HEAD^^^^^^)" = "3ceb0499f5a4d9ab61a7107cc89fbb636f11ef39"
+          test "$(git rev-parse HEAD^^^^^^^)" = "38750f7a173ef8a37d9862d7e49634be3de83caf"
+          test "$(git rev-parse HEAD^^^^^^^^)" = "cd98b835bff23ee8090b0a9b5054e3c969c779c0"
+          test "$(git rev-parse HEAD^^^^^^^^^)" = "e05aa94df7981d0268c32c9e385494de77f0c583"
+          test "$(git rev-parse HEAD^^^^^^^^^^)" = "1c225a473fc590cc1f150503fa8092910e20044f"
+          test "$(git rev-parse HEAD^^^^^^^^^^^)" = "39ae26a30f3d6bb087313a45eaf610cb8fe9fc23"
+          test "$(git rev-parse HEAD^^^^^^^^^^^^)" = "31fb9937ee08948ee0e90f2bbb5129774ab90d6f"
+          test "$(git rev-parse HEAD^^^^^^^^^^^^^)" = "12ba2edfe57534d5a2fe2863eb8ee97437488b04"
+          test "$(git rev-parse HEAD^^^^^^^^^^^^^^)" = "3e271d76443d16a3f67d992bb1f29e77ac173530"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run V09 full slim probe wrapper
+        shell: bash
+        run: |
+          E=split-gpt-source/v09-full-fix10-evidence
+          node "$E/run-probes.cjs" "$PWD/$E" 2>&1 | tee rerun.log
+          test "${PIPESTATUS[0]}" -eq 0
+          grep -q '^SUMMARY PASS=' rerun.log
+          ! grep -q '^FAIL ' rerun.log
+      - name: Verify hashes dual
+        shell: bash
+        run: |
+          E=split-gpt-source/v09-full-fix10-evidence
+          python3 "$E/verify-hashes.py" "$E" || python "$E/verify-hashes.py" "$E"
+          node "$E/verify-hashes.cjs" "$E"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v09-full-fix10-${{ matrix.os }}-logs
+          path: rerun.log
