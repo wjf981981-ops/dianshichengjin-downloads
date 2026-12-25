@@ -1,0 +1,4 @@
+# 历史负向对照: S06 fix2 整改前 rollback-guard.js/main.js (bak-pre-v09-s06-fix2), 非本轮结果
+OLD-CODE createCrashLoopMonitor exists=false (expected false = S06-F1-01/02 gap: render count not wired to auto判定, healthy timer not cancellable/resettable)
+OLD-CODE rollbackTarget exists=false (expected false = button cannot pre-check anchor)
+OLD-CODE forceRollback no anchor action=rollback previous=(empty) phase=ROLLBACK (expected rollback+empty+ROLLBACK = S06-F1-03 gap reproduced)
