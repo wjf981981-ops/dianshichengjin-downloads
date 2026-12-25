@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="400">
+<rect width="1180" height="400" fill="#111"/><text x="24" y="36" fill="#fff" font-family="monospace" font-size="20">V10 fix2 workflow binding (fetch-depth 51)</text>
+<text x="24" y="76" fill="#ddd" font-family="monospace" font-size="17">git fetch --no-tags origin &quot;+refs/heads/v10-fix1-evidence:...&quot;</text>
+<text x="24" y="110" fill="#ddd" font-family="monospace" font-size="17">evidence_tip=&quot;$(git rev-parse refs/remotes/origin/v10-fix1-evidence)&quot;</text>
+<text x="24" y="144" fill="#ddd" font-family="monospace" font-size="17">test &quot;$evidence_tip&quot; = &quot;897092bfefd60af79a7c30278cc3055fc62b6776&quot;</text>
+<text x="24" y="178" fill="#ddd" font-family="monospace" font-size="17">test &quot;$parent&quot; = &quot;$evidence_tip&quot;   # parent=HEAD^^=v10-fix1</text>
+<text x="24" y="212" fill="#ddd" font-family="monospace" font-size="17">git checkout --detach &quot;$fixed&quot;</text>
+<text x="24" y="246" fill="#ddd" font-family="monospace" font-size="17">test &quot;$(git rev-parse HEAD)&quot; = &quot;$fixed&quot;</text>
+<text x="24" y="280" fill="#ddd" font-family="monospace" font-size="17">fixed=&quot;$(git rev-parse HEAD^)&quot;</text>
+<text x="24" y="314" fill="#ddd" font-family="monospace" font-size="17">test &quot;$fixed&quot; = &quot;897092bfefd60af79a7c30278cc3055fc62b6776&quot;</text>
+<text x="24" y="348" fill="#ddd" font-family="monospace" font-size="17">test &quot;$fixed&quot; = &quot;$evidence_tip&quot;</text>
+<text x="24" y="382" fill="#ddd" font-family="monospace" font-size="17">test &quot;$(git rev-parse HEAD^)&quot; = &quot;897092bfefd60af79a7c30278cc3055fc62b6776&quot;</text>
+<ellipse cx="430" cy="172" rx="420" ry="24" fill="none" stroke="red" stroke-width="4"/>
+</svg>
