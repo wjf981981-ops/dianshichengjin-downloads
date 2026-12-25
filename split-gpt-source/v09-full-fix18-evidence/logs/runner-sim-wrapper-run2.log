@@ -1,0 +1,133 @@
+started=2026-12-25T06:18:02.665Z platform=linux arch=x64 node=v24.22.1
+PASS F01 workflow binds full-fix17 own SHA exact (install parent HEAD^^ + checkout fixed HEAD^)
+PASS F01-neg wrong SHA rejected
+PASS F01-neg ancestor0 impersonating full-fix17 rejected
+PASS F01-neg ancestor1 impersonating full-fix17 rejected
+PASS F01-neg ancestor2 impersonating full-fix17 rejected
+PASS F01-neg ancestor3 impersonating full-fix17 rejected
+PASS F01-neg ancestor4 impersonating full-fix17 rejected
+PASS F01-neg ancestor5 impersonating full-fix17 rejected
+PASS F01-neg ancestor6 impersonating full-fix17 rejected
+PASS F01-neg ancestor7 impersonating full-fix17 rejected
+PASS F01-neg ancestor8 impersonating full-fix17 rejected
+PASS F01-neg ancestor9 impersonating full-fix17 rejected
+PASS F01-neg ancestor10 impersonating full-fix17 rejected
+PASS F01-neg ancestor11 impersonating full-fix17 rejected
+PASS F01-neg ancestor12 impersonating full-fix17 rejected
+PASS F01-neg ancestor13 impersonating full-fix17 rejected
+PASS F01-neg ancestor14 impersonating full-fix17 rejected
+PASS F01-neg ancestor15 impersonating full-fix17 rejected
+PASS F01-neg ancestor16 impersonating full-fix17 rejected
+PASS F01-neg ancestor17 impersonating full-fix17 rejected
+PASS F01-neg ancestor18 impersonating full-fix17 rejected
+PASS F01-neg ancestor19 impersonating full-fix17 rejected
+PASS F01-neg ancestor20 impersonating full-fix17 rejected
+PASS F01-neg ancestor21 impersonating full-fix17 rejected
+PASS F01-neg ancestor22 impersonating full-fix17 rejected
+PASS F01-neg ancestor23 impersonating full-fix17 rejected
+PASS F01-neg ancestor24 impersonating full-fix17 rejected
+PASS F01-neg ancestor25 impersonating full-fix17 rejected
+PASS F01-neg ancestor26 impersonating full-fix17 rejected
+PASS F01-neg ancestor27 impersonating full-fix17 rejected
+PASS F01-neg ancestor28 impersonating full-fix17 rejected
+PASS F01-neg ancestor29 impersonating full-fix17 rejected
+PASS F01-neg ancestor30 impersonating full-fix17 rejected
+PASS F01-neg ancestor31 impersonating full-fix17 rejected
+PASS F01-neg ancestor32 impersonating full-fix17 rejected
+PASS F01-neg ancestor33 impersonating full-fix17 rejected
+PASS F01-neg ancestor34 impersonating full-fix17 rejected
+PASS F01-neg delete parent own-SHA assertion rejected (V09-FULL-F13-01)
+PASS F01-neg delete fixed own-SHA assertion rejected (V09-FULL-F13-01)
+PASS F01-neg single runner rejected
+PASS F01-neg shallow fetch rejected
+PASS F01-neg delete HEAD assertion rejected (V09-FULL-F10-01)
+PASS F01-neg delete checkout command rejected (V09-FULL-F10-01)
+PASS F01-neg old full-fix16 sibling impersonating full-fix17 rejected
+PASS F01-neg old full-fix15 sibling impersonating full-fix17 rejected
+PASS F01-neg real sibling of full-fix17 rejected
+PASS F01-neg old full-fix14 sibling impersonating full-fix17 rejected
+PASS F01-neg old full-fix13 sibling impersonating full-fix17 rejected
+PASS F01-neg old full-fix12 sibling impersonating full-fix17 rejected
+PASS F01-neg old full-fix11 sibling impersonating full-fix17 rejected
+PASS F01-neg old full-fix10 sibling impersonating full-fix17 rejected
+PASS F01-neg old full-fix9 sibling impersonating full-fix17 rejected
+PASS F01-neg old full-fix8 sibling impersonating full-fix17 rejected
+PASS F01-neg old full-fix7 sibling impersonating full-fix17 rejected
+PASS F01-neg old full-fix6 sibling impersonating full-fix17 rejected
+PASS F01-neg old full-fix5 sibling impersonating full-fix17 rejected
+PASS F01-neg old full-fix4 sibling impersonating full-fix17 rejected
+PASS F01-neg old full-fix3 sibling impersonating full-fix17 rejected
+PASS F01-neg old full-fix2 sibling impersonating full-fix17 rejected
+PASS F01-neg old full-fix1 sibling impersonating full-fix17 rejected
+PASS F01-neg checkout HEAD^^^^^^^^ misplaced fix9 SHA rejected (F11-01)
+PASS F01-neg checkout adjacent levels swapped rejected (F11-01)
+PASS F01-neg delete checkout level10 assertion rejected (F11-01)
+PASS F01-neg install ancestor_fullfix10 misplaced fix9 SHA rejected (F11-01)
+PASS F01-neg parent assertion moved after checkout rejected (F14-01)
+PASS F01-neg fixed assertion moved before reassignment rejected (F14-01)
+PASS F01-neg HEAD check moved before checkout rejected (F14-01)
+PASS F01-neg checkout ancestor assertion moved before checkout rejected (F14-01)
+PASS F01-neg install ancestor assertion moved before assignment rejected (F14-01)
+PASS F01-neg delete remote fetch rejected (V09-FULL-F17-01)
+PASS F01-neg wrong remote ref rejected (V09-FULL-F17-01)
+PASS F01-neg wrong branch tip SHA rejected (V09-FULL-F17-01)
+PASS F01-neg delete parent=tip comparison rejected (V09-FULL-F17-01)
+PASS F01-neg wrong fixed=tip in install context rejected (V09-FULL-F17-01)
+PASS F01-neg delete checkout fixed=tip comparison rejected (V09-FULL-F17-01)
+PASS F01-neg delete tip assignment rejected (V09-FULL-F17-01)
+PASS F01-neg fetch moved after checkout rejected (V09-FULL-F17-01)
+PASS F01-neg parent=tip comparison moved before fetch rejected (V09-FULL-F17-01)
+PASS F01-neg checkout fixed=tip moved before checkout rejected (V09-FULL-F17-01)
+PASS F01-neg old S06fix4 sibling impersonating rejected
+PASS F02 references manifest exact (SHA+branch+run per stage)
+PASS F02b references old S06fix4 sibling pinned
+PASS F02c references full-fix1 sibling pinned
+PASS F02d references full-fix2 sibling pinned
+PASS F02e references full-fix3 sibling pinned
+PASS F02f references full-fix4 sibling pinned
+PASS F02g references full-fix5 sibling pinned
+PASS F02h references full-fix6 sibling pinned
+PASS F02i references full-fix7 sibling pinned
+PASS F02j references full-fix8 sibling pinned
+PASS F02k references full-fix9 sibling pinned
+PASS F02l references full-fix10 sibling pinned
+PASS F02m references full-fix11 sibling pinned
+PASS F02n references full-fix12 sibling pinned
+PASS F02o references full-fix13 sibling pinned
+PASS F02p references full-fix14 sibling pinned
+PASS F02q references full-fix15 sibling pinned
+PASS F02r references full-fix16 sibling pinned
+PASS F02-neg sibling SHA in U04 reference rejected
+PASS F02-neg wrong run ID rejected
+PASS F02-neg missing stage rejected
+PASS F03 slim no copied u04/ originals
+PASS F03 slim no copied m03/ originals
+PASS F03 slim no copied s06/ originals
+PASS F04 merged log run1
+PASS F05 merged log run2
+PASS F06 report 834 strict caliber
+PASS F07 report 834 historical caliber
+PASS F08 report NO-GO + slim 413 note
+PASS F09 hashes spec present
+PASS F10a 834 slim mapping present
+PASS F10b 834 summary present
+PASS F11 834 total=834 unique ids
+PASS F12 834 exact classification counts both calibers
+PASS F13 834 six label mismatches exact set
+PASS F14 834 summary json agrees (total/unique/mismatch)
+PASS F14b 834 summary historical+strict cross-validated vs CSV
+PASS F14c 834 complete ID set R001-R025+T001-T809
+PASS F15-neg dropped row rejected
+PASS F16-neg duplicate id rejected
+PASS F17-neg strict reclassify rejected
+PASS F18-neg historical reclassify rejected
+PASS F19-neg cleared mismatch flag rejected
+PASS F20-neg added mismatch flag rejected
+PASS F21-neg pseudo ID replacing real ID rejected
+PASS F22-neg out-of-range R id rejected
+PASS F23-neg summary historical count mutated rejected
+PASS F24-neg summary strict count mutated rejected
+PASS F25-neg summary historical untested mutated rejected
+PASS F26-neg summary strict expected_rejection mutated rejected
+SUMMARY PASS=130 FAIL=0 SKIP=0
+finished=2026-12-25T06:18:03.826Z exit=0
