@@ -1,0 +1,42 @@
+PASS parent binding 36880af9
+PASS sibling binding 427d1183
+PASS sibling binding 2b171533
+PASS sibling binding 92265df8
+PASS sibling binding f912f6c7
+PASS sibling binding 70c81de4
+PASS sibling binding c6a68d84
+PASS sibling binding 35ee8d25
+PASS sibling binding 96468b80
+PASS sibling binding 5dfd1f65
+PASS sibling binding 075b98d1
+PASS sibling binding 4f86cfb8
+PASS sibling binding 7d2814b6
+PASS sibling binding 9df4d098
+PASS sibling binding bf0a93c1
+PASS sibling binding e4764b07
+PASS sibling binding 3b6523f4
+PASS sibling binding 5c9fc8de
+PASS sibling binding c4bf0913
+PASS sibling binding 66ac0c25
+PASS sibling binding 9ad9e068
+PASS sibling binding af35c1e3
+PASS sibling binding de6f1f95
+PASS sibling binding 29dfbc43
+PASS sibling binding bb7790d5
+PASS sibling binding ca1d8a6c
+PASS joint baselines five exact
+PASS joint cases JR-01..05
+PASS joint evidence sha256 fixed
+PASS synthetic does NOT substitute real materials
+PASS 834 dual totals 834/834 strict BLOCKED=745
+PASS doc_banned_canonical exact 27
+PASS reproduce doc history-only, no status wording
+FAIL generator inputs not in repo: split-deep/app split-deep2/app audit-fail-fix
+FAIL build-gpt.cjs not independently rebuildable in repo
+FAIL no package.json; acorn/playwright-core via HOME local path
+FAIL tests/build HOME dependency 6 places; source not replaced
+BLOCKED probe-equiv needs external original db.js (exit=2)
+BLOCKED patched probe-renderer needs locked playwright/chromium (exit=2)
+BLOCKED three-edition packaging/real-device not done; classic 1.0.89 banned
+BLOCKED 834 BLOCKED 745 unclosed
+V10 NOT CLOSED - NO-GO
