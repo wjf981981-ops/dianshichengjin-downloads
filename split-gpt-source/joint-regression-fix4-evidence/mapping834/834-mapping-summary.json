@@ -1,0 +1,29 @@
+{
+  "total": 834,
+  "id_ranges": [
+    "R001-R025",
+    "T001-T809"
+  ],
+  "unique_ids": 834,
+  "strict": {
+    "PASS": 74,
+    "FAIL": 14,
+    "EXPECTED_REJECTION": 1,
+    "BLOCKED": 745
+  },
+  "historical": {
+    "PASS": 749,
+    "FAIL": 5,
+    "BLOCKED": 75,
+    "UNTESTED": 5
+  },
+  "label_mismatches": [
+    "T548",
+    "T583",
+    "T630",
+    "T680",
+    "T681",
+    "T735"
+  ],
+  "note": "Both calibers side by side, not merged. BLOCKED 745 unclosed, not PASS. Slim csv original referenced at ancestor full-fix29 SHA, not copied in this slim package."
+}
