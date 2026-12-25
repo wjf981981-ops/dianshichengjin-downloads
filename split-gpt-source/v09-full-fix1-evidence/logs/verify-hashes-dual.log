@@ -1,0 +1,2 @@
+python verify-hashes.py: checked=16 mismatch=0
+node verify-hashes.cjs: checked=16 mismatch=0

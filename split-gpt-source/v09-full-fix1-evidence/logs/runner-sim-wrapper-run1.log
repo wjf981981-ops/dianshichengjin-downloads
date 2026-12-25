@@ -1,0 +1,41 @@
+started=2026-12-25T01:48:14.993Z platform=linux arch=x64 node=v24.22.1
+PASS F01 workflow binds S06 fix4 own SHA exact (parent+fixed)
+PASS F01-neg wrong SHA rejected
+PASS F01-neg ancestor0 impersonating S06fix4 rejected
+PASS F01-neg ancestor1 impersonating S06fix4 rejected
+PASS F01-neg ancestor2 impersonating S06fix4 rejected
+PASS F01-neg ancestor3 impersonating S06fix4 rejected
+PASS F01-neg ancestor4 impersonating S06fix4 rejected
+PASS F01-neg ancestor5 impersonating S06fix4 rejected
+PASS F01-neg ancestor6 impersonating S06fix4 rejected
+PASS F01-neg ancestor7 impersonating S06fix4 rejected
+PASS F01-neg ancestor8 impersonating S06fix4 rejected
+PASS F01-neg ancestor9 impersonating S06fix4 rejected
+PASS F01-neg ancestor10 impersonating S06fix4 rejected
+PASS F01-neg ancestor11 impersonating S06fix4 rejected
+PASS F01-neg ancestor12 impersonating S06fix4 rejected
+PASS F01-neg ancestor13 impersonating S06fix4 rejected
+PASS F01-neg ancestor14 impersonating S06fix4 rejected
+PASS F01-neg ancestor15 impersonating S06fix4 rejected
+PASS F01-neg ancestor16 impersonating S06fix4 rejected
+PASS F01-neg ancestor17 impersonating S06fix4 rejected
+PASS F01-neg delete parent assertion rejected
+PASS F01-neg delete fixed assertion rejected
+PASS F01-neg single runner rejected
+PASS F01-neg shallow fetch rejected
+PASS F01-neg real sibling rejected
+PASS F02 references manifest exact (SHA+branch+run per stage)
+PASS F02-neg sibling SHA in U04 reference rejected
+PASS F02-neg wrong run ID rejected
+PASS F02-neg missing stage rejected
+PASS F03 slim no copied u04/ originals
+PASS F03 slim no copied m03/ originals
+PASS F03 slim no copied s06/ originals
+PASS F04 merged log run1
+PASS F05 merged log run2
+PASS F06 report 834 strict caliber
+PASS F07 report 834 historical caliber
+PASS F08 report NO-GO + slim 413 note
+PASS F09 hashes spec present
+SUMMARY PASS=38 FAIL=0 SKIP=0
+finished=2026-12-25T01:48:15.117Z exit=0
