@@ -1,0 +1,12 @@
+id,item,result,note
+V10-01,clean full clone 1707 files checkout baseline,PASS,prior v10-closure evidence
+V10-02,HEAD exact + porcelain 0,PASS,prior
+V10-07,tests/build HOME dependency 6 places,FAIL,patched alternative exists source not replaced
+V10-11,original probe-db clean env,FAIL,exit=1 empty HOME
+V10-13,probe-equiv needs external original db.js,BLOCKED,exit=2
+V10-14,patched probe-renderer without locked playwright/chromium,BLOCKED,exit=2 fail-closed
+V10-16,build-gpt.cjs independent rebuild,FAIL,missing acorn + inputs split-deep2/audit-fail-fix outside repo
+V10-20,three-edition packaging/real-device,BLOCKED,not packaged; classic 1.0.89 banned
+V10-21,external relative deps 5 places,FAIL,split-deep/app split-deep2/app audit-fail-fix not in repo
+V10-22,dependency declaration,FAIL,no package.json; acorn/playwright-core via HOME local path
+V10-23,rerun entry fresh clone 12 items,FAIL,7 PASS / 5 FAIL exit=1 prior

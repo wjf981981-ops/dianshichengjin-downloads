@@ -1,0 +1,40 @@
+PASS workflow positive
+PASS neg delete fetch fix29
+PASS neg wrong tip sibling
+PASS neg delete parent=tip
+PASS neg install fixed=tip wrong generation
+PASS neg wrong evidence_blob name
+PASS neg delete blob compare
+PASS neg shallow fetch-depth 49
+PASS neg single runner
+PASS neg delete checkout
+PASS neg wrong parent sha sibling
+PASS neg five-step swap 1
+PASS neg five-step swap 2
+PASS neg five-step swap 3
+PASS neg five-step swap 4
+PASS references positive
+PASS neg refs sibling sha
+PASS neg refs sibling branch
+PASS neg refs sibling parent
+PASS neg refs sibling missing branch
+PASS neg refs parent sibling
+PASS 834 summary positive
+PASS neg 834 blocked erased
+PASS neg 834 historical inflated
+PASS doc contains NO-GO
+PASS doc contains split-deep/app
+PASS doc contains split-deep2/app
+PASS doc contains audit-fail-fix
+PASS doc contains build-gpt.cjs
+PASS doc contains package.json
+PASS doc contains acorn
+PASS doc contains playwright-core
+PASS doc contains BLOCKED
+PASS doc contains 1.0.89
+PASS doc contains clean-clone
+PASS doc contains rerun_v10.py
+PASS doc does not claim V10 pass
+PASS rerun self-test exit0 + NO-GO
+PASS rerun clone-dir fail-closed
+SUMMARY PASS=39 FAIL=0 SKIP=0
