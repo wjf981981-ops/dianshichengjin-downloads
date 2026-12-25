@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="470">
+<rect width="1180" height="470" fill="#111"/>
+<text x="24" y="36" fill="#ffffff" font-family="monospace" font-size="20">V10 fix14 DOC_BANNED canonical exact + fix13 identity binding (fetch-depth 63)</text>
+<text x="24" y="70" fill="#dddddd" font-family="monospace" font-size="16">git fetch --no-tags origin &quot;+refs/heads/v10-fix13-evidence:...&quot;</text>
+<text x="24" y="104" fill="#dddddd" font-family="monospace" font-size="16">evidence_tip=&quot;$(git rev-parse refs/remotes/origin/v10-fix13-evidence)&quot;</text>
+<text x="24" y="138" fill="#dddddd" font-family="monospace" font-size="16">test &quot;$evidence_tip&quot; = &quot;a6b24cba2d824f6375cc3c3465156e835a795c71&quot;</text>
+<text x="24" y="172" fill="#dddddd" font-family="monospace" font-size="16">test &quot;$parent&quot; = &quot;$evidence_tip&quot;</text>
+<text x="24" y="206" fill="#dddddd" font-family="monospace" font-size="16">git checkout --detach &quot;$fixed&quot;  # HEAD=v10-fix14</text>
+<text x="24" y="240" fill="#dddddd" font-family="monospace" font-size="16">fixed=&quot;$(git rev-parse HEAD^)&quot;  # =v10-fix13</text>
+<text x="24" y="274" fill="#dddddd" font-family="monospace" font-size="16">test &quot;$fixed&quot; = &quot;$evidence_tip&quot;</text>
+<text x="24" y="308" fill="#dddddd" font-family="monospace" font-size="16">test &quot;$sibling_v10fix13_tip&quot; = &quot;7d2814b6fcfd3790f7589cddccf1723c7134b030&quot;</text>
+<text x="24" y="342" fill="#dddddd" font-family="monospace" font-size="16">test &quot;$sibling_v10fix13_tip&quot; != &quot;$parent&quot;</text>
+<text x="24" y="376" fill="#dddddd" font-family="monospace" font-size="16">DOC_BANNED vs DOC_BANNED_CANONICAL + REFERENCES: exact content/count/order, tamper negatives</text>
+<ellipse cx="430" cy="166" rx="420" ry="24" fill="none" stroke="red" stroke-width="4"/>
+</svg>
