@@ -1,0 +1,211 @@
+{
+  "fix1_sibling_negative": {
+    "branch": "v10-fix1-sibling-probe",
+    "note": "real same-parent sibling of v10-fix1; workflow actual-rejection path (GPT blocker)",
+    "parent": "f63747581e6923d7c433d5223711ffd9bb418c5b",
+    "sha": "bb7790d5302a732af900f3e4eedc635712c47089"
+  },
+  "fix24_sibling_negative": {
+    "branch": "v09-full-fix24-sibling-probe",
+    "note": "real same-parent sibling of full-fix24",
+    "parent": "eb1dd7830e5ce3f0db748f9952f00ae3e25ca378",
+    "sha": "1e80485f66e3c676c26f1403babd051a0c9402c3"
+  },
+  "fix25_sibling_negative": {
+    "branch": "v09-full-fix25-sibling-probe",
+    "note": "real same-parent sibling of full-fix25",
+    "parent": "39bbfaa1b007fdb7fc5b52e73d7c39c23615fb92",
+    "sha": "ec1540403fe1f6b27fecbdc4b8ad52388902eef6"
+  },
+  "fix26_sibling_negative": {
+    "branch": "v09-full-fix26-sibling-probe",
+    "note": "real same-parent sibling of full-fix26",
+    "parent": "7a3b8d7431c5105ff62596ddabc83a1915df7cad",
+    "sha": "569f1763dc69cd5e4995629df1e1321e70aae6cd"
+  },
+  "fix27_sibling_negative": {
+    "branch": "v09-full-fix27-sibling-probe",
+    "note": "real same-parent sibling of full-fix27",
+    "parent": "704607e5f48b87964f21459ac37792e26df1764f",
+    "sha": "b9eaeab9e0a0dc62e6135a5b33a4bce44c8cbeb3"
+  },
+  "fix28_sibling_negative": {
+    "branch": "v09-full-fix28-sibling-probe",
+    "note": "real same-parent sibling of full-fix28; workflow actual-rejection path (GPT blocker)",
+    "parent": "6d998b9a0d2ab8b87cef7091cfa618f5dcba6955",
+    "sha": "ca1d8a6cfba5f977813078b7619a10f802331fd4"
+  },
+  "fix2_sibling_negative": {
+    "branch": "v10-fix2-sibling-probe",
+    "note": "real same-parent sibling of v10-fix2; workflow actual-rejection path",
+    "parent": "897092bfefd60af79a7c30278cc3055fc62b6776",
+    "sha": "29dfbc43d2565df206151c511de61e76ad547347"
+  },
+  "fix3_sibling_negative": {
+    "branch": "v10-fix3-sibling-probe",
+    "note": "real same-parent sibling of v10-fix3; workflow actual-rejection path",
+    "parent": "ce846c8a78912254745455f4c21357db6b67beca",
+    "sha": "de6f1f956656edc3794c7131b1dd964097ccdeeb"
+  },
+  "fix4_sibling_negative": {
+    "branch": "v10-fix4-sibling-probe",
+    "note": "real same-parent sibling of v10-fix4; workflow actual-rejection path",
+    "parent": "4b884cc1fa3623dfaf38d286257bfc79f7d7cf52",
+    "sha": "af35c1e3b18c2d9cc500c798e4566f0cfaee6408"
+  },
+  "fix5_sibling_negative": {
+    "branch": "v10-fix5-sibling-probe",
+    "note": "real same-parent sibling of v10-fix5; workflow actual-rejection path",
+    "parent": "1e9c0f83806043e54dbec3633323d577041b684c",
+    "sha": "9ad9e068e7baaaeee08937d80379072eef370ba1"
+  },
+  "fix6_sibling_negative": {
+    "branch": "v10-fix6-sibling-probe",
+    "note": "real same-parent sibling of v10-fix6; workflow actual-rejection path",
+    "parent": "e666392d69adb136bc24f7db5ce4e66bc6de2bd1",
+    "sha": "66ac0c2515727eaacd36cf473a20fb9bfd4a39a0"
+  },
+  "fix7_sibling_negative": {
+    "branch": "v10-fix7-sibling-probe",
+    "note": "real same-parent sibling of v10-fix7; workflow actual-rejection path",
+    "parent": "a44dc02474708899983e8665491550f8ef3dd415",
+    "sha": "c4bf09130645c95f02ea3a3a2ebc3ba3291b3618"
+  },
+  "note": "Slim package: prior stage originals NOT copied. Referenced by fixed SHA + branch + independent Actions run ID; originals remain on GitHub at those SHAs. 834 slim csv original at ancestor full-fix29 SHA split-gpt-source/v09-full-fix29-evidence/mapping834/834-mapping-slim.csv; summary retained here. V10 fix8 GPT blockers F10-FIX8-IDENTITY-01 (bind fix8 own SHA via remote tip) and F10-FIX8-DOC-01 (V10-REPRODUCE.md explicitly marks F10-FIX7-IDENTITY-01/F10-FIX7-DOC-01 fixed and closed by fix8, historical IDs retained) addressed in this package; V10 itself remains NO-GO.",
+  "old_sibling_negative": {
+    "branch": "v09-s06-fix4-sibling-probe",
+    "note": "real same-parent sibling of S06 fix4",
+    "parent": "39ae26a30f3d6bb087313a45eaf610cb8fe9fc23",
+    "sha": "eb8e36beb5452adb6d40f3f57ba45d965d197ed2"
+  },
+  "package": "v10-fix9-slim",
+  "parent": "630b2365decabaadc8a2ced318a7dd38aad047d3",
+  "parent_audit_run_id": null,
+  "parent_branch": "v10-fix8-evidence",
+  "repo": "wjf981981-ops/dianshichengjin-downloads",
+  "sibling_negative": {
+    "branch": "v10-fix8-sibling-probe",
+    "note": "real same-parent sibling of v10-fix8; workflow actual-rejection path",
+    "parent": "48fe31f2d410eb432cb55419aa74fac951fe69a3",
+    "sha": "5c9fc8dea1aab4465bd061504a42625650c4fa05"
+  },
+  "stages": [
+    {
+      "audit_result": "success (ubuntu 457/0/0; windows 454/0/3)",
+      "audit_run_id": 51593712131,
+      "branch": "v09-u04-fix67-evidence",
+      "evidence_path": "split-gpt-source/v09-u04-fix67-evidence",
+      "fix": "fix67",
+      "sha": "b59e00810ef498c689b4764f8aeb8b99cca0a31d",
+      "stage": "U04"
+    },
+    {
+      "audit_result": "success (both runners)",
+      "audit_run_id": 51686634906,
+      "branch": "v09-m03-fix15-evidence",
+      "evidence_path": "split-gpt-source/v09-m03-fix15-evidence",
+      "fix": "fix15",
+      "sha": "3e271d76443d16a3f67d992bb1f29e77ac173530",
+      "stage": "M03"
+    },
+    {
+      "audit_result": "success (both runners 70/0/0)",
+      "audit_run_id": 51702638894,
+      "branch": "v09-s06-fix4-evidence",
+      "evidence_path": "split-gpt-source/v09-s06-fix4-evidence",
+      "fix": "fix4",
+      "sha": "1c225a473fc590cc1f150503fa8092910e20044f",
+      "stage": "S06"
+    },
+    {
+      "audit_result": "success (both runners, per parent task; verify independently)",
+      "audit_run_id": 51772054944,
+      "branch": "v09-full-fix29-evidence",
+      "evidence_path": "split-gpt-source/v09-full-fix29-evidence",
+      "fix": "fix29",
+      "sha": "f63747581e6923d7c433d5223711ffd9bb418c5b",
+      "stage": "V09-full"
+    },
+    {
+      "audit_result": "NO-GO: 21 items 14 PASS / 4 FAIL / 3 BLOCKED; rerun 12 items 7 PASS / 5 FAIL exit=1",
+      "audit_run_id": null,
+      "branch": "(prior evidence)",
+      "evidence_path": "split-gpt-source/v10-closure-evidence",
+      "fix": "closure",
+      "sha": "856ff5e1b7d0f28f877f7044e7ab4c9371558567",
+      "stage": "V10-closure-prior"
+    },
+    {
+      "audit_result": "NO-GO GPT four blockers F10-IDENTITY-01/F10-PROBE-02/F10-SIBLING-03/F10-REPRO-04",
+      "audit_run_id": null,
+      "branch": "v10-fix1-evidence",
+      "evidence_path": "split-gpt-source/v10-fix1-evidence",
+      "fix": "fix1",
+      "sha": "897092bfefd60af79a7c30278cc3055fc62b6776",
+      "stage": "V10-fix1"
+    },
+    {
+      "audit_result": "NO-GO GPT two blockers: bb7790d5/ca1d8a6c sibling not in workflow actual rejection path",
+      "audit_run_id": null,
+      "branch": "v10-fix2-evidence",
+      "evidence_path": "split-gpt-source/v10-fix2-evidence",
+      "fix": "fix2",
+      "sha": "ce846c8a78912254745455f4c21357db6b67beca",
+      "stage": "V10-fix2"
+    },
+    {
+      "audit_result": "NO-GO GPT blocker F10-FIX3-IDENTITY-01: fix3 own SHA identity binding",
+      "audit_run_id": null,
+      "branch": "v10-fix3-evidence",
+      "evidence_path": "split-gpt-source/v10-fix3-evidence",
+      "fix": "fix3",
+      "sha": "4b884cc1fa3623dfaf38d286257bfc79f7d7cf52",
+      "stage": "V10-fix3"
+    },
+    {
+      "audit_result": "NO-GO GPT blockers F10-FIX4-IDENTITY-01/F10-FIX4-DOC-01: fix4 own SHA identity binding + stale not-uploaded doc text",
+      "audit_run_id": null,
+      "branch": "v10-fix4-evidence",
+      "evidence_path": "split-gpt-source/v10-fix4-evidence",
+      "fix": "fix4",
+      "sha": "1e9c0f83806043e54dbec3633323d577041b684c",
+      "stage": "V10-fix4"
+    },
+    {
+      "audit_result": "NO-GO GPT blocker F10-FIX5-IDENTITY-01: fix5 own SHA identity binding",
+      "audit_run_id": null,
+      "branch": "v10-fix5-evidence",
+      "evidence_path": "split-gpt-source/v10-fix5-evidence",
+      "fix": "fix5",
+      "sha": "e666392d69adb136bc24f7db5ce4e66bc6de2bd1",
+      "stage": "V10-fix5"
+    },
+    {
+      "audit_result": "NO-GO GPT blocker F10-FIX6-IDENTITY-01: fix6 own SHA identity binding",
+      "audit_run_id": null,
+      "branch": "v10-fix6-evidence",
+      "evidence_path": "split-gpt-source/v10-fix6-evidence",
+      "fix": "fix6",
+      "sha": "a44dc02474708899983e8665491550f8ef3dd415",
+      "stage": "V10-fix6"
+    },
+    {
+      "audit_result": "NO-GO GPT blockers F10-FIX7-IDENTITY-01: fix7 own SHA identity binding; F10-FIX7-DOC-01: V10-REPRODUCE.md stale blocker status",
+      "audit_run_id": null,
+      "branch": "v10-fix7-evidence",
+      "evidence_path": "split-gpt-source/v10-fix7-evidence",
+      "fix": "fix7",
+      "sha": "48fe31f2d410eb432cb55419aa74fac951fe69a3",
+      "stage": "V10-fix7"
+    },
+    {
+      "audit_result": "NO-GO GPT blockers F10-FIX8-IDENTITY-01: fix8 own SHA identity binding; F10-FIX8-DOC-01: V10-REPRODUCE.md does not mark F10-FIX7 blockers closed by fix8",
+      "audit_run_id": null,
+      "branch": "v10-fix8-evidence",
+      "evidence_path": "split-gpt-source/v10-fix8-evidence",
+      "fix": "fix8",
+      "sha": "630b2365decabaadc8a2ced318a7dd38aad047d3",
+      "stage": "V10-fix8"
+    }
+  ]
+}

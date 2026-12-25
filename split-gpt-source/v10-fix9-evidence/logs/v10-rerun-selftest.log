@@ -1,0 +1,21 @@
+PASS parent binding 630b2365
+PASS sibling binding 5c9fc8de
+PASS sibling binding c4bf0913
+PASS sibling binding 66ac0c25
+PASS sibling binding 9ad9e068
+PASS sibling binding af35c1e3
+PASS sibling binding de6f1f95
+PASS sibling binding 29dfbc43
+PASS sibling binding bb7790d5
+PASS sibling binding ca1d8a6c
+PASS 834 dual totals 834/834 strict BLOCKED=745
+PASS reproduce doc gap list present
+FAIL generator inputs not in repo: split-deep/app split-deep2/app audit-fail-fix
+FAIL build-gpt.cjs not independently rebuildable in repo
+FAIL no package.json; acorn/playwright-core via HOME local path
+FAIL tests/build HOME dependency 6 places; source not replaced
+BLOCKED probe-equiv needs external original db.js (exit=2)
+BLOCKED patched probe-renderer needs locked playwright/chromium (exit=2)
+BLOCKED three-edition packaging/real-device not done; classic 1.0.89 banned
+BLOCKED 834 BLOCKED 745 unclosed
+V10 NOT CLOSED - NO-GO
