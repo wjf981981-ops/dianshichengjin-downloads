@@ -1,0 +1,43 @@
+# INSTALL-ACTIONS V09 全量 fix25（瘦身包）
+静态全过后：从 full-fix25 固定 SHA 建 audit/v09-full-fix25-rerun，
+只新增 .github/workflows/v09-full-fix25.yml（与证据 workflow-full-fix25.yml 逐字节一致），
+双 runner ubuntu-24.04 + windows-2022，fetch-depth 45，
+evidence_blob 路径为本包文件（V09-FULL-F24-01 修正）：
+installed_blob="$(git rev-parse "HEAD:.github/workflows/v09-full-fix25.yml")"
+evidence_blob="$(git rev-parse "HEAD^:split-gpt-source/v09-full-fix25-evidence/workflow-full-fix25.yml")"
+test "$installed_blob" = "$evidence_blob"（probe 精确检查两路径与顺序，
+错误文件名/删 blob 检查负测真跑），
+安装上下文先显式 fetch 远端证据分支（fix24 身份）：
+git fetch --no-tags origin "+refs/heads/v09-full-fix24-evidence:refs/remotes/origin/v09-full-fix24-evidence"，
+evidence_tip="$(git rev-parse refs/remotes/origin/v09-full-fix24-evidence)"，
+test "$evidence_tip" = "39bbfaa1b007fdb7fc5b52e73d7c39c23615fb92"，
+test "$parent" = "$evidence_tip"（parent=HEAD^^=fix24；安装 fixed=HEAD^=fix25
+不得与 fix24 tip 比较）；保留 F23-01：fetch refs/heads/v09-full-fix23-evidence，
+evidence_tip23 精确断言 = eb1dd7830e5ce3f0db748f9952f00ae3e25ca378，
+test "$ancestor_fullfix23" = "$evidence_tip23"；保留 F22-01..F17-01：
+fix22..fix17 证据分支同样 fetch、tip 精确断言，安装与
+ancestor_fullfix22..ancestor_fullfix17 比较（八代不混。probe 验证
+fetch/ref 名/tip 比较位置顺序 + 删 fetch/错误 ref/错误 tip/删比较/
+错用 parent/错用 fixed/错序负测），
+parent=HEAD^^ 精确断言 fix24 自身 SHA 39bbfaa1b007fdb7fc5b52e73d7c39c23615fb92，
+checkout fix25 后 git checkout --detach "$fixed"、
+test "$(git rev-parse HEAD)" = "$fixed"（probe wfOk 精确检查两行及顺序/上下文，F14-01），
+HEAD=fix25、fixed=HEAD^ 精确断言同一 SHA
+（test "$fixed" = "39bbfaa1b007fdb7fc5b52e73d7c39c23615fb92"），并 test "$fixed" = "$evidence_tip"，
+parent=HEAD^^=fix23 并 test "$parent" = "$evidence_tip23"，
+ancestor22_checkout=HEAD^^^=fix22 并 test "$ancestor22_checkout" = "$evidence_tip22"，
+ancestor21_checkout=HEAD^^^^=fix21 并 test "$ancestor21_checkout" = "$evidence_tip21"，
+ancestor20_checkout=HEAD^^^^^=fix20 并 test "$ancestor20_checkout" = "$evidence_tip20"，
+ancestor19_checkout=HEAD^^^^^^=fix19 并 test "$ancestor19_checkout" = "$evidence_tip19"，
+ancestor18_checkout=HEAD^^^^^^^=fix18 并 test "$ancestor18_checkout" = "$evidence_tip18"，
+ancestor17_checkout=HEAD^^^^^^^^=fix17 并 test "$ancestor17_checkout" = "$evidence_tip17"，
+并逐级断言 HEAD^=fix24、HEAD^^=fix23、HEAD^^^=fix22
+…到 43 个 ^=M03 fix1（F11-01 层级修正保留，probe 逐级检查+错位负测+顺序错置负测）。
+fix24 真实同父 sibling 1e80485f66e3c676c26f1403babd051a0c9402c3 为
+v09-full-fix24-sibling-probe（父=fix23）；REFERENCES sibling_negative 与
+全部历史 sibling 条目 sha/branch/parent 三字段由 probe refsOk() 精确校验
+（V09-FULL-F20-03 保留，改错负测真跑）。
+瘦身包不含三关原件；REFERENCES.json 引用 U04 fix67/M03 fix15/S06 fix4
+固定 SHA+分支+run ID，独立复核时回读 GitHub 对应 SHA 原件。
+834 映射在 mapping834/（slim csv + summary json），探针校验完整
+ID 集合 R001-R025+T001-T809 与 summary 交叉数字（GPT 已核实通过）。
