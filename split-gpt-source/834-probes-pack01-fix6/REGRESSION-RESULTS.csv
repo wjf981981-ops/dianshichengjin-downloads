@@ -1,0 +1,7 @@
+id,result,note
+R015,PASS 21/21,real HTTP matrix + child process; Electron not run
+T122,PASS 16/16,typed input events; 100->change20 in DB; blocked tables unchanged
+T175,BLOCKED_CHANNEL_INTEGRATION,no channel protocol
+T657,PASS 35/35,Electron OK/CERT_* caliber; net:: rejected; pin private ranges only
+T669,PASS 8/8,child PID listen audit only 18080 loopback; full app scan not run
+T799,PASS 31/31,dir-fsync/rename fail-closed; SIGKILL replay rejected

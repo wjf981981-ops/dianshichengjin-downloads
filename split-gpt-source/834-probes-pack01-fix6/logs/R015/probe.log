@@ -1,0 +1,21 @@
+PASS printers no token status=401 want=401 printCallsDelta=0
+PASS printers no token no side effect 
+PASS printers wrong token status=401 want=401 printCallsDelta=0
+PASS printers wrong token no side effect 
+PASS printers ok status=200 want=200 printCallsDelta=0
+PASS print no token status=401 want=401 printCallsDelta=0
+PASS print no token no side effect 
+PASS print wrong token status=401 want=401 printCallsDelta=0
+PASS print wrong token no side effect 
+PASS drawer no token no side effect 
+PASS drawer wrong token no side effect 
+PASS print null origin status=403 want=403 printCallsDelta=0
+PASS print null origin no side effect 
+PASS print file origin status=403 want=403 printCallsDelta=0
+PASS print file origin no side effect 
+PASS print foreign origin status=403 want=403 printCallsDelta=0
+PASS print foreign origin no side effect 
+PASS print no origin ok status=200 want=200 printCallsDelta=1
+PASS print expired ts no side effect 
+PASS IPv6 ::1 not exposed (IPv4 loopback bind only) status=0 ECONNREFUSED
+PASS print service in independent child process (not in-process vm only) pid=3720
