@@ -1,0 +1,8 @@
+id,result,note
+R015,PASS 56/56,unchanged fix12; real printer/Chromium not run
+T122,PASS 52/52,"46 retained + 6 assertion-quality: fullSet inAt metadata (8 mode sets + 2 quarantine, multiset match); transfer DB before/after full batch-set snapshots incl inAt (pre 5 rows, local 6 rows, undo 6 rows); stockLedger itemized exactly-2-rows (local out/in, undo out/in: type/qty/amt/wh/invId/balance/note/no/batchAlloc); cross-store DB doc fields + 7-row batch-set qty14.4 cost33.125 + ledger exactly 2 (CK out -1/-20 bal14, RK shortage-return +0.4/+8 bal14.4) + transferShortages DB rec; doc no reused after undo (transfers.length+1), ledger filtered by exact note"
+T175,BLOCKED_CHANNEL_INTEGRATION,no channel protocol
+T657,PASS 104/104,strict IP; zone only fe80::/10; real Electron not run
+T669,PASS 8/8,child PID audit only; full app scan not run
+T799,PASS 31/31,dir-fsync/rename fail-closed; Windows ACL not tested
+REBUILD,PASS,clean-clone simulation: rebuild writes src-fixed + probes run from it (T122 52/52); wrong-baseline FAIL exit=1; missing-src exit=2
