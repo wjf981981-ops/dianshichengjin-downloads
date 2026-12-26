@@ -1,0 +1,154 @@
+{
+  "id": "R015",
+  "verdict": "PASS",
+  "pass": 29,
+  "total": 29,
+  "checks": [
+    {
+      "name": "printers no token",
+      "pass": true,
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "printers no token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "printers wrong token",
+      "pass": true,
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "printers wrong token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "printers ok",
+      "pass": true,
+      "detail": "status=200 want=200 printCallsDelta=0"
+    },
+    {
+      "name": "print no token",
+      "pass": true,
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "print no token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "print wrong token",
+      "pass": true,
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "print wrong token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "drawer no token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "drawer wrong token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "print null origin with token (Electron file client)",
+      "pass": true,
+      "detail": "status=200 want=200 printCallsDelta=1"
+    },
+    {
+      "name": "print file origin with token",
+      "pass": true,
+      "detail": "status=200 want=200 printCallsDelta=1"
+    },
+    {
+      "name": "print null origin no token",
+      "pass": true,
+      "detail": "status=403 want=403 printCallsDelta=0"
+    },
+    {
+      "name": "print null origin no token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "print null origin wrong token",
+      "pass": true,
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "print null origin wrong token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "print foreign origin",
+      "pass": true,
+      "detail": "status=403 want=403 printCallsDelta=0"
+    },
+    {
+      "name": "print foreign origin no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "print no origin ok",
+      "pass": true,
+      "detail": "status=200 want=200 printCallsDelta=1"
+    },
+    {
+      "name": "print expired ts no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "client loopback agent + IPC bridge uses IPC, no HTTP (file origin bypass)",
+      "pass": true,
+      "detail": "本地版直连"
+    },
+    {
+      "name": "client HTTP path auto token+timestamp+fresh nonce each request, server accepts",
+      "pass": true,
+      "detail": "{\"Content-Type\":\"application/json\",\"X-Print-Timestamp\":\"1798263125806\",\"X-Print-Nonce\":\"a544d34f1ffd1e21348a824f4d84503e\",\"X-Print-Token\":\"da9337860f4d6af67b1c878cdce299f12a0029562c18a416\"}"
+    },
+    {
+      "name": "preflight null origin ok (no side effect)",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "preflight foreign origin rejected",
+      "pass": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "/status with token reachable probe",
+      "pass": true,
+      "detail": "{\"ok\":true,\"reachable\":true,\"statusKnown\":false}"
+    },
+    {
+      "name": "/status no token rejected",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "IPv6 ::1 not exposed (IPv4 loopback bind only)",
+      "pass": true,
+      "detail": "status=0 ECONNREFUSED"
+    },
+    {
+      "name": "print service in independent child process (not in-process vm only)",
+      "pass": true,
+      "detail": "pid=23526"
+    }
+  ],
+  "env": "Linux node v24.22.1 isolated copy, real HTTP/TLS sockets + full index.html vm load, not Windows/Electron"
+}

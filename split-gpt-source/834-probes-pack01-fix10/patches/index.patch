@@ -1,0 +1,273 @@
+--- /home/hatch/workspace/.dscj-build/app/index.html	2026-12-22 08:49:33.720880959 +0000
++++ src-fixed/index.html	2026-12-26 05:26:54.835327160 +0000
+@@ -9077,9 +9077,9 @@
+  var cfg=(typeof ensurePrintCfg==="function")?ensurePrintCfg():{};
+  var url=String(cfg.agentUrl||"").replace(/\/+$/,"");
+  if(p&&p.ip&&url&&window.fetch){
+-  var headers={};if(cfg.agentToken)headers["X-Print-Token"]=cfg.agentToken;
++  return printAgentHeaders(cfg).then(function(headers){
+   return fetch(url+"/status?ip="+encodeURIComponent(p.ip)+"&port="+(p.port||9100),
+-   {headers:headers,cache:"no-store"}).then(function(r){return r.json()})
++   {headers:headers,cache:"no-store"}).then(function(r){return r.json()})})
+    .catch(function(e){return{ok:false,reachable:false,error:String(e&&e.message||e)}})}
+  return Promise.resolve(null)}
+ function printerHeartbeat(now,force){
+@@ -18858,11 +18858,15 @@
+   toast("实收金额不对");return}
+  received=Math.round(received*100)/100;
+  var cashDue=coCashDue(c);
+- if(_recEl&&cashDue>0&&received<cashDue){
+-  if(received>0){toast("现金实收不够现金应收 "+money(cashDue)+"，先收够再确认");return}
+-  if(ccfg.cashRequireReceived){
+-   toast("现金应收 "+money(cashDue)+"，实收还没填，先填实收金额再确认");return}
+-  received=cashDue}
++ /* T122: 现金应收>0 时实收必须>=现金应收, 空/0/不足一律拦截,
++    不再按 cashRequireReceived 开关放行, 不再静默把实收补成应收。
++    正常 UI 实收默认=现金应收(coRecalc 里 coReceivedExact), 不受影响;
++    只有手填改小/清空实收才会被拦。 */
++ if(cashDue>0&&received<cashDue){
++  toast(received>0
++   ?"现金实收不够现金应收 "+money(cashDue)+"，先收够再确认"
++   :"现金应收 "+money(cashDue)+"，实收还没填，先填实收金额再确认");
++  return}
+  if(cashDue<=0)received=coReceivedExact(c);
+  var printOn=($("#co-print-on")||{}).checked!==false;
+  var printCopies=Math.min(9,Math.max(1,parseInt(($("#co-print-copies")||{}).value,10)||1));
+@@ -19856,10 +19860,11 @@
+   allowFree:true,allowCredit:true,allowPoints:true,pointsPerYuan:100,
+   pointsMaxPct:50,allowPrepaid:false,allowInvoice:true,
+   minDiscount:0,managerCode:"",freeNeedReason:true,creditNeedName:true,creditLimit:0,
+-  cashRequireReceived:false,defaultPrint:true,defaultCopies:1,
++  defaultPrint:true,defaultCopies:1,
+   defaultDrawer:true,roundDefault:"biz",serviceFeeBase:"subtotal",
+   payMethods:"微信,支付宝,现金,刷卡,签单,挂账,团购验券,会员余额,免单"};
+  Object.keys(def).forEach(function(k){if(c[k]===undefined)c[k]=def[k]});
++ delete c.cashRequireReceived; /* T122 fix2: 实收守卫强制, 旧开关迁移删除 */
+  return c}
+ /* ---- 审计C: 退款状态/预付/押金/分单/回库纯判断 ---- */
+ function refundChannelStatusOk(d){
+@@ -19986,6 +19991,7 @@
+   defaultFront:"",defaultKitchen:"",backupFront:"",backupKitchen:"",
+   heartbeatSec:60,autoReconnect:true,printDelaySec:0,labelW:40,labelH:30};
+  Object.keys(def).forEach(function(k){if(c[k]===undefined)c[k]=def[k]});
++ delete c.cashRequireReceived; /* T122 fix2: 实收守卫强制, 旧开关迁移删除 */
+  return c}
+ 
+ /* ===== 票据排版引擎（客如云式正式小票）：80mm=48列 / 58mm=32列，汉字占2列 ===== */
+@@ -40582,6 +40588,8 @@
+   s+=String.fromCharCode.apply(null,bytes.slice(i,i+8192));
+  return btoa(s)}
+ function nativePrintFn(){
++ if(window.dscjPrint&&typeof window.dscjPrint.printRaw==="function")
++  return function(p){return window.dscjPrint.printRaw(p)};
+  if(window.PCPosNative&&typeof window.PCPosNative.printRaw==="function")
+   return function(p){return window.PCPosNative.printRaw(p)};
+  if(window.electronAPI&&typeof window.electronAPI.printRaw==="function")
+@@ -40727,17 +40735,36 @@
+  .catch(function(e){delete _serialOpen[pr.id];
+   throw new Error(e.message&&/未绑定|不支持/.test(e.message)
+    ?e.message:"串口打印失败："+(e.message||e)+"（检查串口线和波特率）")})}
++function printAgentNonce(){
++ try{if(window.crypto&&crypto.getRandomValues){var a=new Uint8Array(16);
++  crypto.getRandomValues(a);return Array.from(a,function(x){
++   return ("0"+x.toString(16)).slice(-2)}).join("")}}catch(e){}
++ return "n"+Date.now().toString(36)+Math.random().toString(36).slice(2,14)}
++function printAgentHeaders(cfg){
++ /* R015/T799 fix10: 每次请求新时间戳+一次性nonce; 令牌优先设置里填的,
++    没填走主进程IPC自动取(printAgentTokenFetch), 不再裸发被401 */
++ var tokP=cfg.agentToken?Promise.resolve(cfg.agentToken)
++  :(typeof printAgentTokenFetch==="function"?printAgentTokenFetch()
++   :Promise.resolve(""));
++ return tokP.then(function(tok){
++  var h={"Content-Type":"application/json",
++   "X-Print-Timestamp":String(Date.now()),
++   "X-Print-Nonce":printAgentNonce()};
++  if(tok)h["X-Print-Token"]=tok;return h})}
+ function sendAgent(pr,bytes,title,text){
+  var cfg=ensurePrintCfg();
+  var url=String(cfg.agentUrl||"").replace(/\/+$/,"");
++ /* fix10: 本机回环助手+Electron桥在时走IPC直连(native), 不经HTTP
++    (file://页面Origin为null会被助手403, IPC是可信通道) */
++ if(nativePrintFn()&&/^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(:\d+)?\/?$/i.test(url))
++  return sendNative(pr,bytes,title,text);
+  if(!url)return Promise.reject(new Error(
+   "没填打印助手地址：到打印页「真打印通道」填本机打印助手地址"));
+  if(!pr.ip)return Promise.reject(new Error(
+   "这台打印机没填 IP，网口打印要先填打印机 IP"));
+  var ctrl=window.AbortController?new AbortController():null;
+  var timer=setTimeout(function(){if(ctrl)ctrl.abort()},4000);
+- var headers={"Content-Type":"application/json"};
+- if(cfg.agentToken)headers["X-Print-Token"]=cfg.agentToken;
++ return printAgentHeaders(cfg).then(function(headers){
+  return fetch(url+"/print",{method:"POST",headers:headers,
+   signal:ctrl?ctrl.signal:undefined,
+   body:JSON.stringify({ip:pr.ip,port:pr.port||9100,title:title,
+@@ -40757,7 +40784,7 @@
+   /* 超时/断连时助手可能已出单: 标 ambiguous 禁自动重试防重复出单 */
+   var err=new Error("打印助手没回结果，可能已出单，先看打印机有没有这张单，"
+    +"没有再手动补打（检查打印机后补打）");
+-  err.ambiguous=true;throw err})}
++  err.ambiguous=true;throw err})})}
+ function sendDriver(pr,bytes,title,text){
+  if(window.electronAPI&&typeof window.electronAPI.printDriver==="function"){
+   return window.electronAPI.printDriver({title:title,text:text,
+@@ -41264,9 +41291,9 @@
+  var r=Object.assign({id:uid("pay"),time:localToday()+" "+nowT(),
+   bizDate:today()},rec);
+  S.payRecords.unshift(r);
+- /* 未完成永不截断(待支付/待查单/已支付未记账/异常待核对, 补单靠它);
++ /* 未完成永不截断(待支付/待查单/已支付未记账/异常待核对/退款处理中, 补单靠它);
+     已完成主表留最新200, 更旧归档不删(审计新51) */
+- var _pend=["待支付","待查单","已支付未记账","金额异常待核对","单号异常待核对","退款待确认"];
++ var _pend=["待支付","待查单","已支付未记账","金额异常待核对","单号异常待核对","退款待确认","退款处理中"];
+  var _keep=S.payRecords.filter(function(x){return _pend.indexOf(x.status)>=0});
+  var _rest=S.payRecords.filter(function(x){return _keep.indexOf(x)<0});
+  if(_rest.length>200){
+@@ -41684,6 +41711,109 @@
+    return _refundPending(q)})
+   .catch(function(e){if(e&&e.pending)throw e;
+    return _refundPending(d)})})}
++/* ---------- T175 退款异步回调处理(入口未接通, 待渠道协议确认) ----------
++   现状如实标注: 本函数只是本地处理逻辑, 回调入口尚未接通道服务器
++   (没有服务器接收地址/路由把渠道回调送到这里, 本地优先无公网入口),
++   渠道回调的字段名/状态取值/应答格式/重试规则均无协议依据, 待渠道
++   协议确认后再接线并按协议校准字段别名与应答; 在此之前不宣称已接通,
++   退款仍靠 refundBillReal 同步响应+查单落账。
++   入参 d 沿用现有同步响应字段口径: outRefundNo/refundNo/out_refund_no,
++   outTradeNo, tradeNo, mchId/merchantId/mch_id, refundStatus/status,
++   refundAmountFen/refundFen/refund_amount_fen(分)或 refundAmount(元), sign。
++   状态机(同 outRefundNo 只一笔流水, 原地更新不重复记账):
++     退款处理中 -> 已退款 / 退款失败 / 退款待确认(核对不符)
++     退款待确认 -> 退款处理中 / 已退款 / 退款失败(后续回调核对通过才推进)
++     退款失败   -> 已退款(仅后续验签+单号+金额核对全通过的成功回调可
++                   推翻失败; 处理中/待确认不回退)
++     已退款     -> 终态, 任何后续回调不回退、不重复记账
++   验签/商户号不符: 不信任该回调, 不改流水状态、不新建流水, 直接拒绝。
++   金额/单号核对不符或缺失无法核对: 进退款待确认(终态不回退)。
++   无对应退款流水的回调: 只留一笔带 _notifyUnknown 标记的退款待确认供
++   人工核对, 不凭回调本身记已退款; 标记未人工清除前重复回调也不升级
++   (不能拿回调自建的流水当核对基准)。
++   返回值是内部处理结果, 不是渠道应答格式(待协议确认)。 */
++function refundNotifyHandler(d){
++ if(!d||typeof d!=="object")
++  return{ok:false,status:"",duplicate:false,error:"退款回调数据不对，已拒绝"};
++ var c=ensurePayCfg();
++ var outRefundNo=String(d.outRefundNo||d.refundNo||d.out_refund_no||"");
++ if(!outRefundNo)
++  return{ok:false,status:"",duplicate:false,error:"退款回调缺退款单号，已拒绝不落账"};
++ var _verr=payVerifyResponse(d,c);
++ if(_verr){
++  if(typeof log==="function")log("退款回调拦截",outRefundNo+" "+_verr);
++  return{ok:false,status:"",duplicate:false,outRefundNo:outRefundNo,error:_verr}}
++ var _ex=(typeof payRecordsAll==="function"?payRecordsAll():[])
++  .filter(function(x){return x&&String(x.outRefundNo||"")===outRefundNo})[0]||null;
++ var _cur=_ex?String(_ex.status||""):"";
++ /* 终态已退款: 重复/乱序回调一律幂等返回, 状态不回退 */
++ if(_cur==="已退款")
++  return{ok:true,status:"已退款",duplicate:true,outRefundNo:outRefundNo};
++ /* 回调状态分类: refundStatus 语义即退款状态; 通用 status 只认明确
++    退款取值, success/paid/pending/failed 是原支付状态, 不当退款结论
++    (与 refundChannelStatusOk 同口径) */
++ var _rs=String(d.refundStatus||"").toLowerCase();
++ var _gs=String(d.status||d.tradeStatus||d.payStatus||d.state||"").toLowerCase();
++ var _cls="";
++ if(refundChannelStatusOk(d))_cls="已退款";
++ else if(/^(refund_fail|refund_failed|refund_failure)$/.test(_rs)
++   ||/^(refund_fail|refund_failed|refund_failure)$/.test(_gs)
++   ||/^(fail|failed|failure)$/.test(_rs))_cls="退款失败";
++ else if(/^(processing|pending|refunding|in_progress|refund_processing)$/.test(_rs)
++   ||/^(refund_processing|refunding)$/.test(_gs))_cls="退款处理中";
++ /* 核对: 商户号/原商户单号/金额(分)。任一不符或缺失无法核对 -> 待确认。
++    商户号不符/币种/签名已由 payVerifyResponse 拦在上面。 */
++ var _mch=String(d.mchId||d.merchantId||d.mch_id||"");
++ var _fen=refundResponseFen(d);
++ var _why="";
++ if(_ex&&_ex._notifyUnknown)_why="退款回调无对应退款流水，待人工核对";
++ else if(c.mchId&&!_mch)_why="退款回调缺商户号，无法核对";
++ else if(c.signType==="md5"&&typeof payLocalSecret==="function"
++   &&!payLocalSecret(c))
++  _why="本地无支付密钥，退款回调签名无法验证";
++ if(!_why&&_ex&&_ex.outTradeNo){
++  if(!d.outTradeNo)_why="退款回调缺原商户单号，无法核对";
++  else if(String(d.outTradeNo)!==String(_ex.outTradeNo))
++   _why="退款回调商户单号 "+d.outTradeNo+" 与原单 "+_ex.outTradeNo+" 不符"}
++ if(!_why&&_ex){
++  var _expFen=Math.round(Math.abs(+_ex.amount||0)*100);
++  if(!(_expFen>0))_why="本单退款流水金额未知，无法核对回调金额";
++  else if(_fen==null)_why="退款回调缺退款金额，无法核对";
++  else if(_fen!==_expFen)
++   _why="退款回调金额 "+money(_fen/100)+" 与应退 "+money(_expFen/100)+" 不符"}
++ if(!_cls&&!_why)
++  _why="退款回调状态未确认（"+(_rs||_gs||"无状态")+"）";
++ var _target=_why?"退款待确认":_cls;
++ /* 退款失败只可被核对全通过的已退款推翻, 处理中/待确认不回退 */
++ if(_cur==="退款失败"&&_target!=="已退款")
++  return{ok:true,status:"退款失败",duplicate:true,outRefundNo:outRefundNo,
++   error:_why||"退款已失败，后续非成功回调不回退状态"};
++ if(!_ex){
++  /* 无对应退款流水: 金额/原单无从核对, 只留一笔待确认供人工核对,
++     不凭回调直接记已退款 */
++  payRecordAdd({outTradeNo:String(d.outTradeNo||""),
++   tradeNo:String(d.tradeNo||""),outRefundNo:outRefundNo,
++   method:(d.method==="alipay"||d.method==="支付宝")?"alipay"
++    :(d.method==="wechat"||d.method==="微信")?"wechat":"",
++   amount:_fen!=null?-Math.round(_fen)/100:0,status:"退款待确认",
++   _notifyUnknown:1,label:"",
++   note:"退款回调无对应退款流水，待人工核对 退款单号 "+outRefundNo
++    +(_why?" "+_why:"")});
++  return{ok:false,status:"退款待确认",duplicate:false,pending:true,
++   outRefundNo:outRefundNo,
++   error:"退款回调无对应退款流水，已记退款待确认人工核对"}}
++ if(_cur===_target)
++  return{ok:_target!=="退款待确认",status:_target,duplicate:true,
++   pending:_target==="退款待确认",outRefundNo:outRefundNo,error:_why||""};
++ _ex.status=_target;
++ _ex.note="退款单号 "+outRefundNo+(_why?" "+_why
++  :" 退款回调状态 "+(_rs||_gs||_target));
++ if(d.tradeNo&&!_ex.tradeNo)_ex.tradeNo=String(d.tradeNo);
++ save();
++ if(_target==="已退款"&&typeof log==="function")
++  log("真支付退款回调",outRefundNo+" "+money(Math.abs(+_ex.amount||0)));
++ return{ok:_target!=="退款待确认",status:_target,duplicate:false,
++  pending:_target==="退款待确认",outRefundNo:outRefundNo,error:_why||""}}
+ /* ---------- 储值待处理补单 ----------
+    在线储值发起前先落 S.rechargePending(单号/会员/金额/赠送/积分)并 flush,
+    支付成功先标已支付未入账再入账; 崩溃/关窗/超时后重启扫描:
+@@ -51760,7 +51890,7 @@
+    allowFree:true,allowCredit:true,allowPoints:true,pointsPerYuan:100,
+    pointsMaxPct:50,allowPrepaid:false,allowInvoice:true,
+    minDiscount:0,managerCode:mgr,freeNeedReason:true,creditNeedName:true,
+-   creditLimit:0,cashRequireReceived:false,defaultPrint:true,
++   creditLimit:0,defaultPrint:true,
+    defaultCopies:1,defaultDrawer:true,roundDefault:"biz",
+    serviceFeeBase:"subtotal",
+    payMethods:"微信,支付宝,现金,刷卡,签单,挂账,团购验券,会员余额,免单"}}
+@@ -52518,7 +52648,6 @@
+   +tsw("cp-invoice","允许开具发票",cc9.allowInvoice)
+   +tsw("cp-free-reason","免单必填原因",cc9.freeNeedReason)
+   +tsw("cp-credit-name","签单/挂账必填人/单位",cc9.creditNeedName)
+-  +tsw("cp-cash-received","现金实收没填不让结账",cc9.cashRequireReceived)
+   +tsw("cp-print","结账默认打印",cc9.defaultPrint)
+   +tsw("cp-drawer","结账默认弹钱箱",cc9.defaultDrawer)
+   +"</div>"
+@@ -65447,7 +65576,7 @@
+    cc8.freeNeedReason=$("#cp-free-reason").checked;
+    cc8.creditNeedName=$("#cp-credit-name").checked;
+    cc8.creditLimit=Math.max(0,parseFloat(($("#cp-credit-limit")||{}).value)||0);
+-   cc8.cashRequireReceived=$("#cp-cash-received").checked;
++   delete cc8.cashRequireReceived; /* T122 fix2 开关已废, 历史false迁移删除 */
+    cc8.defaultPrint=$("#cp-print").checked;cc8.defaultDrawer=$("#cp-drawer").checked;
+    log("结账参数","保存结账参数");save();render();toast("结账参数已保存");break}
+  case "co-join-member":coJoinMemberOpen();break;
+@@ -79188,8 +79317,9 @@
+ function mmHostBase(){
+   var a=String(MM.cfg.hostAddr||"").trim().replace(/\/+$/,"");
+   if(!a)return "";
+-  if(!/^https?:\/\//i.test(a))a="http://"+a;
+-  try{var u=new URL(a);if(!u.port)u.port="17888";return u.origin}catch(e){return a}
++  if(!/^https?:\/\//i.test(a))a="https://"+a; /* T657 fix2 默认HTTPS */
++  try{var u=new URL(a);u.protocol="https:"; /* 明文http强制改https, 不降级 */
++    if(!u.port)u.port="17888";return u.origin}catch(e){return a}
+ }
+ function mmApi(path,body){
+   return fetch(mmHostBase()+path,{method:"POST",

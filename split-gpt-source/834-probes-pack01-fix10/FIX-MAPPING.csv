@@ -1,0 +1,7 @@
+id,fix,verdict
+R015,"client chain: nativePrintFn+dscjPrint bridge; loopback agent+IPC uses IPC no HTTP; HTTP path auto token (IPC fetch) + fresh timestamp/nonce each request; server null/file Origin only with secret header (verified downstream), OPTIONS preflight, /status route token-gated TCP probe",PASS 29/29 (full Electron/real printer not run - doPrintRaw stub)
+T122,"expected values: ledger balanceAfter/pointsAfter per row (130/500,130/400,130/471); bill payable0/paid70/memberId in DB json",PASS 17/17 (node:sqlite shim, DOM stub)
+T657,unchanged from fix9,PASS 104/104 (real Electron callback not run)
+T799,unchanged,PASS 31/31 (Windows ACL not tested)
+T669,unchanged,PASS 8/8 (full app scan not run)
+T175,keep BLOCKED_CHANNEL_INTEGRATION,BLOCKED

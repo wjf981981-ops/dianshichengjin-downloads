@@ -1,0 +1,10 @@
+listen audit (probe process): [{"proto":"tcp4","addr":"0100007F","port":18080,"state":"LISTEN"}]
+PASS process listen audit captured [{"proto":"tcp4","addr":"0100007F","port":18080,"state":"LISTEN"}]
+PASS 18080 listening on 127.0.0.1 only in process audit [{"proto":"tcp4","addr":"0100007F","port":18080,"state":"LISTEN"}]
+child pid=23526 listen audit: [{"proto":"tcp","addr":"0100007F","port":18080}]
+PASS child process (real PID) listen audit: only 18080 tcp4 loopback [{"proto":"tcp","addr":"0100007F","port":18080}]
+PASS plaintext HTTP to TLS port fails status=0
+PASS listen sites audited 18080, '127.0.0.1', ( | KDS_HTTP_PORT, '0.0.0.0', (
+PASS 18080 loopback only 
+PASS 17888 https only, no http.createServer for KDS 
+PASS 18081 tools loopback only 

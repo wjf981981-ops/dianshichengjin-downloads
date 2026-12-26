@@ -1,0 +1,17 @@
+PASS switch UI removed 
+PASS migration deletes legacy key 
+PASS full index.html scripts load in vm scripts=25 loadErr=0
+PASS formal db bridge active (_dbMode via dscjDb.load) loadCalls=1
+PASS baseline persisted by app save() chain (no manual bizSave) {"save":1,"saveFields":0,"saveRows":0,"load":1}
+PASS formal chain received=(empty) blocked, ALL tables+ALL state_fields unchanged (full gate) payable=80 bills=0->0 tableDiff=(none) fieldDiff=(none) tables=21 manual=true qc=ok err=
+PASS formal chain received=0 blocked, ALL tables+ALL state_fields unchanged (full gate) payable=80 bills=0->0 tableDiff=(none) fieldDiff=(none) tables=21 manual=true qc=ok err=
+PASS formal chain received=50 blocked, ALL tables+ALL state_fields unchanged (full gate) payable=80 bills=0->0 tableDiff=(none) fieldDiff=(none) tables=21 manual=true qc=ok err=
+PASS formal chain received=79.99 blocked, ALL tables+ALL state_fields unchanged (full gate) payable=80 bills=0->0 tableDiff=(none) fieldDiff=(none) tables=21 manual=true qc=ok err=
+PASS formal chain received=-1 blocked, ALL tables+ALL state_fields unchanged (full gate) payable=80 bills=0->0 tableDiff=(none) fieldDiff=(none) tables=21 manual=true qc=ok err=
+PASS formal chain received=abc blocked, ALL tables+ALL state_fields unchanged (full gate) payable=80 bills=0->0 tableDiff=(none) fieldDiff=(none) tables=21 manual=true qc=ok err=
+PASS formal chain received=80 typed via input events, received/change exact in memory+DB, diff within whitelist only payable=80 bills=0->1 paid=80 received=80 change=0 dbReceived=80 dbChange=0 tableDiff=big_bills:0->1,state_fields:117->120,state_meta:1->1 fieldDiff=_rev,_updatedAt,accountOps,bills,comm,fastCart,inventory,logs,printFaults,printQueue,printRecords,queue,seq,settings,stockLedger,ticketCfg,_fastReverseCount,stockCatTree,stockLedgerSeq memberTableSame=true ledgerCount=45->45 qc=ok bridge={"save":1,"saveFields":5,"saveRows":0,"load":1} err=
+PASS legacy cashRequireReceived=false migrated away in real cfg 
+PASS formal chain received=100 typed via input events, received/change exact in memory+DB, diff within whitelist only payable=80 bills=1->2 paid=80 received=100 change=20 dbReceived=100 dbChange=20 tableDiff=big_bills:1->2,state_fields:120->120,state_meta:1->1 fieldDiff=_rev,_updatedAt,accountOps,bills,inventory,logs,printFaults,printQueue,printRecords,queue,seq,stockLedger,stockLedgerSeq memberTableSame=true ledgerCount=45->45 qc=ok bridge={"save":1,"saveFields":7,"saveRows":0,"load":1} err=
+PASS member checkout: DB big_members/big_ledger/big_bills rows cross-checked item by item vs memory+calc memberSave=9 payable=0 balUsed=70 pointsUsed=100 pointsAmt=1 billId=BNDJ-1178 earned=71 mem balance=130 points=471 totalSpent=71 dbMem balance=130 points=471 total_spent=71 dbLedgerNew=4 types=储值消费:-70/0,消费积分:0/71,积分抵扣:0/-100,短信:0/0 balNote=结账抵扣 · BNDJ-1178 billJson={"payable":0,"paid":70,"memberId":"m-probe9"} ledAfter=储值消费:130/500,消费积分:130/471,积分抵扣:130/400,短信:130/471 tableDiff=big_bills:2->3,big_ledger:45->49,big_members:14->14,state_fields:120->120,state_meta:1->1 fieldDiff=_rev,_updatedAt,accountOps,bills,inventory,logs,memberLedger,members,printFaults,printQueue,printRecords,queue,seq,smsQueue,stockLedger,stockLedgerSeq qc=ok err=
+PASS no manual save in probe (bridge only via app chain) bridge={"save":1,"saveFields":10,"saveRows":0,"load":1}
+PASS locked DB: app save waits/fails clean, recovers after release, quick_check ok qc=ok bridge={"save":2,"saveFields":12,"saveRows":0,"load":1}

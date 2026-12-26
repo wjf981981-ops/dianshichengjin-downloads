@@ -1,0 +1,29 @@
+PASS printers no token status=401 want=401 printCallsDelta=0
+PASS printers no token no side effect 
+PASS printers wrong token status=401 want=401 printCallsDelta=0
+PASS printers wrong token no side effect 
+PASS printers ok status=200 want=200 printCallsDelta=0
+PASS print no token status=401 want=401 printCallsDelta=0
+PASS print no token no side effect 
+PASS print wrong token status=401 want=401 printCallsDelta=0
+PASS print wrong token no side effect 
+PASS drawer no token no side effect 
+PASS drawer wrong token no side effect 
+PASS print null origin with token (Electron file client) status=200 want=200 printCallsDelta=1
+PASS print file origin with token status=200 want=200 printCallsDelta=1
+PASS print null origin no token status=403 want=403 printCallsDelta=0
+PASS print null origin no token no side effect 
+PASS print null origin wrong token status=401 want=401 printCallsDelta=0
+PASS print null origin wrong token no side effect 
+PASS print foreign origin status=403 want=403 printCallsDelta=0
+PASS print foreign origin no side effect 
+PASS print no origin ok status=200 want=200 printCallsDelta=1
+PASS print expired ts no side effect 
+PASS client loopback agent + IPC bridge uses IPC, no HTTP (file origin bypass) 本地版直连
+PASS client HTTP path auto token+timestamp+fresh nonce each request, server accepts {"Content-Type":"application/json","X-Print-Timestamp":"1798263125806","X-Print-Nonce":"a544d34f1ffd1e21348a824f4d84503e","X-Print-Token":"da9337860f4d6af67b1c878cdce299f12a0029562c18a416"}
+PASS preflight null origin ok (no side effect) status=200
+PASS preflight foreign origin rejected status=403
+PASS /status with token reachable probe {"ok":true,"reachable":true,"statusKnown":false}
+PASS /status no token rejected status=401
+PASS IPv6 ::1 not exposed (IPv4 loopback bind only) status=0 ECONNREFUSED
+PASS print service in independent child process (not in-process vm only) pid=23526
