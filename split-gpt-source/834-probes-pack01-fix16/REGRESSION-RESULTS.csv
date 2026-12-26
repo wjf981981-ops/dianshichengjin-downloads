@@ -1,0 +1,8 @@
+id,result,note
+R015,PASS 56/56,unchanged fix12; real printer/Chromium not run
+T122,PASS 18/18,17 retained + multi-batch cross-batch (A0.6 whole gone + B0.4 partial + C13.4 untouched, costMode=batch); full batch-set no new/lost/dup; all numeric assertions fin() finite-checked; bill full-field independent expectations retained
+T175,BLOCKED_CHANNEL_INTEGRATION,no channel protocol
+T657,PASS 104/104,strict IP; zone only fe80::/10; real Electron not run
+T669,PASS 8/8,child PID audit only; full app scan not run
+T799,PASS 31/31,dir-fsync/rename fail-closed; Windows ACL not tested
+REBUILD,PASS,clean-clone simulation: rebuild writes src-fixed + probes run from it; wrong-baseline FAIL exit=1; missing-src exit=2
