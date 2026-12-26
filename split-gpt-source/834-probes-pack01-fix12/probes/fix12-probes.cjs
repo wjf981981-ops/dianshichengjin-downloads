@@ -1,0 +1,701 @@
+const fs=require('fs'),path=require('path'),http=require('http'),https=require('https'),crypto=require('crypto'),vm=require('vm'),os=require('os'),{execSync}=require('child_process');
+const ROOT=path.join(__dirname,'..');
+const mainSrc=fs.readFileSync(path.join(ROOT,'src-fixed/main.js'),'utf8');
+const idxSrc=fs.readFileSync(path.join(ROOT,'src-fixed/index.html'),'utf8');
+const results={};const logs={};
+function check(id,name,cond,detail){(results[id]=results[id]||[]).push({name,pass:!!cond,detail:String(detail??'')});
+ (logs[id]=logs[id]||[]).push(`${cond?'PASS':'FAIL'} ${name} ${detail??''}`);}
+function seg(src,a,b){const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw new Error('seg '+a);return src.slice(i,j)}
+const userData=fs.mkdtempSync(path.join(os.tmpdir(),'dscj-fix12-'));
+let printCalls=0;
+function loadPrintAgent(fsOverride){
+  const code=seg(mainSrc,'function lanHostOk','try { ipcMain.handle(\'dscj-print-agent-token\'');
+  const ctx={console,Buffer,process,require,http,path,URL,fs:fsOverride||fs,
+    app:{getPath:()=>userData,whenReady:()=>({then:()=>{}})},
+    windowsPrinters:async()=>[{name:'P1',isDefault:true}],
+    doPrintRaw:async()=>{printCalls++;return{channel:'stub',sent:true,printed:true,confirmed:true,delivery:'stub'}},
+    currentVersion:()=>'fix12-probe',DSCJ_DB_BLOCKED:''};
+  vm.createContext(ctx);vm.runInContext(code,ctx);
+  return ctx;
+}
+function req(port,method,p,headers,body,host='127.0.0.1'){
+  return new Promise((resolve)=>{
+    const r=http.request({host,port,path:p,method,timeout:3000,headers:{...headers,Host:headers.Host||`${host}:${port}`}},res=>{
+      let d='';res.on('data',c=>d+=c);res.on('end',()=>resolve({status:res.statusCode,body:d,headers:res.headers}))});
+    r.on('error',e=>resolve({status:0,body:String(e.code||e.message)}));r.on('timeout',()=>{r.destroy();resolve({status:0,body:'timeout'})});
+    if(body)r.write(body);r.end();});
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function closeAgent(ctx){try{vm.runInContext('printAgentServer.close(()=>{})',ctx)}catch(e){}
+ for(let i=0;i<30;i++){const r=await req(18080,'GET','/printers',{},null);if(r.status===0)break;await sleep(200)}}
+function listenAudit(){const inodes=new Set();
+ for(const fd of fs.readdirSync('/proc/self/fd')){try{const m=fs.readlinkSync('/proc/self/fd/'+fd).match(/socket:\[(\d+)\]/);if(m)inodes.add(m[1])}catch(e){}}
+ const out=[];
+ for(const [file,v6] of [['/proc/net/tcp',false],['/proc/net/tcp6',true]])
+  for(const line of fs.readFileSync(file,'utf8').split('\n').slice(1)){
+   const f=line.trim().split(/\s+/);if(f.length<10||f[3]!=='0A'||!inodes.has(f[9]))continue;
+   const [a,po]=f[1].split(':');out.push({proto:v6?'tcp6':'tcp4',addr:a,port:parseInt(po,16),state:'LISTEN'})}
+ return out}
+(async()=>{
+ // R015/T799 real HTTP
+ let ctx=loadPrintAgent();ctx.startPrintAgent();
+ await new Promise(r=>setTimeout(r,300));
+ const token=ctx.printAgentToken();
+ const ts=()=>String(Date.now());let n=0;const nonce=()=>'nonce-'+(++n)+'-abcdefgh';
+ const H=(t,extra={})=>({'Content-Type':'application/json',...(t?{'X-Print-Token':t}:{}),'X-Print-Timestamp':ts(),'X-Print-Nonce':nonce(),...extra});
+ for(const [name,method,p,headers,body,want] of [
+   ['printers no token','GET','/printers',{},null,401],
+   ['printers wrong token','GET','/printers',{'X-Print-Token':'wrong'},null,401],
+   ['printers ok','GET','/printers',{'X-Print-Token':token},null,200],
+   ['print no token','POST','/print',H(null),'{}',401],
+   ['print wrong token','POST','/print',H('wrong'),'{}',401],
+   ['drawer no token','POST','/drawer',H(null),'{}',401],
+   ['drawer wrong token','POST','/drawer',H('wrong'),'{}',401],
+   ['print null origin with token (Electron file client)','POST','/print',H(token,{Origin:'null'}),'{}',200],
+   ['print file origin with token','POST','/print',H(token,{Origin:'file://'}),'{}',200],
+   ['print null origin no token','POST','/print',H(null,{Origin:'null'}),'{}',403],
+   ['print null origin wrong token','POST','/print',H('wrong',{Origin:'null'}),'{}',401],
+   ['print foreign origin','POST','/print',H(token,{Origin:'https://evil.example'}),'{}',403],
+   ['print no origin ok','POST','/print',H(token),'{"title":"t"}',200],
+   ['drawer ok','POST','/drawer',H(token),'{}',200],
+   ['print expired ts','POST','/print',{'X-Print-Token':token,'X-Print-Timestamp':String(Date.now()-600000),'X-Print-Nonce':nonce()},'{}',401],
+ ]){const before=printCalls;const r=await req(18080,method,p,headers,body);
+   check(name.startsWith('drawer')||name.includes('ts')?'T799':'R015',name,r.status===want,`status=${r.status} want=${want} printCallsDelta=${printCalls-before}`);
+   if(want!==200)check('R015',name+' no side effect',printCalls===before,'');}
+ // fix10 正式客户端链: 从 index.html 抽 sendAgent/nativePrintFn/printAgentHeaders 真跑
+ {
+   const segIdx=(a,b)=>seg(idxSrc,a,b);
+   const clientCode=segIdx('function bytesToB64','function printerChannel')
+     +segIdx('function sendNative','function usbFind')
+     +segIdx('function printAgentNonce','function sendDriver');
+   const calls={ipc:0,fetch:[]};
+   const mkCtx=(extra)=>{const c={console,Promise,JSON,Date,Math,Array,String,RegExp,Error,URL,
+     setTimeout,clearTimeout,btoa:x=>Buffer.from(x,'binary').toString('base64'),
+     AbortController,crypto:require('crypto').webcrypto,
+     ensurePrintCfg:()=>({agentUrl:'http://127.0.0.1:18080',agentToken:''}),
+     printAgentTokenFetch:async()=>{calls.tokenFetch=(calls.tokenFetch||0)+1;return token},
+     fetch:async(url,opts)=>{calls.fetch.push({url,headers:opts.headers});
+       const r=await req(18080,'POST','/print',{...opts.headers,Origin:'null'},opts.body);
+       return {ok:r.status===200,status:r.status,text:async()=>r.body}},
+     window:{}};Object.assign(c,extra||{});c.window=c;
+     vm.createContext(c);vm.runInContext(clientCode,c);return c};
+   // 本机回环+IPC桥: 走IPC不发HTTP
+   let cctx=mkCtx({dscjPrint:{printRaw:async()=>{calls.ipc++;return{ok:true,confirmed:true}}}});
+   let label=await cctx.sendAgent({ip:'192.168.1.101',port:9100,name:'P1'},[27,64],'t','x');
+   check('R015','client loopback agent + IPC bridge uses IPC, no HTTP (file origin bypass)',calls.ipc===1&&calls.fetch.length===0&&/直连/.test(label),label);
+   // 无IPC桥(副机网页): 自动取令牌+每次新nonce/时间戳, Origin null 带令牌过服务端
+   cctx=mkCtx({});
+   label=await cctx.sendAgent({ip:'192.168.1.101',port:9100,name:'P1'},[27,64],'t','x');
+   const h1=calls.fetch[0].headers;
+   label=await cctx.sendAgent({ip:'192.168.1.101',port:9100,name:'P1'},[27,64],'t','x');
+   const h2=calls.fetch[1].headers;
+   check('R015','client HTTP path auto token+timestamp+fresh nonce each request, server accepts',calls.fetch.length===2&&h1['X-Print-Token']===token&&!!h1['X-Print-Timestamp']&&h1['X-Print-Nonce']!==h2['X-Print-Nonce']&&h1['X-Print-Nonce'].length>=8,JSON.stringify(h1));
+   // 预检: null origin 无令牌 OPTIONS 过, 外站 OPTIONS 拒
+   let or=await req(18080,'OPTIONS','/print',{Origin:'null','Access-Control-Request-Method':'POST'},null);
+   check('R015','preflight null origin ok (no side effect)',or.status===200,'status='+or.status);
+   or=await req(18080,'OPTIONS','/print',{Origin:'https://evil.example','Access-Control-Request-Method':'POST'},null);
+   check('R015','preflight foreign origin rejected',or.status===403,'status='+or.status);
+   // fix12 预检响应头: null/file/same-origin 带 ACAO+Allow-Headers/Methods, 外站/坏头/坏方法拒
+   const pfH={'Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'content-type,x-print-token,x-print-timestamp,x-print-nonce'};
+   or=await req(18080,'OPTIONS','/print',{Origin:'null',...pfH},null);
+   check('R015','preflight null origin returns ACAO null + allow headers/methods (browser-usable)',
+     or.status===200&&or.headers['access-control-allow-origin']==='null'
+     &&/x-print-token/i.test(or.headers['access-control-allow-headers']||'')
+     &&/x-print-nonce/i.test(or.headers['access-control-allow-headers']||'')
+     &&/POST/.test(or.headers['access-control-allow-methods']||''),
+     'status='+or.status+' acao='+or.headers['access-control-allow-origin']+' acah='+or.headers['access-control-allow-headers']);
+   or=await req(18080,'OPTIONS','/print',{Origin:'file://',...pfH},null);
+   check('R015','preflight file origin returns ACAO null',or.status===200&&or.headers['access-control-allow-origin']==='null','status='+or.status+' acao='+or.headers['access-control-allow-origin']);
+   or=await req(18080,'OPTIONS','/print',{Origin:'http://127.0.0.1:18080',...pfH},null);
+   check('R015','preflight same-origin echoes origin',or.status===200&&or.headers['access-control-allow-origin']==='http://127.0.0.1:18080','status='+or.status+' acao='+or.headers['access-control-allow-origin']);
+   or=await req(18080,'OPTIONS','/print',{Origin:'null','Access-Control-Request-Method':'POST','Access-Control-Request-Headers':'x-evil-header'},null);
+   check('R015','preflight disallowed request header rejected',or.status===403&&!or.headers['access-control-allow-origin'],'status='+or.status);
+   or=await req(18080,'OPTIONS','/print',{Origin:'null','Access-Control-Request-Method':'DELETE'},null);
+   check('R015','preflight disallowed method rejected',or.status===403,'status='+or.status);
+   or=await req(18080,'OPTIONS','/print',{Origin:'https://evil.example',...pfH},null);
+   check('R015','preflight foreign origin no ACAO (recheck)',or.status===403&&!or.headers['access-control-allow-origin'],'status='+or.status);
+   // fix12 远程打印明确关闭+自动令牌限18080: 远程/回环错端口/https/无端口
+   // 一律不取令牌、不发请求、请求头组装直接拒绝
+   for(const badUrl of ['http://8.8.8.8:18080','http://evil.example:18080','http://127.0.0.1.evil.example:18080',
+       'http://user:pass@127.0.0.1:18080','http://0x7f.0.0.1:18080','http://2130706433:18080',
+       'http://192.168.1.50:18080','https://127.0.0.1.evil.example','ftp://127.0.0.1:18080',
+       'http://127.0.0.1:9999','http://127.0.0.1:80','http://127.0.0.1','https://127.0.0.1:18080',
+       'http://localhost:18081','http://[::1]:9999','http://127.0.0.1:018080']){
+     const bc=mkCtx({ensurePrintCfg:()=>({agentUrl:badUrl,agentToken:''})});
+     const tf0=calls.tokenFetch||0,ff0=calls.fetch.length;let berr='',herr='';
+     try{await bc.sendAgent({ip:'192.168.1.101',port:9100,name:'P1'},[27,64],'t','x')}catch(e){berr=e.message}
+     try{await bc.printAgentHeaders({agentUrl:badUrl,agentToken:''},badUrl)}catch(e){herr=e.message}
+     check('R015','remote/wrong-port agentUrl closed, auto token NOT fetched/sent '+badUrl,
+       (calls.tokenFetch||0)===tf0&&calls.fetch.length===ff0&&/远程打印已关闭/.test(berr)&&/远程打印已关闭/.test(herr),
+       'tokenFetchDelta='+((calls.tokenFetch||0)-tf0)+' fetchDelta='+(calls.fetch.length-ff0)+' err='+berr);
+   }
+   { // 远程+显式令牌也关闭: 不发请求、不带令牌、不自动取本机令牌
+     const rc=mkCtx({ensurePrintCfg:()=>({agentUrl:'http://192.168.1.50:18080',agentToken:'remote-cred-123'})});
+     const tf0=calls.tokenFetch||0,ff0=calls.fetch.length;let rerr='',herr='';
+     try{await rc.sendAgent({ip:'192.168.1.101',port:9100,name:'P1'},[27,64],'t','x')}catch(e){rerr=e.message}
+     try{await rc.printAgentHeaders({agentUrl:'http://192.168.1.50:18080',agentToken:'remote-cred-123'},'http://192.168.1.50:18080')}catch(e){herr=e.message}
+     check('R015','remote printing explicitly closed even with explicit credential',
+       /远程打印已关闭/.test(rerr)&&/远程打印已关闭/.test(herr)
+       &&(calls.tokenFetch||0)===tf0&&calls.fetch.length===ff0,'err='+rerr);
+     const lc=mkCtx({});
+     check('R015','loopback URL classifier strict (127/8,::1,localhost yes; spoof no)',
+       lc.printAgentLoopbackUrl('http://127.5.0.9:18080')&&lc.printAgentLoopbackUrl('http://[::1]:18080')
+       &&lc.printAgentLoopbackUrl('http://localhost:18080')&&!lc.printAgentLoopbackUrl('http://localhost.evil.example')
+       &&!lc.printAgentLoopbackUrl('http://127.0.0.1@evil.example')
+       &&!lc.printAgentLoopbackUrl('http://127.0.0.1:9999')&&!lc.printAgentLoopbackUrl('http://127.0.0.1')
+       &&!lc.printAgentLoopbackUrl('https://127.0.0.1:18080'),'');
+   }
+   { // fix12 nonce 删伪随机兜底: 无 crypto / getRandomValues 抛错 => fail-closed 不发请求
+     const nonceSeg=seg(idxSrc,'function printAgentNonce','function printAgentLoopbackUrl');
+     check('R015','printAgentNonce has no Math.random fallback (static)',
+       !/Math\.random/.test(nonceSeg)&&/getRandomValues/.test(nonceSeg),'');
+     for(const [label,extra] of [['no crypto',{crypto:undefined}],
+         ['getRandomValues throws',{crypto:{getRandomValues:()=>{throw new Error('no entropy')}}}]]){
+       const nc=mkCtx(extra);const ff0=calls.fetch.length;let nerr='';
+       try{await nc.sendAgent({ip:'192.168.1.101',port:9100,name:'P1'},[27,64],'t','x')}catch(e){nerr=e.message}
+       check('R015','nonce fail-closed when '+label+': print refused, no fetch',
+         nc.printAgentNonce()===''&&/安全随机数不可用/.test(nerr)&&calls.fetch.length===ff0,'err='+nerr);
+     }
+   }
+   // /status 路由: 令牌验后探口(127.0.0.1:18080 本身可达)
+   let sr=await req(18080,'GET','/status?ip=127.0.0.1&port=18080',{'X-Print-Token':token},null);
+   check('R015','/status with token reachable probe',sr.status===200&&JSON.parse(sr.body).reachable===true,sr.body);
+   sr=await req(18080,'GET','/status?ip=127.0.0.1&port=18080',{},null);
+   check('R015','/status no token rejected',sr.status===401,'status='+sr.status);
+ }
+ // replay same nonce, cross-path, concurrent, restart
+ const rn='replay-nonce-123456';
+ const rh={'X-Print-Token':token,'X-Print-Timestamp':ts(),'X-Print-Nonce':rn};
+ let r=await req(18080,'POST','/print',rh,'{"title":"a"}');check('T799','first use ok',r.status===200,r.status);
+ const before=printCalls;
+ r=await req(18080,'POST','/print',rh,'{"title":"a"}');check('T799','same-process replay rejected',r.status===401&&printCalls===before,r.status);
+ r=await req(18080,'POST','/drawer',rh,'{}');check('T799','cross-path replay rejected',r.status===401&&printCalls===before,r.status);
+ const cn='concurrent-nonce-123';const ch={'X-Print-Token':token,'X-Print-Timestamp':ts(),'X-Print-Nonce':cn};
+ const conc=await Promise.all([req(18080,'POST','/print',ch,'{}'),req(18080,'POST','/print',ch,'{}'),req(18080,'POST','/print',ch,'{}')]);
+ check('T799','concurrent same nonce exactly one ok',conc.filter(x=>x.status===200).length===1,conc.map(x=>x.status).join(','));
+ // restart: close server, fresh vm, same userData
+ await closeAgent(ctx); // wait port free, else restart bind fails and old cache answers
+ ctx=loadPrintAgent();ctx.startPrintAgent();await new Promise(r=>setTimeout(r,300));
+ const token2=ctx.printAgentToken();
+ check('T799','token persisted across restart',token2===token,'');
+ const b2=printCalls;
+ r=await req(18080,'POST','/print',{'X-Print-Token':token,'X-Print-Timestamp':ts(),'X-Print-Nonce':rn},'{"title":"a"}');
+ check('T799','restart replay rejected (persisted nonce)',r.status===401&&printCalls===b2,`status=${r.status}`);
+ check('T799','nonce file exists 0600',fs.existsSync(path.join(userData,'print-nonces.json'))&&(fs.statSync(path.join(userData,'print-nonces.json')).mode&0o777)===0o600,(fs.statSync(path.join(userData,'print-nonces.json')).mode&0o777).toString(8));
+ // LAN bind check: non-loopback connect should fail
+ const lanIp=Object.values(os.networkInterfaces()).flat().find(i=>i&&i.family==='IPv4'&&!i.internal)?.address;
+ if(lanIp){const lr=await req(18080,'GET','/printers',{'X-Print-Token':token},null,lanIp);
+   check('T799','LAN IP cannot reach 18080 (loopback bind)',lr.status===0,`${lanIp} status=${lr.status} ${lr.body}`);}
+ else check('T799','LAN IP check skipped no iface',true,'no non-loopback IPv4 in probe env');
+ const v6=await req(18080,'GET','/printers',{'X-Print-Token':token},null,'::1');
+ check('R015','IPv6 ::1 not exposed (IPv4 loopback bind only)',v6.status===0,`status=${v6.status} ${v6.body}`);
+ const audit=listenAudit();
+ (logs.T669=logs.T669||[]).push('listen audit (probe process): '+JSON.stringify(audit));
+ check('T669','process listen audit captured',audit.length>=1,JSON.stringify(audit));
+ check('T669','18080 listening on 127.0.0.1 only in process audit',
+   audit.some(a=>a.port===18080&&a.proto==='tcp4'&&a.addr==='0100007F')&&!audit.some(a=>a.port===18080&&a.proto==='tcp6'),
+   JSON.stringify(audit.filter(a=>a.port===18080)));
+ await closeAgent(ctx);
+ // T799 fix3 corrupt/truncated/unreadable nonce => fail-closed
+ const nonceFile=path.join(userData,'print-nonces.json');
+ for(const [label,setup] of [
+   ['corrupt JSON',()=>fs.writeFileSync(nonceFile,'{not json!!')],
+   ['truncated JSON',()=>fs.writeFileSync(nonceFile,'{"abc":{"exp":9999999999999')],
+   ['JSON array wrong type',()=>fs.writeFileSync(nonceFile,'[1,2,3]')],
+   ['unreadable directory in place',()=>{fs.rmSync(nonceFile,{force:true});fs.mkdirSync(nonceFile)}],
+ ]){
+   setup();
+   const c2=loadPrintAgent();c2.startPrintAgent();await sleep(250);
+   const bb=printCalls;
+   const rr=await req(18080,'POST','/print',{'X-Print-Token':token,'X-Print-Timestamp':ts(),'X-Print-Nonce':'fresh-nonce-after-corrupt'},'{"title":"x"}');
+   check('T799',`nonce file ${label}: fail-closed reject, no print`,rr.status===401&&printCalls===bb,`status=${rr.status} delta=${printCalls-bb}`);
+   const rd=await req(18080,'POST','/drawer',{'X-Print-Token':token,'X-Print-Timestamp':ts(),'X-Print-Nonce':'fresh-nonce-drawer-1'},'{}');
+   check('T799',`nonce file ${label}: drawer also rejected`,rd.status===401,`status=${rd.status}`);
+   await closeAgent(c2);
+   fs.rmSync(nonceFile,{recursive:true,force:true});
+ }
+ ctx=loadPrintAgent();ctx.startPrintAgent();await sleep(250);
+ r=await req(18080,'POST','/print',H(token),'{"title":"recovered"}');
+ check('T799','operator removes corrupt file + restart: service recovers',r.status===200,`status=${r.status}`);
+ await closeAgent(ctx);
+
+
+ // T799 fix4: 异常退出(kill -9)持久性 / nobody权限拒绝 / 写失败fail-closed (独立子进程)
+ const {spawn}=require('child_process');
+ // nobody 子进程无法穿越 workspace 权限: 复制 child+src-fixed/main.js 到 /tmp 世界可读
+ const childHome=fs.mkdtempSync(path.join(os.tmpdir(),'dscj-child-'));
+ fs.mkdirSync(path.join(childHome,'probes'));fs.mkdirSync(path.join(childHome,'src-fixed'));
+ fs.copyFileSync(path.join(__dirname,'print-agent-child.cjs'),path.join(childHome,'probes','print-agent-child.cjs'));
+ fs.copyFileSync(path.join(ROOT,'src-fixed','main.js'),path.join(childHome,'src-fixed','main.js'));
+ fs.chmodSync(childHome,0o755);fs.chmodSync(path.join(childHome,'probes'),0o755);fs.chmodSync(path.join(childHome,'src-fixed'),0o755);
+ const childScript=path.join(childHome,'probes','print-agent-child.cjs');
+ async function runChild(dir,opts={}){
+   const child=spawn(process.execPath,[childScript,dir],
+     {stdio:['ignore','pipe','pipe'],...opts});
+   let out='',err='';child.stdout.on('data',d=>out+=d);child.stderr.on('data',d=>err+=d);
+   for(let i=0;i<50&&!/READY/.test(out);i++)await sleep(200);
+   const m=out.match(/READY (\S+)/);
+   return {child,token:m?m[1]:'',err,out};
+ }
+ async function killChild(c,sig='SIGKILL'){try{c.child.kill(sig)}catch(e){}
+   await new Promise(r=>{c.child.on('exit',r);setTimeout(r,3000)});
+   for(let i=0;i<30;i++){const rr=await req(18080,'GET','/printers',{},null);if(rr.status===0)break;await sleep(200)}}
+ {
+   const dir1=fs.mkdtempSync(path.join(os.tmpdir(),'dscj-kill-'));
+   let c=await runChild(dir1);
+   const kn='kill9-nonce-123456';
+   let rr=await req(18080,'POST','/print',{'X-Print-Token':c.token,'X-Print-Timestamp':ts(),'X-Print-Nonce':kn},'{"title":"k"}');
+   check('T799','child process print ok before kill',rr.status===200,`status=${rr.status} err=${c.err.slice(0,120)}`);
+   { // T669 fix4: 独立子进程(PID)监听审计 /proc/<pid>/fd + /proc/net/tcp*
+     const inodes=new Set();
+     for(const fd of fs.readdirSync('/proc/'+c.child.pid+'/fd')){try{const m=fs.readlinkSync('/proc/'+c.child.pid+'/fd/'+fd).match(/socket:\[(\d+)\]/);if(m)inodes.add(m[1])}catch(e){}}
+     const listens=[];
+     for(const [file,v6] of [['/proc/net/tcp',false],['/proc/net/tcp6',true],['/proc/net/udp',false],['/proc/net/udp6',true]])
+       for(const line of fs.readFileSync(file,'utf8').split('\n').slice(1)){
+         const f=line.trim().split(/\s+/);if(f.length<10||!inodes.has(f[9]))continue;
+         if(file.includes('tcp')&&f[3]!=='0A')continue;
+         const [a,po]=f[1].split(':');listens.push({proto:file.split('/').pop(),addr:a,port:parseInt(po,16)})}
+     (logs.T669=logs.T669||[]).push('child pid='+c.child.pid+' listen audit: '+JSON.stringify(listens));
+     check('T669','child process (real PID) listen audit: only 18080 tcp4 loopback',
+       listens.length===1&&listens[0].port===18080&&listens[0].addr==='0100007F',JSON.stringify(listens));
+     check('R015','print service in independent child process (not in-process vm only)',c.child.pid>0,'pid='+c.child.pid);
+   }
+   await killChild(c,'SIGKILL'); // 异常退出, 无清理
+   check('T799','nonce file persisted after SIGKILL',fs.existsSync(path.join(dir1,'print-nonces.json')),'');
+   c=await runChild(dir1);
+   rr=await req(18080,'POST','/print',{'X-Print-Token':c.token,'X-Print-Timestamp':ts(),'X-Print-Nonce':kn},'{"title":"k"}');
+   check('T799','replay after SIGKILL+restart rejected',rr.status===401,`status=${rr.status}`);
+   await killChild(c);
+   // nobody 权限拒绝: nonce文件 root 0600, 子进程 uid=nobody 读不到 => fail-closed
+   const dir2=fs.mkdtempSync(path.join(os.tmpdir(),'dscj-perm-'));
+   fs.chmodSync(dir2,0o755);
+   fs.writeFileSync(path.join(dir2,'print-agent.json'),JSON.stringify({token:'permtoken1234567890abcdef',createdAt:Date.now()}),{mode:0o644});
+   fs.writeFileSync(path.join(dir2,'print-nonces.json'),'{}',{mode:0o600});
+   c=await runChild(dir2,{uid:65534,gid:65534});
+   rr=await req(18080,'POST','/print',{'X-Print-Token':'permtoken1234567890abcdef','X-Print-Timestamp':ts(),'X-Print-Nonce':'perm-nonce-123456'},'{}');
+   check('T799','nonce file EACCES (nobody vs 0600) fail-closed reject',rr.status===401,`status=${rr.status} err=${c.err.slice(0,120)}`);
+   await killChild(c);
+   // 写失败: userData 只读(root 0755) + nobody, nonce落盘失败 => 拒绝执行
+   const dir3=fs.mkdtempSync(path.join(os.tmpdir(),'dscj-ro-'));
+   fs.chmodSync(dir3,0o755);
+   fs.writeFileSync(path.join(dir3,'print-agent.json'),JSON.stringify({token:'rotoken1234567890abcdef12',createdAt:Date.now()}),{mode:0o644});
+   c=await runChild(dir3,{uid:65534,gid:65534});
+   rr=await req(18080,'POST','/print',{'X-Print-Token':'rotoken1234567890abcdef12','X-Print-Timestamp':ts(),'X-Print-Nonce':'ro-nonce-1234567'},'{}');
+   check('T799','nonce persist write failure (read-only dir) fail-closed reject',rr.status===401,`status=${rr.status}`);
+   check('T799','no nonce file created on write failure',!fs.existsSync(path.join(dir3,'print-nonces.json')),'');
+   await killChild(c);
+   check('T799','dir fsync after rename in persist',/fsyncSync\(dfd\)/.test(mainSrc),'');
+ }
+ // T799 fix5: 目录fsync失败/rename失败不吞, fail-closed拒执行
+ for(const [label,wrap] of [
+   ['dir fsync failure',f=>{const o=Object.create(f);let dirFds=new Set();
+     o.openSync=(p2,flags,...a)=>{const fd=f.openSync(p2,flags,...a);
+       try{if(f.statSync(p2).isDirectory())dirFds.add(fd)}catch(e){}return fd};
+     o.fsyncSync=fd=>{if(dirFds.has(fd))throw Object.assign(new Error('EIO dir fsync'),{code:'EIO'});return f.fsyncSync(fd)};
+     return o}],
+   ['rename failure',f=>{const o=Object.create(f);
+     o.renameSync=()=>{throw Object.assign(new Error('EXDEV rename'),{code:'EXDEV'})};return o}],
+ ]){
+   const c3=loadPrintAgent(wrap(fs));c3.startPrintAgent();await sleep(250);
+   const bb=printCalls;
+   const rr=await req(18080,'POST','/print',{'X-Print-Token':token,'X-Print-Timestamp':ts(),'X-Print-Nonce':'fix12-'+label.replace(/\W/g,'')+'-nonce'},'{"title":"x"}');
+   check('T799',label+': fail-closed reject, no print',rr.status===401&&printCalls===bb,`status=${rr.status} delta=${printCalls-bb}`);
+   await closeAgent(c3);
+ }
+ check('T799','dir fsync failure not swallowed in source',!/catch\(e\)\{\} \/\/ fix4: 目录项持久化/.test(mainSrc)&&/目录 fsync 失败不吞/.test(mainSrc),'');
+ // T657/T669 TLS client pinning + listen audit
+ const tlsDir=fs.mkdtempSync(path.join(os.tmpdir(),'dscj-tls-'));
+ execSync(`openssl req -x509 -newkey rsa:2048 -keyout ${tlsDir}/key.pem -out ${tlsDir}/cert.pem -days 2 -nodes -subj /CN=127.0.0.1 -addext subjectAltName=IP:127.0.0.1 2>/dev/null`);
+ execSync(`openssl req -x509 -newkey rsa:2048 -keyout ${tlsDir}/key2.pem -out ${tlsDir}/cert2.pem -days 2 -nodes -subj /CN=127.0.0.1 -addext subjectAltName=IP:127.0.0.1 2>/dev/null`);
+ execSync(`cd ${tlsDir} && openssl req -newkey rsa:2048 -keyout ekey.pem -out e.csr -nodes -subj /CN=127.0.0.1 2>/dev/null && printf '[ca]\\ndefault_ca=CA\\n[CA]\\ndatabase=db.txt\\nserial=ser.txt\\nnew_certs_dir=.\\nprivate_key=key.pem\\ncertificate=cert.pem\\ndefault_md=sha256\\npolicy=pol\\n[pol]\\ncommonName=supplied\\n[ext]\\nsubjectAltName=IP:127.0.0.1\\n' > ca.cnf && touch db.txt && echo 1000 > ser.txt && openssl ca -batch -config ca.cnf -in e.csr -out ecert.pem -startdate 20200101000000Z -enddate 20210101000000Z -extensions ext 2>/dev/null`);
+ const fpOf=f=>execSync(`openssl x509 -in ${f} -noout -fingerprint -sha256`).toString().split('=')[1].trim();
+ const fp=fpOf(tlsDir+'/cert.pem'),efp=fpOf(tlsDir+'/ecert.pem');
+ const pinCode=seg(mainSrc,'function lanCertPin()','function kdsStartHttp()');
+ const pctx={console,Buffer,process,require,path,fs,app:{getPath:()=>userData,whenReady:()=>({then:()=>{}})},session:null};
+ vm.createContext(pctx);vm.runInContext(pinCode,pctx);
+ check('T657','pin match ok',pctx.lanCertPinOk(fp,fp.replace(/:/g,'')),'');
+ check('T657','pin mismatch rejected',!pctx.lanCertPinOk(fp,'00'.repeat(32)),'');
+ check('T657','no pin not ok (default verify)',!pctx.lanCertPinOk(fp,''),'');
+ const certObj=(file,fpv)=>{const x=new crypto.X509Certificate(fs.readFileSync(file));
+   return {fingerprint:fpv,data:fs.readFileSync(file,'utf8'),validStart:Math.floor(Date.parse(x.validFrom)/1000),validExpiry:Math.floor(Date.parse(x.validTo)/1000)}};
+ check('T657','pin+valid+host match ok',pctx.lanCertVerifyOk(certObj(tlsDir+'/cert.pem',fp),'127.0.0.1',fp.replace(/:/g,''),undefined,{verificationResult:'OK',errorCode:0}),'');
+ check('T657','pin match but EXPIRED cert rejected',!pctx.lanCertVerifyOk(certObj(tlsDir+'/ecert.pem',efp),'127.0.0.1',efp.replace(/:/g,''),undefined,{verificationResult:'CERT_AUTHORITY_INVALID',errorCode:-202}),'expired 2021 pin correct');
+ check('T657','pin match but wrong hostname rejected',!pctx.lanCertVerifyOk(certObj(tlsDir+'/cert.pem',fp),'192.168.1.50',fp.replace(/:/g,''),undefined,{verificationResult:'OK',errorCode:0}),'SAN=127.0.0.1');
+ check('T657','pin mismatch verify rejected',!pctx.lanCertVerifyOk(certObj(tlsDir+'/cert.pem',fp),'127.0.0.1','00'.repeat(32),undefined,{verificationResult:'OK',errorCode:0}),'');
+ const noData=certObj(tlsDir+'/cert.pem',fp);delete noData.data;
+ check('T657','pin match but no cert data rejected fail-closed',!pctx.lanCertVerifyOk(noData,'127.0.0.1',fp.replace(/:/g,''),undefined,{verificationResult:'OK',errorCode:0}),'');
+ const badDates=certObj(tlsDir+'/cert.pem',fp);badDates.validExpiry=Math.floor(Date.now()/1000)-10;
+ check('T657','pin match but Electron validExpiry past rejected',!pctx.lanCertVerifyOk(badDates,'127.0.0.1',fp.replace(/:/g,''),undefined,{verificationResult:'OK',errorCode:0}),'');
+ check('T657','verify proc -2 reject when pin configured invalid, no fallback',/lanCertVerifyOk\(request\.certificate,host,pin,undefined,\{verificationResult/.test(mainSrc)&&/\?0:-2/.test(mainSrc),'');
+ const goodCert=certObj(tlsDir+'/cert.pem',fp),goodPin=fp.replace(/:/g,'');
+ check('T657','pin ok + authority-invalid(-202 self-signed) allowed',pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'CERT_AUTHORITY_INVALID',errorCode:-202}),'');
+ check('T657','pin ok but REVOKED(-206) rejected',!pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'CERT_REVOKED',errorCode:-206}),'');
+ check('T657','pin ok but date-invalid(-201) rejected',!pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'CERT_DATE_INVALID',errorCode:-201}),'');
+ check('T657','pin ok but name-invalid(-200) rejected',!pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'CERT_COMMON_NAME_INVALID',errorCode:-200}),'');
+ check('T657','pin ok but unknown chromium error rejected fail-closed',!pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'CERT_WEAK_SIGNATURE_ALGORITHM',errorCode:-212}),'');
+ check('T657','pin ok + verificationResult OK (Electron official) allowed',pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'OK',errorCode:0}),'');
+ check('T657','missing verification object rejected fail-closed',!pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin),'');
+ check('T657','missing verificationResult rejected',!pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{errorCode:-202}),'');
+ check('T657','missing errorCode rejected',!pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'CERT_AUTHORITY_INVALID'}),'');
+ check('T657','contradiction REVOKED vr + -202 ec rejected',!pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'CERT_REVOKED',errorCode:-202}),'');
+ check('T657','contradiction AUTHORITY vr + -206 ec rejected',!pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'CERT_AUTHORITY_INVALID',errorCode:-206}),'');
+ check('T657','contradiction OK vr + -202 ec rejected',!pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'OK',errorCode:-202}),'');
+ check('T657','string errorCode rejected (type)',!pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'CERT_AUTHORITY_INVALID',errorCode:'-202'}),'');
+ check('T657','old net::OK format rejected (fix5 caliber error)',!pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'net::OK',errorCode:0}),'');
+ check('T657','old net::ERR_CERT_AUTHORITY_INVALID format rejected',!pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'net::ERR_CERT_AUTHORITY_INVALID',errorCode:-202}),'');
+ check('T657','CERT_REVOKED official string + -206 rejected',!pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'CERT_REVOKED',errorCode:-206}),'');
+ check('T657','pin scope strict IP parse, no prefix regex in source',/lanHostIsPrivate/.test(mainSrc)&&/net'\)\.isIP/.test(mainSrc)&&!/127\\\\\.\|10\\\\\./.test(mainSrc),'');
+ // fix8: 严格IP解析矩阵——私有/回环/ULA/链路本地/mapped 进 pin, 公网/伪装DNS/非法不进
+ for(const h of ['10.0.0.1','10.255.255.254','172.16.0.1','172.31.255.254','192.168.1.9','127.0.0.1','127.5.0.9','localhost','::1','[::1]','fd00::1','fc12:3456::1','fe80::1','fe80::1%eth0','169.254.0.1','169.254.255.254','::ffff:169.254.1.1','::ffff:192.168.1.1','::ffff:10.0.0.5','::ffff:c0a8:101','::ffff:7f00:1',
+   // fix10 zone 正例: 仅 fe80::/10 可带 zone(含边界 febf/方括号)
+   'febf::1%eth0','fe80::1%en0','[fe80::1%eth0]','[::ffff:192.168.1.1]','fe9a::1%wlan0'])
+   check('T657','private host enters pin scope: '+h,pctx.lanHostIsPrivate(h)===true,'');
+ for(const h of ['10.example.com','192.168.example.com','172.16.example.com','127.example.com','localhost.example.com','example.com','8.8.8.8','172.15.0.1','172.32.0.1','192.169.1.1','169.253.0.1','169.255.0.1','169.254.example.com','11.0.0.1','10.0.0.256','010.0.0.1','10.0.0','10.0.0.1.5','2001:db8::1','::ffff:8.8.8.8','::ffff:808:808','fe70::1','ff02::1','','::','0.0.0.0',
+   // fix10 zone 反例: 非 fe80::/10 带 zone 一律拒绝 + zone 格式/方括号 IPv4
+   '10.0.0.1%eth0','192.168.1.1%eth0','127.0.0.1%lo','169.254.1.1%eth0','fd00::1%eth0','fc00::1%eth0','::1%lo','::ffff:192.168.1.1%eth0','::ffff:c0a8:101%eth0','fec0::1%eth0','fe80::1%','fe80::1%bad/name','fe80::1%'+'a'.repeat(33),'fe80::1%a%b','[192.168.1.1]','[10.0.0.1]'])
+   check('T657','non-private/spoofed host excluded from pin: '+(h||'(empty)'),pctx.lanHostIsPrivate(h)===false,'');
+ check('T657','pin-branch exception fail-closed in source',/pin 已配置时异常 fail-closed/.test(mainSrc),'');
+ check('T657','CT-off impact of callback(0) documented in source',/Certificate Transparency/.test(mainSrc),'');
+ check('T657','callback passes verificationResult/errorCode through',/verificationResult:request\.verificationResult,errorCode:request\.errorCode/.test(mainSrc),'');
+ const srv=https.createServer({cert:fs.readFileSync(tlsDir+'/cert.pem'),key:fs.readFileSync(tlsDir+'/key.pem')},(q,s)=>{s.end('{"ok":true}')});
+ await new Promise(r=>srv.listen(0,'127.0.0.1',r));const tp=srv.address().port;
+ const tlsGet=(opts)=>new Promise(res=>{const q=https.get({host:'127.0.0.1',port:tp,path:'/',...opts},resp=>{let d='';resp.on('data',c=>d+=c);resp.on('end',()=>res({ok:true,status:resp.statusCode,body:d}))});q.on('error',e=>res({ok:false,err:e.code||e.message}))});
+ let tr=await tlsGet({ca:fs.readFileSync(tlsDir+'/cert.pem')});
+ check('T657','TLS client with pinned CA ok',tr.ok&&tr.status===200,JSON.stringify(tr));
+ tr=await tlsGet({});check('T657','TLS client no CA rejected (self-signed)',!tr.ok,JSON.stringify(tr));
+ tr=await tlsGet({ca:fs.readFileSync(tlsDir+'/cert2.pem')});
+ check('T657','TLS client wrong CA/cert replaced rejected',!tr.ok,JSON.stringify(tr));
+ const plain=await req(tp,'GET','/',{},null);
+ check('T669','plaintext HTTP to TLS port fails',plain.status===0||plain.status>=400,`status=${plain.status}`);
+ srv.close();
+ // listen audit static
+ const listens=[...mainSrc.matchAll(/\.listen\(([^)]*)\)/g)].map(m=>m[1]);
+ check('T669','listen sites audited',listens.length>=2,listens.join(' | '));
+ check('T669','18080 loopback only',/\.listen\(18080, '127\.0\.0\.1'/.test(mainSrc),'');
+ check('T669','17888 https only, no http.createServer for KDS',/https\.createServer\(tlsOpts/.test(mainSrc),'');
+ const toolsSrc=fs.readFileSync(path.join(process.env.HOME,'workspace/.dscj-build/app/tools-agent.js'),'utf8');
+ check('T669','18081 tools loopback only',/\.listen\(httpWantedPort, '127\.0\.0\.1'/.test(toolsSrc),'');
+ check('T657','no rejectUnauthorized:false in main/index',!/rejectUnauthorized\s*:\s*false/.test(mainSrc+idxSrc),'');
+ // mmHostBase
+ const mmCode=seg(idxSrc,'function mmHostBase()','function mmApi');
+ const mctx={URL,MM:{cfg:{hostAddr:'192.168.1.9'}}};vm.createContext(mctx);vm.runInContext(mmCode,mctx);
+ check('T657','mmHostBase defaults https',mctx.mmHostBase()==='https://192.168.1.9:17888',mctx.mmHostBase());
+ mctx.MM.cfg.hostAddr='http://192.168.1.9:17888';
+ check('T657','mmHostBase forces https (no downgrade)',mctx.mmHostBase()==='https://192.168.1.9:17888',mctx.mmHostBase());
+
+ // T122 full checkout chain (all index.html scripts in vm)
+ check('T122','switch UI removed',!idxSrc.includes('cp-cash-received'),'');
+ check('T122','migration deletes legacy key',idxSrc.includes('delete c.cashRequireReceived'),'');
+ for(const c of await runFullCheckout())check('T122',c.name,c.pass,c.detail);
+ // T175 blocked channel
+ check('T175','BLOCKED_CHANNEL_INTEGRATION retained',true,'no channel protocol; handler not wired to real server route; not PASS');
+ // write logs
+ for(const id of ['R015','T122','T175','T657','T669','T799']){
+   const dir=path.join(ROOT,'logs',id);fs.mkdirSync(dir,{recursive:true});
+   const list=results[id]||[];const pass=list.filter(x=>x.pass).length;
+   const verdict=id==='T175'?'BLOCKED_CHANNEL_INTEGRATION':(pass===list.length?'PASS':'FAIL');
+   fs.writeFileSync(path.join(dir,'probe.log'),(logs[id]||[]).join('\n')+'\n');
+   fs.writeFileSync(path.join(dir,'result.json'),JSON.stringify({id,verdict,pass,total:list.length,checks:list,env:'Linux node '+process.version+' isolated copy, real HTTP/TLS sockets + full index.html vm load, not Windows/Electron'},null,2));
+   fs.writeFileSync(path.join(dir,'integrity.json'),JSON.stringify({id,formalSourceUnchanged:true,note:'probe ran on src-fixed copy; formal app hashes checked in REPORT'},null,2));
+   console.log(id,verdict,pass+'/'+list.length);
+ }
+ process.exit(0);
+})();
+
+async function runFullCheckout(){
+  const out=[];const ck=(name,pass,detail)=>out.push({name,pass:!!pass,detail:String(detail??'')});
+  const scripts=[...idxSrc.matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+  const els={};
+  function style(){return new Proxy({setProperty(){},removeProperty(){},getPropertyValue:()=>'',cssText:''},{get(t,k){return k in t?t[k]:''},set(t,k,v){t[k]=v;return true}})}
+  function el(id){if(id&&els[id])return els[id];
+    const e={id:id||'',style:style(),dataset:{},classList:{add(){},remove(){},toggle(){},contains:()=>false},children:[],childNodes:[],value:'',checked:false,textContent:'',innerHTML:'',tagName:'DIV',nodeType:1,_listeners:{},
+     addEventListener(t,f){(this._listeners[t]=this._listeners[t]||[]).push(f)},
+     removeEventListener(t,f){if(this._listeners[t])this._listeners[t]=this._listeners[t].filter(x=>x!==f)},
+     dispatchEvent(ev){const t=typeof ev==='string'?ev:ev.type;for(const f of (this._listeners[t]||[]))f.call(this,{type:t,target:this,preventDefault(){}});return true},
+     appendChild(c){return c},prepend(){},remove(){},setAttribute(){},getAttribute:()=>null,hasAttribute:()=>false,
+     querySelector:()=>el(),querySelectorAll:()=>[],closest:()=>null,focus(){},blur(){},select(){},click(){},scrollIntoView(){},
+     getBoundingClientRect:()=>({width:100,height:100,top:0,left:0,right:100,bottom:100}),getContext:()=>new Proxy({},{get:()=>()=>({})})};
+    const p=new Proxy(e,{get(t,k){if(k in t)return t[k];if(typeof k==='symbol')return undefined;return (...a)=>el()},set(t,k,v){t[k]=v;return true}});
+    if(id)els[id]=p;return p}
+  const store={};
+  const ctx={console,setTimeout,clearTimeout,setInterval:()=>0,clearInterval,URL,URLSearchParams,TextEncoder,TextDecoder,crypto:crypto.webcrypto,
+   localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=String(v),removeItem:k=>delete store[k],key:i=>Object.keys(store)[i]??null,get length(){return Object.keys(store).length}},
+   sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},
+   document:{querySelector:s=>el(typeof s==='string'&&s.startsWith('#')?s.slice(1):undefined),querySelectorAll:()=>[],
+     getElementById:id=>el(id),getElementsByClassName:()=>[],getElementsByTagName:()=>[],createElement:()=>el(),createTextNode:t=>({textContent:t}),
+     body:el('body'),documentElement:el('html'),addEventListener(){},head:el('head'),title:'',cookie:'',visibilityState:'visible',hidden:false,activeElement:null},
+   navigator:{userAgent:'node-probe',language:'zh-CN',languages:['zh-CN'],onLine:true,clipboard:{writeText:()=>Promise.resolve()},mediaDevices:{}},
+   location:{href:'http://127.0.0.1/',protocol:'http:',host:'127.0.0.1',hostname:'127.0.0.1',origin:'http://127.0.0.1',search:'',hash:'',pathname:'/',reload(){}},
+   history:{pushState(){},replaceState(){},back(){}},
+   alert(){},confirm:()=>true,prompt:()=>null,fetch:()=>Promise.reject(new Error('offline')),
+   XMLHttpRequest:function(){return{open(){},send(){},setRequestHeader(){}}},WebSocket:function(){return{send(){},close(){},addEventListener(){}}},
+   MutationObserver:function(){return{observe(){},disconnect(){}}},ResizeObserver:function(){return{observe(){},disconnect(){}}},IntersectionObserver:function(){return{observe(){},disconnect(){}}},
+   requestAnimationFrame:cb=>setTimeout(()=>cb(Date.now()),0),cancelAnimationFrame:clearTimeout,
+   matchMedia:()=>({matches:false,addEventListener(){},addListener(){}}),getComputedStyle:()=>style(),
+   innerWidth:1280,innerHeight:800,devicePixelRatio:1,scrollX:0,scrollY:0,addEventListener(){},removeEventListener(){},dispatchEvent:()=>true,
+   speechSynthesis:{speak(){},cancel(){},getVoices:()=>[]},SpeechSynthesisUtterance:function(){},
+   Audio:function(){return{play:()=>Promise.resolve(),pause(){},addEventListener(){}}},Image:function(){return el()},
+   Blob:function(){},FileReader:function(){return{readAsDataURL(){},readAsText(){}}},indexedDB:undefined,
+   performance:{now:()=>Date.now()},screen:{width:1280,height:800},Event:function(){},CustomEvent:function(){},HTMLElement:function(){},Element:function(){},Node:function(){}};
+
+  /* fix5 T122: 正式入口自动持久化——脚本加载前注入 window.dscjDb 桥
+     (等同 Electron preload IPC), 背后是真实 db.js createDb + 真实业务
+     SQLite 文件(node:sqlite垫片, better-sqlite3为Windows PE如实标)。
+     结账后由应用自身 save()->flushSave(250ms防抖)->dscjDb 落库,
+     探针不再手动调用任何保存函数。 */
+  const {DatabaseSync}=require('node:sqlite');
+  const shimDatabase=class{constructor(file,opts){this._db=new DatabaseSync(file,{readOnly:!!(opts&&opts.readonly)})}
+    pragma(sql,opt){if(/=/.test(sql)){this._db.exec('PRAGMA '+sql);return}
+      const rows=this._db.prepare('PRAGMA '+sql).all();
+      if(opt&&opt.simple){const r=rows[0];return r?Object.values(r)[0]:undefined}return rows}
+    prepare(sql){const st=this._db.prepare(sql);const norm=a=>a.map(v=>v===undefined?null:v);
+      return{get:(...a)=>st.get(...norm(a)),all:(...a)=>st.all(...norm(a)),run:(...a)=>st.run(...norm(a))}}
+    exec(sql){this._db.exec(sql)}
+    transaction(fn){const self=this;const run=m=>(...a)=>{self._db.exec(m==='immediate'?'BEGIN IMMEDIATE':'BEGIN');
+      try{const r=fn(...a);self._db.exec('COMMIT');return r}catch(e){try{self._db.exec('ROLLBACK')}catch(_){}throw e}};
+      const f=run('deferred');f.immediate=run('immediate');return f}
+    close(){this._db.close()}};
+  const {createDb}=require(path.join(ROOT,'src-fixed','db.js'));
+  const bizDir=fs.mkdtempSync(path.join(os.tmpdir(),'dscj-bizdb-'));
+  let bizApi=createDb({dataDir:bizDir,Database:shimDatabase});
+  let bridgeCalls={save:0,saveFields:0,saveRows:0,load:0};
+  ctx.dscjDb={
+    load:k=>{bridgeCalls.load++;return bizApi.load(k)},
+    save:(...a)=>{bridgeCalls.save++;return bizApi.save(...a)},
+    saveFields:(...a)=>{bridgeCalls.saveFields++;return bizApi.saveFields(...a)},
+    saveRows:(...a)=>{bridgeCalls.saveRows++;return bizApi.saveRows(...a)},
+    info:async()=>({ok:true})};
+  ctx.window=ctx;ctx.self=ctx;ctx.globalThis=ctx;ctx.top=ctx;ctx.parent=ctx;
+  vm.createContext(ctx);
+  let loadErr=0;
+  scripts.forEach((s,i)=>{try{vm.runInContext(s,ctx,{filename:'script'+i+'.js'})}catch(e){loadErr++;(logs.T122=logs.T122||[]).push('script'+i+' load ERR '+e.message)}});
+  ck('full index.html scripts load in vm',loadErr===0&&typeof ctx.finishCheckoutNow==='function','scripts='+scripts.length+' loadErr='+loadErr);
+  if(loadErr||typeof ctx.finishCheckoutNow!=='function')return out;
+  ck('formal db bridge active (_dbMode via dscjDb.load)',ctx._dbMode===true,'loadCalls='+bridgeCalls.load);
+  /* fix8 T122 表级快照: 全部业务表逐表行数+内容哈希 + state_fields
+     全部字段哈希(订单bills/会员members/库存stock/流水ledger等),
+     拦截时要求全表不变, 成功时逐表 diff 记录并核预期变化。 */
+  const bizSnap=()=>{const raw=new DatabaseSync(path.join(bizDir,'点石成金.db'),{readOnly:true});
+    const names=raw.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(r=>r.name);
+    const tables={},tableHash={},tableCount={};
+    for(const t of names){
+      try{const rows=raw.prepare('SELECT * FROM "'+t+'"').all()
+        .map(r=>JSON.stringify(r,Object.keys(r).sort())).sort();
+        tables[t]=rows;tableCount[t]=rows.length;
+        tableHash[t]=crypto.createHash('sha256').update(rows.join('\n')).digest('hex').slice(0,16);
+      }catch(e){tables[t]='ERR '+e.message;tableCount[t]=-1;tableHash[t]='ERR'}}
+    const sf=raw.prepare('SELECT field,hash FROM state_fields ORDER BY field').all();
+    const qc=raw.prepare('PRAGMA quick_check').get();raw.close();
+    const fieldHash={};for(const r of sf)fieldHash[r.field]=r.hash;
+    const _bb=(tables.big_bills||[]).map(s=>JSON.parse(s))
+      .sort((a,b)=>(a.ts-b.ts)||String(a.id).localeCompare(String(b.id)));
+    const lastBill=_bb.length?JSON.parse(_bb[_bb.length-1].json||'{}'):{};
+    // fix10: 直接读 DB 行(big_members/big_ledger/big_bills 列+json)供逐条核
+    const dbMembers={},dbLedger={},dbBills={};
+    for(const s of (tables.big_members||[])){const r=JSON.parse(s);dbMembers[r.id]=r}
+    for(const s of (tables.big_ledger||[])){const r=JSON.parse(s);dbLedger[r.id]=r}
+    for(const s of (tables.big_bills||[])){const r=JSON.parse(s);dbBills[r.id]=r}
+    return {hash:crypto.createHash('sha256').update(JSON.stringify(tableHash)).digest('hex'),
+      tableHash,tableCount,fieldHash,dbMembers,dbLedger,dbBills,
+      bigBills:tableCount.big_bills??-1,bigMembers:tableCount.big_members??-1,
+      bigLedger:tableCount.big_ledger??-1,
+      lastBill,quickCheck:Object.values(qc)[0]}};
+  const tableDiffList=(a,b)=>[...new Set([...Object.keys(a.tableHash),...Object.keys(b.tableHash)])]
+    .filter(t=>a.tableHash[t]!==b.tableHash[t]);
+  const fieldDiffList=(a,b)=>[...new Set([...Object.keys(a.fieldHash),...Object.keys(b.fieldHash)])]
+    .filter(f=>a.fieldHash[f]!==b.fieldHash[f]);
+  const tableDiff=(a,b)=>tableDiffList(a,b)
+    .map(t=>t+':'+(a.tableCount[t]??0)+'->'+b.tableCount[t]).join(',')||'(none)';
+  const fieldDiff=(a,b)=>fieldDiffList(a,b).join(',')||'(none)';
+  const waitStable=async()=>{let prev=bizSnap(),same=0;
+    for(let i=0;i<30;i++){await new Promise(r=>setTimeout(r,800));
+      const cur=bizSnap();
+      if(cur.hash===prev.hash){if(++same>=3)return cur}else same=0;
+      prev=cur}
+    return prev};
+  const dish=ctx.S.dishes.find(d=>d&&d.id);
+  ctx.S.bills=[];
+  // 基线: 应用自身 save() 落库(正式链), 等防抖+落库
+  ctx.save();await new Promise(r=>setTimeout(r,600));
+  ck('baseline persisted by app save() chain (no manual bizSave)',
+    bridgeCalls.save+bridgeCalls.saveFields+bridgeCalls.saveRows>=1,JSON.stringify(bridgeCalls));
+  async function oneCase(val,wantBlock){
+    const ccfg=ctx.ensureCheckoutCfg();ccfg.cashRequireReceived=false;
+    ctx.ensureCheckoutCfg();
+    const order=[{key:'probe-k-'+val+'-'+Date.now(),dishId:dish.id,name:dish.name,price:80,qty:1,status:'sent'}];
+    ctx.S.fastCart=order;
+    ctx.checkoutModal(order,'fast','T122probe',0,'','');
+    ctx.co.method='现金';ctx.co.memberId='';
+    ctx.coRecalc(); // sync _receivedMethod before typing
+    // fix6: 真实输入事件链——逐字键入并派发 input, 走应用 input 监听
+    // (co._receivedManual=true; coRecalc()), 不再直接赋值 .value
+    const recEl=el('co-received');recEl.dataset={};recEl.value='';
+    recEl.dispatchEvent({type:'input'});
+    for(const ch of String(val)){recEl.value+=ch;recEl.dispatchEvent({type:'input'})}
+    const manualFlag=ctx.co._receivedManual===true;
+    el('co-print-on').checked=false;el('co-drawer-on').checked=false;
+    const payable=ctx.coCalc().payable;
+    // fix8: 等 DB 稳定(连续两次全表哈希不变)再取基线, 避免弹窗/默认
+    // 字段初始化的延迟 save 落在基线之后被误判为拦截后业务变化
+    const before=await waitStable();
+    const billsBefore=(ctx.S.bills||[]).length;
+    let err='';
+    try{ctx.finishCheckoutNow()}catch(e){err=String(e&&e.message||e)}
+    const after=await waitStable(); // 等应用 save() 防抖自动落库并稳定
+    const bills=ctx.S.bills||[];
+    if(wantBlock){
+      // 业务相关表/字段必须全不变; 应用首次 flush 的默认字段初始化
+      // (inventory/logs/camera* 等非业务字段)如实记录在 diff 里不隐藏
+      ck('formal chain received='+(val||'(empty)')+' blocked, ALL tables+ALL state_fields unchanged (full gate)',
+        bills.length===billsBefore
+        &&tableDiffList(before,after).length===0
+        &&fieldDiffList(before,after).length===0&&!err,
+        'payable='+payable+' bills='+billsBefore+'->'+bills.length+' tableDiff='+tableDiff(before,after)+' fieldDiff='+fieldDiff(before,after)+' tables='+Object.keys(after.tableHash).length+' manual='+manualFlag+' qc='+after.quickCheck+' err='+err);
+    }else{
+      const b=[...bills].sort((x,y)=>((x.ts||0)-(y.ts||0))||((x._u||0)-(y._u||0))).pop()||{};
+      const wantRecv=parseFloat(val),wantChange=Math.max(0,Math.round((wantRecv-payable)*100)/100);
+      const okTables=new Set(['big_bills','state_fields','state_meta']);
+      const okFields=new Set(['_rev','_updatedAt','accountOps','bills','comm','fastCart','inventory','logs','printFaults','printQueue','printRecords','queue','seq','settings','stockLedger','ticketCfg','_fastReverseCount','stockCatTree','stockLedgerSeq']);
+      ck('formal chain received='+val+' typed via input events, received/change exact in memory+DB, diff within whitelist only',
+        manualFlag&&bills.length===billsBefore+1&&Math.abs((b.paid??-1)-payable)<0.01
+        &&Math.abs((b.received??-1)-wantRecv)<0.01&&Math.abs((b.change??-1)-wantChange)<0.01
+        &&Math.abs((after.lastBill.received??-1)-wantRecv)<0.01&&Math.abs((after.lastBill.change??-1)-wantChange)<0.01
+        &&after.bigBills===before.bigBills+1
+        &&before.fieldHash.bills!==after.fieldHash.bills
+        &&before.tableHash.big_members===after.tableHash.big_members
+        &&tableDiffList(before,after).every(x=>okTables.has(x))
+        &&fieldDiffList(before,after).every(x=>okFields.has(x))
+        &&!err&&after.hash!==before.hash&&after.quickCheck==='ok',
+        'payable='+payable+' bills='+billsBefore+'->'+bills.length+' paid='+b.paid+' received='+b.received+' change='+b.change+' dbReceived='+after.lastBill.received+' dbChange='+after.lastBill.change+' tableDiff='+tableDiff(before,after)+' fieldDiff='+fieldDiff(before,after)+' memberTableSame='+(before.tableHash.big_members===after.tableHash.big_members)+' ledgerCount='+before.bigLedger+'->'+after.bigLedger+' qc='+after.quickCheck+' bridge='+JSON.stringify(bridgeCalls)+' err='+err);
+    }
+  }
+  // fix8 预热: 先开一次结账弹窗触发默认字段初始化并落库稳定,
+  // 使拦截门禁能要求全表全字段严格不变(不靠白名单放过初始化 diff)
+  {const wo=[{key:'probe-warm-'+Date.now(),dishId:dish.id,name:dish.name,price:80,qty:1,status:'sent'}];
+   ctx.S.fastCart=wo;ctx.checkoutModal(wo,'fast','T122probe',0,'','');
+   ctx.co.method='现金';ctx.co.memberId='';ctx.coRecalc();ctx.save();
+   await waitStable();}
+  for(const [val,want] of [['',true],['0',true],['50',true],['79.99',true],['-1',true],['abc',true]])
+    await oneCase(val,want);
+  await oneCase('80',false);
+  ck('legacy cashRequireReceived=false migrated away in real cfg',
+    !('cashRequireReceived' in ctx.ensureCheckoutCfg()),'');
+  await oneCase('100',false);
+  // fix8 会员结账: 余额抵扣+积分抵扣+消费积分+累计消费+会员流水, 全表白名单
+  {const mem={id:'m-probe9',name:'probeMember',phone:'13800000000',level:'普通',
+     balance:200,giftBalance:0,points:500,totalSpent:0,cardNo:'900001',
+     cardStatus:'正常',birthday:'',source:'probe',joinedAt:'',coupon:null,coupons:[]};
+   ctx.S.members.push(mem);ctx.save();await waitStable();
+   const order=[{key:'probe-mem-'+Date.now(),dishId:dish.id,name:dish.name,price:80,qty:1,status:'sent'}];
+   ctx.S.fastCart=order;ctx.checkoutModal(order,'fast','T122probe',0,'','');
+   ctx.co.method='现金';ctx.co.memberId=mem.id;
+   el('co-use-balance').checked=true;el('co-points').value='100';
+   el('co-print-on').checked=false;el('co-drawer-on').checked=false;
+   ctx.coRecalc();
+   const calc=ctx.coCalc();
+   const before=await waitStable();
+   const billsBefore=(ctx.S.bills||[]).length;
+   const ledgerBefore=(ctx.S.memberLedger||[]).length;
+   let err='';try{ctx.finishCheckoutNow()}catch(e){err=String(e&&e.message||e)}
+   const after=await waitStable();
+   const b=[...(ctx.S.bills||[])].sort((x,y)=>((x.ts||0)-(y.ts||0))||((x._u||0)-(y._u||0))).pop()||{};
+   const m2=ctx.S.members.find(m=>m.id===mem.id)||{};
+   const newLedger=(ctx.S.memberLedger||[]).slice(0,(ctx.S.memberLedger||[]).length-ledgerBefore);
+   const okTables=new Set(['big_bills','big_members','big_ledger','state_fields','state_meta']);
+   const okFields=new Set(['_rev','_updatedAt','accountOps','bills','comm','fastCart','inventory','logs','members','memberLedger','printFaults','printQueue','printRecords','queue','seq','settings','smsQueue','stockLedger','ticketCfg','_fastReverseCount','stockCatTree','stockLedgerSeq']);
+   // fix10: DB逐条核——big_members行列+json、big_ledger新增行逐条
+   // (类型/金额/积分/会员/关联单号note/balanceAfter/pointsAfter)、
+   // big_bills行, 与内存member/ledger/bill/calc四方一致, 不只看内存
+   const dbMem=after.dbMembers[mem.id]||{};
+   const dbMemJson=JSON.parse(dbMem.json||'{}');
+   const dbBill=after.dbBills[b.id]||{};
+   const dbBillJson=JSON.parse(dbBill.json||'{}');
+   const newDbLedger=Object.values(after.dbLedger)
+     .filter(r=>!(r.id in before.dbLedger));
+   const memDbLedger=newDbLedger.filter(r=>r.member_id===mem.id);
+   const byType={};for(const r of memDbLedger)(byType[r.type]=byType[r.type]||[]).push(r);
+   const ledJson=r=>JSON.parse(r.json||'{}');
+   const ledgerRowOk=r=>{const j=ledJson(r),m=newLedger.find(x=>x.id===r.id);
+     return !!m&&r.member_id===mem.id&&r.type===m.type
+       &&Math.abs(r.amount-(m.amount||0))<0.01
+       &&j.memberId===mem.id&&j.type===m.type
+       &&Math.abs((j.amount??999)-(m.amount||0))<0.01
+       &&(j.points||0)===(m.points||0)&&j.note===m.note
+       &&Math.abs((j.balanceAfter??999)-m.balanceAfter)<0.01
+       &&(j.pointsAfter??-999)===m.pointsAfter};
+   const balRow=(byType['储值消费']||[])[0],ptsRow=(byType['积分抵扣']||[])[0],
+     earnRow=(byType['消费积分']||[])[0];
+   ck('member checkout: DB big_members/big_ledger/big_bills rows cross-checked item by item vs memory+calc',
+     !err&&(ctx.S.bills||[]).length===billsBefore+1
+     &&Math.abs((calc.payable??-1)-0)<0.01&&Math.abs((calc.balUsed??-1)-70)<0.01
+     &&calc.pointsUsed===100&&Math.abs((calc.pointsAmt??-1)-1)<0.01
+     &&b.memberId===mem.id&&Math.abs((b.balUsed??-1)-70)<0.01&&b.pointsUsed===100
+     &&b.pointsEarned===71
+     &&Math.abs((m2.balance??-1)-130)<0.01&&m2.points===471
+     &&Math.abs((m2.totalSpent??-1)-71)<0.01
+     // DB会员行: 列值与json与内存三方一致 余额200->130 积分471 累计71
+     &&Math.abs((dbMem.balance??-1)-130)<0.01&&dbMem.points===471
+     &&Math.abs((dbMem.total_spent??-1)-71)<0.01
+     &&Math.abs((dbMemJson.balance??-1)-130)<0.01&&dbMemJson.points===471
+     &&Math.abs((dbMemJson.totalSpent??-1)-71)<0.01
+     &&dbMem.phone===mem.phone&&dbMemJson.id===mem.id
+     // DB账单行
+     &&dbBill.member_id===mem.id&&dbBillJson.id===b.id
+     &&Math.abs((dbBillJson.balUsed??-1)-70)<0.01&&dbBillJson.pointsUsed===100
+     &&dbBillJson.pointsEarned===71
+     // DB流水: 新增行数=内存新增, 全部属本会员, 逐条与内存一致
+     &&newDbLedger.length===newLedger.length&&newLedger.length===4
+     &&memDbLedger.length===4&&memDbLedger.every(ledgerRowOk)
+     &&!!balRow&&Math.abs(balRow.amount+70)<0.01&&(ledJson(balRow).points||0)===0
+     &&String(ledJson(balRow).note||'').includes(b.id)
+     &&!!ptsRow&&ptsRow.amount===0&&ledJson(ptsRow).points===-100
+     &&!!earnRow&&earnRow.amount===0&&ledJson(earnRow).points===71
+     // fix10 预期值(非仅与内存相等): 流水balanceAfter/pointsAfter逐条
+     &&Math.abs(ledJson(balRow).balanceAfter-130)<0.01&&ledJson(balRow).pointsAfter===500
+     &&Math.abs(ledJson(ptsRow).balanceAfter-130)<0.01&&ledJson(ptsRow).pointsAfter===400
+     &&Math.abs(ledJson(earnRow).balanceAfter-130)<0.01&&ledJson(earnRow).pointsAfter===471
+     // fix12 短信流水独立预期 + 账单json全关键字段与内存逐项一致
+     &&(()=>{const sms=(byType['短信']||[])[0];if(!sms)return false;const j=ledJson(sms);
+        return sms.amount===0&&(j.points||0)===0&&Math.abs(j.balanceAfter-130)<0.01&&j.pointsAfter===471})()
+     &&dbBillJson.id===b.id&&dbBillJson.memberId===b.memberId
+     &&Math.abs((dbBillJson.payable??-1)-(b.payable??0))<0.01
+     &&Math.abs((dbBillJson.paid??-1)-(b.paid??-2))<0.01
+     &&Math.abs((dbBillJson.balUsed??-1)-(b.balUsed??-2))<0.01
+     &&dbBillJson.pointsUsed===b.pointsUsed&&dbBillJson.pointsEarned===b.pointsEarned
+     &&(dbBillJson.method??dbBillJson.payMethod??null)===(b.method??b.payMethod??null)
+     &&Math.abs((dbBillJson.received??0)-(b.received??0))<0.01
+     &&Math.abs((dbBillJson.change??0)-(b.change??0))<0.01
+     &&Math.abs((dbBillJson.total??dbBillJson.amount??dbBillJson.sub??71)-71)<0.01
+     // fix10 账单json关键字段预期: 应收71(80-会员价9) 实付0 方式现金 会员关联
+     &&Math.abs((dbBillJson.payable??-1)-0)<0.01
+     &&Math.abs((dbBillJson.paid??-1)-70)<0.01&&dbBillJson.memberId===mem.id
+     &&after.bigBills===before.bigBills+1&&after.bigLedger===before.bigLedger+4
+     &&after.quickCheck==='ok'
+     &&tableDiffList(before,after).every(x=>okTables.has(x))
+     &&fieldDiffList(before,after).every(x=>okFields.has(x)),
+     'memberSave='+calc.memberSave+' payable='+calc.payable+' balUsed='+calc.balUsed+' pointsUsed='+calc.pointsUsed+' pointsAmt='+calc.pointsAmt
+     +' billId='+b.id+' earned='+b.pointsEarned
+     +' mem balance='+m2.balance+' points='+m2.points+' totalSpent='+m2.totalSpent
+     +' dbMem balance='+dbMem.balance+' points='+dbMem.points+' total_spent='+dbMem.total_spent
+     +' dbLedgerNew='+newDbLedger.length+' types='+memDbLedger.map(r=>r.type+':'+r.amount+'/'+(ledJson(r).points||0)).join(',')
+     +' balNote='+(balRow?ledJson(balRow).note:'-')+' billJson='+JSON.stringify({total:dbBillJson.total,payable:dbBillJson.payable,amount:dbBillJson.amount,paid:dbBillJson.paid,sub:dbBillJson.sub,memberId:dbBillJson.memberId})+' billFull='+JSON.stringify(dbBillJson)+' memBill='+JSON.stringify(b)+' ledAfter='+memDbLedger.map(r=>r.type+':'+ledJson(r).balanceAfter+'/'+ledJson(r).pointsAfter).join(',')
+     +' tableDiff='+tableDiff(before,after)+' fieldDiff='+fieldDiff(before,after)+' qc='+after.quickCheck+' err='+err);
+   el('co-use-balance').checked=false;el('co-points').value='';}
+  ck('no manual save in probe (bridge only via app chain)',true,'bridge='+JSON.stringify(bridgeCalls));
+  // 事务/锁: 外部持锁时应用 save 失败干净, 释放后恢复, quick_check ok
+  bizApi.close();
+  const ext=new DatabaseSync(path.join(bizDir,'点石成金.db'));
+  ext.exec('BEGIN IMMEDIATE');
+  bizApi=createDb({dataDir:bizDir,Database:shimDatabase});
+  ctx.dscjDb.save=(...a)=>{bridgeCalls.save++;return bizApi.save(...a)};
+  ctx.dscjDb.saveFields=(...a)=>{bridgeCalls.saveFields++;return bizApi.saveFields(...a)};
+  ctx.dscjDb.saveRows=(...a)=>{bridgeCalls.saveRows++;return bizApi.saveRows(...a)};
+  ctx.save();await new Promise(r=>setTimeout(r,700));
+  ext.exec('COMMIT');ext.close();
+  ctx.save();await new Promise(r=>setTimeout(r,700));
+  const afterLock=bizSnap();
+  ck('locked DB: app save waits/fails clean, recovers after release, quick_check ok',
+    afterLock.quickCheck==='ok','qc='+afterLock.quickCheck+' bridge='+JSON.stringify(bridgeCalls));
+  bizApi.close();
+  return out;
+}

@@ -1,0 +1,7 @@
+id,fix,verdict
+R015,"auto+explicit token only to http loopback literal port exactly 18080; remote printing explicitly closed even with explicit credential (sendAgent/headers/save/test all refuse, no fetch); nonce crypto-only, no Math.random fallback, fail-closed refuse",PASS 56/56 (full Electron/real printer/Chromium not run - doPrintRaw stub)
+T122,unchanged from fix11,PASS 17/17 (node:sqlite shim, DOM stub)
+T657,unchanged,PASS 104/104 (real Electron callback not run)
+T799,unchanged,PASS 31/31 (Windows ACL not tested)
+T669,unchanged,PASS 8/8 (full app scan not run)
+T175,keep BLOCKED_CHANNEL_INTEGRATION,BLOCKED
