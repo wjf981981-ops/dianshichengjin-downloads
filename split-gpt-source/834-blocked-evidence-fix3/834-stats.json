@@ -1,0 +1,507 @@
+{
+  "source_map": "/home/hatch/workspace/proactivity/v09-full-fix29-slim/staging/split-gpt-source/v09-full-fix29-evidence/mapping834/834-mapping-slim.csv",
+  "source_map_sha256": "4c3dd1d9e1af7eb1b2b54c54626f53c5e0eac20e9680d5d29f6583a42d71c2d0",
+  "source_map_lines": 835,
+  "summary": "/home/hatch/workspace/proactivity/joint-regression-fix8-slim/staging/split-gpt-source/joint-regression-fix8-evidence/mapping834/834-mapping-summary.json",
+  "summary_sha256": "f1d5595602a980aeca1c4a009bc9b32c5a5e9c9303653c034e072bc4e2f84973",
+  "detail": "/home/hatch/workspace/proactivity/accept-pack/03-tests/834-detail.csv",
+  "detail_sha256": "82c09f8d390fa631af5e8502f5f23aa5d28fc84ce6ddbe904d3d3bf2d3c876e2",
+  "detail_lines": 835,
+  "total": 834,
+  "unique_ids": 834,
+  "strict": {
+    "PASS": 74,
+    "FAIL": 14,
+    "EXPECTED_REJECTION": 1,
+    "BLOCKED": 745
+  },
+  "historical": {
+    "PASS": 749,
+    "FAIL": 5,
+    "BLOCKED": 75,
+    "UNTESTED": 5
+  },
+  "blocked_strict_reasons": {
+    "BLOCKED_no_executable_probe": 611,
+    "BLOCKED_suite_no_item_verdict": 122,
+    "BLOCKED_probe_nonzero_exit": 12
+  },
+  "categories": {
+    "测试缺陷": 662,
+    "环境不可用": 6,
+    "真机待验证": 39,
+    "材料缺失": 1,
+    "代码缺陷": 29,
+    "未分类": 8
+  },
+  "groups": {
+    "CROSS.md": 14,
+    "G01.md": 17,
+    "G02.md": 20,
+    "G03.md": 18,
+    "G04.md": 34,
+    "G05.md": 36,
+    "G06.md": 31,
+    "G07.md": 47,
+    "G08.md": 21,
+    "G09.md": 49,
+    "G10.md": 24,
+    "G11.md": 21,
+    "G12.md": 20,
+    "G13.md": 24,
+    "G14.md": 30,
+    "G15.md": 44,
+    "G16.md": 29,
+    "G17.md": 19,
+    "G18.md": 40,
+    "G19.md": 41,
+    "G20.md": 36,
+    "G21.md": 27,
+    "G22.md": 35,
+    "G23.md": 68
+  },
+  "label_mismatches": [
+    "T548",
+    "T583",
+    "T630",
+    "T680",
+    "T681",
+    "T735"
+  ],
+  "fix1": {
+    "root_cause_categories": {
+      "测试缺陷": 580,
+      "环境不可用": 6,
+      "代码缺陷": 110,
+      "真机待验证": 39,
+      "材料缺失": 1,
+      "未分类（探针退出根因未定位）": 8,
+      "测试缺陷（标签矛盾）": 1
+    },
+    "recheck_candidates": 81,
+    "candidate_ids": [
+      "R015",
+      "T014",
+      "T134",
+      "T141",
+      "T174",
+      "T175",
+      "T188",
+      "T225",
+      "T231",
+      "T241",
+      "T242",
+      "T249",
+      "T258",
+      "T259",
+      "T261",
+      "T280",
+      "T281",
+      "T286",
+      "T289",
+      "T292",
+      "T544",
+      "T547",
+      "T550",
+      "T552",
+      "T554",
+      "T560",
+      "T585",
+      "T587",
+      "T598",
+      "T600",
+      "T626",
+      "T629",
+      "T631",
+      "T632",
+      "T635",
+      "T638",
+      "T639",
+      "T640",
+      "T641",
+      "T642",
+      "T649",
+      "T650",
+      "T656",
+      "T658",
+      "T659",
+      "T661",
+      "T664",
+      "T670",
+      "T671",
+      "T672",
+      "T673",
+      "T674",
+      "T677",
+      "T686",
+      "T688",
+      "T696",
+      "T703",
+      "T704",
+      "T705",
+      "T707",
+      "T710",
+      "T713",
+      "T716",
+      "T718",
+      "T719",
+      "T723",
+      "T728",
+      "T730",
+      "T739",
+      "T745",
+      "T749",
+      "T750",
+      "T755",
+      "T757",
+      "T772",
+      "T777",
+      "T778",
+      "T795",
+      "T800",
+      "T803",
+      "T809"
+    ],
+    "unclassified": 8,
+    "t583": "矛盾待闭合，未改判PASS",
+    "fields_added": [
+      "strict_block_reason",
+      "observed_product_finding",
+      "root_cause_category",
+      "evidence_status",
+      "retest_requirement",
+      "evidence_verdict"
+    ]
+  },
+  "fix2": {
+    "root_cause_categories": {
+      "测试缺陷": 581,
+      "环境不可用": 6,
+      "代码缺陷": 98,
+      "真机待验证": 43,
+      "材料缺失": 1,
+      "未分类（探针退出根因未定位）": 8,
+      "需求缺失": 2,
+      "测试缺陷（标签矛盾）": 1,
+      "推测风险": 5
+    },
+    "evidence_verdicts": {
+      "通过": 541,
+      "部分通过": 52,
+      "阻塞": 26,
+      "失败": 23,
+      "不通过": 28,
+      "阻塞·模拟通过": 19,
+      "部分": 54,
+      "未接通": 1,
+      "待实机": 1
+    },
+    "rejudged": [
+      {
+        "id": "T134",
+        "old_verdict": "部分通过",
+        "new_verdict": "部分通过",
+        "old_root": "代码缺陷",
+        "new_root": "真机待验证"
+      },
+      {
+        "id": "T141",
+        "old_verdict": "部分通过",
+        "new_verdict": "部分通过",
+        "old_root": "代码缺陷",
+        "new_root": "真机待验证"
+      },
+      {
+        "id": "T560",
+        "old_verdict": "部分通过",
+        "new_verdict": "部分通过",
+        "old_root": "代码缺陷",
+        "new_root": "需求缺失"
+      },
+      {
+        "id": "T587",
+        "old_verdict": "部分通过",
+        "new_verdict": "部分通过",
+        "old_root": "代码缺陷",
+        "new_root": "推测风险"
+      },
+      {
+        "id": "T696",
+        "old_verdict": "部分通过",
+        "new_verdict": "部分通过",
+        "old_root": "代码缺陷",
+        "new_root": "推测风险"
+      },
+      {
+        "id": "T703",
+        "old_verdict": "失败",
+        "new_verdict": "通过",
+        "old_root": "代码缺陷",
+        "new_root": "测试缺陷"
+      },
+      {
+        "id": "T705",
+        "old_verdict": "部分通过",
+        "new_verdict": "部分通过",
+        "old_root": "代码缺陷",
+        "new_root": "推测风险"
+      },
+      {
+        "id": "T710",
+        "old_verdict": "部分通过",
+        "new_verdict": "部分通过",
+        "old_root": "代码缺陷",
+        "new_root": "推测风险"
+      },
+      {
+        "id": "T716",
+        "old_verdict": "部分通过",
+        "new_verdict": "部分通过",
+        "old_root": "代码缺陷",
+        "new_root": "推测风险"
+      },
+      {
+        "id": "T719",
+        "old_verdict": "部分通过",
+        "new_verdict": "部分通过",
+        "old_root": "代码缺陷",
+        "new_root": "需求缺失"
+      },
+      {
+        "id": "T728",
+        "old_verdict": "部分通过",
+        "new_verdict": "部分通过",
+        "old_root": "代码缺陷",
+        "new_root": "真机待验证"
+      },
+      {
+        "id": "T730",
+        "old_verdict": "部分通过",
+        "new_verdict": "部分通过",
+        "old_root": "代码缺陷",
+        "new_root": "真机待验证"
+      }
+    ],
+    "candidates_remaining": 69,
+    "candidate_ids": [
+      "R015",
+      "T014",
+      "T174",
+      "T175",
+      "T188",
+      "T225",
+      "T231",
+      "T241",
+      "T242",
+      "T249",
+      "T258",
+      "T259",
+      "T261",
+      "T280",
+      "T281",
+      "T286",
+      "T289",
+      "T292",
+      "T544",
+      "T547",
+      "T550",
+      "T552",
+      "T554",
+      "T585",
+      "T598",
+      "T600",
+      "T626",
+      "T629",
+      "T631",
+      "T632",
+      "T635",
+      "T638",
+      "T639",
+      "T640",
+      "T641",
+      "T642",
+      "T649",
+      "T650",
+      "T656",
+      "T658",
+      "T659",
+      "T661",
+      "T664",
+      "T670",
+      "T671",
+      "T672",
+      "T673",
+      "T674",
+      "T677",
+      "T686",
+      "T688",
+      "T704",
+      "T707",
+      "T713",
+      "T718",
+      "T723",
+      "T739",
+      "T745",
+      "T749",
+      "T750",
+      "T755",
+      "T757",
+      "T772",
+      "T777",
+      "T778",
+      "T795",
+      "T800",
+      "T803",
+      "T809"
+    ],
+    "t583": "无专用probe可重跑（仅G18.md:35表格行），矛盾未闭合，未改判PASS",
+    "observed_product_finding": "745项全部改为证据判定段后的具体发现原文（截240字），非标签"
+  },
+  "fix3": {
+    "root_cause_categories": {
+      "测试缺陷": 581,
+      "环境不可用": 6,
+      "代码缺陷": 98,
+      "真机待验证": 43,
+      "材料缺失": 1,
+      "未分类（探针退出根因未定位）": 8,
+      "需求缺失": 2,
+      "测试缺陷（标签矛盾）": 1,
+      "推测风险": 5
+    },
+    "evidence_status": {
+      "BLOCKED_缺逐项可执行证据": 581,
+      "BLOCKED_环境不可用": 6,
+      "BLOCKED_产品异常待修复复测": 98,
+      "BLOCKED_真机待验证": 43,
+      "BLOCKED_材料缺失": 1,
+      "BLOCKED_probe_nonzero_exit_根因未定位": 8,
+      "BLOCKED_需求缺失待补规格": 2,
+      "BLOCKED_标签矛盾已闭合待严格解除判定": 1,
+      "BLOCKED_推测风险待风险验证": 5
+    },
+    "field_synced_ids": [
+      "T134",
+      "T141",
+      "T728",
+      "T730",
+      "T560",
+      "T719",
+      "T587",
+      "T696",
+      "T705",
+      "T710",
+      "T716",
+      "T703",
+      "T583"
+    ],
+    "t583_probe": {
+      "id": "T583",
+      "verdict": "PASS",
+      "aliveAt1800": true,
+      "holdMs": 1802,
+      "childExit": 0,
+      "saveMs": 1808,
+      "saveResult": {
+        "ok": true,
+        "rev": 2,
+        "changed": 3,
+        "big": {},
+        "imagesRejected": 0,
+        "warnings": []
+      },
+      "quickCheck": "ok",
+      "loadedHasLockedSave": true,
+      "totalMs": 2006,
+      "dbJsSha256": "e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13",
+      "ranAt": "2026-12-26T01:32:22.042524+00:00",
+      "probeExit": 0,
+      "note": "真实db.js save逻辑+真实SQLite文件锁; 随包better-sqlite3为Windows原生二进制Linux无法加载, 以node:sqlite垫片注入; 非Windows/Electron真机证明。当前db.js busy_timeout=1000+busyRetry(总等待约3.5s), 与原证据busy_timeout=5000口径不同, 已如实记录。"
+    },
+    "cross_checks": [
+      {
+        "check": "745唯一ID",
+        "ok": true,
+        "detail": "745行"
+      },
+      {
+        "check": "745全BLOCKED strict",
+        "ok": true,
+        "detail": "Counter({'BLOCKED_no_executable_probe': 611, 'BLOCKED_suite_no_item_verdict': 122, 'BLOCKED_probe_nonzero_exit': 12})"
+      },
+      {
+        "check": "root合计745",
+        "ok": true,
+        "detail": "{'测试缺陷': 581, '环境不可用': 6, '代码缺陷': 98, '真机待验证': 43, '材料缺失': 1, '未分类（探针退出根因未定位）': 8, '需求缺失': 2, '测试缺陷（标签矛盾）': 1, '推测风险': 5}"
+      },
+      {
+        "check": "evidence_status与root对应-代码缺陷98",
+        "ok": true,
+        "detail": "产品异常待修复=98"
+      },
+      {
+        "check": "真机待验证->BLOCKED_真机待验证",
+        "ok": true,
+        "detail": "43项"
+      },
+      {
+        "check": "需求缺失->BLOCKED_需求缺失待补规格",
+        "ok": true,
+        "detail": "2项"
+      },
+      {
+        "check": "推测风险->BLOCKED_推测风险待风险验证",
+        "ok": true,
+        "detail": "5项"
+      },
+      {
+        "check": "测试缺陷->BLOCKED_缺逐项可执行证据",
+        "ok": true,
+        "detail": "581项"
+      },
+      {
+        "check": "环境不可用->BLOCKED_环境不可用",
+        "ok": true,
+        "detail": "6项"
+      },
+      {
+        "check": "材料缺失->BLOCKED_材料缺失",
+        "ok": true,
+        "detail": "1项"
+      },
+      {
+        "check": "未分类（探针退出根因未定位）->BLOCKED_probe_nonzero_exit_根因未定位",
+        "ok": true,
+        "detail": "8项"
+      },
+      {
+        "check": "12项字段同步",
+        "ok": true,
+        "detail": "12/12"
+      },
+      {
+        "check": "T703无产品异常口径",
+        "ok": true,
+        "detail": "missing已注明"
+      },
+      {
+        "check": "候选69全代码缺陷",
+        "ok": true,
+        "detail": "69"
+      },
+      {
+        "check": "未分类8保留",
+        "ok": true,
+        "detail": "8"
+      },
+      {
+        "check": "T583 probe PASS",
+        "ok": true,
+        "detail": "{\"id\": \"T583\", \"verdict\": \"PASS\", \"aliveAt1800\": true, \"holdMs\": 1802, \"childExit\": 0, \"saveMs\": 1808, \"saveResult\": {\"ok\": true, \"rev\": 2, \"changed\": 3, \"big\": {}, \"imagesRejected\": 0, \"warnings\": []}, \"quickCheck\": \"ok\", \"loadedHasLockedSave\": true, \"totalMs\": 2006, \"dbJsSha256\": \"e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13\", \"ranAt\": \"2026-12-26T01:32:22.042524+00:00\", \"probeExit\": 0, \"note\": \"真实db.js save逻辑+真实SQLite文件锁; 随包better-sqlite3为Windows原生二进制Linux无法加载, 以node:sqlite垫片注入; 非Windows/Electron真机证明。当前db.js busy_timeout=1000+busyRetry(总等待约3.5s), 与原证据busy_timeout=5000口径不同, 已如实记录。\"}"
+      }
+    ],
+    "candidates_remaining": 69,
+    "unclassified": 8,
+    "note": "745仍全部BLOCKED, 本包不解除任何一项; T583矛盾已闭合待严格解除判定"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "T583",
+  "verdict": "PASS",
+  "aliveAt1800": true,
+  "holdMs": 1802,
+  "childExit": 0,
+  "saveMs": 1808,
+  "saveResult": {
+    "ok": true,
+    "rev": 2,
+    "changed": 3,
+    "big": {},
+    "imagesRejected": 0,
+    "warnings": []
+  },
+  "quickCheck": "ok",
+  "loadedHasLockedSave": true,
+  "totalMs": 2006,
+  "dbJsSha256": "e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13",
+  "ranAt": "2026-12-26T01:32:22.042524+00:00",
+  "probeExit": 0,
+  "note": "真实db.js save逻辑+真实SQLite文件锁; 随包better-sqlite3为Windows原生二进制Linux无法加载, 以node:sqlite垫片注入; 非Windows/Electron真机证明。当前db.js busy_timeout=1000+busyRetry(总等待约3.5s), 与原证据busy_timeout=5000口径不同, 已如实记录。"
+}
