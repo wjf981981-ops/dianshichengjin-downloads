@@ -1,0 +1,12 @@
+# 834-probes-pack01-fix29 REPORT
+父提交 7fc3d49f10094c818f94f21c48e4250befb6e196（fix28）。隔离副本，正式源码未覆盖（main.js c5c092a7…/index.html 1cc9b2f3… 前后一致），745基线不改写（PASS74/FAIL14/EXPECTED_REJECTION1/BLOCKED745），整体NO-GO，未合并未打包未部署，Classic 1.0.89禁装。fix29只修nonce持久化初始化/恢复边界（GPT fix28静态复审定范围），fix24/fix25/fix26/fix27/fix28原始证据保留不覆盖，4项Windows BLOCKED原样保留。
+- 根因：fix28的printNonceEnsureJournal只要print-nonces.log不存在就自动创建空日志，且startPrintAgent不因printNonceLoad失败阻止监听。已初始化系统日志被删或目录项断电丢失后旧nonce全消失、空日志重建，重放可能重新通过；文件级fsync不能证明首次创建目录项断电后仍在。
+- 修复（src-fixed/main.js新SHA ca6aa8e0…/331933字节，patches/main.patch重生成，index.patch未改）：初始化标记print-nonces.init（0600，crc行{gen,adopted}）与日志首行header{gen,init:1}代际绑定。首次初始化标记先行：wx创建标记+文件fsync（POSIX另目录fsync）→wx创建日志写header+文件fsync（POSIX另目录fsync），两步全成服务才监听；任一步失败/崩溃留下"标记在日志不在"，下次启动判丢失fail-closed、绝不自动重建空日志（此时未接受过打印，运维显式重置恢复）。
+- 状态判定：标记在+日志不在=丢失拒绝；代际不符/标记或header损坏=拒绝；标记不在+日志在=记录完整（fix28升级或标记单丢），核验后补标记收养（header代际沿用，无header标adopted，空日志补header）；标记+日志不在但旧版print-nonces.json在=升级迁移初始化并合并旧记录（legacy存活记录在内存时不做全过期回收截断）；标记+日志+json不在但令牌文件print-agent.json在=系统已运行过、日志丢失，拒绝自动初始化；四者皆无=真首次安装才初始化。四者全丢与首次安装不可区分，但令牌随之轮换，旧捕获请求令牌验不过，重放窗口由令牌变更关闭；运维显式重置=同时删标记+日志+json+令牌。
+- Windows目录项：不依赖无文档支持的目录句柄刷盘。标记先行使日志目录项单丢可检出；标记+日志目录项同丢由令牌文件锚检出；三者同丢由令牌轮换兜底。文件级fsync语义同fix28（Windows FlushFileBuffers文件句柄官方支持，POSIX fsync(2)）。不宣称超出文档的断电证明。
+- 启动阻断：startPrintAgent先printNonceLoad（令牌锚判定须在生成令牌前），失败直接return不监听，服务不进入可用状态（非仅请求期503）。运行期日志/标记被删：persist核验存在性，缺失503 BLOCKED/STORE_LOST拒绝、不重建、不打印不开钱箱。HTTP分类保留：401仅时间戳/nonce格式/重放，存储故障503/500，不泄露令牌/nonce/路径。
+- 测试：T799 58→70（Linux），原58项保留不删减（其中损坏日志/nobody/只读目录8+2项期望由503收紧为启动不监听status=0、printCallsDelta=0；运维恢复由单删日志收紧为显式重置标记+日志+令牌且令牌轮换；全过期回收保留header）。新增12项：首次初始化代际绑定+打印200、日志被删启动阻断不重建、标记+日志同丢令牌锚阻断、四者全丢令牌轮换旧请求401、标记单丢收养重放拒、代际不符阻断、标记损坏阻断、初始化中途崩溃（仅标记）阻断不补建、旧版令牌+legacy升级合并、fix28无header日志收养跨重启重放拒、运行期日志被删503 STORE_LOST不重建、初始化文件同步失败注入启动阻断。Windows runner另加1项真文件fsync正常打印200，Linux不冒充。4项Windows BLOCKED（0600/nobody/只读/无文件ACL无等价）原样保留。
+- 本地Linux实跑：R015 56/56、T122 53/53、T657 104/104、T669 18/18、T799 70/70、T175 BLOCKED。干净克隆：缺src exit=2、无HOME显式formal重建PASS（main ca6aa8e0…逐字节对）、全探针同上PASS、错误基线FAIL exit=1不写出（manifests/REBUILD-LOG.txt）。
+- 未证/风险如实：Windows真文件fsync与初始化协议尚未实跑，待静态复审后同一新SHA双runner（预期Windows T799 71项中67 PASS+4 BLOCKED=BLOCKED_UNVERIFIABLE）；多进程同时启动互斥未证（单进程串行假定沿用，GPT已指出）；真实打印机/Electron/Chromium未跑；正式源码仓库commit identity仍不可用，SHA清单为包内自报核验。
+- 哈希逐项：manifests/SHA256-VERIFY.csv（VERIFY与SHA256SUMS自身NA不冒充PASS）。
+回归风险：已运行系统若日志+标记丢失将拒绝启动打印服务（fail-closed可用性代价，运维显式重置+令牌轮换恢复）；令牌文件存在但从未初始化nonce的旧系统升级会被判已运行过而阻断，须运维重置。双runner回来前不宣称修复完成。

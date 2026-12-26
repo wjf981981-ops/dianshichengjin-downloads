@@ -1,0 +1,756 @@
+--- a/main.js
++++ b/main.js
+@@ -3574,17 +3574,18 @@
+   return { ok: true, channel: 'Windows驱动', printer: hit.name };
+ });
+ 
+-// 打印助手 HTTP 服务: 手机/网页版填 http://收银电脑IP:18080 借PC出单 (POST /print)
+-// 安全: 令牌为空时自动生成随机令牌并持久化(print-agent.json), 局域网请求
+-// (/print /drawer /printers)必须带 X-Print-Token 验对才放行; 本机来源
+-// (回环/本机网卡IP, 渲染层默认 127.0.0.1:18080 且口令为空)免验, 现有本机
+-// 打印不中断; 但带外站 Origin 的请求(浏览器网页借本机开钱箱)不免验。
+-// 手机/副机借打印需在「打印助手口令」填此令牌(IPC dscj-print-agent-token 可取)。
+-/* T658/T659 局域网服务跨站防护: Host 必须是 IP 字面量/localhost(域名=DNS
+-   重绑定一律拒); Origin 存在时只认同源(http://本机IP:端口)、file://、null
+-   (副机 Electron file 页面), 外站 Origin 直接 403, 恶意网站不能借浏览器
+-   试 PIN/配对码/探活。CORS 不再 *: 只回显被放行的 Origin。明文局域网
+-   本身经商家确认接受(T657/669/799 不改 TLS), 靠令牌+签名+本防护兜底。 */
++// 打印助手 HTTP 服务: 只绑 127.0.0.1:18080 本机出单 (POST /print /drawer)。
++// T799: 明文 HTTP 不再对局域网开放——手机/副机借打印停用, 待 TLS 落地后再开,
++// 不得把本服务改回 0.0.0.0 明文监听。安全: 令牌为空时自动生成随机令牌并
++// 持久化(print-agent.json); R015 起所有来源(含回环/本机网卡)一律验
++// X-Print-Token + 来源子网, 无本机免验; POST /print /drawer 另须
++// X-Print-Timestamp(±5分钟) + X-Print-Nonce 一次性防重放(见 printAgentReplayCheck)。
++// 令牌经 IPC dscj-print-agent-token 取; 撤销=轮换(dscj-print-agent-token-rotate),
++// 轮换后旧令牌立即失效。
++/* T658/T659+R015 局域网服务跨站防护: Host 必须是 IP 字面量/localhost(域名=DNS
++   重绑定一律拒); Origin 只认无 Origin(非浏览器客户端)或同 host 同源,
++   null/file://外站 Origin 一律拒(浏览器网页/file 页面借本机开钱箱/试 PIN
++   通道关闭), 直接 403。CORS 不再 *: 只回显被放行的同源 Origin。 */
+ function lanHostOk(req) {
+   const host = String((req.headers && req.headers.host) || '').trim();
+   const name = host.replace(/:\d+$/, '').replace(/^\[|\]$/g, '');
+@@ -3592,7 +3593,15 @@
+ }
+ function lanOriginOk(req) {
+   const origin = String((req.headers && req.headers.origin) || '').trim();
+-  if (!origin || origin === 'null' || /^file:/i.test(origin)) return true;
++  if (!origin) return true; // 无 Origin: 非浏览器客户端, 靠令牌/签名验
++  if (origin === 'null' || /^file:/i.test(origin)) {
++    /* fix10: Electron file:// 副机/KDS 客户端 Origin 为 null。只在带
++       密钥头(X-Print-Token/Authorization, 下游逐个验真)时放行到鉴权层;
++       无密钥的 null/file(沙箱iframe借打)仍403。CORS只回显'null',
++       读不到密钥就只能读到401。 */
++    const h = req.headers || {};
++    return !!(h['x-print-token'] || h.authorization);
++  }
+   try {
+     const u = new URL(origin);
+     return (u.protocol === 'http:' || u.protocol === 'https:') &&
+@@ -3603,8 +3612,34 @@
+ function lanCorsOrigin(req) {
+   const origin = req && String((req.headers && req.headers.origin) || '').trim();
+   if (!origin) return '';
+-  if (origin === 'null' || /^file:/i.test(origin)) return 'null';
+-  return lanOriginOk(req) ? origin : '';
++  if (!lanOriginOk(req)) return '';
++  return (origin === 'null' || /^file:/i.test(origin)) ? 'null' : origin;
++}
++/* fix11 CORS 预检: 浏览器预检不带实际 token/Authorization 值, 不能拿
++   lanOriginOk 的密钥头条件卡预检(会 200 无 ACAO, 浏览器仍拦实际请求)。
++   预检只验 Origin(null/file=Electron 本地页, 或同 host 同源; 外站拒)+
++   请求方法+请求头白名单, 返回严格匹配的 ACAO/Allow-Headers/Methods。
++   预检放行不等于实际请求放行: 实际请求仍走 lanGuardOk+令牌/签名验。 */
++function lanPreflight(req, allowedHeaders) {
++  const h = req.headers || {};
++  const origin = String(h.origin || '').trim();
++  if (!origin) return null;
++  let acao = '';
++  if (origin === 'null' || /^file:/i.test(origin)) acao = 'null';
++  else {
++    try { const u = new URL(origin);
++      if ((u.protocol !== 'http:' && u.protocol !== 'https:') ||
++          u.host !== String(h.host || '').trim()) return null;
++      acao = origin;
++    } catch (e) { return null; }
++  }
++  const method = String(h['access-control-request-method'] || '').trim().toUpperCase();
++  if (method && !['GET', 'POST'].includes(method)) return null;
++  const reqHeaders = String(h['access-control-request-headers'] || '')
++    .split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
++  const allowed = allowedHeaders.map(s => s.toLowerCase());
++  if (reqHeaders.some(x => !allowed.includes(x))) return null;
++  return acao;
+ }
+ let printAgentServer = null;
+ let printAgentTokenCache = '';
+@@ -3632,8 +3667,8 @@
+   printAgentTokenExpiresAt = (createdAt && !rotate ? createdAt : Date.now()) + PRINT_TOKEN_TTL_MS;
+   return token;
+ }
+-/* S004 开钱箱更高权限: /drawer 必须带对 X-Print-Token, 本机免验不适用于
+-   开钱箱; 令牌只认局域网/回环来源网段, 公网来源带对令牌也拒。 */
++/* R015/S004: /print /drawer /printers 所有来源(含回环/本机网卡)都必须带对
++   X-Print-Token 且来源在局域网/回环子网内, 无本机免验; 公网来源带对令牌也拒。 */
+ function printAgentTokenOk(req) {
+   const token = printAgentToken();
+   const given = String((req.headers && req.headers['x-print-token']) || '');
+@@ -3663,40 +3698,269 @@
+   if (_printAuthFails.size > 500) _printAuthFails.clear();
+ }
+ function printAgentAuthOk(req) {
+-  const token = printAgentToken();
+-  const given = String((req.headers && req.headers['x-print-token']) || '');
+-  if (given && token) {
+-    const a = Buffer.from(given), b = Buffer.from(token);
+-    if (a.length === b.length && require('crypto').timingSafeEqual(a, b)) return true;
+-    // 令牌不对: 局域网来源在下面本机判定处被拒; 本机来源仍免验(见下)
+-  }
+-  const origin = String((req.headers && req.headers.origin) || '');
+-  if (origin && origin !== 'null' && !/^file:/i.test(origin)) return false;
+-  const ip = String((req.socket && req.socket.remoteAddress) || '').replace(/^::ffff:/, '');
+-  if (ip === '127.0.0.1' || ip === '::1') return true;
+-  try {
+-    const ifs = _os.networkInterfaces() || {};
+-    for (const name of Object.keys(ifs))
+-      for (const a of ifs[name] || [])
+-        if (a && a.address === ip) return true;
+-  } catch (e) {}
+-  return false;
++  // R015: 取消 localhost/本机网卡免验——所有来源须令牌对 + 子网内
++  return printAgentSubnetOk(req) && printAgentTokenOk(req);
++}
++/* T799 防重放(fix2 持久化): POST /print /drawer 须带 X-Print-Timestamp
++   (±5分钟) + X-Print-Nonce(8~128, 一次性)。已用 nonce 持久化到
++   userData/print-nonces.log(0600, 预创建日志追加+文件fsync, fix28), 重启后重放仍拒;
++   记录绑定令牌哈希/路径/主体摘要, 同 nonce 跨路径/跨主体复用一律拒。
++   消费在执行打印/开钱箱前同步完成(单进程串行+落盘), 并发同 nonce
++   只有一个能过; 缓存满(10000未过期)或落盘失败 fail-closed 拒绝执行。 */
++let _printNonceCache=null;
++function printNonceJournalFile(){try{return path.join(app.getPath('userData'),'print-nonces.log')}catch(e){return null}}
++function printNonceLegacyFile(){try{return path.join(app.getPath('userData'),'print-nonces.json')}catch(e){return null}}
++function printNonceMarkerFile(){try{return path.join(app.getPath('userData'),'print-nonces.init')}catch(e){return null}}
++function printAgentTokenFile(){try{return path.join(app.getPath('userData'),'print-agent.json')}catch(e){return null}}
++let _printNonceBroken=false;
++/* fix28 T799(GPT fix27静态复审): 不再依赖未经官方文档支持的目录句柄
++   FlushFileBuffers(CreateFileW目录句柄不在Microsoft Directory Handles
++   支持函数列表, FlushFileBuffers文档亦未承诺目录项持久化)。重设计为
++   预创建稳定日志文件 + 追加式记录 + 文件级同步:
++   - 日志文件print-nonces.log在服务启动/首次加载时预创建(0600)并对文件
++     本身fsync; 此后每次消费只向已存在文件追加一条记录, 不再rename、
++     不再需要目录同步。文件级fsync在Windows对应FlushFileBuffers(文件
++     句柄+GENERIC_WRITE, 官方文档明确支持, 刷文件数据与元数据), POSIX
++     对应fsync(2); 两平台语义均有明确依据。
++   - 记录格式: "<sha256(payload)前16位> <payload JSON>\n", payload含
++     nonce哈希key/exp/path/tokenHash/bodyHash。追加writeSync全量写入后
++     fsyncSync成功才返回COMMITTED, 调用方才允许打印/开钱箱。
++   - 崩溃恢复: 完整行(以\n结尾)逐行校验和验证, 任一损坏=STORE_CORRUPT
++     fail-closed不重置; 无\n结尾的尾部残行是未完成追加(该请求未得到
++     COMMITTED、未执行打印), 加载时截断残尾并fsync后继续, 不构成
++     重放窗口; 已COMMITTED记录必为完整行+校验和, 重启后重放仍拒。
++   - 旧版print-nonces.json只读合并(升级兼容, 损坏同样fail-closed),
++     新记录只写日志。日志仅在全部记录过期时于加载期截断回收(无存活
++     记录可丢); 有存活记录绝不原地重写。 */
++function printNonceRecordLine(key,rec){
++  const payload=JSON.stringify({k:key,exp:rec.exp,path:rec.path,
++    tokenHash:rec.tokenHash,bodyHash:rec.bodyHash});
++  const crc=require('crypto').createHash('sha256').update(payload).digest('hex').slice(0,16);
++  return crc+' '+payload+'\n';}
++function printNonceParseLine(line){
++  const i=line.indexOf(' ');if(i<0)return null;
++  const payload=line.slice(i+1);
++  const crc=require('crypto').createHash('sha256').update(payload).digest('hex').slice(0,16);
++  if(line.slice(0,i)!==crc)return null;
++  let o;try{o=JSON.parse(payload)}catch(e){return null}
++  if(!o||typeof o.k!=='string'||!o.k||!Number.isFinite(o.exp))return null;
++  return o;}
++/* fix29(GPT fix28静态复审): 区分首次初始化与运行后日志丢失。
++   fix28只要日志不存在就自动创建空日志: 已初始化系统日志被删/目录项
++   断电丢失后旧nonce全消失, 重放可能重新通过。fix29初始化协议:
++   - 初始化标记print-nonces.init(0600, crc行{gen,adopted})与日志首行
++     header{gen,init:1}代际绑定。首次初始化顺序: 先wx创建标记+文件
++     fsync(+POSIX目录fsync), 再wx创建日志写header+文件fsync(+POSIX
++     目录fsync), 两步全成服务才监听、才接受请求; 任一步失败/崩溃
++     留下"标记在日志不在"状态, 下次启动判日志丢失fail-closed, 绝不
++     自动重建空日志(此时尚未接受过任何打印, 运维显式重置恢复)。
++   - 状态判定: 标记在+日志不在=丢失拒绝; 代际不符/标记或header损坏
++     =拒绝; 标记不在+日志在=记录仍完整(fix28升级或标记单丢), 核验
++     全部行后补写标记收养(header代际沿用, 无header标adopted), 不丢
++     记录; 标记+日志都不在但旧版json在=升级迁移初始化并合并旧记录;
++     标记+日志+json都不在但令牌文件在=系统已运行过(日志丢失), 拒绝
++     自动初始化; 四者都不在=真首次安装, 才允许初始化。四者全丢与
++     首次安装不可区分, 但令牌随之轮换, 旧捕获请求令牌验不过, 重放
++     窗口由令牌变更关闭(运维重置=同时删标记+日志+json+令牌)。
++   - Windows目录项: 不依赖无文档支持的目录句柄刷盘; 标记先行使
++     日志目录项单丢可检出; 标记+日志目录项同丢由令牌文件锚检出;
++     三者同丢由令牌轮换兜底。文件级fsync语义同fix28。
++   - 运行期日志/标记被删: persist核验存在性, 缺失拒绝不重建。 */
++function printNonceCrcLine(payloadObj){
++  const payload=JSON.stringify(payloadObj);
++  const crc=require('crypto').createHash('sha256').update(payload).digest('hex').slice(0,16);
++  return crc+' '+payload+'\n';}
++function printNonceParseCrcLine(line){
++  const i=line.indexOf(' ');if(i<0)return null;
++  const payload=line.slice(i+1);
++  const crc=require('crypto').createHash('sha256').update(payload).digest('hex').slice(0,16);
++  if(line.slice(0,i)!==crc)return null;
++  try{return JSON.parse(payload)}catch(e){return null}}
++function printNonceWriteNewFile(f,content){
++  const fd=fs.openSync(f,'wx',0o600);
++  try{const buf=Buffer.from(content,'utf8');let off=0;
++    while(off<buf.length){const n=fs.writeSync(fd,buf,off,buf.length-off);
++      if(!(n>0))throw Object.assign(new Error('short init write'),{code:'EIO'});off+=n;}
++    fs.fsyncSync(fd);}finally{fs.closeSync(fd)}
++  if(process.platform!=='win32'){
++    const dfd=fs.openSync(path.dirname(f),'r');
++    try{fs.fsyncSync(dfd)}finally{fs.closeSync(dfd)}}}
++function printNonceReadMarker(){
++  const mf=printNonceMarkerFile();if(!mf)return {state:'error'};
++  if(!fs.existsSync(mf))return {state:'absent'};
++  let text;try{text=fs.readFileSync(mf,'utf8')}catch(e){return {state:'error'}}
++  const lines=text.split('\n');
++  if(lines.length!==2||lines[1]!=='')return {state:'corrupt'};
++  const o=printNonceParseCrcLine(lines[0]);
++  if(!o||typeof o.gen!=='string'||!/^[0-9a-f]{32}$/.test(o.gen))return {state:'corrupt'};
++  return {state:'ok',gen:o.gen,adopted:!!o.adopted};}
++function printNonceJournalHeader(text){
++  if(!text)return null;
++  const nl=text.indexOf('\n');if(nl<0)return null;
++  const o=printNonceParseCrcLine(text.slice(0,nl));
++  if(o&&o.init===1&&typeof o.gen==='string'&&/^[0-9a-f]{32}$/.test(o.gen))
++    return {gen:o.gen,headerLen:nl+1};
++  return null;}
++function printNonceEnsureJournal(){
++  /* 运行期核验(不创建): 标记+日志必须都在, 缺失=丢失/篡改, 抛错拒绝。
++     创建只发生在printNonceLoad的首次初始化/收养路径。 */
++  const f=printNonceJournalFile(),mf=printNonceMarkerFile();
++  if(!f||!mf)throw Object.assign(new Error('no userData'),{code:'NO_USERDATA'});
++  if(!fs.existsSync(mf))throw Object.assign(new Error('nonce marker missing'),{code:'STORE_LOST'});
++  if(!fs.existsSync(f))throw Object.assign(new Error('nonce journal missing'),{code:'STORE_LOST'});
++  return f;}
++function printNonceInitJournal(adoptedGen){
++  const f=printNonceJournalFile(),mf=printNonceMarkerFile();
++  const gen=adoptedGen||require('crypto').randomBytes(16).toString('hex');
++  fs.mkdirSync(path.dirname(f),{recursive:true});
++  printNonceWriteNewFile(mf,printNonceCrcLine({v:1,gen,adopted:!!adoptedGen,createdAt:Date.now()}));
++  printNonceWriteNewFile(f,printNonceCrcLine({gen,init:1}));
++  return f;}
++function printNonceLoad(now){
++  if(_printNonceBroken)return null; // 损坏/丢失 fail-closed, 不重置空缓存
++  if(_printNonceCache)return _printNonceCache;
++  let obj={};
++  const f=printNonceJournalFile(),mf=printNonceMarkerFile(),
++    lf=printNonceLegacyFile(),tf=printAgentTokenFile();
++  if(!f||!mf){_printNonceBroken=true;return null}
++  try{fs.mkdirSync(path.dirname(f),{recursive:true})}catch(e){_printNonceBroken=true;return null}
++  const marker=printNonceReadMarker();
++  const journalExists=fs.existsSync(f),legacyExists=!!(lf&&fs.existsSync(lf)),
++    tokenExists=!!(tf&&fs.existsSync(tf));
++  if(marker.state==='corrupt'||marker.state==='error'){_printNonceBroken=true;return null}
++  if(marker.state==='ok'&&!journalExists){_printNonceBroken=true;return null} // 已初始化日志丢失: 绝不自动重建
++  if(marker.state==='absent'&&!journalExists){
++    if(tokenExists&&!legacyExists){_printNonceBroken=true;return null} // 已运行过但日志+标记全丢
++    /* 真首次安装(四者皆无)或旧版升级(仅legacy在): 标记先行初始化 */
++    try{printNonceInitJournal()}catch(e){_printNonceBroken=true;return null}}
++  if(lf&&legacyExists){
++    let legacy;
++    try{legacy=JSON.parse(fs.readFileSync(lf,'utf8'))}
++    catch(e){_printNonceBroken=true;return null}
++    if(!legacy||typeof legacy!=='object'||Array.isArray(legacy)){_printNonceBroken=true;return null}
++    for(const k of Object.keys(legacy))
++      if(legacy[k]&&legacy[k].exp>now)obj[k]=legacy[k];}
++  let text;
++  try{text=fs.readFileSync(f,'utf8')}catch(e){_printNonceBroken=true;return null}
++  const header=printNonceJournalHeader(text);
++  if(marker.state==='ok'){
++    if(header?header.gen!==marker.gen:!marker.adopted){_printNonceBroken=true;return null}} // 代际不符; 收养的无header旧日志除外
++  else if(journalExists){
++    /* 标记不在日志在: fix28升级或标记单丢, 记录完整才收养补标记 */
++    const gen=header?header.gen:require('crypto').randomBytes(16).toString('hex');
++    try{printNonceWriteNewFile(mf,printNonceCrcLine({v:1,gen,adopted:!header,createdAt:Date.now()}))}
++    catch(e){_printNonceBroken=true;return null}
++    if(!header&&!text){ // 空日志收养: 补header使后续代际可验
++      try{const fd=fs.openSync(f,'a',0o600);
++        try{fs.writeSync(fd,printNonceCrcLine({gen,init:1}));fs.fsyncSync(fd)}finally{fs.closeSync(fd)}
++        text=fs.readFileSync(f,'utf8');}
++      catch(e){_printNonceBroken=true;return null}}}
++  const headerLen=header?header.headerLen:0;
++  const body=text.slice(headerLen);
++  if(body){
++    const ended=body.endsWith('\n');
++    const lines=body.split('\n').slice(0,-1); // 无\n残尾不入列(未提交追加)
++    for(const line of lines){
++      const o=printNonceParseLine(line);
++      if(!o){_printNonceBroken=true;return null} // 完整行损坏: fail-closed
++      if(o.exp>now)obj[o.k]={exp:o.exp,path:o.path,tokenHash:o.tokenHash,bodyHash:o.bodyHash};}
++    if(!ended){ // 截断残尾, 否则后续追加与残行粘连成损坏行
++      try{const keep=headerLen+body.lastIndexOf('\n')+1;
++        const fd=fs.openSync(f,'r+');
++        try{fs.ftruncateSync(fd,keep);fs.fsyncSync(fd)}finally{fs.closeSync(fd)}}
++      catch(e){_printNonceBroken=true;return null}}
++    else if(Object.keys(obj).length===0&&lines.length>0){
++      /* 全部过期才回收: 截断到header(无存活记录, 崩溃亦无可丢);
++         legacy存活记录在obj中时不回收, 防旧记录被截断丢失 */
++      try{const fd=fs.openSync(f,'r+');
++        try{fs.ftruncateSync(fd,headerLen);fs.fsyncSync(fd)}finally{fs.closeSync(fd)}}
++      catch(e){_printNonceBroken=true;return null}}}
++  _printNonceCache=obj;return obj;}
++/* fix28: 追加一条记录并文件fsync。状态分类保留fix25/26语义:
++   COMMITTED 追加+文件fsync成功, 持久化确认, 才允许执行;
++   DURABILITY_UNCONFIRMED 记录已全量写入但fsync失败, 不谎称回滚,
++     内存key保留, 本次拒绝, 重启后该完整行仍使重放被拒;
++   BLOCKED fsync能力不可用(EPERM/EINVAL/ENOTSUP/EISDIR), 同样拒绝,
++     不冒充等效;
++   FAILED 打开/写入失败(记录未确认落盘), 内存key亦保留防同进程重试,
++     残尾于下次加载截断。任何非COMMITTED都不打印/不开钱箱。 */
++function printNoncePersist(key,rec){
++  let stage='journal-ensure',written=false;
++  try{const f=printNonceEnsureJournal();
++    stage='journal-open';
++    const fd=fs.openSync(f,'a',0o600);
++    try{stage='journal-write';
++      const buf=Buffer.from(printNonceRecordLine(key,rec),'utf8');
++      let off=0;
++      while(off<buf.length){
++        const n=fs.writeSync(fd,buf,off,buf.length-off);
++        if(!(n>0))throw Object.assign(new Error('short journal write'),{code:'EIO'});
++        off+=n;}
++      written=true;
++      stage='journal-fsync';fs.fsyncSync(fd);
++    }finally{fs.closeSync(fd)}
++    return {state:'COMMITTED',stage:'done',code:null};
++  }catch(e){const code=(e&&e.code)||'UNKNOWN';
++    const unsupported=stage==='journal-fsync'&&
++      (code==='EPERM'||code==='EINVAL'||code==='ENOTSUP'||code==='EISDIR');
++    return {state:(unsupported||code==='STORE_LOST')?'BLOCKED':(written?'DURABILITY_UNCONFIRMED':'FAILED'),
++      stage,code}}}
++/* fix26(GPT fix25静态复审): 结构化结果保留状态分类, HTTP层不得把存储故障
++   伪装成401认证失败。仅时间戳无效/nonce格式错/重放=401;
++   BLOCKED/DURABILITY_UNCONFIRMED=503; FAILED=500; 存储损坏/满载=503。
++   响应只带稳定error/category/stage/code, 不泄露令牌/nonce/内部路径。 */
++function printAgentReplayCheck(req,nowMs,bodyText){
++  const deny=(http,error,category,stage,code)=>({ok:false,http,error,category,stage:stage||null,code:code||null});
++  const now=typeof nowMs==='number'?nowMs:Date.now();
++  let ts=Number((req.headers&&req.headers['x-print-timestamp'])||0);
++  if(!isFinite(ts)||ts<=0)return deny(401,'timestamp_invalid','TIMESTAMP_INVALID');
++  if(ts<1e11)ts=ts*1000;
++  if(Math.abs(now-ts)>5*60*1000)return deny(401,'timestamp_invalid','TIMESTAMP_INVALID');
++  const nonce=String((req.headers&&req.headers['x-print-nonce'])||'');
++  if(nonce.length<8||nonce.length>128)return deny(401,'nonce_invalid','NONCE_INVALID');
++  const store=printNonceLoad(now);
++  if(!store)return deny(503,'nonce_store_unavailable','STORE_CORRUPT','load'); // 存储损坏 fail-closed, 非认证失败
++  const key=require('crypto').createHash('sha256').update(nonce).digest('hex');
++  if(store[key])return deny(401,'nonce_replay','NONCE_REPLAY'); // 重放(含重启后/跨路径/跨主体)
++  if(Object.keys(store).length>=10000)return deny(503,'nonce_store_unavailable','STORE_FULL','load'); // 满载 fail-closed
++  store[key]={exp:now+10*60*1000,path:String(req.url||''),
++    tokenHash:require('crypto').createHash('sha256').update(printAgentToken()).digest('hex'),
++    bodyHash:require('crypto').createHash('sha256').update(String(bodyText||'')).digest('hex')};
++  const pr=printNoncePersist(key,store[key]);
++  if(!pr||pr.state!=='COMMITTED'){
++    /* fix28: 非 COMMITTED 一律拒绝执行且内存 key 一律保留(写入可能已
++       部分/全部落盘), 同进程重试拒、重启后完整行亦拒, 不谎称回滚。 */
++    const state=pr?pr.state:'FAILED';
++    return deny(state==='FAILED'?500:503,'nonce_store_unavailable',state,pr&&pr.stage,pr&&pr.code)}
++  return {ok:true,state:'COMMITTED'};
+ }
+ function startPrintAgent() {
+   if (printAgentServer) return;
++  /* fix29: 先验nonce存储初始化状态(令牌文件是"已运行过"锚点, 须在
++     生成令牌前判定), 初始化/核验失败不监听, 服务不进入可用状态。 */
++  if(!printNonceLoad(Date.now()))return;
+   printAgentToken(); // 启动即确保令牌已生成并持久化
+   const server = http.createServer((req, res) => {
+     const send = (code, obj) => {
+       const body = JSON.stringify(obj);
+       const headers = { 'Content-Type': 'application/json; charset=utf-8',
+-        'Access-Control-Allow-Headers': 'Content-Type,X-Print-Token',
+-        'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Vary': 'Origin' };
+-      const acao = lanCorsOrigin(req); if (acao) headers['Access-Control-Allow-Origin'] = acao;
++        'Access-Control-Allow-Headers': 'Content-Type,Authorization,X-Print-Token,X-Print-Timestamp,X-Print-Nonce',
++        'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
++        'Access-Control-Max-Age': '600',
++        'Vary': 'Origin, Access-Control-Request-Headers' };
++      const acao = req.method === 'OPTIONS'
++        ? lanPreflight(req, ['Content-Type','Authorization','X-Print-Token','X-Print-Timestamp','X-Print-Nonce'])
++        : lanCorsOrigin(req);
++      if (acao) headers['Access-Control-Allow-Origin'] = acao;
+       res.writeHead(code, headers);
+       res.end(body);
+     };
++    if (req.method === 'OPTIONS') { // fix11 预检: 验 Origin/方法/请求头白名单, 带 ACAO 返回; 无副作用
++      if (!lanHostOk(req) ||
++          !lanPreflight(req, ['Content-Type','Authorization','X-Print-Token','X-Print-Timestamp','X-Print-Nonce']))
++        return send(403, { ok: false, error: 'forbidden_origin' });
++      return send(200, { ok: true }); }
+     if (!lanGuardOk(req)) return send(403, { ok: false, error: 'forbidden_origin' }); // T658/T659
+-    if (req.method === 'OPTIONS') return send(200, { ok: true });
+     if (req.method === 'GET' && req.url === '/health')
+       return send(200, { ok: true, app: '点食成金打印助手', version: currentVersion() });
+     if (req.method === 'GET' && req.url === '/printers') {
+@@ -3707,6 +3971,25 @@
+         .catch(e => send(500, { ok: false, error: String(e && e.message || e) }));
+       return;
+     }
++    if (req.method === 'GET' && String(req.url || '').startsWith('/status')) {
++      /* fix10: 客户端 printerProbe 调 /status, 此前无路由恒404。令牌+子网验后TCP探打印机口 */
++      if (!printAgentAuthOk(req)) { printAgentAuthFail(req);
++        return send(401, { ok: false, error: '打印助手令牌不对' }); }
++      let ip = '', port = 9100;
++      try { const u = new URL(req.url, 'http://127.0.0.1');
++        ip = u.searchParams.get('ip') || ''; port = +u.searchParams.get('port') || 9100; } catch (e) {}
++      if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip) || port < 1 || port > 65535)
++        return send(400, { ok: false, error: 'bad ip/port '+ip+':'+port });
++      const sock = require('net').connect({ host: ip, port, timeout: 1500 });
++      let done = false;
++      const fin = (ok) => { if (done) return; done = true;
++        try { sock.destroy(); } catch (e) {}
++        send(200, { ok: true, reachable: ok, statusKnown: false }); };
++      sock.on('connect', () => fin(true));
++      sock.on('timeout', () => fin(false));
++      sock.on('error', () => fin(false));
++      return;
++    }
+     if (req.method === 'POST' && (req.url === '/print' || req.url === '/drawer')) {
+       if (printAgentRateLimited(req))
+         return send(429, { ok: false, error: '令牌错误次数太多，5分钟后再试' });
+@@ -3714,9 +3997,9 @@
+         printAgentAuthFail(req);
+         return send(403, { ok: false, error: '只允许局域网内设备借打印' });
+       }
+-      /* S004 /drawer 必须带令牌(本机免验只给 /print); DB003 阻断期不开钱箱 */
+-      const authOk = req.url === '/drawer' ? printAgentTokenOk(req) : printAgentAuthOk(req);
+-      if (!authOk) {
++      /* R015 /print 与 /drawer 同等: 所有来源验令牌+子网(已在上), 无本机免验;
++         T799 再验时间戳+一次性 nonce 防重放; DB003 阻断期不开钱箱 */
++      if (!printAgentAuthOk(req)) {
+         printAgentAuthFail(req);
+         return send(401, { ok: false, error: req.url === '/drawer'
+           ? '开钱箱必须带打印助手令牌（在收银机打印设置里查看）' : '打印助手令牌不对' });
+@@ -3726,6 +4009,13 @@
+       let data = '';
+       req.on('data', (c) => { data += c; if (data.length > 6 * 1024 * 1024) req.destroy(); });
+       req.on('end', async () => {
++        /* T799 fix2: 主体读完后、执行前同步消费 nonce(绑定路径/主体摘要) */
++        const replay = printAgentReplayCheck(req, undefined, data);
++        if (!replay.ok) {
++          if (replay.http === 401) printAgentAuthFail(req); // 存储故障不计认证失败
++          return send(replay.http, { ok: false, error: replay.error,
++            category: replay.category, stage: replay.stage, code: replay.code });
++        }
+         try {
+           const body = JSON.parse(data || '{}');
+           const payload = req.url === '/drawer'
+@@ -3733,7 +4023,7 @@
+                 dataBase64: Buffer.from([0x1B, 0x70, 0x00, 0x19, 0xFA]).toString('base64'), title: '开钱箱' }
+             : { title: body.title, text: body.text, dataBase64: body.dataBase64,
+                 printer: { ip: body.ip, port: body.port, name: body.printerName } };
+-          /* 打印助手 HTTP 已验 X-Print-Token/本机来源(见 printAgentAuthOk), 含 /drawer 在内按令牌授权 */
++          /* 打印助手已验 X-Print-Token+子网+防重放(见 printAgentAuthOk/printAgentReplayCheck), 含 /drawer 在内按令牌授权 */
+           const r = await doPrintRaw(payload, { drawerAuthorized: true });
+           send(200, { ok: true, channel: r.channel, sent: r.sent,
+             printed: r.printed, confirmed: r.confirmed, delivery: r.delivery,
+@@ -3745,7 +4035,7 @@
+     send(404, { ok: false, error: 'not found' });
+   });
+   server.on('error', () => { printAgentServer = null; });
+-  server.listen(18080, '0.0.0.0', () => { printAgentServer = server; });
++  server.listen(18080, '127.0.0.1', () => { printAgentServer = server; }); // T799 只绑回环: LAN 借打印停用待 TLS
+ }
+ try { ipcMain.handle('dscj-print-agent-token', async () => ({ ok: true, token: printAgentToken(), expiresAt: printAgentTokenExpiresAt })); } catch (e) {}
+ try { ipcMain.handle('dscj-print-agent-token-rotate', async () => ({ ok: true, token: printAgentToken(true), expiresAt: printAgentTokenExpiresAt })); } catch (e) {} // T673 手动轮换(老板角色)
+@@ -3849,9 +4139,9 @@
+ }
+ 
+ // ---- KDS 局域网自动发现: 收银与 KDS 同一数据库(点石成金.db 的 kds_local_* 表) ----
+-// KDS 开屏即用: UDP 17889 每2秒广播收银地址, KDS 连 HTTP 17888,
++// KDS 开屏即用: UDP 17889 每2秒广播收银地址, KDS 连 HTTPS 17888(T657/T669),
+ // 员工账号登录即发 token 直接进(无收银确认步骤, pair 仅兼容不产生事件)。
+-// 局域网 HTTP 只是通道: 订单/菜品/事件/设备/员工全读写同一 SQLite 库
++// 局域网 HTTPS 只是通道: 订单/菜品/事件/设备/员工全读写同一 SQLite 库
+ // (db.js 的 kds* 方法)。端口占用/无网卡/库不可用只记日志(内存兜底), 不崩溃。
+ const dgram = require('dgram');
+ const kdsCrypto = require('crypto');
+@@ -3886,7 +4176,7 @@
+     return got.length === want.length && kdsCrypto.timingSafeEqual(got, want);
+   } catch (e) { return false; }
+ }
+-// 81: 挑战-应答登录(密码不上网)+令牌短期/绑设备/请求签名防重放。局域网HTTP无TLS的缓解, 非真HTTPS。
++// 81: 挑战-应答登录(密码不上网)+令牌短期/绑设备/请求签名防重放。T657/T669 起 17888 走 TLS(见 lanTlsOptions), 登录只认挑战 proof。
+ const KDS_LOGIN_ITER = 6000;
+ /* 组B nonce 持久化: 主路径走 db.auth_nonces(nonceConsume/nonceStore/
+    nonceTake), 重启后重放也拒; 库不可用(内存兜底模式)才退回内存 Map。 */
+@@ -3949,7 +4239,7 @@
+   const tag = kdsCrypto.createHmac('sha256', dk).update('token-tag|' + nonce + '|' + encHex).digest('hex');
+   return { token_enc: encHex, token_tag: tag };
+ }
+-// 登录校验: 挑战proof优先; 明文password仅迁移期(该员工尚无login_key, 名册推送后自动关闭)
++// 登录校验(T657/T669): 只认挑战 proof; 明文 password 不再接受(无迁移期回退), 带 password 无 proof 直接拒
+ async function kdsLoginVerify(scope, body, req) {
+   const empNo = String((body && body.emp_no) || '').trim().slice(0, 64);
+   const deviceId = String((body && body.device_id) || '').trim().slice(0, 128);
+@@ -3982,11 +4272,8 @@
+         && kdsCrypto.timingSafeEqual(Buffer.from(got), Buffer.from(expect));
+     }
+   } else if (body && body.password != null && String(body.password) !== '') {
+-    if (emp && emp.login_key) return { error: 'challenge_required', code: 400 };
+-    const password = String(body.password);
+-    ok = emp && emp.pin_hash && emp.salt ? await kdsVerifyPinAsync(password, emp.salt, emp.pin_hash)
+-      : (await kdsHashPinAsync(password, 'dscj-kds-dummy-salt'), false);
+-  } else return { error: 'missing proof/password', code: 400 };
++    return { error: 'challenge_required', code: 400 }; // 明文 password 已停用, 必须先取挑战再回 proof
++  } else return { error: 'missing proof', code: 400 };
+   if (!ok) { kdsLoginFail(rateKeys); return { error: 'bad_credentials', code: 401 }; }
+   const devSt = kdsDeviceStatus(deviceId);
+   if (devSt && devSt.status === 'rejected') return { error: 'device_rejected', code: 403 };
+@@ -3995,8 +4282,8 @@
+   return { ok: true, emp, empNo, deviceId, dk, nonce };
+ }
+ function kdsLoginTokenFields(v, token) {
+-  // 挑战登录: 令牌加密下发, 嗅探到也解不开; 迁移期明文登录才回明文令牌
+-  return v.dk ? kdsEncryptToken(v.dk, v.nonce, token) : { token };
++  // 挑战登录: 令牌只加密下发, 嗅探到也解不开; 无 dk(非挑战登录)不发明文令牌
++  return v.dk ? kdsEncryptToken(v.dk, v.nonce, token) : {};
+ }
+ // 名册推送 PIN 缓存: emp_no -> {fp,salt,pin_hash}; fp=HMAC(进程随机钥,PIN)只在内存,
+ // PIN 没变直接复用旧盐/哈希, 不再每3秒全员 scrypt 重哈希堵主进程
+@@ -4195,7 +4482,9 @@
+       'Cache-Control': 'no-store',
+       'Vary': 'Origin'
+     };
+-    const acao = lanCorsOrigin(res._dscjReq); // T658 不再 *, 只回显同源/file/null
++    const acao = (res._dscjReq && res._dscjReq.method === 'OPTIONS')
++      ? lanPreflight(res._dscjReq, ['Content-Type','Authorization','X-Device-Id','X-Ts','X-Nonce','X-Sign'])
++      : lanCorsOrigin(res._dscjReq); // fix11 预检带ACAO; 实际请求只回显放行源
+     if (acao) headers['Access-Control-Allow-Origin'] = acao;
+     res.writeHead(code, headers);
+     res.end(body);
+@@ -4373,9 +4662,13 @@
+     const pathname = url.pathname.replace(/\/+$/, '') || '/';
+     /* T658/T659: 跨站/重绑定防护; /pay/notify 是支付通道公网回调(域名 Host)
+        靠 HMAC 签名验, 不走局域网 Host/Origin 规则。 */
++    if (req.method === 'OPTIONS' && pathname !== '/pay/notify') { // fix11 预检先于guard(无密钥头), 验Origin/方法/头白名单
++      if (!lanHostOk(req) ||
++          !lanPreflight(req, ['Content-Type','Authorization','X-Device-Id','X-Ts','X-Nonce','X-Sign']))
++        return kdsHttpSend(res, 403, { ok: false, error: 'forbidden_origin' });
++      return kdsHttpSend(res, 200, { ok: true }); }
+     if (pathname !== '/pay/notify' && !lanGuardOk(req))
+       return kdsHttpSend(res, 403, { ok: false, error: 'forbidden_origin' });
+-    if (req.method === 'OPTIONS') return kdsHttpSend(res, 200, { ok: true });
+     kdsEnsureIdentity();
+ 
+     if (req.method === 'POST' && pathname === '/pay/notify') {
+@@ -4873,17 +5166,188 @@
+   } catch (e) {
+     const msg = String((e && e.message) || e);
+     if (msg === 'bad_json' || msg === 'body_too_large') return kdsHttpSend(res, 400, { ok: false, error: msg });
+-    kdsLog('HTTP处理失败: ' + msg);
++    kdsLog('HTTPS处理失败: ' + msg);
+     return kdsHttpSend(res, 500, { ok: false, error: 'internal' });
+   }
+ }
++/* T657/T669 局域网 TLS: KDS/MM 17888 只走 HTTPS。证书来源(任一):
++   环境变量 DSCJ_LAN_TLS_CERT / DSCJ_LAN_TLS_KEY 指向的 PEM 文件, 或
++   userData/lan-tls/cert.pem + key.pem。无证书/读不到/解析失败一律
++   fail-closed: 不监听、记 kdsLog, 绝不降级明文 HTTP。https 已在文件头 require。 */
++function lanTlsOptions() {
++  try {
++    let certPath = String(process.env.DSCJ_LAN_TLS_CERT || '');
++    let keyPath = String(process.env.DSCJ_LAN_TLS_KEY || '');
++    if (!certPath || !keyPath) {
++      const dir = path.join(app.getPath('userData'), 'lan-tls');
++      certPath = path.join(dir, 'cert.pem');
++      keyPath = path.join(dir, 'key.pem');
++    }
++    if (!fs.existsSync(certPath) || !fs.existsSync(keyPath)) return null;
++    const cert = fs.readFileSync(certPath);
++    const key = fs.readFileSync(keyPath);
++    if (!cert.length || !key.length) return null;
++    return { cert, key };
++  } catch (e) { return null; }
++}
++
++/* T657/T669 fix2 客户端证书身份验证: 副机/KDS 连主机 17888 时,
++   userData/lan-tls/pin.txt 放主机证书 SHA256 指纹(冒号可省), Electron
++   session 校验时指纹对上才放行自签; 无 pin 走系统默认校验(自签被拒),
++   指纹不对/证书过期一律拒, 不降级明文。 */
++function lanCertPin(){
++  try{const f=path.join(app.getPath('userData'),'lan-tls','pin.txt');
++    return fs.readFileSync(f,'utf8').replace(/[^0-9a-fA-F]/g,'').toLowerCase();
++  }catch(e){return ''}
++}
++function lanCertPinOk(fingerprint,pin){
++  const fp=String(fingerprint||'').replace(/[^0-9a-fA-F]/g,'').toLowerCase();
++  const p=String(pin||'').replace(/[^0-9a-fA-F]/g,'').toLowerCase();
++  return !!p&&fp.length===64&&fp===p;
++}
++/* fix3 T657: pin 命中不绕过有效期/主机身份。Electron Certificate 含
++   validStart/validExpiry(秒) 与 data(PEM); 用 Node X509Certificate 解析
++   SAN 做 checkHost。任一缺失/解析失败/过期/未生效/主机不符一律拒。 */
++function lanCertVerifyOk(cert,hostname,pin,nowMs,verification){
++  try{
++    /* fix4 T657: pin 不覆盖 Chromium 验证结果。仅 ERR_CERT_AUTHORITY_INVALID(-202,
++       自签未知CA)可由 pin 替代信任链; 撤销(-206)/过期(-201)/主机名(-200)/
++       其他错误一律拒, pin 对也不放行。verificationResult 非 OK 且 errorCode
++       缺失/未知同样拒(fail-closed)。 */
++    /* fix6 T657: Electron setCertificateVerifyProc 官方字段口径:
++       verificationResult 正常='OK', 异常='CERT_REVOKED'/'CERT_AUTHORITY_INVALID'
++       /'CERT_DATE_INVALID'/'CERT_COMMON_NAME_INVALID' 等(无 net:: 前缀,
++       fix5 的 net:: 写法错误已纠正); errorCode 为 net 错误码(0/-202/-206...)。
++       字段缺失/类型错/互相矛盾一律 fail-closed。一致性映射仅两组放行:
++       ('OK',0) 与 ('CERT_AUTHORITY_INVALID',-202 自签未知CA由pin替代信任链)。
++       撤销/日期/主机名/未知错误 pin对也拒。
++       注: callback(0) 接受证书同时关闭 Certificate Transparency 校验,
++       这是 pin 自签局域网证书的已知代价, 仅限已配 pin 的私有网段主机。 */
++    if(!verification||typeof verification!=='object')return false;
++    {
++      const vr=verification.verificationResult,ec=verification.errorCode;
++      if(typeof vr!=='string'||!vr||typeof ec!=='number'||!Number.isInteger(ec))return false;
++      const pairOk=(vr==='OK'&&ec===0)||
++        (vr==='CERT_AUTHORITY_INVALID'&&ec===-202);
++      if(!pairOk)return false;
++    }
++    if(!cert||!lanCertPinOk(cert.fingerprint,pin))return false;
++    const now=typeof nowMs==='number'?nowMs:Date.now();
++    const vs=Number(cert.validStart),ve=Number(cert.validExpiry);
++    if(!isFinite(vs)||!isFinite(ve)||vs<=0||ve<=0)return false;
++    if(now<vs*1000||now>ve*1000)return false; // 过期/未生效, pin 对也拒
++    if(!cert.data)return false;
++    const x=new (require('crypto').X509Certificate)(cert.data);
++    if(now<Date.parse(x.validFrom)||now>Date.parse(x.validTo))return false;
++    const host=String(hostname||'');
++    if(!host)return false;
++    if(x.checkHost(host))return true;
++    // IP 主机: checkHost 对 IP SAN 返回匹配名; 无 SAN 匹配则拒
++    return false;
++  }catch(e){return false}
++}
++/* fix7 T657: pin 适用范围严格 IP 解析, 禁字符串前缀判定私有网段
++   (fix6 正则会让 10.example.com / 192.168.example.com 等伪装 DNS
++   主机名进入 pin 分支)。先用 net.isIP 严格校验合法 IPv4/IPv6
++   (拒绝前导零/越界八位组/伪装域名), 再按标准地址段判断:
++   10/8、172.16/12、192.168/16、127/8、IPv6 ::1、fc00::/7 ULA、
++   fe80::/10 链路本地、IPv4-mapped IPv6 按内嵌 IPv4 判断。
++   非 IP 主机名仅 localhost 允许; 其余一律不进 pin 分支。 */
++function lanHostIsPrivate(hostname){
++  try{
++    let host=String(hostname||'').trim().toLowerCase();
++    if(!host)return false;
++    if(host==='localhost')return true;
++    let bracketed=false;
++    if(host.startsWith('[')&&host.endsWith(']')){bracketed=true;host=host.slice(1,-1)}
++    // fix9: zone id 只允许 IPv6 链路本地 fe80::/10, 其余一律拒绝
++    // (IPv4/ULA/回环/IPv4-mapped 带 %zone 均不进 pin 分支);
++    // zone 名限 [a-z0-9_.-] 且长度 1-32, 含第二个 % 亦拒绝。
++    let hasZone=false;
++    const zone=host.indexOf('%');
++    if(zone>=0){
++      hasZone=true;
++      if(!/^[a-z0-9_.-]{1,32}$/.test(host.slice(zone+1)))return false;
++      host=host.slice(0,zone);
++    }
++    const kind=require('net').isIP(host);
++    if(bracketed&&kind!==6)return false; // 方括号只允许 IPv6 字面量
++    if(kind===4){
++      if(hasZone)return false; // IPv4 不允许 zone id
++      const o=host.split('.').map(Number);
++      if(o.length!==4||o.some(n=>!Number.isInteger(n)||n<0||n>255))return false;
++      return o[0]===10||o[0]===127||
++        (o[0]===172&&o[1]>=16&&o[1]<=31)||
++        (o[0]===192&&o[1]===168)||
++        (o[0]===169&&o[1]===254); // fix8: 169.254.0.0/16 IPv4 链路本地
++    }
++    if(kind===6){
++      let h=host;
++      const mapped=h.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
++      if(mapped)return !hasZone&&lanHostIsPrivate(mapped[1]); // fix9: mapped 带 zone 拒绝
++      // 展开 :: 并解析 hextet
++      const halves=h.split('::');
++      if(halves.length>2)return false;
++      const parsePart=s=>s?s.split(':').map(x=>{
++        if(!/^[0-9a-f]{1,4}$/.test(x))throw new Error('bad hextet');
++        return parseInt(x,16)}):[];
++      let parts;
++      if(halves.length===2){
++        const L=parsePart(halves[0]),R=parsePart(halves[1]);
++        if(L.length+R.length>7)return false;
++        parts=[...L,...Array(8-L.length-R.length).fill(0),...R];
++      }else{
++        parts=parsePart(h);
++        if(parts.length!==8)return false;
++      }
++      if(parts.length!==8)return false;
++      if(hasZone)return (parts[0]&0xffc0)===0xfe80; // fix9: zone 仅 fe80::/10(mapped/ULA/回环带zone拒绝)
++      // IPv4-mapped ::ffff:xxxx:xxxx 按内嵌 IPv4 判断
++      if(parts.slice(0,5).every(n=>n===0)&&parts[5]===0xffff)
++        return lanHostIsPrivate([parts[6]>>8,parts[6]&255,parts[7]>>8,parts[7]&255].join('.'));
++      if(parts.slice(0,7).every(n=>n===0)&&parts[7]===1)return true; // ::1
++      if((parts[0]&0xfe00)===0xfc00)return true; // fc00::/7 ULA
++      if((parts[0]&0xffc0)===0xfe80)return true; // fe80::/10 link-local
++      return false;
++    }
++    return false; // 非 IP 主机名(含伪装 DNS)不进 pin 分支
++  }catch(e){return false}
++}
++function installLanCertPinning(){
++  try{
++    if(!session||!session.defaultSession||!session.defaultSession.setCertificateVerifyProc)return;
++    session.defaultSession.setCertificateVerifyProc((request,callback)=>{
++      try{
++        const pin=lanCertPin();
++        const host=String(request.hostname||'');
++        const isLan=lanHostIsPrivate(host); // fix7: 严格IP解析, pin仅限私有网段/localhost
++        if(pin&&isLan){
++          // pin 已配置: 必须 pin+有效期+主机身份全过才放行, 否则明确拒绝(-2),
++          // 不回落默认校验, 更不因 pin 命中绕过过期/主机名检查
++          return callback(lanCertVerifyOk(request.certificate,host,pin,undefined,{verificationResult:request.verificationResult,errorCode:request.errorCode})?0:-2);
++        }
++        return callback(-3); // 无 pin/非私有地址走 Chromium 默认校验(自签被拒)
++      }catch(e){
++        // fix7: pin 已配置时异常 fail-closed 明确拒绝, 不回落放行
++        try{if(lanCertPin())return callback(-2)}catch(_){}
++        return callback(-3);
++      }
++    });
++  }catch(e){}
++}
++if (app.whenReady) app.whenReady().then(()=>{try{installLanCertPinning()}catch(e){}});
+ function kdsStartHttp() {
+   if (kdsHttpServer || kdsLanStopping) return;
+   try {
+-    const server = http.createServer((req, res) => { kdsHttpHandler(req, res); });
++    const tlsOpts = lanTlsOptions();
++    if (!tlsOpts) { // fail-closed: 无证书不监听, 不降级 HTTP
++      kdsLog('HTTPS ' + KDS_HTTP_PORT + ' 未启动: 缺局域网 TLS 证书(放 userData/lan-tls/cert.pem+key.pem 或设 DSCJ_LAN_TLS_CERT/KEY), KDS/多机暂不可用');
++      return;
++    }
++    const server = https.createServer(tlsOpts, (req, res) => { kdsHttpHandler(req, res); });
+     kdsHttpServer = server;
+     server.on('error', (err) => {
+-      kdsLog('HTTP ' + KDS_HTTP_PORT + ' 启动失败(端口占用?): ' + String((err && err.message) || err));
++      kdsLog('HTTPS ' + KDS_HTTP_PORT + ' 启动失败(端口占用/证书无效?): ' + String((err && err.message) || err));
+       if (kdsHttpServer === server) kdsHttpServer = null;
+       if (!kdsLanStopping && !kdsHttpRetryTimer) {
+         kdsHttpRetryTimer = setTimeout(() => { kdsHttpRetryTimer = null; kdsStartHttp(); }, 15000);
+@@ -4891,11 +5355,11 @@
+       }
+     });
+     server.listen(KDS_HTTP_PORT, '0.0.0.0', () => {
+-      try { console.log('[kds-lan] HTTP listening ' + KDS_HTTP_PORT + ' pos_id=' + kdsPosId); } catch (e) {}
++      try { console.log('[kds-lan] HTTPS listening ' + KDS_HTTP_PORT + ' pos_id=' + kdsPosId); } catch (e) {}
+     });
+   } catch (e) {
+     kdsHttpServer = null;
+-    kdsLog('HTTP启动失败: ' + String((e && e.message) || e));
++    kdsLog('HTTPS启动失败: ' + String((e && e.message) || e));
+   }
+ }
+ function kdsStartLan() {
+@@ -4916,7 +5380,7 @@
+   kdsUdpSocket = null; kdsHttpServer = null;
+ });
+ // ---- 多机: 主机/副机(完整系统, 登录账号决定权限) ----
+-// 主机数据权威(同一 SQLite), 副机经局域网 HTTP 17888 /mm/* 读写主机,
++// 主机数据权威(同一 SQLite), 副机经局域网 HTTPS 17888 /mm/* 读写主机(T669, 无证书主机不监听),
+ // 字段级 CAS 同步(db.js mm* 方法)。副机填连接码验证通过直接连,
+ // 不需主机确认; 主机设置里看已连副机、可断开。本机角色/主机地址/
+ // token 存 userData/multi-machine.json, 不进商家数据、不随备份导出。
