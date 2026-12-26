@@ -1,0 +1,8 @@
+id,result,note
+R015,PASS 56/56,unchanged fix12; real printer/Chromium not run
+T122,PASS 17/17,calc.sub finite check + stock invId/itemIdx/batchAlloc vs snapshot; bill full-field independent expectations retained
+T175,BLOCKED_CHANNEL_INTEGRATION,no channel protocol
+T657,PASS 104/104,strict IP; zone only fe80::/10; real Electron not run
+T669,PASS 8/8,child PID audit only; full app scan not run
+T799,PASS 31/31,dir-fsync/rename fail-closed; Windows ACL not tested
+REBUILD,PASS,rebuild-src.cjs embedded-hash verify; wrong-baseline negative FAIL exit=1

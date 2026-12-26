@@ -1,0 +1,8 @@
+id,fix,verdict
+R015,"unchanged from fix12 (token loopback:18080 only; remote closed; nonce fail-closed)","PASS 56/56 (full Electron/real printer/Chromium not run - doPrintRaw stub)"
+T122,"calc subtotal assertion hole fixed: coCalc formal field is sub, finite-number check fin(calc.sub,80), missing/NaN fails; stockMoves invId/itemIdx/batchAlloc verified vs pre-checkout inventory snapshot (batchId/price/expire/wh/qty/amt sums)","PASS 17/17 (node:sqlite shim, DOM stub; Windows better-sqlite3/Electron not run)"
+T657,unchanged,"PASS 104/104 (real Electron callback not run)"
+T799,unchanged,"PASS 31/31 (Windows ACL not tested)"
+T669,unchanged,"PASS 8/8 (full app scan not run)"
+T175,keep BLOCKED_CHANNEL_INTEGRATION,BLOCKED
+REBUILD,"rebuild-src.cjs rewritten: no src-fixed dependency, embedded baseline+expected SHA256, wrong baseline FAILs; formal full source not uploaded (private + 5.68MB), baseline anchored by SHA/size/version in manifests/BASELINE-MANIFEST.csv","PASS (positive) + FAIL exit=1 (negative wrong-baseline), see manifests/REBUILD-LOG.txt"
