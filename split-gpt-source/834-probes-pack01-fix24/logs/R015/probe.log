@@ -1,0 +1,56 @@
+PASS printers no token status=401 want=401 printCallsDelta=0
+PASS printers no token no side effect 
+PASS printers wrong token status=401 want=401 printCallsDelta=0
+PASS printers wrong token no side effect 
+PASS printers ok status=200 want=200 printCallsDelta=0
+PASS print no token status=401 want=401 printCallsDelta=0
+PASS print no token no side effect 
+PASS print wrong token status=401 want=401 printCallsDelta=0
+PASS print wrong token no side effect 
+PASS drawer no token no side effect 
+PASS drawer wrong token no side effect 
+PASS print null origin with token (Electron file client) status=200 want=200 printCallsDelta=1
+PASS print file origin with token status=200 want=200 printCallsDelta=1
+PASS print null origin no token status=403 want=403 printCallsDelta=0
+PASS print null origin no token no side effect 
+PASS print null origin wrong token status=401 want=401 printCallsDelta=0
+PASS print null origin wrong token no side effect 
+PASS print foreign origin status=403 want=403 printCallsDelta=0
+PASS print foreign origin no side effect 
+PASS print no origin ok status=200 want=200 printCallsDelta=1
+PASS print expired ts no side effect 
+PASS client loopback agent + IPC bridge uses IPC, no HTTP (file origin bypass) 本地版直连
+PASS client HTTP path auto token+timestamp+fresh nonce each request, server accepts {"Content-Type":"application/json","X-Print-Timestamp":"1798286561172","X-Print-Nonce":"b9f292df66fa07dcdaf299673e8d954d","X-Print-Token":"d49ceaa909315d29d776aa2f5b8a86ab793568b844feacdb"}
+PASS preflight null origin ok (no side effect) status=200
+PASS preflight foreign origin rejected status=403
+PASS preflight null origin returns ACAO null + allow headers/methods (browser-usable) status=200 acao=null acah=Content-Type,Authorization,X-Print-Token,X-Print-Timestamp,X-Print-Nonce
+PASS preflight file origin returns ACAO null status=200 acao=null
+PASS preflight same-origin echoes origin status=200 acao=http://127.0.0.1:18080
+PASS preflight disallowed request header rejected status=403
+PASS preflight disallowed method rejected status=403
+PASS preflight foreign origin no ACAO (recheck) status=403
+PASS remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://8.8.8.8:18080 tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）
+PASS remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://evil.example:18080 tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）
+PASS remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://127.0.0.1.evil.example:18080 tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）
+PASS remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://user:pass@127.0.0.1:18080 tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）
+PASS remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://0x7f.0.0.1:18080 tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）
+PASS remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://2130706433:18080 tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）
+PASS remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://192.168.1.50:18080 tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）
+PASS remote/wrong-port agentUrl closed, auto token NOT fetched/sent https://127.0.0.1.evil.example tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）
+PASS remote/wrong-port agentUrl closed, auto token NOT fetched/sent ftp://127.0.0.1:18080 tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）
+PASS remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://127.0.0.1:9999 tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）
+PASS remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://127.0.0.1:80 tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）
+PASS remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://127.0.0.1 tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）
+PASS remote/wrong-port agentUrl closed, auto token NOT fetched/sent https://127.0.0.1:18080 tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）
+PASS remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://localhost:18081 tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）
+PASS remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://[::1]:9999 tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）
+PASS remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://127.0.0.1:018080 tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）
+PASS remote printing explicitly closed even with explicit credential err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）
+PASS loopback URL classifier strict (127/8,::1,localhost yes; spoof no) 
+PASS printAgentNonce has no Math.random fallback (static) 
+PASS nonce fail-closed when no crypto: print refused, no fetch err=安全随机数不可用，已拒绝打印（nonce fail-closed，不用可预测随机数）
+PASS nonce fail-closed when getRandomValues throws: print refused, no fetch err=安全随机数不可用，已拒绝打印（nonce fail-closed，不用可预测随机数）
+PASS /status with token reachable probe {"ok":true,"reachable":true,"statusKnown":false}
+PASS /status no token rejected status=401
+PASS IPv6 ::1 not exposed (IPv4 loopback bind only) status=0 ECONNREFUSED
+PASS print service in independent child process (not in-process vm only) pid=43288
