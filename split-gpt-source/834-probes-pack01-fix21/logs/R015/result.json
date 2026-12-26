@@ -1,0 +1,289 @@
+{
+  "id": "R015",
+  "verdict": "PASS",
+  "pass": 56,
+  "total": 56,
+  "checks": [
+    {
+      "name": "printers no token",
+      "pass": true,
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "printers no token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "printers wrong token",
+      "pass": true,
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "printers wrong token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "printers ok",
+      "pass": true,
+      "detail": "status=200 want=200 printCallsDelta=0"
+    },
+    {
+      "name": "print no token",
+      "pass": true,
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "print no token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "print wrong token",
+      "pass": true,
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "print wrong token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "drawer no token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "drawer wrong token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "print null origin with token (Electron file client)",
+      "pass": true,
+      "detail": "status=200 want=200 printCallsDelta=1"
+    },
+    {
+      "name": "print file origin with token",
+      "pass": true,
+      "detail": "status=200 want=200 printCallsDelta=1"
+    },
+    {
+      "name": "print null origin no token",
+      "pass": true,
+      "detail": "status=403 want=403 printCallsDelta=0"
+    },
+    {
+      "name": "print null origin no token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "print null origin wrong token",
+      "pass": true,
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "print null origin wrong token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "print foreign origin",
+      "pass": true,
+      "detail": "status=403 want=403 printCallsDelta=0"
+    },
+    {
+      "name": "print foreign origin no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "print no origin ok",
+      "pass": true,
+      "detail": "status=200 want=200 printCallsDelta=1"
+    },
+    {
+      "name": "print expired ts no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "client loopback agent + IPC bridge uses IPC, no HTTP (file origin bypass)",
+      "pass": true,
+      "detail": "本地版直连"
+    },
+    {
+      "name": "client HTTP path auto token+timestamp+fresh nonce each request, server accepts",
+      "pass": true,
+      "detail": "{\"Content-Type\":\"application/json\",\"X-Print-Timestamp\":\"1798280773886\",\"X-Print-Nonce\":\"a44b7ff413c0d9a5634e295ca856a48a\",\"X-Print-Token\":\"e65d5cf0f81a6141d565d4ae465a21bac1aacc67a63f2982\"}"
+    },
+    {
+      "name": "preflight null origin ok (no side effect)",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "preflight foreign origin rejected",
+      "pass": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "preflight null origin returns ACAO null + allow headers/methods (browser-usable)",
+      "pass": true,
+      "detail": "status=200 acao=null acah=Content-Type,Authorization,X-Print-Token,X-Print-Timestamp,X-Print-Nonce"
+    },
+    {
+      "name": "preflight file origin returns ACAO null",
+      "pass": true,
+      "detail": "status=200 acao=null"
+    },
+    {
+      "name": "preflight same-origin echoes origin",
+      "pass": true,
+      "detail": "status=200 acao=http://127.0.0.1:18080"
+    },
+    {
+      "name": "preflight disallowed request header rejected",
+      "pass": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "preflight disallowed method rejected",
+      "pass": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "preflight foreign origin no ACAO (recheck)",
+      "pass": true,
+      "detail": "status=403"
+    },
+    {
+      "name": "remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://8.8.8.8:18080",
+      "pass": true,
+      "detail": "tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）"
+    },
+    {
+      "name": "remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://evil.example:18080",
+      "pass": true,
+      "detail": "tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）"
+    },
+    {
+      "name": "remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://127.0.0.1.evil.example:18080",
+      "pass": true,
+      "detail": "tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）"
+    },
+    {
+      "name": "remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://user:pass@127.0.0.1:18080",
+      "pass": true,
+      "detail": "tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）"
+    },
+    {
+      "name": "remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://0x7f.0.0.1:18080",
+      "pass": true,
+      "detail": "tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）"
+    },
+    {
+      "name": "remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://2130706433:18080",
+      "pass": true,
+      "detail": "tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）"
+    },
+    {
+      "name": "remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://192.168.1.50:18080",
+      "pass": true,
+      "detail": "tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）"
+    },
+    {
+      "name": "remote/wrong-port agentUrl closed, auto token NOT fetched/sent https://127.0.0.1.evil.example",
+      "pass": true,
+      "detail": "tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）"
+    },
+    {
+      "name": "remote/wrong-port agentUrl closed, auto token NOT fetched/sent ftp://127.0.0.1:18080",
+      "pass": true,
+      "detail": "tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）"
+    },
+    {
+      "name": "remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://127.0.0.1:9999",
+      "pass": true,
+      "detail": "tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）"
+    },
+    {
+      "name": "remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://127.0.0.1:80",
+      "pass": true,
+      "detail": "tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）"
+    },
+    {
+      "name": "remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://127.0.0.1",
+      "pass": true,
+      "detail": "tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）"
+    },
+    {
+      "name": "remote/wrong-port agentUrl closed, auto token NOT fetched/sent https://127.0.0.1:18080",
+      "pass": true,
+      "detail": "tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）"
+    },
+    {
+      "name": "remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://localhost:18081",
+      "pass": true,
+      "detail": "tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）"
+    },
+    {
+      "name": "remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://[::1]:9999",
+      "pass": true,
+      "detail": "tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）"
+    },
+    {
+      "name": "remote/wrong-port agentUrl closed, auto token NOT fetched/sent http://127.0.0.1:018080",
+      "pass": true,
+      "detail": "tokenFetchDelta=0 fetchDelta=0 err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）"
+    },
+    {
+      "name": "remote printing explicitly closed even with explicit credential",
+      "pass": true,
+      "detail": "err=远程打印已关闭：打印助手只许本机 http://127.0.0.1:18080，远程/其他端口地址一律不发（含已填令牌）"
+    },
+    {
+      "name": "loopback URL classifier strict (127/8,::1,localhost yes; spoof no)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "printAgentNonce has no Math.random fallback (static)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "nonce fail-closed when no crypto: print refused, no fetch",
+      "pass": true,
+      "detail": "err=安全随机数不可用，已拒绝打印（nonce fail-closed，不用可预测随机数）"
+    },
+    {
+      "name": "nonce fail-closed when getRandomValues throws: print refused, no fetch",
+      "pass": true,
+      "detail": "err=安全随机数不可用，已拒绝打印（nonce fail-closed，不用可预测随机数）"
+    },
+    {
+      "name": "/status with token reachable probe",
+      "pass": true,
+      "detail": "{\"ok\":true,\"reachable\":true,\"statusKnown\":false}"
+    },
+    {
+      "name": "/status no token rejected",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "IPv6 ::1 not exposed (IPv4 loopback bind only)",
+      "pass": true,
+      "detail": "status=0 ECONNREFUSED"
+    },
+    {
+      "name": "print service in independent child process (not in-process vm only)",
+      "pass": true,
+      "detail": "pid=28422"
+    }
+  ],
+  "env": "Linux node v24.22.1 isolated copy, real HTTP/TLS sockets + full index.html vm load, not Windows/Electron"
+}
