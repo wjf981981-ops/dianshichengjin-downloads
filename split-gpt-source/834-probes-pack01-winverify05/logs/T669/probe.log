@@ -1,0 +1,20 @@
+listen audit (probe process): OK linux /proc pid=92046 [{"proto":"tcp4","addr":"0100007F","rawAddr":"0100007F","port":18080,"state":"LISTEN"}]
+PASS process listen audit captured [{"proto":"tcp4","addr":"0100007F","rawAddr":"0100007F","port":18080,"state":"LISTEN"}]
+PASS 18080 listening on 127.0.0.1 only in process audit [{"proto":"tcp4","addr":"0100007F","rawAddr":"0100007F","port":18080,"state":"LISTEN"}]
+child pid=92054 listen audit: OK linux /proc pid=92054 [{"proto":"tcp4","addr":"0100007F","rawAddr":"0100007F","port":18080,"state":"LISTEN"}]
+PASS child process (real PID) listen audit: only 18080 tcp4 loopback [{"proto":"tcp4","addr":"0100007F","rawAddr":"0100007F","port":18080,"state":"LISTEN"}]
+PASS plaintext HTTP to TLS port fails status=0
+PASS listen sites audited 18080, '127.0.0.1', ( | KDS_HTTP_PORT, '0.0.0.0', (
+PASS 18080 loopback only 
+PASS 17888 https only, no http.createServer for KDS 
+PASS 18081 tools loopback only 
+PASS fix24 windows netstat parse positive (real TCPv6/UDPv6 protocol column): pid filter, LISTENING only, tcp4/tcp6/udp4/udp6, addr normalized [{"proto":"tcp4","addr":"0100007F","rawAddr":"127.0.0.1","port":18080,"state":"LISTEN"},{"proto":"tcp4","addr":"00000000","rawAddr":"0.0.0.0","port":18081,"state":"LISTEN"},{"proto":"tcp6","addr":"::1","rawAddr":"::1","port":18082,"state":"LISTEN"},{"proto":"udp4","addr":"0100007F","rawAddr":"127.0.0.1","port":18083,"state":"UDP_ENDPOINT"},{"proto":"tcp6","addr":"::","rawAddr":"::","port":18085,"state":"LISTEN"},{"proto":"udp6","addr":"::1","rawAddr":"::1","port":18084,"state":"UDP_ENDPOINT"},{"proto":"tcp6","addr":"2001:db8::1","rawAddr":"2001:db8::1","port":18086,"state":"LISTEN"},{"proto":"udp6","addr":"::","rawAddr":"::","port":18087,"state":"UDP_ENDPOINT"}]
+PASS fix23 netstat command args: four protocols TCP/TCPv6/UDP/UDPv6 each with -a -n -o (listening enumeration) netstat -a -n -o -p TCP | netstat -a -n -o -p TCPv6 | netstat -a -n -o -p UDP | netstat -a -n -o -p UDPv6
+PASS fix22 resource check negative: non-loopback listen detected as violation (not silently ok) [{"proto":"tcp4","addr":"00000000","rawAddr":"0.0.0.0","port":18081,"state":"LISTEN"}]
+PASS fix24 IPv6 non-loopback negative: TCPv6 [2001:db8::1] and UDPv6 [::] detected as violations (not dropped by parser) [{"proto":"tcp6","addr":"::1","rawAddr":"::1","port":18082,"state":"LISTEN"},{"proto":"tcp6","addr":"::","rawAddr":"::","port":18085,"state":"LISTEN"},{"proto":"udp6","addr":"::1","rawAddr":"::1","port":18084,"state":"UDP_ENDPOINT"},{"proto":"tcp6","addr":"2001:db8::1","rawAddr":"2001:db8::1","port":18086,"state":"LISTEN"},{"proto":"udp6","addr":"::","rawAddr":"::","port":18087,"state":"UDP_ENDPOINT"}]
+PASS fix24 protocol/family mismatch rejected: TCPv6 with IPv4 addr and TCP with IPv6 addr not trusted 
+PASS fix22 missing-path negative classified MISSING_PATH (not FAIL/MISSING verdict) 
+PASS fix22 permission negative classified PERMISSION distinct from missing/test-fail 
+PASS fix23 partial-completion crash: BLOCKED appended, verdict BLOCKED_UNVERIFIABLE not PASS [{"name":"partial pass","pass":true,"status":"PASS"},{"name":"probe section did not complete (started=true, completed=false)","pass":null,"status":"BLOCKED","category":"MISSING_PATH","detail":"injected crash after partial PASS"}]
+PASS fix23 crash preserves real FAIL (verdict FAIL) and completed ID untouched 
+PASS fix23 missing tool (openssl/patch class) classified TOOL_MISSING via runTool TOOL_MISSING
