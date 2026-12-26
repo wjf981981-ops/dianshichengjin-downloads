@@ -1,0 +1,6 @@
+file,role,sha256
+main.js,formal ~/workspace/.dscj-build/app/main.js,c5c092a74dbe5d1c1288cf481e80fe7c714c94991db855a2fbe7577ab6ff4823
+index.html,formal ~/workspace/.dscj-build/app/index.html,1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8
+src-fixed/main.js,fix3 copy (not uploaded; reconstruct via patches/main.patch),1ae76644b42d8daede8206e16a08022b4ea31225999aa7183b627ee4496b8b03
+src-fixed/index.html,fix3 copy = fix2 copy (not uploaded; reconstruct via patches/index.patch),44f4bc8fdf25ddf334b96d9955156acd7a7626baf70e124a3e3ba436e62026ae
+parent_commit,834-probes-pack01-fix2,35699dee2f8ff96c679a7416cab840c8fc18e7d3

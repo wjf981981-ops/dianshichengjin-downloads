@@ -1,0 +1,7 @@
+id,fix,verdict
+T657,pin+validity+hostname SAN all required; pin-configured invalid => callback(-2) no fallback,PASS 16/16
+T799,corrupt/truncated/wrong-type/unreadable nonce file fail-closed,PASS 21/21
+T122,full finishCheckoutNow chain all scripts vm + sqlite snapshots,PASS 13/13
+R015,real HTTP matrix + IPv6 not exposed,PASS 20/20 (Electron process not run - Linux)
+T669,process listen audit /proc + source audit,PASS 7/7 (full app process not run - Linux)
+T175,keep BLOCKED_CHANNEL_INTEGRATION,BLOCKED

@@ -1,0 +1,7 @@
+id,result,note
+R015,PASS 20/20,real HTTP matrix + IPv6 ::1 refused
+T122,PASS 13/13,full checkout chain; blocked snapshot hash unchanged; 80/100 landed
+T175,BLOCKED_CHANNEL_INTEGRATION,no channel protocol
+T657,PASS 16/16,expired/wrong-host pin rejected; TLS client tests
+T669,PASS 7/7,probe-process listen audit 18080 loopback only
+T799,PASS 21/21,corrupt nonce fail-closed x4 modes + restart replay

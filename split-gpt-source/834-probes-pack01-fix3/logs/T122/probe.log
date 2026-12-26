@@ -1,0 +1,13 @@
+PASS switch UI removed 
+PASS migration deletes legacy key 
+PASS full index.html scripts load in vm scripts=25 loadErr=0
+PASS full chain received=(empty) blocked, DB snapshot unchanged payable=80 bills=0 hashSame=true err=
+PASS full chain received=0 blocked, DB snapshot unchanged payable=80 bills=0 hashSame=true err=
+PASS full chain received=50 blocked, DB snapshot unchanged payable=80 bills=0 hashSame=true err=
+PASS full chain received=79.99 blocked, DB snapshot unchanged payable=80 bills=0 hashSame=true err=
+PASS full chain received=-1 blocked, DB snapshot unchanged payable=80 bills=0 hashSame=true err=
+PASS full chain received=abc blocked, DB snapshot unchanged payable=80 bills=0 hashSame=true err=
+PASS full chain received=80 bill landed payable=80 bills=1 paid=80 received=80 change=0 err=
+PASS legacy cashRequireReceived=false migrated away in real cfg 
+PASS full chain received=100 bill landed payable=80 bills=1 paid=80 received=100 change=20 err=
+PASS snapshot DB persisted + readback rows=16 file=logs/T122/checkout-snapshots.db (binary, hash in manifest)

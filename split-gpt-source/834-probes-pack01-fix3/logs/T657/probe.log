@@ -1,0 +1,16 @@
+PASS pin match ok 
+PASS pin mismatch rejected 
+PASS no pin not ok (default verify) 
+PASS pin+valid+host match ok 
+PASS pin match but EXPIRED cert rejected expired 2021 pin correct
+PASS pin match but wrong hostname rejected SAN=127.0.0.1
+PASS pin mismatch verify rejected 
+PASS pin match but no cert data rejected fail-closed 
+PASS pin match but Electron validExpiry past rejected 
+PASS verify proc -2 reject when pin configured invalid, no fallback 
+PASS TLS client with pinned CA ok {"ok":true,"status":200,"body":"{\"ok\":true}"}
+PASS TLS client no CA rejected (self-signed) {"ok":false,"err":"DEPTH_ZERO_SELF_SIGNED_CERT"}
+PASS TLS client wrong CA/cert replaced rejected {"ok":false,"err":"DEPTH_ZERO_SELF_SIGNED_CERT"}
+PASS no rejectUnauthorized:false in main/index 
+PASS mmHostBase defaults https https://192.168.1.9:17888
+PASS mmHostBase forces https (no downgrade) https://192.168.1.9:17888

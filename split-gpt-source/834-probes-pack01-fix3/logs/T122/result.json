@@ -1,0 +1,74 @@
+{
+  "id": "T122",
+  "verdict": "PASS",
+  "pass": 13,
+  "total": 13,
+  "checks": [
+    {
+      "name": "switch UI removed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "migration deletes legacy key",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "full index.html scripts load in vm",
+      "pass": true,
+      "detail": "scripts=25 loadErr=0"
+    },
+    {
+      "name": "full chain received=(empty) blocked, DB snapshot unchanged",
+      "pass": true,
+      "detail": "payable=80 bills=0 hashSame=true err="
+    },
+    {
+      "name": "full chain received=0 blocked, DB snapshot unchanged",
+      "pass": true,
+      "detail": "payable=80 bills=0 hashSame=true err="
+    },
+    {
+      "name": "full chain received=50 blocked, DB snapshot unchanged",
+      "pass": true,
+      "detail": "payable=80 bills=0 hashSame=true err="
+    },
+    {
+      "name": "full chain received=79.99 blocked, DB snapshot unchanged",
+      "pass": true,
+      "detail": "payable=80 bills=0 hashSame=true err="
+    },
+    {
+      "name": "full chain received=-1 blocked, DB snapshot unchanged",
+      "pass": true,
+      "detail": "payable=80 bills=0 hashSame=true err="
+    },
+    {
+      "name": "full chain received=abc blocked, DB snapshot unchanged",
+      "pass": true,
+      "detail": "payable=80 bills=0 hashSame=true err="
+    },
+    {
+      "name": "full chain received=80 bill landed",
+      "pass": true,
+      "detail": "payable=80 bills=1 paid=80 received=80 change=0 err="
+    },
+    {
+      "name": "legacy cashRequireReceived=false migrated away in real cfg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "full chain received=100 bill landed",
+      "pass": true,
+      "detail": "payable=80 bills=1 paid=80 received=100 change=20 err="
+    },
+    {
+      "name": "snapshot DB persisted + readback",
+      "pass": true,
+      "detail": "rows=16 file=logs/T122/checkout-snapshots.db (binary, hash in manifest)"
+    }
+  ],
+  "env": "Linux node v24.22.1 isolated copy, real HTTP/TLS sockets + full index.html vm load, not Windows/Electron"
+}
