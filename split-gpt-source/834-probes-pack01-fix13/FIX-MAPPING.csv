@@ -1,0 +1,7 @@
+id,fix,verdict
+R015,"unchanged from fix12 (token loopback:18080 only; remote closed; nonce fail-closed)","PASS 56/56 (full Electron/real printer/Chromium not run - doPrintRaw stub)"
+T122,"bill all key fields independent business expectations (40 numeric + 9 string + items + 4 stockMoves + amount identities) on DB json+memory+calc; 4 ledger rows independent type/amount/points/balanceAfter/pointsAfter/member","PASS 17/17 (node:sqlite shim, DOM stub; Windows better-sqlite3/Electron not run)"
+T657,unchanged,"PASS 104/104 (real Electron callback not run)"
+T799,unchanged,"PASS 31/31 (Windows ACL not tested)"
+T669,unchanged,"PASS 8/8 (full app scan not run)"
+T175,keep BLOCKED_CHANNEL_INTEGRATION,BLOCKED
