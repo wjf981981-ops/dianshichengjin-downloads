@@ -1,0 +1,35 @@
+== missing src (expect exit=2) ==
+MISSING rebuilt source /tmp/dscj-no-such-src/main.js -- run first: node probes/rebuild-src.cjs [formalAppDir] [outDir]
+exit=2
+== clean-clone rebuild no HOME explicit formal ==
+formalAppDir /home/hatch/workspace/.dscj-build/app outDir /tmp/dscj-fix32-rebuilt patchTool none (pure JS unified-diff applier)
+main.js formal c5c092a74dbe5d1c1288cf481e80fe7c714c94991db855a2fbe7577ab6ff4823 baseline-expected c5c092a74dbe5d1c1288cf481e80fe7c714c94991db855a2fbe7577ab6ff4823 PASS
+main.js rebuilt 86efa497adccbf1a58ba49846790dff3f87a676cd07f94ceba58e6ec3eae75db expected 86efa497adccbf1a58ba49846790dff3f87a676cd07f94ceba58e6ec3eae75db PASS
+index.html formal 1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8 baseline-expected 1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8 PASS
+index.html rebuilt ca38b10126e36ce363e1c432f259d1d9ed339613523b591224e458e8b9245ec7 expected ca38b10126e36ce363e1c432f259d1d9ed339613523b591224e458e8b9245ec7 PASS
+db.js formal e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13 baseline-expected e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13 PASS
+db.js rebuilt e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13 expected e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13 PASS
+main.js written /tmp/dscj-fix32-rebuilt/main.js PASS
+index.html written /tmp/dscj-fix32-rebuilt/index.html PASS
+db.js written /tmp/dscj-fix32-rebuilt/db.js PASS
+outDir /tmp/dscj-fix32-rebuilt
+REBUILD PASS
+exit=0
+== clean-clone probes from rebuilt ==
+R015 PASS 56/56
+T122 PASS 53/53
+T175 BLOCKED_CHANNEL_INTEGRATION 1/1
+T657 PASS 104/104
+T669 PASS 18/18
+T799 PASS 96/96
+exit=0
+== wrong baseline (expect FAIL exit=1 no output) ==
+formalAppDir /tmp/dscj-fix32-wrong outDir /tmp/dscj-fix32-wrongout patchTool none (pure JS unified-diff applier)
+main.js formal 73c56938c94f3023f5cb5b3b9df934a51e3700284fd691fa669471025aaeab9c baseline-expected c5c092a74dbe5d1c1288cf481e80fe7c714c94991db855a2fbe7577ab6ff4823 FAIL
+index.html formal 1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8 baseline-expected 1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8 PASS
+index.html rebuilt ca38b10126e36ce363e1c432f259d1d9ed339613523b591224e458e8b9245ec7 expected ca38b10126e36ce363e1c432f259d1d9ed339613523b591224e458e8b9245ec7 PASS
+db.js formal e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13 baseline-expected e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13 PASS
+db.js rebuilt e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13 expected e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13 PASS
+REBUILD FAIL
+exit=1
+ls: cannot access '/tmp/dscj-fix32-wrongout': No such file or directory

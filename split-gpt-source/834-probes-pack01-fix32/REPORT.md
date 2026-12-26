@@ -1,0 +1,10 @@
+# 834-probes-pack01-fix32 REPORT
+父提交 473f2e94198b9ea426de384aebbdca9ad6ee6ce5（fix31）。隔离副本，正式源码未覆盖（main.js c5c092a7…/index.html 1cc9b2f3… 前后一致），745基线不改写（PASS74/FAIL14/EXPECTED_REJECTION1/BLOCKED745），整体NO-GO，未合并未打包未部署，Classic 1.0.89禁装。fix32只修无owner超时抢锁+pid仅ESRCH判死+竞争测试，fix24–fix31原始证据保留不覆盖，4项Windows BLOCKED原样保留。
+- 根因（GPT fix31静态FAIL两项）：①无owner锁目录年龄>30s可rename抢占——创建者mkdir后被暂停>30s仍是活进程，年龄/owner缺失/rename后仍缺失都不能证明其死亡，恢复后可能stat到新目录inode、递增fence并覆写新owner成双活。②printNoncePidAlive仅EPERM判活、其它错误一律判死，EACCES等状态未明错误可误抢活锁，与报告声称仅ESRCH判死不符。
+- 修复（src-fixed/main.js新SHA 86efa497…/349757字节，patches/main.patch重生成，index.patch未改）：owner missing/corrupt/error一律fail-closed不监听、不按年龄/mtime抢占，只能运维显式重置（删lockdir+标记+日志+json+令牌+fence）；初始化首写owner改tmp+fsync+linkSync排他落位，owner已存在EEXIST失败，暂停恢复的旧创建者绝不覆写他人owner，读者只见完整owner（心跳仍原子rename覆盖）。pid三态printNoncePidState：kill(pid,0)成功或EPERM=alive绝不抢，仅ESRCH=dead可rename抢占且复验owner id未变+仍ESRCH，EACCES/EINVAL等其它错误与非法pid=unknown拒绝抢锁且不改owner/fence/服务状态。
+- 边界如实：初始化中途崩溃留下无owner/corrupt owner锁目录不再自动恢复，需运维显式重置（fail-closed可用性代价）；pid复用只会误判活锁阻断不误抢；fence文件被删epoch重计靠owner id+inode兜底；标记+日志一致回退本地不可检同fix30/31；Windows linkSync/rename目录语义未实跑。
+- 测试：T799 90→96（Linux），原90项保留（其中owner缺失超窗一项期望按fix32收紧为绝不抢、fence41不变；源码静态一项改验PidState判死门）。新增6项：pid未知EACCES注入阻断owner/fence不变无日志、pid未知EINVAL+非法pid=0阻断、EPERM判活阻断、仅ESRCH注入判死抢占fence9→10打印200、初始化暂停真多进程竞争（A mkdir lockdir后暂停、目录mtime回拨120s模拟暂停>30s，B启动阻断不抢不建fence，A恢复恰一owner打印200一次重放401）、源码静态无年龄抢占+仅ESRCH判死+linkSync排他首写。Windows runner另加1项真文件fsync正常打印200，Linux不冒充。4项Windows BLOCKED（0600/nobody/只读/无文件ACL无等价）原样保留。
+- 本地Linux实跑：R015 56/56、T122 53/53、T657 104/104、T669 18/18、T799 96/96、T175 BLOCKED。干净克隆：缺src exit=2、无HOME显式formal重建PASS（main 86efa497…逐字节对）、重建产物全探针同上PASS、错误基线FAIL exit=1不写出（manifests/REBUILD-LOG.txt）。
+- 未证/风险如实：Windows真文件fsync/锁目录linkSync排他owner/fence尚未实跑，待静态复审后同一新SHA双runner（预期Windows T799 97项中93 PASS+4 BLOCKED=BLOCKED_UNVERIFIABLE）；真实打印机/Electron/Chromium未跑；正式源码仓库commit identity仍不可用，SHA清单为包内自报核验。
+- 哈希逐项：manifests/SHA256-VERIFY.csv（VERIFY与SHA256SUMS自身NA不冒充PASS）。
+回归风险：同userData双开第二进程打印服务不监听（单实例语义同fix30/31）；无owner/corrupt owner不再自动恢复需运维显式重置。双runner回来前不宣称修复完成。
