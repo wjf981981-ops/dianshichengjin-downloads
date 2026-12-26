@@ -1,0 +1,164 @@
+{
+  "id": "T799",
+  "verdict": "PASS",
+  "pass": 31,
+  "total": 31,
+  "checks": [
+    {
+      "name": "drawer no token",
+      "pass": true,
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "drawer wrong token",
+      "pass": true,
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "drawer ok",
+      "pass": true,
+      "detail": "status=200 want=200 printCallsDelta=1"
+    },
+    {
+      "name": "print expired ts",
+      "pass": true,
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "first use ok",
+      "pass": true,
+      "detail": "200"
+    },
+    {
+      "name": "same-process replay rejected",
+      "pass": true,
+      "detail": "401"
+    },
+    {
+      "name": "cross-path replay rejected",
+      "pass": true,
+      "detail": "401"
+    },
+    {
+      "name": "concurrent same nonce exactly one ok",
+      "pass": true,
+      "detail": "200,401,401"
+    },
+    {
+      "name": "token persisted across restart",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "restart replay rejected (persisted nonce)",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "nonce file exists 0600",
+      "pass": true,
+      "detail": "600"
+    },
+    {
+      "name": "LAN IP cannot reach 18080 (loopback bind)",
+      "pass": true,
+      "detail": "198.19.0.2 status=0 HPE_INVALID_CONSTANT"
+    },
+    {
+      "name": "nonce file corrupt JSON: fail-closed reject, no print",
+      "pass": true,
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "nonce file corrupt JSON: drawer also rejected",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "nonce file truncated JSON: fail-closed reject, no print",
+      "pass": true,
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "nonce file truncated JSON: drawer also rejected",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "nonce file JSON array wrong type: fail-closed reject, no print",
+      "pass": true,
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "nonce file JSON array wrong type: drawer also rejected",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "nonce file unreadable directory in place: fail-closed reject, no print",
+      "pass": true,
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "nonce file unreadable directory in place: drawer also rejected",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "operator removes corrupt file + restart: service recovers",
+      "pass": true,
+      "detail": "status=200"
+    },
+    {
+      "name": "child process print ok before kill",
+      "pass": true,
+      "detail": "status=200 err="
+    },
+    {
+      "name": "nonce file persisted after SIGKILL",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "replay after SIGKILL+restart rejected",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "nonce file EACCES (nobody vs 0600) fail-closed reject",
+      "pass": true,
+      "detail": "status=401 err="
+    },
+    {
+      "name": "nonce persist write failure (read-only dir) fail-closed reject",
+      "pass": true,
+      "detail": "status=401"
+    },
+    {
+      "name": "no nonce file created on write failure",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "dir fsync after rename in persist",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "dir fsync failure: fail-closed reject, no print",
+      "pass": true,
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "rename failure: fail-closed reject, no print",
+      "pass": true,
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "dir fsync failure not swallowed in source",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "env": "Linux node v24.22.1 isolated copy, real HTTP/TLS sockets + full index.html vm load, not Windows/Electron"
+}

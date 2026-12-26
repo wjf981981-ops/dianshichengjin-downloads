@@ -1,0 +1,49 @@
+{
+  "id": "T669",
+  "verdict": "PASS",
+  "pass": 8,
+  "total": 8,
+  "checks": [
+    {
+      "name": "process listen audit captured",
+      "pass": true,
+      "detail": "[{\"proto\":\"tcp4\",\"addr\":\"0100007F\",\"port\":18080,\"state\":\"LISTEN\"}]"
+    },
+    {
+      "name": "18080 listening on 127.0.0.1 only in process audit",
+      "pass": true,
+      "detail": "[{\"proto\":\"tcp4\",\"addr\":\"0100007F\",\"port\":18080,\"state\":\"LISTEN\"}]"
+    },
+    {
+      "name": "child process (real PID) listen audit: only 18080 tcp4 loopback",
+      "pass": true,
+      "detail": "[{\"proto\":\"tcp\",\"addr\":\"0100007F\",\"port\":18080}]"
+    },
+    {
+      "name": "plaintext HTTP to TLS port fails",
+      "pass": true,
+      "detail": "status=0"
+    },
+    {
+      "name": "listen sites audited",
+      "pass": true,
+      "detail": "18080, '127.0.0.1', ( | KDS_HTTP_PORT, '0.0.0.0', ("
+    },
+    {
+      "name": "18080 loopback only",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "17888 https only, no http.createServer for KDS",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "18081 tools loopback only",
+      "pass": true,
+      "detail": ""
+    }
+  ],
+  "env": "Linux node v24.22.1 isolated copy, real HTTP/TLS sockets + full index.html vm load, not Windows/Electron"
+}

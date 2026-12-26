@@ -1,0 +1,83 @@
+PASS pin match ok 
+PASS pin mismatch rejected 
+PASS no pin not ok (default verify) 
+PASS pin+valid+host match ok 
+PASS pin match but EXPIRED cert rejected expired 2021 pin correct
+PASS pin match but wrong hostname rejected SAN=127.0.0.1
+PASS pin mismatch verify rejected 
+PASS pin match but no cert data rejected fail-closed 
+PASS pin match but Electron validExpiry past rejected 
+PASS verify proc -2 reject when pin configured invalid, no fallback 
+PASS pin ok + authority-invalid(-202 self-signed) allowed 
+PASS pin ok but REVOKED(-206) rejected 
+PASS pin ok but date-invalid(-201) rejected 
+PASS pin ok but name-invalid(-200) rejected 
+PASS pin ok but unknown chromium error rejected fail-closed 
+PASS pin ok + verificationResult OK (Electron official) allowed 
+PASS missing verification object rejected fail-closed 
+PASS missing verificationResult rejected 
+PASS missing errorCode rejected 
+PASS contradiction REVOKED vr + -202 ec rejected 
+PASS contradiction AUTHORITY vr + -206 ec rejected 
+PASS contradiction OK vr + -202 ec rejected 
+PASS string errorCode rejected (type) 
+PASS old net::OK format rejected (fix5 caliber error) 
+PASS old net::ERR_CERT_AUTHORITY_INVALID format rejected 
+PASS CERT_REVOKED official string + -206 rejected 
+PASS pin scope strict IP parse, no prefix regex in source 
+PASS private host enters pin scope: 10.0.0.1 
+PASS private host enters pin scope: 10.255.255.254 
+PASS private host enters pin scope: 172.16.0.1 
+PASS private host enters pin scope: 172.31.255.254 
+PASS private host enters pin scope: 192.168.1.9 
+PASS private host enters pin scope: 127.0.0.1 
+PASS private host enters pin scope: 127.5.0.9 
+PASS private host enters pin scope: localhost 
+PASS private host enters pin scope: ::1 
+PASS private host enters pin scope: [::1] 
+PASS private host enters pin scope: fd00::1 
+PASS private host enters pin scope: fc12:3456::1 
+PASS private host enters pin scope: fe80::1 
+PASS private host enters pin scope: fe80::1%eth0 
+PASS private host enters pin scope: 169.254.0.1 
+PASS private host enters pin scope: 169.254.255.254 
+PASS private host enters pin scope: ::ffff:169.254.1.1 
+PASS private host enters pin scope: ::ffff:192.168.1.1 
+PASS private host enters pin scope: ::ffff:10.0.0.5 
+PASS private host enters pin scope: ::ffff:c0a8:101 
+PASS private host enters pin scope: ::ffff:7f00:1 
+PASS non-private/spoofed host excluded from pin: 10.example.com 
+PASS non-private/spoofed host excluded from pin: 192.168.example.com 
+PASS non-private/spoofed host excluded from pin: 172.16.example.com 
+PASS non-private/spoofed host excluded from pin: 127.example.com 
+PASS non-private/spoofed host excluded from pin: localhost.example.com 
+PASS non-private/spoofed host excluded from pin: example.com 
+PASS non-private/spoofed host excluded from pin: 8.8.8.8 
+PASS non-private/spoofed host excluded from pin: 172.15.0.1 
+PASS non-private/spoofed host excluded from pin: 172.32.0.1 
+PASS non-private/spoofed host excluded from pin: 192.169.1.1 
+PASS non-private/spoofed host excluded from pin: 169.253.0.1 
+PASS non-private/spoofed host excluded from pin: 169.255.0.1 
+PASS non-private/spoofed host excluded from pin: 169.254.example.com 
+PASS non-private/spoofed host excluded from pin: 11.0.0.1 
+PASS non-private/spoofed host excluded from pin: 10.0.0.256 
+PASS non-private/spoofed host excluded from pin: 010.0.0.1 
+PASS non-private/spoofed host excluded from pin: 10.0.0 
+PASS non-private/spoofed host excluded from pin: 10.0.0.1.5 
+PASS non-private/spoofed host excluded from pin: 2001:db8::1 
+PASS non-private/spoofed host excluded from pin: ::ffff:8.8.8.8 
+PASS non-private/spoofed host excluded from pin: ::ffff:808:808 
+PASS non-private/spoofed host excluded from pin: fe70::1 
+PASS non-private/spoofed host excluded from pin: ff02::1 
+PASS non-private/spoofed host excluded from pin: (empty) 
+PASS non-private/spoofed host excluded from pin: :: 
+PASS non-private/spoofed host excluded from pin: 0.0.0.0 
+PASS pin-branch exception fail-closed in source 
+PASS CT-off impact of callback(0) documented in source 
+PASS callback passes verificationResult/errorCode through 
+PASS TLS client with pinned CA ok {"ok":true,"status":200,"body":"{\"ok\":true}"}
+PASS TLS client no CA rejected (self-signed) {"ok":false,"err":"DEPTH_ZERO_SELF_SIGNED_CERT"}
+PASS TLS client wrong CA/cert replaced rejected {"ok":false,"err":"DEPTH_ZERO_SELF_SIGNED_CERT"}
+PASS no rejectUnauthorized:false in main/index 
+PASS mmHostBase defaults https https://192.168.1.9:17888
+PASS mmHostBase forces https (no downgrade) https://192.168.1.9:17888

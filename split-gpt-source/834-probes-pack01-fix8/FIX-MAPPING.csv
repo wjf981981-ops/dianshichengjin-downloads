@@ -1,0 +1,7 @@
+id,fix,verdict
+T657,"add IPv4 link-local 169.254.0.0/16 to lanHostIsPrivate strict IP parse; spoofed 169.254.example.com excluded",PASS 83/83 (real Electron callback not run - Linux)
+T122,"full gate: blocked=ALL tables+ALL state_fields unchanged after warmup; success diff whitelist only; member checkout balance+points+earned+totalSpent+ledger cross-checked",PASS 17/17 (node:sqlite shim, DOM stub)
+T799,"unchanged from fix7: dir-fsync/rename fail-closed, SIGKILL/EACCES/write-failure",PASS 31/31 (Windows ACL not tested)
+R015,"unchanged real HTTP matrix + child process",PASS 21/21 (full Electron/real printer not run)
+T669,"unchanged child PID listen audit",PASS 8/8 (full app scan not run)
+T175,keep BLOCKED_CHANNEL_INTEGRATION,BLOCKED
