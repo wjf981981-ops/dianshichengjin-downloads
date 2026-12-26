@@ -1,0 +1,99 @@
+id,group,name,historical,strict,observed_product_finding,evidence_loc
+R015,CROSS.md,打印 Token 空,BLOCKED,BLOCKED_no_executable_probe,打印令牌启动自动生成持久化（mode 0600），不存在空令牌运行；局域网其他设备空/错令牌 401。但本机 localhost 与本机网卡 IP 来源免验令牌（设计如此），本机任意程序可调用打印/开钱箱；Origin 为 http 时拒绝、file/null 放行。真打印阻塞,834-detail.csv:16
+T014,G01.md,配置格式错,PASS,BLOCKED_suite_no_item_verdict,data-path.json 为坏 JSON 时被静默忽略并改走默认选盘目录，可能悄悄换到另一数据目录打开空/演示数据，无任何提示；auto-update.json 坏格式则默认开启检查（仅提示不自动升级）,834-detail.csv:40
+T091,G04.md,包间费(类型fee30),PASS,BLOCKED_suite_no_item_verdict,"同上calc={""sub"":3,""payable"":3,""disc"":100,""discAmt"":0,""serviceFee"":0,""roundOff"":0,""depositUsed"":0,""depositRefund"":0,""balUsed"":0,""tablewareFee"":0,""method"":""微信""} 包间费30是否计入应收(米饭3+包间费30=33)",834-detail.csv:117
+T122,G05.md,实收不足,PASS,BLOCKED_suite_no_item_verdict,实收 50<应收 80 拦截无账单；但实收填 0 默认放行落账（paid=80 received=0 change=0），须开 cashRequireReceived 才拦——缺陷，见缺陷清单 D1,834-detail.csv:148
+T131,G05.md,账单号唯一,PASS,BLOCKED_suite_no_item_verdict,连结 100 单 id/seqNo 各唯一 100；但 newBillId 只靠 seq 自增无查重，seq 回退（恢复旧备份/序号丢失）后新单与旧单同号 BTST-1——缺陷 D2,834-detail.csv:157
+T143,G05.md,账单导出,PASS,BLOCKED_suite_no_item_verdict,export-csv 导出全部 S.bills，不按当前日期/支付筛选；仅 7 列（单号/日期/营业日/时间/桌台/实收/支付），无明细/优惠/退款/会员——缺陷 D3,834-detail.csv:169
+T147,G05.md,边界金额,PASS,BLOCKED_suite_no_item_verdict,实收 >1000 万拦截；实收非数字按 0 处理落账（同 T122 缺陷 D1）,834-detail.csv:173
+T151,G06.md,失败回调,BLOCKED,BLOCKED_suite_no_item_verdict,查单返回 status=failed 被 payBizFailMsg 判为业务失败→payReq 抛错→轮询走 catch 重试：记录停在待支付、_payOrder 不释放，直到轮询截止才提示，不进支付失败终态——缺陷 D1。status=cancelled 则正常进失败终态可重扫/改现金,834-detail.csv:177
+T156,G06.md,错签名,BLOCKED,BLOCKED_suite_no_item_verdict,主收银 payReq 只签请求、不验响应签名，paySuccess 不验签；服务员端/pay/notify 有 HMAC-SHA256 验签、错签回 401 bad_sign——主收银侧缺陷 D2,834-detail.csv:182
+T158,G06.md,错商户,BLOCKED,BLOCKED_suite_no_item_verdict,响应 mchId=OTHER-MCH≠配置商户仍落账，paySuccess 不校验商户号——缺陷 D3,834-detail.csv:184
+T160,G06.md,币种不符,BLOCKED,BLOCKED_suite_no_item_verdict,创建/查单/退款均无 currency 字段，币种不符无法识别（默认人民币口径）——缺陷 D5,834-detail.csv:186
+T170,G06.md,超额退款,BLOCKED,BLOCKED_suite_no_item_verdict,整单退上限=paid、退菜数量超量钳制，调用方不超额；但 refundBillReal 本身无金额上限校验，直接调用 9999 照发通道——缺陷 D6,834-detail.csv:196
+T174,G06.md,HTTP 成功业务失败,BLOCKED,BLOCKED_suite_no_item_verdict,退款 HTTP 200+ok:false 不落账；建单业务失败后查单 status=failed 又被 payBizFailMsg 抛错，记录变待查单（非下单失败）须人工查单——同 D1,834-detail.csv:200
+T175,G06.md,退款回调重复,BLOCKED,BLOCKED_suite_no_item_verdict,无退款异步回调处理，靠同步响应落账；已退款流水只记 1 条（amount=−80），重复触发拦截（T171）,834-detail.csv:201
+T188,G07.md,改地址,PASS,BLOCKED_suite_no_item_verdict,会员对象有 address 字段（ensureMemberCfg 初始化），但新增/详情均无地址输入（源码无 mb-address/md-address），界面无法填写修改,834-detail.csv:214
+T225,G07.md,权益卡退款剩余,PASS,BLOCKED_suite_no_item_verdict,99元3次用1次后按剩余比例退66到余额、状态已退款次数清零；但已退款卡可再次点退款（退0元、再记一笔0元流水、提示「已退款0」），无已退款拦截,834-detail.csv:251
+T231,G08.md,改券,PASS,BLOCKED_suite_no_item_verdict,无 coupon-edit：已建券只能启停（coupon-toggle）、补库存（+100，10→110）、复制为草稿改名新建、删除；面额/门槛/有效期不能原地修改,834-detail.csv:257
+T241,G08.md,等级限制,PASS,BLOCKED_suite_no_item_verdict,可按等级发券（发金卡1人、普通0人）；但券模板无等级字段（无 cp-level），普通会员一旦拿到金卡券结账可正常抵10，使用时不校验等级,834-detail.csv:267
+T242,G08.md,叠加,PASS,BLOCKED_suite_no_item_verdict,活动与券叠加开关有效（关：只抵活动30并明示原因；开：活动30+券10）；但不可叠加券顺序相关：先选叠A后选不叠C时C被拦（抵10），先选不叠C后选叠A时两张全抵（抵30），三券场景不叠C+叠B+叠A全抵45，应收55——stackable=false 只拦「已有其他优惠时加入」，不拦后续券加入,834-detail.csv:268
+T249,G08.md,活动退款奖励回收,PASS,BLOCKED_suite_no_item_verdict,消费有礼全额退款：赠券回收、赠积分回收50、赠余额回收5、消费积分扣100，积分余额券全归零；但满减活动统计不回滚：退款后 promo used=1/discountTotal=30/revenue=70 仍保留，报表虚增,834-detail.csv:275
+T258,G09.md,仓库改名,PASS,BLOCKED_suite_no_item_verdict,"源码无warehouse-edit/rename动作(仅warehouse-add);仓库为字符串,改名需改原料warehouse+批次wh+流水wh,无入口",834-detail.csv:284
+T259,G09.md,仓库删除,PASS,BLOCKED_suite_no_item_verdict,"源码无warehouse-del动作;空仓/占用仓均无法删除,仅可新增",834-detail.csv:285
+T261,G09.md,入库加权成本+流水,PASS,BLOCKED_suite_no_item_verdict,"qty=20 cost10->15 批次=10@10,10@20 流水amt=150(应为入库10x20=200,实为qtyx新成本15) bal=20",834-detail.csv:287
+T280,G09.md,过期批次禁耗(销售扣库),PASS,BLOCKED_suite_no_item_verdict,"过期批qty5->3 扣减moves=1 流水=售出扣减-2 (无过期拦截,仍扣售)",834-detail.csv:306
+T281,G09.md,过期原料入库拦截(快速入库单),PASS,BLOCKED_suite_no_item_verdict,快速入库单拦截qty=0 msg=过期入库肉已过期不能入库; 单品入库过期仍入qty=5,834-detail.csv:307
+T286,G09.md,报损流水,PASS,BLOCKED_suite_no_item_verdict,填99封顶扣5 qty=0 loss=5 流水=损耗-5/amt-50 save调用增量=0(该分支无save/无月结锁校验),834-detail.csv:312
+T289,G09.md,配方删除,PASS,BLOCKED_suite_no_item_verdict,recipe-del后recipes=0 但成本卡仍在=true(销售仍按成本卡扣) cc-clear后costCard=false,834-detail.csv:315
+T292,G09.md,退菜多次累计不超扣量,PASS,BLOCKED_suite_no_item_verdict,退6次x1份(原4份) qty=19.644(上限20) restored=1.644/2,834-detail.csv:318
+T426,G14.md,Token过期(配对365天后),PASS,BLOCKED_suite_no_item_verdict,"SUB-B pairedAt/lastSeen回拨365天后hashes=200; mmAuth不查任何过期时间,token永不过期(只能手动revoke/重配轮换)",834-detail.csv:452
+T427,G14.md,Token撤销(revoke后接口,PASS,BLOCKED_suite_no_item_verdict,"revoke={""ok"":true}; 撤销后hashes=401; 已建立SSE连接撤销后仍收到广播=true(revoke不关SSE,被撤销副机仍能收变更通知直至断线)",834-detail.csv:453
+T444,G14.md,跨店会员(集团互通,PASS,BLOCKED_suite_no_item_verdict,"无跨店会员查询/互通接口(/mm仅单store_key字段同步); 正式店会员m1在测试库不可见,反之亦然; 且同token可跨key写(见T443),集团会员互通未实现、隔离靠客户端选key",834-detail.csv:470
+T446,G14.md,副机权限(服务端角色校验),PASS,BLOCKED_suite_no_item_verdict,"任一已配对副机推employees applied=employees,hackedField; 任意新字段hackedField也applied=true; sec被排除applied=; 服务端无老板/员工角色校验,权限只靠副机客户端界面隐藏,拿到token可改全部同步字段",834-detail.csv:472
+T472,G15.md,条码打印,BLOCKED,BLOCKED_suite_no_item_verdict,"内容条码：6901234567892 的 escposBytes 无 GS k(29,107)条码指令,只有文字行; 标签单 showBarcode 也只拼条码:号码文字(labelTicketText),小票/标签上扫不出条码",834-detail.csv:498
+T476,G15.md,钱箱未授权,BLOCKED,BLOCKED_suite_no_item_verdict,"drawer-open 不在 PERM_ACT_MAP,permActKey 返回空=无权限门禁; openCashDrawer 不查角色/permCan,也不查设备设置 drawer.manual(允许手动开箱)与 drawer.on; 快捷键Ctrl+K 与营业页按钮均直达,服务员等角色可弹箱(仅记日志)",834-detail.csv:502
+T544,G17.md,供应商应付,PASS,BLOCKED_no_executable_probe,supplierRecon：甲采购单应付400、已付150、未付250，待到货单不计应付（pending=1）；但财务「应付账款」报表只按库存流水列甲400，并注明「付款状态未在系统登记」，与库存对账已登记付款150/未付250 不一致，财务表看不到未付额,834-detail.csv:570
+T547,G17.md,流水账单核对,PASS,BLOCKED_no_executable_probe,dayStats 支付行（不含挂账新增）700+330+60=1090=实收390+充值700，可核平；支付汇总 total=390 正确，但各行含储值700+挂账100 后行和=1190 且组合单未拆（见T550），只看行和易误核,834-detail.csv:573
+T549,G17.md,现金流量,PASS,BLOCKED_no_executable_probe,净额对、科目错：基准现金流量表现金收款2228、线上130、会员余额/挂账等−939、充值700、采购−400、损耗−20、退款−1029、净670；应为现金230、线上130、余额等60、退款−30、净670。作废999同时进现金收款与退款、otherIn 反扣−999 抵消，净额巧合正确但科目失真。无作废单对照：现金200、退款−30、净170 正确；加作废999后现金2198、其他−99,834-detail.csv:575
+T550,G17.md,组合支付拆分,PASS,BLOCKED_no_executable_probe,dayStats 与现金流量表正确拆组合80=现金30+微信50；但支付汇总不拆，单列「组合支付1单80」，现金行170（100+70）、微信行80，未含组合分项，与 dayStats 现金/微信口径不一致,834-detail.csv:576
+T552,G17.md,撤销,PASS,BLOCKED_no_executable_probe,dayStats/repBills 排除作废999（orders6、paid390、voidedN=1、voidedAmt=999 单列）；但现金流量表把作废单计入现金收款与退款科目（见T549），未完全排除,834-detail.csv:578
+T554,G17.md,金额精度,PASS,BLOCKED_no_executable_probe,组合100拆33.33+33.33+33.34 后 dayStats 现金773.33、微信423.33、支付宝33.34、paid590，分毫不差；但 money() 浮点：1.005→「1.00」、1.015→「1.01」、2.675→「2.68」,834-detail.csv:580
+T558,G18.md,必填约束,PASS,BLOCKED_probe_nonzero_exit,136列 notnull 全为0，无任何 NOT NULL；必填只靠应用层，绕过应用直写可落空,834-detail.csv:584
+T559,G18.md,空值,PASS,BLOCKED_probe_nonzero_exit,meta 主键 k=NULL 插入成功、state_fields 复合主键 field=NULL 插入成功（SQLite 非 INTEGER 主键允许 NULL），可产生无键行,834-detail.csv:585
+T562,G18.md,外键,PASS,BLOCKED_probe_nonzero_exit,20表 foreign_key_list 全为空、无一外键；虽 PRAGMA foreign_keys=ON，但 kds_local_items 插入不存在的 client_order_id 孤儿行成功,834-detail.csv:588
+T585,G18.md,损坏修复,PASS,BLOCKED_suite_no_item_verdict,主库写垃圾+有备份：隔离损坏文件（.损坏-时间戳留证）并从最近备份恢复，load 读回 rev=4 数据；零字节主库同样从备份恢复；但无备份时损坏库被隔离后建空库且 ok:true、load payload=null，数据全丢仅靠 recoveredFromCorrupt 标记提示,834-detail.csv:611
+T591,G18.md,删除关联,PASS,BLOCKED_probe_nonzero_exit,bigDeleteMember 只删 big_members 一行：会员250→249，但其账单250、流水120 仍在且可按 memberId 查到；且非大数据模式 load 的 state_fields 里该会员仍在，下次保存可能回灌复活,834-detail.csv:617
+T598,G19.md,当日多次备份独立性,PASS,BLOCKED_suite_no_item_verdict,同日第二次备份同文件名覆盖：sameFile=true hashChanged=true updated=true。手动/自动/交班/升级前共用当天一份，无时间戳独立副本；当天备份被坏数据刷新后无更早版本可退（仅恢复前-<时间>.db 是独立名）,834-detail.csv:624
+T600,G19.md,备份文件存在,PASS,BLOCKED_suite_no_item_verdict,info() 列 backups/backupImages/lastBackup/size；恢复前 validateDbFile 拷副本查 quick_check+state_meta/state_fields 两表。备份本身不存哈希清单，文件被同名替换成另一份合法库无法察觉；图片只比大小不比哈希（syncBackupImages dstSize!==srcSize 才拷）,834-detail.csv:626
+T626,G19.md,迁移完整性校验,PASS,BLOCKED_suite_no_item_verdict,每文件比大小，.db/.json 再比 SHA256（真跑 verified 计数）；图片等其他文件只比大小不比哈希；符号链接被 skipped 静默不迁（真跑 link.json 未到目标且 failed=0），数据目录内若有链接文件会无声丢失,834-detail.csv:652
+T629,G19.md,升级失败回滚,BLOCKED,BLOCKED_suite_no_item_verdict,数据层有升级前备份可手动恢复（T627/T609）；程序层无版本回滚代码：Velopack waitExitThenApplyUpdate 后新版起不来只能重装旧包，chain 标记已被 clearChain 且连升自动续跑已取消（continueChainUpgrade 只提示）。下载失败双镜像+8 次占用重试不算回滚,834-detail.csv:655
+T631,G19.md,配置兼容,PASS,BLOCKED_suite_no_item_verdict,index repairState 补默认字段、migrateLegacyPassHashes 旧明文/旧 h: 哈希包裹升级 p2w、登录成功升 p2；db 层旧 kv 与 state_fields 并存按 updated_at 新者自愈。风险：旧版程序打开新版库后 save 会删掉它不认识的新字段（save 按 seen 集合 delField），降级运行可能丢新功能数据，无版本门禁拦截,834-detail.csv:657
+T632,G19.md,新旧多机兼容,PASS,BLOCKED_suite_no_item_verdict,mm 字段级 CAS+baseHash 冲突回主机值、batchId 幂等、MM_EXCLUDE 排除 sec/printers/theme/归档等本机字段；未知新字段默认可同步（names 上限 300 无字段白名单），旧副机推送不会覆盖主机 sec（真跑 sec 保持 9999）。无协议版本协商：新旧字段语义变更时靠冲突合并，无版本不兼容提示,834-detail.csv:658
+T635,G19.md,主库文件缺失,PASS,BLOCKED_suite_no_item_verdict,真跑删除 点石成金.db（备份完好）后重开：直接建空库，store=undefined，未从备份恢复、无 recovered 标记。preSize=-1 时空库判定要求 preSize>0 故不触发。主库被误删/杀毒隔离后会空库开业，需人工去恢复备份（界面 info 能看到 backups 列表但不自动）,834-detail.csv:661
+T638,G20.md,IPC 参数类型,PASS,BLOCKED_suite_no_item_verdict,多处有钳制：retention 钳 1-365、control-send 类型白名单+坐标/vk/mods/text 长度钳制、mm-config-set 只取 5 字段转 String、device kind 归一 scale/scanner、kds deviceId slice 128。缺口：dscj-db-save 的 expectedRev/writer/force 不验类型（靠 db 层比较,834-detail.csv:664
+T639,G20.md,IPC 非法字段,PASS,BLOCKED_suite_no_item_verdict,mmApply/mmGetFields 过滤 MM_EXCLUDE 且上限 300 字段（真跑 sec/printers 不进 hashes/fields）；save 剥 kdsPin（真跑 employees 只剩 emp_no）。但 save 本身接受任意顶层字段落库（渲染层可写任意字段含 sec），字段级白名单只在多机同步层不在 IPC 层,834-detail.csv:665
+T640,G20.md,IPC 超大 payload,PASS,BLOCKED_suite_no_item_verdict,db.save payload 上限 512MB 且非字符串/坏 JSON 真跑拒绝；print dataBase64 上限 4MB。缺口：shot-save dataUrl 无大小上限、kds-lan-set-state 无上限、llm messages 无上限、capture-all 返回整屏 dataURL 无节流——渲染层可内存打满主进程,834-detail.csv:666
+T641,G20.md,IPC 未授权调用,PASS,BLOCKED_suite_no_item_verdict,全部 handler 无 event.sender 来源校验（无 senderFrame URL 检查）、无登录角色校验：员工/老板权限只在渲染层，页面内任意脚本可直调 dscj-db-restore 恢复整库、dscj-db-big-del-member 删会员、dscj-mm-config-get 拿副机 token+主机 pairCode、dscj-print-agent-token 拿打印,834-detail.csv:667
+T642,G20.md,preload 暴露范围,PASS,BLOCKED_suite_no_item_verdict,只暴露 13 个命名桥（dscjWindow/dscjUpdate/dscjTools/electronAPI/dscjPrint/PCPosNative/dscjDb/dscjDevice/dscjLicense/dscjRemote/dscjKdsLan/dscjMm/dscjMmPush），无 raw ipcRenderer/fs/child_process；但桥面过宽：dscjRemo,834-detail.csv:668
+T649,G20.md,Token 过期,PASS,BLOCKED_suite_no_item_verdict,KDS token 12 小时（waiter）/24 小时过期，签名 ts 窗口 ±10 分钟；但多机 token、打印令牌、工具令牌均无过期（见 T673），KDS 过期判定依赖 approved_at，设备重新登录刷新,834-detail.csv:675
+T650,G20.md,重放攻击,PASS,BLOCKED_suite_no_item_verdict,KDS 请求签名含 nonce，服务端记 deviceId\/nonce 10 分钟防重放，登录挑战 nonce 一次性消费；多机 push batchId 幂等真跑 duplicateBatch=true 不重复落账。缺口：多机 Bearer token 本身可无限重放（明文 HTTP 抓到即长期可用，见 T657/T669）；服务员 op 有 op_id 幂等，pay/create 有 idem_key,834-detail.csv:676
+T656,G20.md,非标准端口,PASS,BLOCKED_suite_no_item_verdict,支付/大模型 httpsPostJson 允许公网主机任意端口（u.port 直用），渲染层传 payRequest URL 可对公网任意端口发 POST JSON（内网已挡，公网端口扫描/打第三方服务面存在）；llm 固定 443。打印机/设备端口 parseInt 不钳范围（doPrintRaw port 任意，见 T671），printerSetIp 钳 1-65535 且只许私网,834-detail.csv:682
+T657,G20.md,明文敏感信息,FAIL,BLOCKED_no_executable_probe,局域网全 HTTP 明文：多机 Bearer token+全量 snapshot（含会员/账单）明文、服务员/KDS 订单明文、打印令牌头明文；KDS 挑战登录 token 加密下发是亮点，但明文密码回退路径（body.password）密码与 token 均明文上网；payChannelCall api_base 若配 http 则 auth_code 付款码明文（无 https 强制，与 payRe,834-detail.csv:683
+T658,G20.md,CORS,PASS,BLOCKED_no_executable_probe,KDS/服务员/多机/打印响应统一 Access-Control-Allow-Origin:* 且 OPTIONS 直接 200，任意网站可跨源读响应（含登录/配对接口的成功响应）；工具 HTTP 无 CORS 头且绑回环+token 是正确对照。打印助手靠 Origin 检查挡外站借道，但 CORS * 与之矛盾（响应可读性靠 auth 兜底）,834-detail.csv:684
+T659,G20.md,Host,PASS,BLOCKED_no_executable_probe,三台 LAN 服务均不验 Host 头、无 Origin 白名单（打印除外）：恶意网站可向 http://192.168.x.x:17888 发跨站请求试 PIN/配对码（受 T651/T652 限速但来源 IP 是受害电脑自身，锁的是自己）、读/kds/ping、/mm/ping 探活指纹；DNS rebinding 到收银机 IP 同样可达。服务员页/图标静态文件白名单路径无穿越（见 T66,834-detail.csv:685
+T661,G20.md,文件读写越权,PASS,BLOCKED_suite_no_item_verdict,写文件面均落固定目录：截图目录、数据目录、temp 打印文件、下载白名单官方地址+签名/哈希校验后才运行。缺口：dscj-data-path-choose 可把数据目录迁到任意位置（需原生对话框人工选，风险低）；shot-list 回最多 60 张截图全量 dataURL 给渲染层；db info 回 dbPath/backupDir 绝对路径；错误消息带本机绝对路径（如 T604 探针）,834-detail.csv:687
+T664,G20.md,远程命令面,PASS,BLOCKED_suite_no_item_verdict,tools 动作白名单+应用/下载/驱动白名单+SHA256/Authenticode 发布者校验（非 Windows 拒绝运行下载 exe）；control-send 键鼠类型白名单+数值钳制+text 500 字。但 control-start/send、soft-install、driver-run、capture-all 全无主进程侧授权确认（T641），页面脚本可静默截屏/键鼠/装软件；远程维护本,834-detail.csv:690
+T669,G20.md,传输加密,FAIL,BLOCKED_no_executable_probe,LAN 三服务（17888 KDS/服务员/多机、18080 打印）全明文 HTTP 无 TLS，靠签名/令牌缓解：KDS 请求签名防篡改重放但订单内容可嗅探，多机 token+数据全明文可抓包重放，打印内容与开钱箱指令明文。支付/大模型出站强制 https+钉 IP 是对照亮点。局域网嗅探前提下多机副机身份可被冒充,834-detail.csv:695
+T670,G20.md,缺配置默认拒绝,PASS,BLOCKED_suite_no_item_verdict,payCfg 无配置→503 pay_not_configured 不假装收款，mock 仅环境变量显式开启；llm 无 Key 抛错；pay/notify 无配置 503。反例：多机 pairCode 缺失自动生成并默认 host 角色开放配对口（真跑自动生成 6 位码），打印/工具令牌自动生成持久化（好），点菜宝默认首帧钉 IP 信任（T674），payChannelCall api_base 不验,834-detail.csv:696
+T671,G20.md,打印通道任意目标,PASS,BLOCKED_suite_no_item_verdict,doPrintRaw/doPrintDriver/print-test 的 ip 不做 validIp 校验、port 不钳范围，tcpPrint 可向任意主机名/IP:任意端口发送任意字节（上限 4MB）；持打印令牌的局域网设备或页面脚本可借收银机打内网其他服务。printerStatus 反而有 validIp 校验，口径不一致,834-detail.csv:697
+T672,G20.md,记住密码存储,PASS,BLOCKED_suite_no_item_verdict,dscj_remember_login 中密码为 XOR+base64 可逆编码（rememberEncode/Decode，密钥为 merchantId+account 可推导），拿到 localStorage/数据目录即可还原明文密码；passKey 校验只防界面误填不防读取。默认记住开启（rememberPrefOn 默认 true）,834-detail.csv:698
+T673,G20.md,Token 生命周期,PASS,BLOCKED_suite_no_item_verdict,多机 token 真跑：不绑 IP（换 IP auth 成功）、无过期、配对码明文存 kv（真跑 db 文件字节含 pairCode 明文，token 本身只存哈希是好的）；打印/工具令牌生成后永不过期无轮换入口，文件权限仅打印令牌设 0o600（Windows 上 mode 基本无效）；撤销靠手动 mmRevoke/删文件。KDS token 有过期+清 PIN 吊销是对照,834-detail.csv:699
+T674,G20.md,点菜宝默认信任,PASS,BLOCKED_suite_no_item_verdict,TCP 只收私网+单 IP 60 条/分钟+命令白名单；但默认首个有效帧基站 IP 钉住持久化（TOFU），抢先发帧的局域网设备可占位，换基站需 resetAuth；JSON token 可选、AA55 帧无令牌时靠 IP 钉住+设备白名单（未配白名单时仅 IP）。串口物理连接豁免合理,834-detail.csv:700
+T677,G21.md,图片删除,PASS,BLOCKED_suite_no_item_verdict,删菜品/清店标/去头像入口存在（brand-logo-clear、lp-avatar-clear），但外置图片文件与 images 表记录永不清理：删光菜品后 imgCount 仍=2、文件仍=2。长期营业图片目录只增不减（孤儿图），无回收机制,834-detail.csv:703
+T680,G21.md,损坏图片内容,UNTESTED,BLOCKED_no_executable_probe,内容不是真 PNG（'notapng'×500 伪造 base64）照样外置落盘，不校验魔数/可解码性；readImageScaled 解码失败也回退原 dataURL 保存。坏图进库后永久破图,834-detail.csv:706
+T681,G21.md,超大图片,UNTESTED,BLOCKED_no_executable_probe,无大小上限：8MB 图片直接保存成功（1083ms，imgSize 8.4MB）。前端 readImageScaled 按边长缩放，但 scale>=1 时原图直存、且无 file.size 拦截（音频有 1.5MB 拦截，图片没有）；手机原图 10MB+ 可整张进库，备份/同步全被拖慢,834-detail.csv:707
+T686,G21.md,JSON 错误,PASS,BLOCKED_suite_no_item_verdict,"非 JSON、空串、非字符串 payload 均 ok:false 拒绝；UI 层结构不对弹""备份文件不对""。但 db.save 对数组/null/数字等合法 JSON 非对象走 kv 整存并删除 state_fields/state_meta——实测 save('[1,2]')、save('null')、save('123') 全部 ok:true 且原状态被覆盖为 '12",834-detail.csv:712
+T688,G21.md,导入断电,PASS,BLOCKED_suite_no_item_verdict,强杀探针：保存中途 SIGKILL 后重启 load 正常、数据为上一完整 rev（counter=1，2000 账单完整）；WAL+synchronous=FULL。缺口：state_fields 事务与 indexBig 行级索引是两个事务，强杀落在中间时 big_bills=0 而状态已有 2000 单，靠下次保存自愈（bigCount=0 时不跳过索引），自愈前大数据搜索,834-detail.csv:714
+T704,G21.md,工具重复调用,PASS,BLOCKED_suite_no_item_verdict,重复启停幂等；dispatch 异常统一捕获返回 ok:false 不崩主进程。但点菜宝串口子进程异常退出仅置 dbSerial=null 无自动重连/告警；HTTP 服务 error 后 httpServer=null 无重启，工具接口静默失效需重启应用,834-detail.csv:730
+T707,G22.md,1 万账单,PASS,BLOCKED_suite_no_item_verdict,payload 3.67MB，save 5.5s，load 1.48s（未进大数据模式，全量解析进内存），分页 72ms；**增量保存改 1 单仍 3.4s**——每次保存全量 JSON 序列化+逐行 sha256 重算指纹，营业中每次结账保存都付这个成本，1 万单量级已明显卡顿,834-detail.csv:733
+T708,G22.md,10 万账单,FAIL,BLOCKED_suite_no_item_verdict,进大数据模式：load 1.07s 只载缓存（账单 2 万/会员 2000），分页 91ms，深翻页 offset 99900 为 184ms（有 beforeTs 游标分页可用）；但全量 save 31s、增量 save 12.4s，DB 85MB，RSS 632MB。保存路径是瓶颈，查询路径健康,834-detail.csv:734
+T709,G22.md,大量会员（10 万）,FAIL,BLOCKED_suite_no_item_verdict,save 21.3s，load 83ms（缓存 2000），手机号/姓名前缀搜索 0–1ms（索引），DB 55MB；分片备份 14.3s（192 片，2MB），无变化重备 4.4s 全跳过。尾号/包含搜索见 T739,834-detail.csv:735
+T713,G22.md,KDS 高频事件,PASS,BLOCKED_suite_no_item_verdict,5000 条事件写入 2.6s（约 1900 条/秒）；poll 取未读后第二次为空不重复。但同状态重复上报产生重复事件（done→done 两条事件），状态回退 done→pending 在 db 层不拦截（kdsItemStatus 无 rank 校验，rank 只在 kdsSetState 合并时生效，实测 setState 回退被挡、itemStatus 回退未挡）,834-detail.csv:739
+T718,G22.md,KDS 事件增长,PASS,BLOCKED_suite_no_item_verdict,pruneEventTables(force) 可清理事件/ops/支付单/KDS 单；但默认调用 skipped（有时间阈值），5000 条未读事件不自动清。事件表无行数上限，KDS 设备长期离线+高频催菜时只增不减,834-detail.csv:744
+T723,G22.md,系统时间修改,PASS,BLOCKED_suite_no_item_verdict,营业日按本地时间+日切时刻计算（bizDateOf，默认 00:00 可配），备份文件名用本地日期；实测本机 UTC 时备份名日期与北京时间差一天——商家机器时区设错会让备份/日结日期整体偏移，应用内无时区异常检测。改系统时间对单号 seq 的影响：seq 高水位只升不降防重号,834-detail.csv:749
+T735,G22.md,崩溃日志,UNTESTED,BLOCKED_no_executable_probe,main.js 无 uncaughtException/unhandledRejection 处理、无崩溃日志文件（grep 零命中）。主进程崩溃后商家与售后无任何日志可查，只能靠数据库 recoveredFromCorrupt 标记。渲染层保存失败有横幅，但崩溃本身无留痕,834-detail.csv:761
+T739,G22.md,搜索性能,PASS,BLOCKED_suite_no_item_verdict,前缀/精确搜索走索引 0–1ms（10 万会员）；但尾号/包含搜索（前缀未命中时 LIKE %x%）10 万会员实测 306ms 全表扫，商家按尾号找会员是高频操作，大店每次按键搜索都有可感知延迟,834-detail.csv:765
+T745,G23.md,数据库损坏检测,PASS,BLOCKED_suite_no_item_verdict,有备份：损坏主库隔离改名 .损坏-<时间> 并从备份恢复，备份哈希不变；无备份：识别损坏但建空库且可直接 save 营业（recoveredFromCorrupt 仅供提示），未阻止危险写入,834-detail.csv:771
+T749,G23.md,系统时间向后调整,PASS,BLOCKED_suite_no_item_verdict,调回已锁日结账被拦（bills=0）、单号高水位 _raiseSeq 防重发；但调回未锁过去日期可正常开单，账单 bizDate 按调回日期归属，营业日期无单调时钟保护（仅授权 licNow 防改表）,834-detail.csv:775
+T750,G23.md,时区变化,PASS,BLOCKED_suite_no_item_verdict,账单 date/time/bizDate 存本地字符串，同一时刻换时区营业日随之偏移（fmtLocalDate/bizDateOf 全本地时间），无 UTC 存储与时区变更检测，跨时区重启交易可能跨日错归,834-detail.csv:776
+T755,G23.md,异常数值边界,PASS,BLOCKED_suite_no_item_verdict,"validPrice 拒负数/超上限/NaN，实收负数与1e12被拦，负折扣按不打折；但负数量订单 sub=-50 payable 钳0可结账，极大数量 payable=9,998,999,900.01 无上限，money(1e20) 原样输出",834-detail.csv:781
+T757,G23.md,空值与类型错误,PASS,BLOCKED_suite_no_item_verdict,"导入备份类型错被拒、repairState 补默认；但 db.save 接受 'null'/'[1,2]' 存 kv，state 字段类型错（members 对象）被静默改空数组，后端无字段级类型校验",834-detail.csv:783
+T772,G23.md,金额精度边界,PASS,BLOCKED_suite_no_item_verdict,组合/折扣/服务费/抹零分位正确（99.99、94.99、抹零三模式）；但 AA 100元3人 aaEach=33.33 合计99.99，差1分无余数分摊,834-detail.csv:798
+T777,G23.md,手机号重新绑定,PASS,BLOCKED_suite_no_item_verdict,带 memberId 账单归属正确；但无 memberId 的旧账单 billMemberOf 回退按手机号匹配，A 解绑 B 绑定同号后旧账单被归到 B，串号风险,834-detail.csv:803
+T778,G23.md,积分过期与负债抵扣,PASS,BLOCKED_suite_no_item_verdict,过期清零+流水、积分负债 pointsDebt=400 记录正确；但积分只有一个 pointsExpireAt 全量到期，无批次管理，不同批次积分无法分别过期/抵扣,834-detail.csv:804
+T795,G23.md,接口越权与ID替换,PASS,BLOCKED_suite_no_item_verdict,服务员查他人 op 返回空、sec 字段多机排除；但已配对副机 mmApply 可推送任意未知字段并落库（evilField applied），无字段白名单/逐资源授权，靠配对信任兜底,834-detail.csv:821
+T799,G23.md,局域网明文通信,FAIL,BLOCKED_suite_no_item_verdict,打印助手18080与KDS服务均 HTTP 0.0.0.0 明文，打印令牌以 X-Print-Token 明文头传输、业务数据明文；KDS 挑战应答+HMAC 签名使令牌本身不上网、真支付强制 https 为缓解，非真加密,834-detail.csv:825
+T800,G23.md,备份文件篡改,PASS,BLOCKED_suite_no_item_verdict,.db 备份字节损坏被拒 backup_corrupt；但 JSON 备份无校验和/签名，篡改店名与账单 paid=99999 成功导入；.db 内改值成合法库同样可恢复篡改店,834-detail.csv:826
+T803,G23.md,恢复后全量对账,PASS,BLOCKED_suite_no_item_verdict,.db 恢复订单/会员/库存/流水计数对齐；但 JSON 备份按设计剔除会员，导入不恢复会员余额积分（保留本机），图片缺失仅报 missingImages 计数，全量对账不成立,834-detail.csv:829
+T809,G23.md,异常关闭后自动启动,PASS,BLOCKED_suite_no_item_verdict,无自启动配置（main.js 无 setLoginItemSettings/openAtLogin）；单实例锁、崩溃后数据库恢复、不自动重复结账/支付均有，但配置自启动功能缺失,834-detail.csv:835

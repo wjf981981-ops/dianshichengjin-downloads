@@ -1,0 +1,99 @@
+id,probe_id,entrypoint,probe_type,plan
+R015,P-R015,printAgentAuthOk/printAgentTokenOk,dynamic_extracted_function,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T014,P-T014,resolveDataDir/autoEnabled,dynamic_extracted_function,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T091,P-T091,coCalc,dynamic_extracted_function,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T122,P-T122,finishCheckoutNow received guard,dynamic_extracted_snippet,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T131,P-T131,newBillId,dynamic_extracted_function,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T143,P-T143,case export-csv + repBills,dynamic_extracted_case,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T147,P-T147,received guard + numGuardBad,dynamic_extracted_snippet,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T151,P-T151,payPoll + payBizFailMsg,dynamic_extracted_function,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T156,P-T156,payVerifyResponse/payReqSend,dynamic_extracted_function,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T158,P-T158,payVerifyResponse + paySuccess,dynamic_extracted_function,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T160,P-T160,payVerifyResponse + 请求currency,dynamic_extracted_function,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T170,P-T170,refundBillReal,dynamic_extracted_function,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T174,P-T174,refundBillReal + payBizFailMsg/payPoll,dynamic_extracted_function,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T175,P-T175,refundBillReal重复 + 回调处理静态查,dynamic_extracted_function+static_grep,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T188,P-T188,case member-detail-save + mb/md-address,dynamic_extracted_case,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T225,P-T225,case card-refund,dynamic_extracted_case,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T231,P-T231,case coupon-edit + coupon-add(_editId),dynamic_extracted_case,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T241,P-T241,couponCheck level,dynamic_extracted_function,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T242,P-T242,coCalc + couponCheck,dynamic_extracted_function,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T249,P-T249,promoStatsRollback,dynamic_extracted_function,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T258,P-T258,case warehouse-rename,dynamic_extracted_case,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T259,P-T259,case warehouse-del,dynamic_extracted_case,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T261,P-T261,case stock-move-do(in) + invAdd/stockLedgerAdd,dynamic_extracted_case,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T280,P-T280,invConsume(excludeExpired) 销售扣库路径,dynamic_extracted_function,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T281,P-T281,case stock-move-do(in)过期 + 快速入库单校验静态,dynamic_extracted_case,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T286,P-T286,index.html stock-loss-do case,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T289,P-T289,index.html recipe-del case,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T292,P-T292,index.html billStockRestore(wrapper),dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T426,P-T426,db.js mmPair/mmAuth,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T427,P-T427,db.js mmRevoke/mmDeviceValid + main.js SSE,dynamic+static_sse_wiring,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T444,P-T444,db.js mmCrossMemberQuery/mmApply,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T446,P-T446,db.js mmApply,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T472,P-T472,index.html labelTicketText+escposBytes,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T476,P-T476,index.html permActKey+openCashDrawer,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T544,P-T544,index.html supplierRecon+repFinanceTable(应付账款),dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T547,P-T547,index.html repFinanceTable(支付汇总),dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T549,P-T549,index.html repFinanceTable(现金流量表),dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T550,P-T550,index.html repFinanceTable(支付汇总),dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T552,P-T552,index.html repBills+repFinanceTable(现金流量表),dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T554,P-T554,index.html money+repFinanceTable(支付汇总),dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T558,P-T558,db.js schema (sqlite_master/table_info),dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T559,P-T559,db.js schema,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T562,P-T562,db.js schema foreign_key_list,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T585,P-T585,db.js createDb恢复,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T591,P-T591,db.js bigDeleteMember,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T598,P-T598,db.js backupNow,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T600,P-T600,db.js info/restoreBackup/restoreBackupImages,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T626,P-T626,main.js copyDirSync/planMigration,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T629,P-T629,rollback-guard.js+main.js接线,dynamic_module+static_wiring,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T631,P-T631,db.js save/load+schema门禁,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T632,P-T632,createDb().mmApply/mmHashes,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T635,P-T635,createDb() after deleting main db,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T638,P-T638,preload bridge (electron stub) + static main check,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T639,P-T639,"dbSaveGuard(db,key,payload) with ipcIsAdmin stub",dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T640,P-T640,preload bridge (electron stub) + static main check,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T641,P-T641,"ipcAllowed(channel,event) with BrowserWindow/app stubs",dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T642,P-T642,"load preload with electron stub, enumerate exposed bridges",dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T649,P-T649,kdsTokenExpired(d); mmSetPairing+mmPair,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T650,P-T650,createDb() nonce + mm APIs,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T656,P-T656,httpsPostJson(url) boundary ports/hosts (rejected pre-connect),dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T657,P-T657,static grep/AST check (Electron main not runnable headless here),static_only,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T658,P-T658,lanCorsOrigin(req)/lanGuardOk(req),dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T659,P-T659,lanGuardOk(req),dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T661,P-T661,ipcErr(error) + static handler check,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T664,P-T664,"ipcAllowed(channel,event) for remote-command channels",dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T669,P-T669,static grep check (Electron main not runnable headless here),static_only,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T670,P-T670,fresh createDb mm config; llmChat without key,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T671,P-T671,"validPrintTarget(ip,port)",dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T672,P-T672,static grep check (Electron safeStorage/DPAPI not available in this Linux VM),static_only,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T673,P-T673,createDb() mm token lifecycle,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T674,P-T674,createToolsAgent dispatch dianbaoStart + real TCP JSON frame to 127.0.0.1:18899,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T677,P-T677,createDb save + cleanupOrphanImages(0),dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T680,P-T680,createDb save with fake vs valid PNG dataURL,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T681,P-T681,createDb save with 5MB vs 3KB PNG,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T686,P-T686,"createDb save(key,payload)",dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T688,P-T688,createDb().save + SIGKILL child,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T704,P-T704,createToolsAgent startHttp/dispatch,dynamic+static(serial win-only),正向/缺陷触发/边界/失败/回归，隔离副本执行
+T707,P-T707,createDb().save/load,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T708,P-T708,createDb().save/load,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T709,P-T709,createDb().save/load,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T713,P-T713,kdsSetState/kdsItemStatus/kdsAddEvent/kdsPollEvents,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T718,P-T718,kdsAddEvent x12000 + pruneEventTables,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T723,P-T723,clockGuardCheck/bizDateOf (extracted),dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T735,P-T735,writeCrashLog (extracted) + handler grep,dynamic+static,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T739,P-T739,createDb().bigSearch,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T745,P-T745,"createDb on corrupted main db, no backup",dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T749,P-T749,clockGuardCheck/today (extracted),dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T750,P-T750,bizDateOf + clockGuardCheck under 2 TZ,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T755,P-T755,validPrice/money (extracted) + finishCheckoutInner guard,dynamic+static,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T757,P-T757,createDb().save,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T772,P-T772,AA formula extracted from coCalc,dynamic(extracted formula),正向/缺陷触发/边界/失败/回归，隔离副本执行
+T777,P-T777,billMemberOf (extracted),dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T778,P-T778,memPointsExpireCheck/memberLedger (extracted),dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T795,P-T795,createDb().mmApply as paired staff sub-device,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T799,P-T799,grep listen/createServer (Electron service not runnable in isolation),static_only,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T800,P-T800,backupChecksumState (extracted); backupNow/restoreBackup,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T803,P-T803,backupNow/restoreBackup + load,dynamic,正向/缺陷触发/边界/失败/回归，隔离副本执行
+T809,P-T809,autoStartCfg/applyAutoStart (extracted) + IPC grep,dynamic+static,正向/缺陷触发/边界/失败/回归，隔离副本执行
