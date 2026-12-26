@@ -1,0 +1,49 @@
+PASS drawer no token status=401 want=401 printCallsDelta=0
+PASS drawer wrong token status=401 want=401 printCallsDelta=0
+PASS drawer ok status=200 want=200 printCallsDelta=1
+PASS print expired ts status=401 want=401 printCallsDelta=0
+PASS first use ok 200
+PASS same-process replay rejected 401
+PASS cross-path replay rejected 401
+PASS concurrent same nonce exactly one ok 200,401,401
+PASS token persisted across restart 
+PASS restart replay rejected (persisted nonce) status=401
+PASS nonce file exists 0600 600
+PASS LAN IP cannot reach 18080 (loopback bind) 198.19.0.2 status=0 HPE_INVALID_CONSTANT
+PASS nonce file corrupt JSON: fail-closed reject 503 STORE_CORRUPT (not 401), no print status=503 delta=0 body={"ok":false,"error":"nonce_store_unavailable","category":"STORE_CORRUPT","stage":"load","code":null}
+PASS nonce file corrupt JSON: drawer also rejected 503 STORE_CORRUPT status=503 body={"ok":false,"error":"nonce_store_unavailable","category":"STORE_CORRUPT","stage":"load","code":null}
+PASS nonce file truncated JSON: fail-closed reject 503 STORE_CORRUPT (not 401), no print status=503 delta=0 body={"ok":false,"error":"nonce_store_unavailable","category":"STORE_CORRUPT","stage":"load","code":null}
+PASS nonce file truncated JSON: drawer also rejected 503 STORE_CORRUPT status=503 body={"ok":false,"error":"nonce_store_unavailable","category":"STORE_CORRUPT","stage":"load","code":null}
+PASS nonce file JSON array wrong type: fail-closed reject 503 STORE_CORRUPT (not 401), no print status=503 delta=0 body={"ok":false,"error":"nonce_store_unavailable","category":"STORE_CORRUPT","stage":"load","code":null}
+PASS nonce file JSON array wrong type: drawer also rejected 503 STORE_CORRUPT status=503 body={"ok":false,"error":"nonce_store_unavailable","category":"STORE_CORRUPT","stage":"load","code":null}
+PASS nonce file unreadable directory in place: fail-closed reject 503 STORE_CORRUPT (not 401), no print status=503 delta=0 body={"ok":false,"error":"nonce_store_unavailable","category":"STORE_CORRUPT","stage":"load","code":null}
+PASS nonce file unreadable directory in place: drawer also rejected 503 STORE_CORRUPT status=503 body={"ok":false,"error":"nonce_store_unavailable","category":"STORE_CORRUPT","stage":"load","code":null}
+PASS operator removes corrupt file + restart: service recovers status=200
+PASS child process print ok before kill status=200 err=
+PASS nonce file persisted after SIGKILL 
+PASS replay after SIGKILL+restart rejected status=401
+PASS nonce file EACCES (nobody vs 0600) fail-closed reject 503 STORE_CORRUPT (not 401) status=503 err=
+PASS nonce persist write failure (read-only dir) fail-closed reject 500 FAILED (not 401) status=500 body={"ok":false,"error":"nonce_store_unavailable","category":"FAILED","stage":"file-open","code":"EACCES"}
+PASS no nonce file created on write failure 
+PASS dir fsync after rename in persist 
+PASS dir fsync failure: fail-closed reject 503 DURABILITY_UNCONFIRMED (not 401), no print status=503 delta=0 body={"ok":false,"error":"nonce_store_unavailable","category":"DURABILITY_UNCONFIRMED","stage":"dir-fsync","code":"EIO"}
+PASS rename failure: fail-closed reject 500 FAILED (not 401), no print status=500 delta=0 body={"ok":false,"error":"nonce_store_unavailable","category":"FAILED","stage":"rename","code":"EXDEV"}
+PASS dir fsync EPERM (unsupported): fail-closed reject 503 BLOCKED (never 200/401), no print status=503 delta=0 body={"ok":false,"error":"nonce_store_unavailable","category":"BLOCKED","stage":"dir-fsync","code":"EPERM"}
+PASS dir fsync EINVAL (unsupported): fail-closed reject 503 BLOCKED (never 200/401), no print status=503 delta=0 body={"ok":false,"error":"nonce_store_unavailable","category":"BLOCKED","stage":"dir-fsync","code":"EINVAL"}
+PASS file fsync failure: fail-closed reject 500 FAILED (never 200/401), no print status=500 delta=0 body={"ok":false,"error":"nonce_store_unavailable","category":"FAILED","stage":"file-fsync","code":"EIO"}
+PASS dir open EACCES (permission): fail-closed reject 503 DURABILITY_UNCONFIRMED (never 200/401), no print status=503 delta=0 body={"ok":false,"error":"nonce_store_unavailable","category":"DURABILITY_UNCONFIRMED","stage":"dir-open","code":"EACCES"}
+PASS rename ok + dir fsync EIO: reject 503 DURABILITY_UNCONFIRMED no print, nonce on disk (no fake rollback) status=503 delta=0 diskHasNonce=true body={"ok":false,"error":"nonce_store_unavailable","category":"DURABILITY_UNCONFIRMED","stage":"dir-fsync","code":"EIO"}
+PASS same-process retry after durability-unconfirmed rejected (memory key retained) status=401 delta=0
+PASS restart read-back: nonce persisted on disk, replay rejected (report/disk consistent) status=401 delta=0
+PASS persist state COMMITTED when dir fsync succeeds {"state":"COMMITTED","stage":"done","code":null}
+PASS persist state DURABILITY_UNCONFIRMED on dir fsync EIO after rename {"state":"DURABILITY_UNCONFIRMED","stage":"dir-fsync","code":"EIO"}
+PASS persist state BLOCKED on dir fsync EPERM (unsupported, not success) {"state":"BLOCKED","stage":"dir-fsync","code":"EPERM"}
+PASS persist state FAILED before rename (rename/file-fsync stages classified) {"state":"FAILED","stage":"rename","code":"EXDEV"} {"state":"FAILED","stage":"file-fsync","code":"EIO"}
+PASS dir fsync failure not swallowed in source 
+PASS no win32 dir-fsync skip in persist (all platforms fail-closed) 
+PASS drawer BLOCKED storage: 503 category/stage/code, no drawer/print (printCallsDelta=0) status=503 delta=0 body={"ok":false,"error":"nonce_store_unavailable","category":"BLOCKED","stage":"dir-fsync","code":"EPERM"}
+PASS storage error body leaks no token/nonce/path {"ok":false,"error":"nonce_store_unavailable","category":"BLOCKED","stage":"dir-fsync","code":"EPERM"}
+PASS stale timestamp: 401 TIMESTAMP_INVALID, no print status=401 body={"ok":false,"error":"timestamp_invalid","category":"TIMESTAMP_INVALID","stage":null,"code":null}
+PASS short nonce: 401 NONCE_INVALID, no print status=401 body={"ok":false,"error":"nonce_invalid","category":"NONCE_INVALID","stage":null,"code":null}
+PASS replay: 401 NONCE_REPLAY category, no print (COMMITTED path was 200) ok=200 status=401 body={"ok":false,"error":"nonce_replay","category":"NONCE_REPLAY","stage":null,"code":null}
+PASS source: structured replay check, storage faults not 401/auth-fail counted 

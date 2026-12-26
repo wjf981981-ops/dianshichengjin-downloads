@@ -1,0 +1,9 @@
+# 834-probes-pack01-fix26 REPORT
+父提交 1415df7f010c19d0ee94b892b1f6e23b67b1538a（fix25）。隔离副本，正式源码未覆盖（main.js c5c092a7…/index.html 1cc9b2f3… 前后一致），745基线不改写（PASS74/FAIL14/EXPECTED_REJECTION1/BLOCKED745），整体NO-GO，未合并未打包未部署，Classic 1.0.89禁装。fix26只修HTTP错误分类（GPT fix25静态复审定范围），fix24/fix25原始证据保留不覆盖，4项Windows BLOCKED原样保留。
+- 根因：printAgentReplayOk只回bool，持久化BLOCKED/DURABILITY_UNCONFIRMED/FAILED与存储损坏全被handler统一401，存储故障伪装认证失败，客户端无法区分重放与存储故障。
+- 修复（src-fixed/main.js新SHA 4158675d…/321936字节，patches/main.patch重生成，index.patch未改）：printAgentReplayCheck结构化结果{ok,http,error,category,stage,code}。仅时间戳无效TIMESTAMP_INVALID/nonce格式NONCE_INVALID/重放NONCE_REPLAY=401；BLOCKED/DURABILITY_UNCONFIRMED=503、FAILED=500、存储损坏STORE_CORRUPT/满载STORE_FULL=503，error=nonce_store_unavailable带stage/code，不泄露令牌/nonce/内部路径；存储故障不计printAgentAuthFail（不触发认证限流）；COMMITTED才继续打印/开钱箱，非COMMITTED一律不执行（printCallsDelta=0）。
+- 测试：原43项保留不删减，存储类期望由401改严为503/500并断言category（损坏文件4类503 STORE_CORRUPT、nobody EACCES 503、只读写失败500 FAILED、目录fsync EIO 503 DURABILITY_UNCONFIRMED、rename EXDEV 500 FAILED、EPERM/EINVAL 503 BLOCKED、file fsync 500 FAILED、dir open EACCES 503）；新增6项HTTP层：drawer BLOCKED 503 category/stage/code+不执行、错误体不泄露令牌/nonce/路径、过期时间戳401 TIMESTAMP_INVALID、短nonce 401 NONCE_INVALID、重放401 NONCE_REPLAY（COMMITTED路径200）、源码结构化断言。T799 43->49。首跑暴露探针缺陷：nobody两例旧硬编码令牌其实认证就失败（旧401掩盖、从未到达nonce层），改用子进程回读令牌后真达存储层；干净克隆首跑子进程继承DSCJ_SRC_FIXED读0660重建文件失败，harness改子进程读0644复制件。
+- 本地Linux实跑：R015 56/56、T122 53/53、T657 104/104、T669 18/18、T799 49/49、T175 BLOCKED。干净克隆：缺src exit=2、无HOME显式formal重建PASS（main 4158675d…逐字节对）、全探针同上PASS、错误基线FAIL exit=1不写出（manifests/REBUILD-LOG.txt）。
+- 未证/风险如实：Windows真实目录fsync能力仍未验（EPERM则正常打印亦fail-closed 503 BLOCKED）；T799 Windows预期49项中4项BLOCKED（0600/nobody/只读/无文件，ACL无等价）原样保留，其余45项待静态复审后同一新SHA双runner实跑，不拼旧Ubuntu PASS。真实打印机/Electron/Chromium未跑。
+- 哈希逐项：manifests/SHA256-VERIFY.csv（VERIFY与SHA256SUMS自身NA不冒充PASS）。
+回归风险：仅replay校验返回值与handler错误映射；401语义收窄为认证类，客户端须按category区分。双runner回来前不宣称修复完成。
