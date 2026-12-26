@@ -1,0 +1,61 @@
+--- ../834-probes-pack01-fix1/src-fixed/index.html	2026-12-26 02:08:17.584347025 +0000
++++ src-fixed/index.html	2026-12-26 02:32:50.257330145 +0000
+@@ -19860,10 +19860,11 @@
+   allowFree:true,allowCredit:true,allowPoints:true,pointsPerYuan:100,
+   pointsMaxPct:50,allowPrepaid:false,allowInvoice:true,
+   minDiscount:0,managerCode:"",freeNeedReason:true,creditNeedName:true,creditLimit:0,
+-  cashRequireReceived:true,defaultPrint:true,defaultCopies:1,
++  defaultPrint:true,defaultCopies:1,
+   defaultDrawer:true,roundDefault:"biz",serviceFeeBase:"subtotal",
+   payMethods:"微信,支付宝,现金,刷卡,签单,挂账,团购验券,会员余额,免单"};
+  Object.keys(def).forEach(function(k){if(c[k]===undefined)c[k]=def[k]});
++ delete c.cashRequireReceived; /* T122 fix2: 实收守卫强制, 旧开关迁移删除 */
+  return c}
+ /* ---- 审计C: 退款状态/预付/押金/分单/回库纯判断 ---- */
+ function refundChannelStatusOk(d){
+@@ -19990,6 +19991,7 @@
+   defaultFront:"",defaultKitchen:"",backupFront:"",backupKitchen:"",
+   heartbeatSec:60,autoReconnect:true,printDelaySec:0,labelW:40,labelH:30};
+  Object.keys(def).forEach(function(k){if(c[k]===undefined)c[k]=def[k]});
++ delete c.cashRequireReceived; /* T122 fix2: 实收守卫强制, 旧开关迁移删除 */
+  return c}
+ 
+ /* ===== 票据排版引擎（客如云式正式小票）：80mm=48列 / 58mm=32列，汉字占2列 ===== */
+@@ -51867,7 +51869,7 @@
+    allowFree:true,allowCredit:true,allowPoints:true,pointsPerYuan:100,
+    pointsMaxPct:50,allowPrepaid:false,allowInvoice:true,
+    minDiscount:0,managerCode:mgr,freeNeedReason:true,creditNeedName:true,
+-   creditLimit:0,cashRequireReceived:true,defaultPrint:true,
++   creditLimit:0,defaultPrint:true,
+    defaultCopies:1,defaultDrawer:true,roundDefault:"biz",
+    serviceFeeBase:"subtotal",
+    payMethods:"微信,支付宝,现金,刷卡,签单,挂账,团购验券,会员余额,免单"}}
+@@ -52625,7 +52627,6 @@
+   +tsw("cp-invoice","允许开具发票",cc9.allowInvoice)
+   +tsw("cp-free-reason","免单必填原因",cc9.freeNeedReason)
+   +tsw("cp-credit-name","签单/挂账必填人/单位",cc9.creditNeedName)
+-  +tsw("cp-cash-received","现金实收没填不让结账",cc9.cashRequireReceived)
+   +tsw("cp-print","结账默认打印",cc9.defaultPrint)
+   +tsw("cp-drawer","结账默认弹钱箱",cc9.defaultDrawer)
+   +"</div>"
+@@ -65554,7 +65555,7 @@
+    cc8.freeNeedReason=$("#cp-free-reason").checked;
+    cc8.creditNeedName=$("#cp-credit-name").checked;
+    cc8.creditLimit=Math.max(0,parseFloat(($("#cp-credit-limit")||{}).value)||0);
+-   cc8.cashRequireReceived=$("#cp-cash-received").checked;
++   delete cc8.cashRequireReceived; /* T122 fix2 开关已废, 历史false迁移删除 */
+    cc8.defaultPrint=$("#cp-print").checked;cc8.defaultDrawer=$("#cp-drawer").checked;
+    log("结账参数","保存结账参数");save();render();toast("结账参数已保存");break}
+  case "co-join-member":coJoinMemberOpen();break;
+@@ -79295,8 +79296,9 @@
+ function mmHostBase(){
+   var a=String(MM.cfg.hostAddr||"").trim().replace(/\/+$/,"");
+   if(!a)return "";
+-  if(!/^https?:\/\//i.test(a))a="http://"+a;
+-  try{var u=new URL(a);if(!u.port)u.port="17888";return u.origin}catch(e){return a}
++  if(!/^https?:\/\//i.test(a))a="https://"+a; /* T657 fix2 默认HTTPS */
++  try{var u=new URL(a);u.protocol="https:"; /* 明文http强制改https, 不降级 */
++    if(!u.port)u.port="17888";return u.origin}catch(e){return a}
+ }
+ function mmApi(path,body){
+   return fetch(mmHostBase()+path,{method:"POST",

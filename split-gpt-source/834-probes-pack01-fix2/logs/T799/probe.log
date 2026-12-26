@@ -1,0 +1,12 @@
+PASS drawer no token status=401 want=401 printCallsDelta=0
+PASS drawer wrong token status=401 want=401 printCallsDelta=0
+PASS drawer ok status=200 want=200 printCallsDelta=1
+PASS print expired ts status=401 want=401 printCallsDelta=0
+PASS first use ok 200
+PASS same-process replay rejected 401
+PASS cross-path replay rejected 401
+PASS concurrent same nonce exactly one ok 200,401,401
+PASS token persisted across restart 
+PASS restart replay rejected (persisted nonce) status=401
+PASS nonce file exists 0600 600
+PASS LAN IP cannot reach 18080 (loopback bind) 198.19.0.2 status=0 HPE_INVALID_CONSTANT

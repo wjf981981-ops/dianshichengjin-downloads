@@ -1,0 +1,7 @@
+id,fix,verdict
+T799,nonce持久化+绑定+执行前消费,PASS 12/12
+T122,删cashRequireReceived开关+迁移,PASS 16/16
+R015,真实HTTP认证矩阵,PASS 19/19
+T657,客户端证书pin+mmHostBase强制https,PASS 9/9
+T669,监听审计17888/18080/18081,PASS 5/5
+T175,保持BLOCKED_CHANNEL_INTEGRATION,BLOCKED

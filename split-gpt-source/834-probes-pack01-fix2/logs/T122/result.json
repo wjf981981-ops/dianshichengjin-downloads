@@ -1,0 +1,89 @@
+{
+  "id": "T122",
+  "verdict": "PASS",
+  "pass": 16,
+  "total": 16,
+  "checks": [
+    {
+      "name": "switch UI removed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "migration deletes legacy key",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "received=(empty) blocked",
+      "pass": true,
+      "detail": "toast=现金应收 ¥80，实收还没填，先填实收金额再确认"
+    },
+    {
+      "name": "received=(empty) state unchanged",
+      "pass": true,
+      "detail": "bills/stock/points/balance identical"
+    },
+    {
+      "name": "received=0 blocked",
+      "pass": true,
+      "detail": "toast=现金应收 ¥80，实收还没填，先填实收金额再确认"
+    },
+    {
+      "name": "received=0 state unchanged",
+      "pass": true,
+      "detail": "bills/stock/points/balance identical"
+    },
+    {
+      "name": "received=50 blocked",
+      "pass": true,
+      "detail": "toast=现金实收不够现金应收 ¥80，先收够再确认"
+    },
+    {
+      "name": "received=50 state unchanged",
+      "pass": true,
+      "detail": "bills/stock/points/balance identical"
+    },
+    {
+      "name": "received=79.99 blocked",
+      "pass": true,
+      "detail": "toast=现金实收不够现金应收 ¥80，先收够再确认"
+    },
+    {
+      "name": "received=79.99 state unchanged",
+      "pass": true,
+      "detail": "bills/stock/points/balance identical"
+    },
+    {
+      "name": "received=-1 blocked",
+      "pass": true,
+      "detail": "toast=实收金额不对"
+    },
+    {
+      "name": "received=-1 state unchanged",
+      "pass": true,
+      "detail": "bills/stock/points/balance identical"
+    },
+    {
+      "name": "received=abc blocked",
+      "pass": true,
+      "detail": "toast=现金应收 ¥80，实收还没填，先填实收金额再确认"
+    },
+    {
+      "name": "received=abc state unchanged",
+      "pass": true,
+      "detail": "bills/stock/points/balance identical"
+    },
+    {
+      "name": "received=80 allowed",
+      "pass": true,
+      "detail": "toast="
+    },
+    {
+      "name": "received=100 allowed",
+      "pass": true,
+      "detail": "toast="
+    }
+  ],
+  "env": "Linux node v24.22.1 isolated copy, real HTTP/TLS sockets, not Windows/Electron"
+}

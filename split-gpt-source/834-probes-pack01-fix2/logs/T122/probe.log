@@ -1,0 +1,16 @@
+PASS switch UI removed 
+PASS migration deletes legacy key 
+PASS received=(empty) blocked toast=现金应收 ¥80，实收还没填，先填实收金额再确认
+PASS received=(empty) state unchanged bills/stock/points/balance identical
+PASS received=0 blocked toast=现金应收 ¥80，实收还没填，先填实收金额再确认
+PASS received=0 state unchanged bills/stock/points/balance identical
+PASS received=50 blocked toast=现金实收不够现金应收 ¥80，先收够再确认
+PASS received=50 state unchanged bills/stock/points/balance identical
+PASS received=79.99 blocked toast=现金实收不够现金应收 ¥80，先收够再确认
+PASS received=79.99 state unchanged bills/stock/points/balance identical
+PASS received=-1 blocked toast=实收金额不对
+PASS received=-1 state unchanged bills/stock/points/balance identical
+PASS received=abc blocked toast=现金应收 ¥80，实收还没填，先填实收金额再确认
+PASS received=abc state unchanged bills/stock/points/balance identical
+PASS received=80 allowed toast=
+PASS received=100 allowed toast=

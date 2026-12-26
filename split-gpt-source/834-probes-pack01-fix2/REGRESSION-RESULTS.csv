@@ -1,0 +1,7 @@
+id,result,note
+R015,PASS 19/19,real HTTP matrix
+T122,PASS 16/16,guard extract + state snapshot
+T175,BLOCKED_CHANNEL_INTEGRATION,no channel protocol
+T657,PASS 9/9,TLS pin client
+T669,PASS 5/5,listen audit
+T799,PASS 12/12,persisted nonce restart replay
