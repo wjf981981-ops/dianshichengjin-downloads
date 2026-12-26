@@ -1,0 +1,114 @@
+{
+  "id": "R015",
+  "verdict": "PASS",
+  "pass": 21,
+  "total": 21,
+  "checks": [
+    {
+      "name": "printers no token",
+      "pass": true,
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "printers no token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "printers wrong token",
+      "pass": true,
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "printers wrong token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "printers ok",
+      "pass": true,
+      "detail": "status=200 want=200 printCallsDelta=0"
+    },
+    {
+      "name": "print no token",
+      "pass": true,
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "print no token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "print wrong token",
+      "pass": true,
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "print wrong token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "drawer no token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "drawer wrong token no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "print null origin",
+      "pass": true,
+      "detail": "status=403 want=403 printCallsDelta=0"
+    },
+    {
+      "name": "print null origin no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "print file origin",
+      "pass": true,
+      "detail": "status=403 want=403 printCallsDelta=0"
+    },
+    {
+      "name": "print file origin no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "print foreign origin",
+      "pass": true,
+      "detail": "status=403 want=403 printCallsDelta=0"
+    },
+    {
+      "name": "print foreign origin no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "print no origin ok",
+      "pass": true,
+      "detail": "status=200 want=200 printCallsDelta=1"
+    },
+    {
+      "name": "print expired ts no side effect",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "IPv6 ::1 not exposed (IPv4 loopback bind only)",
+      "pass": true,
+      "detail": "status=0 ECONNREFUSED"
+    },
+    {
+      "name": "print service in independent child process (not in-process vm only)",
+      "pass": true,
+      "detail": "pid=25100"
+    }
+  ],
+  "env": "Linux node v24.22.1 isolated copy, real HTTP/TLS sockets + full index.html vm load, not Windows/Electron"
+}

@@ -1,0 +1,89 @@
+{
+  "id": "T122",
+  "verdict": "PASS",
+  "pass": 16,
+  "total": 16,
+  "checks": [
+    {
+      "name": "switch UI removed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "migration deletes legacy key",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "full index.html scripts load in vm",
+      "pass": true,
+      "detail": "scripts=25 loadErr=0"
+    },
+    {
+      "name": "formal db bridge active (_dbMode via dscjDb.load)",
+      "pass": true,
+      "detail": "loadCalls=1"
+    },
+    {
+      "name": "baseline persisted by app save() chain (no manual bizSave)",
+      "pass": true,
+      "detail": "{\"save\":1,\"saveFields\":0,\"saveRows\":0,\"load\":1}"
+    },
+    {
+      "name": "formal chain received=(empty) blocked, business DB unchanged",
+      "pass": true,
+      "detail": "payable=80 bills=0->0 bizHashSame=true qc=ok err="
+    },
+    {
+      "name": "formal chain received=0 blocked, business DB unchanged",
+      "pass": true,
+      "detail": "payable=80 bills=0->0 bizHashSame=true qc=ok err="
+    },
+    {
+      "name": "formal chain received=50 blocked, business DB unchanged",
+      "pass": true,
+      "detail": "payable=80 bills=0->0 bizHashSame=true qc=ok err="
+    },
+    {
+      "name": "formal chain received=79.99 blocked, business DB unchanged",
+      "pass": true,
+      "detail": "payable=80 bills=0->0 bizHashSame=true qc=ok err="
+    },
+    {
+      "name": "formal chain received=-1 blocked, business DB unchanged",
+      "pass": true,
+      "detail": "payable=80 bills=0->0 bizHashSame=true qc=ok err="
+    },
+    {
+      "name": "formal chain received=abc blocked, business DB unchanged",
+      "pass": true,
+      "detail": "payable=80 bills=0->0 bizHashSame=true qc=ok err="
+    },
+    {
+      "name": "formal chain received=80 auto-persisted to business DB",
+      "pass": true,
+      "detail": "payable=80 bills=0->1 paid=80 received=80 change=0 bigBills=0->1 qc=ok bridge={\"save\":1,\"saveFields\":5,\"saveRows\":0,\"load\":1} err="
+    },
+    {
+      "name": "legacy cashRequireReceived=false migrated away in real cfg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "formal chain received=100 auto-persisted to business DB",
+      "pass": true,
+      "detail": "payable=80 bills=1->2 paid=80 received=80 change=0 bigBills=1->2 qc=ok bridge={\"save\":1,\"saveFields\":7,\"saveRows\":0,\"load\":1} err="
+    },
+    {
+      "name": "no manual save in probe (bridge only via app chain)",
+      "pass": true,
+      "detail": "bridge={\"save\":1,\"saveFields\":7,\"saveRows\":0,\"load\":1}"
+    },
+    {
+      "name": "locked DB: app save waits/fails clean, recovers after release, quick_check ok",
+      "pass": true,
+      "detail": "qc=ok bridge={\"save\":2,\"saveFields\":9,\"saveRows\":0,\"load\":1}"
+    }
+  ],
+  "env": "Linux node v24.22.1 isolated copy, real HTTP/TLS sockets + full index.html vm load, not Windows/Electron"
+}

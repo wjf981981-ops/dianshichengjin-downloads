@@ -1,0 +1,7 @@
+id,result,note
+R015,PASS 21/21,real HTTP matrix + child process + IPv6 ::1 refused; Electron not run
+T122,PASS 16/16,formal dscjDb bridge auto-persistence; blocked DB unchanged; 80/100 auto-persisted; locked DB recovers
+T175,BLOCKED_CHANNEL_INTEGRATION,no channel protocol
+T657,PASS 31/31,missing/contradictory verification fields rejected; only OK/0 and AUTHORITY/-202 pairs
+T669,PASS 8/8,child PID listen audit only 18080 loopback; full app scan not run
+T799,PASS 31/31,dir-fsync/rename failure fail-closed; SIGKILL restart replay rejected

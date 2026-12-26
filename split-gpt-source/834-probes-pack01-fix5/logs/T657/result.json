@@ -1,0 +1,164 @@
+{
+  "id": "T657",
+  "verdict": "PASS",
+  "pass": 31,
+  "total": 31,
+  "checks": [
+    {
+      "name": "pin match ok",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "pin mismatch rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no pin not ok (default verify)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "pin+valid+host match ok",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "pin match but EXPIRED cert rejected",
+      "pass": true,
+      "detail": "expired 2021 pin correct"
+    },
+    {
+      "name": "pin match but wrong hostname rejected",
+      "pass": true,
+      "detail": "SAN=127.0.0.1"
+    },
+    {
+      "name": "pin mismatch verify rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "pin match but no cert data rejected fail-closed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "pin match but Electron validExpiry past rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "verify proc -2 reject when pin configured invalid, no fallback",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "pin ok + authority-invalid(-202 self-signed) allowed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "pin ok but REVOKED(-206) rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "pin ok but date-invalid(-201) rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "pin ok but name-invalid(-200) rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "pin ok but unknown chromium error rejected fail-closed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "pin ok + verificationResult net::OK allowed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "missing verification object rejected fail-closed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "missing verificationResult rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "missing errorCode rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "contradiction REVOKED vr + -202 ec rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "contradiction AUTHORITY vr + -206 ec rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "contradiction OK vr + -202 ec rejected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "string errorCode rejected (type)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "CT-off impact of callback(0) documented in source",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "callback passes verificationResult/errorCode through",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "TLS client with pinned CA ok",
+      "pass": true,
+      "detail": "{\"ok\":true,\"status\":200,\"body\":\"{\\\"ok\\\":true}\"}"
+    },
+    {
+      "name": "TLS client no CA rejected (self-signed)",
+      "pass": true,
+      "detail": "{\"ok\":false,\"err\":\"DEPTH_ZERO_SELF_SIGNED_CERT\"}"
+    },
+    {
+      "name": "TLS client wrong CA/cert replaced rejected",
+      "pass": true,
+      "detail": "{\"ok\":false,\"err\":\"DEPTH_ZERO_SELF_SIGNED_CERT\"}"
+    },
+    {
+      "name": "no rejectUnauthorized:false in main/index",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mmHostBase defaults https",
+      "pass": true,
+      "detail": "https://192.168.1.9:17888"
+    },
+    {
+      "name": "mmHostBase forces https (no downgrade)",
+      "pass": true,
+      "detail": "https://192.168.1.9:17888"
+    }
+  ],
+  "env": "Linux node v24.22.1 isolated copy, real HTTP/TLS sockets + full index.html vm load, not Windows/Electron"
+}

@@ -1,0 +1,7 @@
+id,fix,verdict
+T657,"verification fields missing/type-error/contradictory fail-closed; only (net::OK,0) and (AUTHORITY_INVALID,-202) pairs allowed; CT-off impact of callback(0) documented",PASS 31/31 (real Electron callback not run - Linux)
+T799,"dir fsync failure not swallowed (non-win32 fail-closed); rename failure fail-closed; SIGKILL/EACCES/write-failure retained",PASS 31/31 (Windows ACL/dir-fsync semantics not tested)
+T122,"formal entry auto-persistence: dscjDb bridge injected pre-load, app save()->flushSave->db.js business SQLite; probe never calls save manually; blocked DB unchanged, 80/100 auto-persisted",PASS 16/16 (node:sqlite shim, DOM stub)
+R015,"real HTTP matrix + independent child process; IPv6 ::1 refused",PASS 21/21 (full Electron/doPrintRaw real device not run - Linux)
+T669,"child PID /proc listen audit only 18080 tcp4 loopback; tools-agent.js identity recorded",PASS 8/8 (full app process scan not run - Linux)
+T175,keep BLOCKED_CHANNEL_INTEGRATION,BLOCKED
