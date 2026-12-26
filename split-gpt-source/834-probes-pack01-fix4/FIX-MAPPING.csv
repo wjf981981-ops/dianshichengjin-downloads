@@ -1,0 +1,7 @@
+id,fix,verdict
+T657,"verificationResult/errorCode checked; only -202 authority-invalid overridable by pin; revoked(-206)/date(-201)/name(-200)/unknown rejected even pin ok",PASS 23/23
+T799,"SIGKILL persistence + nobody EACCES fail-closed + read-only write-failure fail-closed + dir fsync",PASS 28/28
+T122,"real business SQLite via db.js createDb; table snapshots state_fields(bills/members/stock/ledger/holds)+big_bills/big_members/big_ledger; locked save quick_check ok",PASS 14/14
+R015,"real HTTP matrix + independent child process PID listen audit",PASS 21/21 (Electron process not run - Linux)
+T669,"child PID /proc listen audit only 18080 tcp4 loopback; tools-agent.js identity recorded",PASS 8/8 (full app process not run - Linux)
+T175,keep BLOCKED_CHANNEL_INTEGRATION,BLOCKED

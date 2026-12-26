@@ -1,0 +1,14 @@
+PASS switch UI removed 
+PASS migration deletes legacy key 
+PASS full index.html scripts load in vm scripts=25 loadErr=0
+PASS full chain received=(empty) blocked, business DB tables unchanged payable=80 bills=0 bizHashSame=true bigBills=0->0 saveOk=true qc=ok err=
+PASS full chain received=0 blocked, business DB tables unchanged payable=80 bills=0 bizHashSame=true bigBills=0->0 saveOk=true qc=ok err=
+PASS full chain received=50 blocked, business DB tables unchanged payable=80 bills=0 bizHashSame=true bigBills=0->0 saveOk=true qc=ok err=
+PASS full chain received=79.99 blocked, business DB tables unchanged payable=80 bills=0 bizHashSame=true bigBills=0->0 saveOk=true qc=ok err=
+PASS full chain received=-1 blocked, business DB tables unchanged payable=80 bills=0 bizHashSame=true bigBills=0->0 saveOk=true qc=ok err=
+PASS full chain received=abc blocked, business DB tables unchanged payable=80 bills=0 bizHashSame=true bigBills=0->0 saveOk=true qc=ok err=
+PASS full chain received=80 bill landed payable=80 bills=1 paid=80 received=80 change=0 bigBills=0->1 qc=ok err=
+PASS legacy cashRequireReceived=false migrated away in real cfg 
+PASS full chain received=100 bill landed payable=80 bills=1 paid=80 received=100 change=20 bigBills=0->1 qc=ok err=
+PASS business DB persisted via db.js + table snapshots snapshots=16 rev=16 db=business 点石成金.db (tmp, hash in REPORT)
+PASS locked DB save waits/retries or fails clean, quick_check ok lockedSave={"ok":false,"error":"big_index_failed:database is locked","rev":16,"changed":0,"big":null} qc=ok

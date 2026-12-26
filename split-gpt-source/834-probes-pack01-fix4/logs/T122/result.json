@@ -1,0 +1,79 @@
+{
+  "id": "T122",
+  "verdict": "PASS",
+  "pass": 14,
+  "total": 14,
+  "checks": [
+    {
+      "name": "switch UI removed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "migration deletes legacy key",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "full index.html scripts load in vm",
+      "pass": true,
+      "detail": "scripts=25 loadErr=0"
+    },
+    {
+      "name": "full chain received=(empty) blocked, business DB tables unchanged",
+      "pass": true,
+      "detail": "payable=80 bills=0 bizHashSame=true bigBills=0->0 saveOk=true qc=ok err="
+    },
+    {
+      "name": "full chain received=0 blocked, business DB tables unchanged",
+      "pass": true,
+      "detail": "payable=80 bills=0 bizHashSame=true bigBills=0->0 saveOk=true qc=ok err="
+    },
+    {
+      "name": "full chain received=50 blocked, business DB tables unchanged",
+      "pass": true,
+      "detail": "payable=80 bills=0 bizHashSame=true bigBills=0->0 saveOk=true qc=ok err="
+    },
+    {
+      "name": "full chain received=79.99 blocked, business DB tables unchanged",
+      "pass": true,
+      "detail": "payable=80 bills=0 bizHashSame=true bigBills=0->0 saveOk=true qc=ok err="
+    },
+    {
+      "name": "full chain received=-1 blocked, business DB tables unchanged",
+      "pass": true,
+      "detail": "payable=80 bills=0 bizHashSame=true bigBills=0->0 saveOk=true qc=ok err="
+    },
+    {
+      "name": "full chain received=abc blocked, business DB tables unchanged",
+      "pass": true,
+      "detail": "payable=80 bills=0 bizHashSame=true bigBills=0->0 saveOk=true qc=ok err="
+    },
+    {
+      "name": "full chain received=80 bill landed",
+      "pass": true,
+      "detail": "payable=80 bills=1 paid=80 received=80 change=0 bigBills=0->1 qc=ok err="
+    },
+    {
+      "name": "legacy cashRequireReceived=false migrated away in real cfg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "full chain received=100 bill landed",
+      "pass": true,
+      "detail": "payable=80 bills=1 paid=80 received=100 change=20 bigBills=0->1 qc=ok err="
+    },
+    {
+      "name": "business DB persisted via db.js + table snapshots",
+      "pass": true,
+      "detail": "snapshots=16 rev=16 db=business 点石成金.db (tmp, hash in REPORT)"
+    },
+    {
+      "name": "locked DB save waits/retries or fails clean, quick_check ok",
+      "pass": true,
+      "detail": "lockedSave={\"ok\":false,\"error\":\"big_index_failed:database is locked\",\"rev\":16,\"changed\":0,\"big\":null} qc=ok"
+    }
+  ],
+  "env": "Linux node v24.22.1 isolated copy, real HTTP/TLS sockets + full index.html vm load, not Windows/Electron"
+}

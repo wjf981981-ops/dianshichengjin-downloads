@@ -1,0 +1,28 @@
+PASS drawer no token status=401 want=401 printCallsDelta=0
+PASS drawer wrong token status=401 want=401 printCallsDelta=0
+PASS drawer ok status=200 want=200 printCallsDelta=1
+PASS print expired ts status=401 want=401 printCallsDelta=0
+PASS first use ok 200
+PASS same-process replay rejected 401
+PASS cross-path replay rejected 401
+PASS concurrent same nonce exactly one ok 200,401,401
+PASS token persisted across restart 
+PASS restart replay rejected (persisted nonce) status=401
+PASS nonce file exists 0600 600
+PASS LAN IP cannot reach 18080 (loopback bind) 198.19.0.2 status=0 HPE_INVALID_CONSTANT
+PASS nonce file corrupt JSON: fail-closed reject, no print status=401 delta=0
+PASS nonce file corrupt JSON: drawer also rejected status=401
+PASS nonce file truncated JSON: fail-closed reject, no print status=401 delta=0
+PASS nonce file truncated JSON: drawer also rejected status=401
+PASS nonce file JSON array wrong type: fail-closed reject, no print status=401 delta=0
+PASS nonce file JSON array wrong type: drawer also rejected status=401
+PASS nonce file unreadable directory in place: fail-closed reject, no print status=401 delta=0
+PASS nonce file unreadable directory in place: drawer also rejected status=401
+PASS operator removes corrupt file + restart: service recovers status=200
+PASS child process print ok before kill status=200 err=
+PASS nonce file persisted after SIGKILL 
+PASS replay after SIGKILL+restart rejected status=401
+PASS nonce file EACCES (nobody vs 0600) fail-closed reject status=401 err=
+PASS nonce persist write failure (read-only dir) fail-closed reject status=401
+PASS no nonce file created on write failure 
+PASS dir fsync after rename in persist 

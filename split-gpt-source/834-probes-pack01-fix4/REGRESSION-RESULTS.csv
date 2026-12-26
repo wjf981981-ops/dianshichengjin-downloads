@@ -1,0 +1,7 @@
+id,result,note
+R015,PASS 21/21,real HTTP matrix + child process + IPv6 ::1 refused
+T122,PASS 14/14,full checkout chain; blocked business-DB tables unchanged; 80/100 landed big_bills grows
+T175,BLOCKED_CHANNEL_INTEGRATION,no channel protocol
+T657,PASS 23/23,revoked/date/name/unknown chromium errors rejected even pin ok; -202 allowed
+T669,PASS 8/8,child PID listen audit only 18080 loopback
+T799,PASS 28/28,SIGKILL restart replay rejected; EACCES/write-failure fail-closed

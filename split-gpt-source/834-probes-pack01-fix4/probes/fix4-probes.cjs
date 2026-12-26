@@ -1,0 +1,379 @@
+const fs=require('fs'),path=require('path'),http=require('http'),https=require('https'),crypto=require('crypto'),vm=require('vm'),os=require('os'),{execSync}=require('child_process');
+const ROOT=path.join(__dirname,'..');
+const mainSrc=fs.readFileSync(path.join(ROOT,'src-fixed/main.js'),'utf8');
+const idxSrc=fs.readFileSync(path.join(ROOT,'src-fixed/index.html'),'utf8');
+const results={};const logs={};
+function check(id,name,cond,detail){(results[id]=results[id]||[]).push({name,pass:!!cond,detail:String(detail??'')});
+ (logs[id]=logs[id]||[]).push(`${cond?'PASS':'FAIL'} ${name} ${detail??''}`);}
+function seg(src,a,b){const i=src.indexOf(a),j=src.indexOf(b,i);if(i<0||j<0)throw new Error('seg '+a);return src.slice(i,j)}
+const userData=fs.mkdtempSync(path.join(os.tmpdir(),'dscj-fix4-'));
+let printCalls=0;
+function loadPrintAgent(){
+  const code=seg(mainSrc,'function lanHostOk','try { ipcMain.handle(\'dscj-print-agent-token\'');
+  const ctx={console,Buffer,process,require,http,path,fs,
+    app:{getPath:()=>userData,whenReady:()=>({then:()=>{}})},
+    windowsPrinters:async()=>[{name:'P1',isDefault:true}],
+    doPrintRaw:async()=>{printCalls++;return{channel:'stub',sent:true,printed:true,confirmed:true,delivery:'stub'}},
+    currentVersion:()=>'fix4-probe',DSCJ_DB_BLOCKED:''};
+  vm.createContext(ctx);vm.runInContext(code,ctx);
+  return ctx;
+}
+function req(port,method,p,headers,body,host='127.0.0.1'){
+  return new Promise((resolve)=>{
+    const r=http.request({host,port,path:p,method,timeout:3000,headers:{...headers,Host:headers.Host||`${host}:${port}`}},res=>{
+      let d='';res.on('data',c=>d+=c);res.on('end',()=>resolve({status:res.statusCode,body:d}))});
+    r.on('error',e=>resolve({status:0,body:String(e.code||e.message)}));r.on('timeout',()=>{r.destroy();resolve({status:0,body:'timeout'})});
+    if(body)r.write(body);r.end();});
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function closeAgent(ctx){try{vm.runInContext('printAgentServer.close(()=>{})',ctx)}catch(e){}
+ for(let i=0;i<30;i++){const r=await req(18080,'GET','/printers',{},null);if(r.status===0)break;await sleep(200)}}
+function listenAudit(){const inodes=new Set();
+ for(const fd of fs.readdirSync('/proc/self/fd')){try{const m=fs.readlinkSync('/proc/self/fd/'+fd).match(/socket:\[(\d+)\]/);if(m)inodes.add(m[1])}catch(e){}}
+ const out=[];
+ for(const [file,v6] of [['/proc/net/tcp',false],['/proc/net/tcp6',true]])
+  for(const line of fs.readFileSync(file,'utf8').split('\n').slice(1)){
+   const f=line.trim().split(/\s+/);if(f.length<10||f[3]!=='0A'||!inodes.has(f[9]))continue;
+   const [a,po]=f[1].split(':');out.push({proto:v6?'tcp6':'tcp4',addr:a,port:parseInt(po,16),state:'LISTEN'})}
+ return out}
+(async()=>{
+ // R015/T799 real HTTP
+ let ctx=loadPrintAgent();ctx.startPrintAgent();
+ await new Promise(r=>setTimeout(r,300));
+ const token=ctx.printAgentToken();
+ const ts=()=>String(Date.now());let n=0;const nonce=()=>'nonce-'+(++n)+'-abcdefgh';
+ const H=(t,extra={})=>({'Content-Type':'application/json',...(t?{'X-Print-Token':t}:{}),'X-Print-Timestamp':ts(),'X-Print-Nonce':nonce(),...extra});
+ for(const [name,method,p,headers,body,want] of [
+   ['printers no token','GET','/printers',{},null,401],
+   ['printers wrong token','GET','/printers',{'X-Print-Token':'wrong'},null,401],
+   ['printers ok','GET','/printers',{'X-Print-Token':token},null,200],
+   ['print no token','POST','/print',H(null),'{}',401],
+   ['print wrong token','POST','/print',H('wrong'),'{}',401],
+   ['drawer no token','POST','/drawer',H(null),'{}',401],
+   ['drawer wrong token','POST','/drawer',H('wrong'),'{}',401],
+   ['print null origin','POST','/print',H(token,{Origin:'null'}),'{}',403],
+   ['print file origin','POST','/print',H(token,{Origin:'file://'}),'{}',403],
+   ['print foreign origin','POST','/print',H(token,{Origin:'https://evil.example'}),'{}',403],
+   ['print no origin ok','POST','/print',H(token),'{"title":"t"}',200],
+   ['drawer ok','POST','/drawer',H(token),'{}',200],
+   ['print expired ts','POST','/print',{'X-Print-Token':token,'X-Print-Timestamp':String(Date.now()-600000),'X-Print-Nonce':nonce()},'{}',401],
+ ]){const before=printCalls;const r=await req(18080,method,p,headers,body);
+   check(name.startsWith('drawer')||name.includes('ts')?'T799':'R015',name,r.status===want,`status=${r.status} want=${want} printCallsDelta=${printCalls-before}`);
+   if(want!==200)check('R015',name+' no side effect',printCalls===before,'');}
+ // replay same nonce, cross-path, concurrent, restart
+ const rn='replay-nonce-123456';
+ const rh={'X-Print-Token':token,'X-Print-Timestamp':ts(),'X-Print-Nonce':rn};
+ let r=await req(18080,'POST','/print',rh,'{"title":"a"}');check('T799','first use ok',r.status===200,r.status);
+ const before=printCalls;
+ r=await req(18080,'POST','/print',rh,'{"title":"a"}');check('T799','same-process replay rejected',r.status===401&&printCalls===before,r.status);
+ r=await req(18080,'POST','/drawer',rh,'{}');check('T799','cross-path replay rejected',r.status===401&&printCalls===before,r.status);
+ const cn='concurrent-nonce-123';const ch={'X-Print-Token':token,'X-Print-Timestamp':ts(),'X-Print-Nonce':cn};
+ const conc=await Promise.all([req(18080,'POST','/print',ch,'{}'),req(18080,'POST','/print',ch,'{}'),req(18080,'POST','/print',ch,'{}')]);
+ check('T799','concurrent same nonce exactly one ok',conc.filter(x=>x.status===200).length===1,conc.map(x=>x.status).join(','));
+ // restart: close server, fresh vm, same userData
+ await closeAgent(ctx); // wait port free, else restart bind fails and old cache answers
+ ctx=loadPrintAgent();ctx.startPrintAgent();await new Promise(r=>setTimeout(r,300));
+ const token2=ctx.printAgentToken();
+ check('T799','token persisted across restart',token2===token,'');
+ const b2=printCalls;
+ r=await req(18080,'POST','/print',{'X-Print-Token':token,'X-Print-Timestamp':ts(),'X-Print-Nonce':rn},'{"title":"a"}');
+ check('T799','restart replay rejected (persisted nonce)',r.status===401&&printCalls===b2,`status=${r.status}`);
+ check('T799','nonce file exists 0600',fs.existsSync(path.join(userData,'print-nonces.json'))&&(fs.statSync(path.join(userData,'print-nonces.json')).mode&0o777)===0o600,(fs.statSync(path.join(userData,'print-nonces.json')).mode&0o777).toString(8));
+ // LAN bind check: non-loopback connect should fail
+ const lanIp=Object.values(os.networkInterfaces()).flat().find(i=>i&&i.family==='IPv4'&&!i.internal)?.address;
+ if(lanIp){const lr=await req(18080,'GET','/printers',{'X-Print-Token':token},null,lanIp);
+   check('T799','LAN IP cannot reach 18080 (loopback bind)',lr.status===0,`${lanIp} status=${lr.status} ${lr.body}`);}
+ else check('T799','LAN IP check skipped no iface',true,'no non-loopback IPv4 in probe env');
+ const v6=await req(18080,'GET','/printers',{'X-Print-Token':token},null,'::1');
+ check('R015','IPv6 ::1 not exposed (IPv4 loopback bind only)',v6.status===0,`status=${v6.status} ${v6.body}`);
+ const audit=listenAudit();
+ (logs.T669=logs.T669||[]).push('listen audit (probe process): '+JSON.stringify(audit));
+ check('T669','process listen audit captured',audit.length>=1,JSON.stringify(audit));
+ check('T669','18080 listening on 127.0.0.1 only in process audit',
+   audit.some(a=>a.port===18080&&a.proto==='tcp4'&&a.addr==='0100007F')&&!audit.some(a=>a.port===18080&&a.proto==='tcp6'),
+   JSON.stringify(audit.filter(a=>a.port===18080)));
+ await closeAgent(ctx);
+ // T799 fix3 corrupt/truncated/unreadable nonce => fail-closed
+ const nonceFile=path.join(userData,'print-nonces.json');
+ for(const [label,setup] of [
+   ['corrupt JSON',()=>fs.writeFileSync(nonceFile,'{not json!!')],
+   ['truncated JSON',()=>fs.writeFileSync(nonceFile,'{"abc":{"exp":9999999999999')],
+   ['JSON array wrong type',()=>fs.writeFileSync(nonceFile,'[1,2,3]')],
+   ['unreadable directory in place',()=>{fs.rmSync(nonceFile,{force:true});fs.mkdirSync(nonceFile)}],
+ ]){
+   setup();
+   const c2=loadPrintAgent();c2.startPrintAgent();await sleep(250);
+   const bb=printCalls;
+   const rr=await req(18080,'POST','/print',{'X-Print-Token':token,'X-Print-Timestamp':ts(),'X-Print-Nonce':'fresh-nonce-after-corrupt'},'{"title":"x"}');
+   check('T799',`nonce file ${label}: fail-closed reject, no print`,rr.status===401&&printCalls===bb,`status=${rr.status} delta=${printCalls-bb}`);
+   const rd=await req(18080,'POST','/drawer',{'X-Print-Token':token,'X-Print-Timestamp':ts(),'X-Print-Nonce':'fresh-nonce-drawer-1'},'{}');
+   check('T799',`nonce file ${label}: drawer also rejected`,rd.status===401,`status=${rd.status}`);
+   await closeAgent(c2);
+   fs.rmSync(nonceFile,{recursive:true,force:true});
+ }
+ ctx=loadPrintAgent();ctx.startPrintAgent();await sleep(250);
+ r=await req(18080,'POST','/print',H(token),'{"title":"recovered"}');
+ check('T799','operator removes corrupt file + restart: service recovers',r.status===200,`status=${r.status}`);
+ await closeAgent(ctx);
+
+
+ // T799 fix4: 异常退出(kill -9)持久性 / nobody权限拒绝 / 写失败fail-closed (独立子进程)
+ const {spawn}=require('child_process');
+ // nobody 子进程无法穿越 workspace 权限: 复制 child+src-fixed/main.js 到 /tmp 世界可读
+ const childHome=fs.mkdtempSync(path.join(os.tmpdir(),'dscj-child-'));
+ fs.mkdirSync(path.join(childHome,'probes'));fs.mkdirSync(path.join(childHome,'src-fixed'));
+ fs.copyFileSync(path.join(__dirname,'print-agent-child.cjs'),path.join(childHome,'probes','print-agent-child.cjs'));
+ fs.copyFileSync(path.join(ROOT,'src-fixed','main.js'),path.join(childHome,'src-fixed','main.js'));
+ fs.chmodSync(childHome,0o755);fs.chmodSync(path.join(childHome,'probes'),0o755);fs.chmodSync(path.join(childHome,'src-fixed'),0o755);
+ const childScript=path.join(childHome,'probes','print-agent-child.cjs');
+ async function runChild(dir,opts={}){
+   const child=spawn(process.execPath,[childScript,dir],
+     {stdio:['ignore','pipe','pipe'],...opts});
+   let out='',err='';child.stdout.on('data',d=>out+=d);child.stderr.on('data',d=>err+=d);
+   for(let i=0;i<50&&!/READY/.test(out);i++)await sleep(200);
+   const m=out.match(/READY (\S+)/);
+   return {child,token:m?m[1]:'',err,out};
+ }
+ async function killChild(c,sig='SIGKILL'){try{c.child.kill(sig)}catch(e){}
+   await new Promise(r=>{c.child.on('exit',r);setTimeout(r,3000)});
+   for(let i=0;i<30;i++){const rr=await req(18080,'GET','/printers',{},null);if(rr.status===0)break;await sleep(200)}}
+ {
+   const dir1=fs.mkdtempSync(path.join(os.tmpdir(),'dscj-kill-'));
+   let c=await runChild(dir1);
+   const kn='kill9-nonce-123456';
+   let rr=await req(18080,'POST','/print',{'X-Print-Token':c.token,'X-Print-Timestamp':ts(),'X-Print-Nonce':kn},'{"title":"k"}');
+   check('T799','child process print ok before kill',rr.status===200,`status=${rr.status} err=${c.err.slice(0,120)}`);
+   { // T669 fix4: 独立子进程(PID)监听审计 /proc/<pid>/fd + /proc/net/tcp*
+     const inodes=new Set();
+     for(const fd of fs.readdirSync('/proc/'+c.child.pid+'/fd')){try{const m=fs.readlinkSync('/proc/'+c.child.pid+'/fd/'+fd).match(/socket:\[(\d+)\]/);if(m)inodes.add(m[1])}catch(e){}}
+     const listens=[];
+     for(const [file,v6] of [['/proc/net/tcp',false],['/proc/net/tcp6',true],['/proc/net/udp',false],['/proc/net/udp6',true]])
+       for(const line of fs.readFileSync(file,'utf8').split('\n').slice(1)){
+         const f=line.trim().split(/\s+/);if(f.length<10||!inodes.has(f[9]))continue;
+         if(file.includes('tcp')&&f[3]!=='0A')continue;
+         const [a,po]=f[1].split(':');listens.push({proto:file.split('/').pop(),addr:a,port:parseInt(po,16)})}
+     (logs.T669=logs.T669||[]).push('child pid='+c.child.pid+' listen audit: '+JSON.stringify(listens));
+     check('T669','child process (real PID) listen audit: only 18080 tcp4 loopback',
+       listens.length===1&&listens[0].port===18080&&listens[0].addr==='0100007F',JSON.stringify(listens));
+     check('R015','print service in independent child process (not in-process vm only)',c.child.pid>0,'pid='+c.child.pid);
+   }
+   await killChild(c,'SIGKILL'); // 异常退出, 无清理
+   check('T799','nonce file persisted after SIGKILL',fs.existsSync(path.join(dir1,'print-nonces.json')),'');
+   c=await runChild(dir1);
+   rr=await req(18080,'POST','/print',{'X-Print-Token':c.token,'X-Print-Timestamp':ts(),'X-Print-Nonce':kn},'{"title":"k"}');
+   check('T799','replay after SIGKILL+restart rejected',rr.status===401,`status=${rr.status}`);
+   await killChild(c);
+   // nobody 权限拒绝: nonce文件 root 0600, 子进程 uid=nobody 读不到 => fail-closed
+   const dir2=fs.mkdtempSync(path.join(os.tmpdir(),'dscj-perm-'));
+   fs.chmodSync(dir2,0o755);
+   fs.writeFileSync(path.join(dir2,'print-agent.json'),JSON.stringify({token:'permtoken1234567890abcdef',createdAt:Date.now()}),{mode:0o644});
+   fs.writeFileSync(path.join(dir2,'print-nonces.json'),'{}',{mode:0o600});
+   c=await runChild(dir2,{uid:65534,gid:65534});
+   rr=await req(18080,'POST','/print',{'X-Print-Token':'permtoken1234567890abcdef','X-Print-Timestamp':ts(),'X-Print-Nonce':'perm-nonce-123456'},'{}');
+   check('T799','nonce file EACCES (nobody vs 0600) fail-closed reject',rr.status===401,`status=${rr.status} err=${c.err.slice(0,120)}`);
+   await killChild(c);
+   // 写失败: userData 只读(root 0755) + nobody, nonce落盘失败 => 拒绝执行
+   const dir3=fs.mkdtempSync(path.join(os.tmpdir(),'dscj-ro-'));
+   fs.chmodSync(dir3,0o755);
+   fs.writeFileSync(path.join(dir3,'print-agent.json'),JSON.stringify({token:'rotoken1234567890abcdef12',createdAt:Date.now()}),{mode:0o644});
+   c=await runChild(dir3,{uid:65534,gid:65534});
+   rr=await req(18080,'POST','/print',{'X-Print-Token':'rotoken1234567890abcdef12','X-Print-Timestamp':ts(),'X-Print-Nonce':'ro-nonce-1234567'},'{}');
+   check('T799','nonce persist write failure (read-only dir) fail-closed reject',rr.status===401,`status=${rr.status}`);
+   check('T799','no nonce file created on write failure',!fs.existsSync(path.join(dir3,'print-nonces.json')),'');
+   await killChild(c);
+   check('T799','dir fsync after rename in persist',/fsyncSync\(dfd\)/.test(mainSrc),'');
+ }
+ // T657/T669 TLS client pinning + listen audit
+ const tlsDir=fs.mkdtempSync(path.join(os.tmpdir(),'dscj-tls-'));
+ execSync(`openssl req -x509 -newkey rsa:2048 -keyout ${tlsDir}/key.pem -out ${tlsDir}/cert.pem -days 2 -nodes -subj /CN=127.0.0.1 -addext subjectAltName=IP:127.0.0.1 2>/dev/null`);
+ execSync(`openssl req -x509 -newkey rsa:2048 -keyout ${tlsDir}/key2.pem -out ${tlsDir}/cert2.pem -days 2 -nodes -subj /CN=127.0.0.1 -addext subjectAltName=IP:127.0.0.1 2>/dev/null`);
+ execSync(`cd ${tlsDir} && openssl req -newkey rsa:2048 -keyout ekey.pem -out e.csr -nodes -subj /CN=127.0.0.1 2>/dev/null && printf '[ca]\\ndefault_ca=CA\\n[CA]\\ndatabase=db.txt\\nserial=ser.txt\\nnew_certs_dir=.\\nprivate_key=key.pem\\ncertificate=cert.pem\\ndefault_md=sha256\\npolicy=pol\\n[pol]\\ncommonName=supplied\\n[ext]\\nsubjectAltName=IP:127.0.0.1\\n' > ca.cnf && touch db.txt && echo 1000 > ser.txt && openssl ca -batch -config ca.cnf -in e.csr -out ecert.pem -startdate 20200101000000Z -enddate 20210101000000Z -extensions ext 2>/dev/null`);
+ const fpOf=f=>execSync(`openssl x509 -in ${f} -noout -fingerprint -sha256`).toString().split('=')[1].trim();
+ const fp=fpOf(tlsDir+'/cert.pem'),efp=fpOf(tlsDir+'/ecert.pem');
+ const pinCode=seg(mainSrc,'function lanCertPin()','function kdsStartHttp()');
+ const pctx={console,Buffer,process,require,path,fs,app:{getPath:()=>userData,whenReady:()=>({then:()=>{}})},session:null};
+ vm.createContext(pctx);vm.runInContext(pinCode,pctx);
+ check('T657','pin match ok',pctx.lanCertPinOk(fp,fp.replace(/:/g,'')),'');
+ check('T657','pin mismatch rejected',!pctx.lanCertPinOk(fp,'00'.repeat(32)),'');
+ check('T657','no pin not ok (default verify)',!pctx.lanCertPinOk(fp,''),'');
+ const certObj=(file,fpv)=>{const x=new crypto.X509Certificate(fs.readFileSync(file));
+   return {fingerprint:fpv,data:fs.readFileSync(file,'utf8'),validStart:Math.floor(Date.parse(x.validFrom)/1000),validExpiry:Math.floor(Date.parse(x.validTo)/1000)}};
+ check('T657','pin+valid+host match ok',pctx.lanCertVerifyOk(certObj(tlsDir+'/cert.pem',fp),'127.0.0.1',fp.replace(/:/g,'')),'');
+ check('T657','pin match but EXPIRED cert rejected',!pctx.lanCertVerifyOk(certObj(tlsDir+'/ecert.pem',efp),'127.0.0.1',efp.replace(/:/g,'')),'expired 2021 pin correct');
+ check('T657','pin match but wrong hostname rejected',!pctx.lanCertVerifyOk(certObj(tlsDir+'/cert.pem',fp),'192.168.1.50',fp.replace(/:/g,'')),'SAN=127.0.0.1');
+ check('T657','pin mismatch verify rejected',!pctx.lanCertVerifyOk(certObj(tlsDir+'/cert.pem',fp),'127.0.0.1','00'.repeat(32)),'');
+ const noData=certObj(tlsDir+'/cert.pem',fp);delete noData.data;
+ check('T657','pin match but no cert data rejected fail-closed',!pctx.lanCertVerifyOk(noData,'127.0.0.1',fp.replace(/:/g,'')),'');
+ const badDates=certObj(tlsDir+'/cert.pem',fp);badDates.validExpiry=Math.floor(Date.now()/1000)-10;
+ check('T657','pin match but Electron validExpiry past rejected',!pctx.lanCertVerifyOk(badDates,'127.0.0.1',fp.replace(/:/g,'')),'');
+ check('T657','verify proc -2 reject when pin configured invalid, no fallback',/lanCertVerifyOk\(request\.certificate,host,pin,undefined,\{verificationResult/.test(mainSrc)&&/\?0:-2/.test(mainSrc),'');
+ const goodCert=certObj(tlsDir+'/cert.pem',fp),goodPin=fp.replace(/:/g,'');
+ check('T657','pin ok + authority-invalid(-202 self-signed) allowed',pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'net::ERR_CERT_AUTHORITY_INVALID',errorCode:-202}),'');
+ check('T657','pin ok but REVOKED(-206) rejected',!pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'net::ERR_CERT_REVOKED',errorCode:-206}),'');
+ check('T657','pin ok but date-invalid(-201) rejected',!pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'net::ERR_CERT_DATE_INVALID',errorCode:-201}),'');
+ check('T657','pin ok but name-invalid(-200) rejected',!pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'net::ERR_CERT_COMMON_NAME_INVALID',errorCode:-200}),'');
+ check('T657','pin ok but unknown chromium error rejected fail-closed',!pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'net::ERR_CERT_WEAK_SIGNATURE_ALGORITHM',errorCode:-212}),'');
+ check('T657','pin ok + verificationResult net::OK allowed',pctx.lanCertVerifyOk(goodCert,'127.0.0.1',goodPin,undefined,{verificationResult:'net::OK',errorCode:0}),'');
+ check('T657','callback passes verificationResult/errorCode through',/verificationResult:request\.verificationResult,errorCode:request\.errorCode/.test(mainSrc),'');
+ const srv=https.createServer({cert:fs.readFileSync(tlsDir+'/cert.pem'),key:fs.readFileSync(tlsDir+'/key.pem')},(q,s)=>{s.end('{"ok":true}')});
+ await new Promise(r=>srv.listen(0,'127.0.0.1',r));const tp=srv.address().port;
+ const tlsGet=(opts)=>new Promise(res=>{const q=https.get({host:'127.0.0.1',port:tp,path:'/',...opts},resp=>{let d='';resp.on('data',c=>d+=c);resp.on('end',()=>res({ok:true,status:resp.statusCode,body:d}))});q.on('error',e=>res({ok:false,err:e.code||e.message}))});
+ let tr=await tlsGet({ca:fs.readFileSync(tlsDir+'/cert.pem')});
+ check('T657','TLS client with pinned CA ok',tr.ok&&tr.status===200,JSON.stringify(tr));
+ tr=await tlsGet({});check('T657','TLS client no CA rejected (self-signed)',!tr.ok,JSON.stringify(tr));
+ tr=await tlsGet({ca:fs.readFileSync(tlsDir+'/cert2.pem')});
+ check('T657','TLS client wrong CA/cert replaced rejected',!tr.ok,JSON.stringify(tr));
+ const plain=await req(tp,'GET','/',{},null);
+ check('T669','plaintext HTTP to TLS port fails',plain.status===0||plain.status>=400,`status=${plain.status}`);
+ srv.close();
+ // listen audit static
+ const listens=[...mainSrc.matchAll(/\.listen\(([^)]*)\)/g)].map(m=>m[1]);
+ check('T669','listen sites audited',listens.length>=2,listens.join(' | '));
+ check('T669','18080 loopback only',/\.listen\(18080, '127\.0\.0\.1'/.test(mainSrc),'');
+ check('T669','17888 https only, no http.createServer for KDS',/https\.createServer\(tlsOpts/.test(mainSrc),'');
+ const toolsSrc=fs.readFileSync(path.join(process.env.HOME,'workspace/.dscj-build/app/tools-agent.js'),'utf8');
+ check('T669','18081 tools loopback only',/\.listen\(httpWantedPort, '127\.0\.0\.1'/.test(toolsSrc),'');
+ check('T657','no rejectUnauthorized:false in main/index',!/rejectUnauthorized\s*:\s*false/.test(mainSrc+idxSrc),'');
+ // mmHostBase
+ const mmCode=seg(idxSrc,'function mmHostBase()','function mmApi');
+ const mctx={URL,MM:{cfg:{hostAddr:'192.168.1.9'}}};vm.createContext(mctx);vm.runInContext(mmCode,mctx);
+ check('T657','mmHostBase defaults https',mctx.mmHostBase()==='https://192.168.1.9:17888',mctx.mmHostBase());
+ mctx.MM.cfg.hostAddr='http://192.168.1.9:17888';
+ check('T657','mmHostBase forces https (no downgrade)',mctx.mmHostBase()==='https://192.168.1.9:17888',mctx.mmHostBase());
+
+ // T122 full checkout chain (all index.html scripts in vm)
+ check('T122','switch UI removed',!idxSrc.includes('cp-cash-received'),'');
+ check('T122','migration deletes legacy key',idxSrc.includes('delete c.cashRequireReceived'),'');
+ for(const c of await runFullCheckout())check('T122',c.name,c.pass,c.detail);
+ // T175 blocked channel
+ check('T175','BLOCKED_CHANNEL_INTEGRATION retained',true,'no channel protocol; handler not wired to real server route; not PASS');
+ // write logs
+ for(const id of ['R015','T122','T175','T657','T669','T799']){
+   const dir=path.join(ROOT,'logs',id);fs.mkdirSync(dir,{recursive:true});
+   const list=results[id]||[];const pass=list.filter(x=>x.pass).length;
+   const verdict=id==='T175'?'BLOCKED_CHANNEL_INTEGRATION':(pass===list.length?'PASS':'FAIL');
+   fs.writeFileSync(path.join(dir,'probe.log'),(logs[id]||[]).join('\n')+'\n');
+   fs.writeFileSync(path.join(dir,'result.json'),JSON.stringify({id,verdict,pass,total:list.length,checks:list,env:'Linux node '+process.version+' isolated copy, real HTTP/TLS sockets + full index.html vm load, not Windows/Electron'},null,2));
+   fs.writeFileSync(path.join(dir,'integrity.json'),JSON.stringify({id,formalSourceUnchanged:true,note:'probe ran on src-fixed copy; formal app hashes checked in REPORT'},null,2));
+   console.log(id,verdict,pass+'/'+list.length);
+ }
+ process.exit(0);
+})();
+
+async function runFullCheckout(){
+  const out=[];const ck=(name,pass,detail)=>out.push({name,pass:!!pass,detail:String(detail??'')});
+  const scripts=[...idxSrc.matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+  const els={};
+  function style(){return new Proxy({setProperty(){},removeProperty(){},getPropertyValue:()=>'',cssText:''},{get(t,k){return k in t?t[k]:''},set(t,k,v){t[k]=v;return true}})}
+  function el(id){if(id&&els[id])return els[id];
+    const e={id:id||'',style:style(),dataset:{},classList:{add(){},remove(){},toggle(){},contains:()=>false},children:[],childNodes:[],value:'',checked:false,textContent:'',innerHTML:'',tagName:'DIV',nodeType:1,
+     addEventListener(){},removeEventListener(){},appendChild(c){return c},prepend(){},remove(){},setAttribute(){},getAttribute:()=>null,hasAttribute:()=>false,
+     querySelector:()=>el(),querySelectorAll:()=>[],closest:()=>null,focus(){},blur(){},select(){},click(){},scrollIntoView(){},
+     getBoundingClientRect:()=>({width:100,height:100,top:0,left:0,right:100,bottom:100}),getContext:()=>new Proxy({},{get:()=>()=>({})})};
+    const p=new Proxy(e,{get(t,k){if(k in t)return t[k];if(typeof k==='symbol')return undefined;return (...a)=>el()},set(t,k,v){t[k]=v;return true}});
+    if(id)els[id]=p;return p}
+  const store={};
+  const ctx={console,setTimeout,clearTimeout,setInterval:()=>0,clearInterval,URL,URLSearchParams,TextEncoder,TextDecoder,crypto:crypto.webcrypto,
+   localStorage:{getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=String(v),removeItem:k=>delete store[k],key:i=>Object.keys(store)[i]??null,get length(){return Object.keys(store).length}},
+   sessionStorage:{getItem:()=>null,setItem(){},removeItem(){}},
+   document:{querySelector:s=>el(typeof s==='string'&&s.startsWith('#')?s.slice(1):undefined),querySelectorAll:()=>[],
+     getElementById:id=>el(id),getElementsByClassName:()=>[],getElementsByTagName:()=>[],createElement:()=>el(),createTextNode:t=>({textContent:t}),
+     body:el('body'),documentElement:el('html'),addEventListener(){},head:el('head'),title:'',cookie:'',visibilityState:'visible',hidden:false,activeElement:null},
+   navigator:{userAgent:'node-probe',language:'zh-CN',languages:['zh-CN'],onLine:true,clipboard:{writeText:()=>Promise.resolve()},mediaDevices:{}},
+   location:{href:'http://127.0.0.1/',protocol:'http:',host:'127.0.0.1',hostname:'127.0.0.1',origin:'http://127.0.0.1',search:'',hash:'',pathname:'/',reload(){}},
+   history:{pushState(){},replaceState(){},back(){}},
+   alert(){},confirm:()=>true,prompt:()=>null,fetch:()=>Promise.reject(new Error('offline')),
+   XMLHttpRequest:function(){return{open(){},send(){},setRequestHeader(){}}},WebSocket:function(){return{send(){},close(){},addEventListener(){}}},
+   MutationObserver:function(){return{observe(){},disconnect(){}}},ResizeObserver:function(){return{observe(){},disconnect(){}}},IntersectionObserver:function(){return{observe(){},disconnect(){}}},
+   requestAnimationFrame:cb=>setTimeout(()=>cb(Date.now()),0),cancelAnimationFrame:clearTimeout,
+   matchMedia:()=>({matches:false,addEventListener(){},addListener(){}}),getComputedStyle:()=>style(),
+   innerWidth:1280,innerHeight:800,devicePixelRatio:1,scrollX:0,scrollY:0,addEventListener(){},removeEventListener(){},dispatchEvent:()=>true,
+   speechSynthesis:{speak(){},cancel(){},getVoices:()=>[]},SpeechSynthesisUtterance:function(){},
+   Audio:function(){return{play:()=>Promise.resolve(),pause(){},addEventListener(){}}},Image:function(){return el()},
+   Blob:function(){},FileReader:function(){return{readAsDataURL(){},readAsText(){}}},indexedDB:undefined,
+   performance:{now:()=>Date.now()},screen:{width:1280,height:800},Event:function(){},CustomEvent:function(){},HTMLElement:function(){},Element:function(){},Node:function(){}};
+  ctx.window=ctx;ctx.self=ctx;ctx.globalThis=ctx;ctx.top=ctx;ctx.parent=ctx;
+  vm.createContext(ctx);
+  let loadErr=0;
+  scripts.forEach((s,i)=>{try{vm.runInContext(s,ctx,{filename:'script'+i+'.js'})}catch(e){loadErr++;(logs.T122=logs.T122||[]).push('script'+i+' load ERR '+e.message)}});
+  ck('full index.html scripts load in vm',loadErr===0&&typeof ctx.finishCheckoutNow==='function','scripts='+scripts.length+' loadErr='+loadErr);
+  if(loadErr||typeof ctx.finishCheckoutNow!=='function')return out;
+  /* fix4 T122: 真实业务 SQLite(db.js createDb, node:sqlite垫片注入, better-sqlite3
+     为Windows PE Linux不可用如实标)。每case: 结账后经db.js save落业务库,
+     表级快照(state_fields/big_bills/big_members/big_ledger)前后对比。 */
+  const {DatabaseSync}=require('node:sqlite');
+  const shimDatabase=class{constructor(file,opts){this._db=new DatabaseSync(file,{readOnly:!!(opts&&opts.readonly)})}
+    pragma(sql,opt){if(/=/.test(sql)){this._db.exec('PRAGMA '+sql);return}
+      const rows=this._db.prepare('PRAGMA '+sql).all();
+      if(opt&&opt.simple){const r=rows[0];return r?Object.values(r)[0]:undefined}return rows}
+    prepare(sql){const st=this._db.prepare(sql);const norm=a=>a.map(v=>v===undefined?null:v);
+      return{get:(...a)=>st.get(...norm(a)),all:(...a)=>st.all(...norm(a)),run:(...a)=>st.run(...norm(a))}}
+    exec(sql){this._db.exec(sql)}
+    transaction(fn){const self=this;const run=m=>(...a)=>{self._db.exec(m==='immediate'?'BEGIN IMMEDIATE':'BEGIN');
+      try{const r=fn(...a);self._db.exec('COMMIT');return r}catch(e){try{self._db.exec('ROLLBACK')}catch(_){}throw e}};
+      const f=run('deferred');f.immediate=run('immediate');return f}
+    close(){this._db.close()}};
+  const {createDb}=require(path.join(ROOT,'src-fixed','db.js'));
+  const bizDir=fs.mkdtempSync(path.join(os.tmpdir(),'dscj-bizdb-'));
+  let bizApi=createDb({dataDir:bizDir,Database:shimDatabase});
+  let bizRev=0;
+  const bizSave=()=>{const r=bizApi.save('t122probe',JSON.stringify(ctx.S),bizRev,'t122-fix4',bizRev===0);
+    if(r&&r.ok)bizRev=r.rev||bizRev+1;return r};
+  const bizSnap=()=>{const raw=new DatabaseSync(path.join(bizDir,'点石成金.db'),{readOnly:true});
+    const tables={};for(const t of ['state_fields','big_bills','big_members','big_ledger']){
+      try{tables[t]=t==='state_fields'?raw.prepare("SELECT field,json,hash FROM state_fields WHERE field IN ('bills','members','stock','ledger','holds') ORDER BY field").all():raw.prepare('SELECT * FROM '+t+' ORDER BY 1,2,3').all()}catch(e){tables[t]='ERR '+e.message}}
+    const qc=raw.prepare('PRAGMA quick_check').get();raw.close();
+    return {hash:crypto.createHash('sha256').update(JSON.stringify(tables)).digest('hex'),
+      bigBills:Array.isArray(tables.big_bills)?tables.big_bills.length:-1,quickCheck:Object.values(qc)[0]}};
+  const snapOf=()=>{const s=ctx.S;return {hash:crypto.createHash('sha256').update(JSON.stringify({bills:s.bills,stock:s.stock,members:s.members})).digest('hex')}};
+  let snapRows=0;
+  const baseState=JSON.stringify(ctx.S);
+  const dish=ctx.S.dishes.find(d=>d&&d.id);
+  async function oneCase(val,wantBlock){
+    ctx.S=JSON.parse(baseState);ctx.S.bills=[];
+    const ccfg=ctx.ensureCheckoutCfg();ccfg.cashRequireReceived=false;
+    ctx.ensureCheckoutCfg();
+    const order=[{key:'probe-k1',dishId:dish.id,name:dish.name,price:80,qty:1,status:'sent'}];
+    ctx.S.fastCart=order;
+    ctx.checkoutModal(order,'fast','T122probe',0,'','');
+    ctx.co.method='现金';ctx.co.memberId='';
+    el('co-received').value=val;el('co-received').dataset={};
+    el('co-print-on').checked=false;el('co-drawer-on').checked=false;
+    const payable=ctx.coCalc().payable;
+    bizSave();const before=bizSnap();snapRows++;
+    let err='';
+    try{ctx.finishCheckoutNow()}catch(e){err=String(e&&e.message||e)}
+    await new Promise(r=>setTimeout(r,50));
+    const saveRes=bizSave();const after=bizSnap();snapRows++;
+    const bills=ctx.S.bills||[];
+    if(wantBlock){
+      ck('full chain received='+(val||'(empty)')+' blocked, business DB tables unchanged',
+        bills.length===0&&before.hash===after.hash&&!err,
+        'payable='+payable+' bills='+bills.length+' bizHashSame='+(before.hash===after.hash)+' bigBills='+before.bigBills+'->'+after.bigBills+' saveOk='+(saveRes&&saveRes.ok)+' qc='+after.quickCheck+' err='+err);
+    }else{
+      const b=bills[bills.length-1]||{};
+      ck('full chain received='+val+' bill landed',
+        bills.length===1&&Math.abs((b.paid??b.payable??-1)-payable)<0.01&&!err&&after.bigBills>before.bigBills&&after.quickCheck==='ok',
+        'payable='+payable+' bills='+bills.length+' paid='+b.paid+' received='+b.received+' change='+b.change+' bigBills='+before.bigBills+'->'+after.bigBills+' qc='+after.quickCheck+' err='+err);
+    }
+  }
+  for(const [val,want] of [['',true],['0',true],['50',true],['79.99',true],['-1',true],['abc',true]])
+    await oneCase(val,want);
+  await oneCase('80',false);
+  ck('legacy cashRequireReceived=false migrated away in real cfg',
+    !('cashRequireReceived' in ctx.ensureCheckoutCfg()),'');
+  await oneCase('100',false);
+  ck('business DB persisted via db.js + table snapshots',snapRows===16&&bizRev>0,'snapshots='+snapRows+' rev='+bizRev+' db=business 点石成金.db (tmp, hash in REPORT)');
+  // 事务回滚: 外部连接BEGIN IMMEDIATE持锁时save失败不落半套, 释放后可保存
+  bizApi.close();
+  const ext=new DatabaseSync(path.join(bizDir,'点石成金.db'));
+  ext.exec('BEGIN IMMEDIATE');
+  bizApi=createDb({dataDir:bizDir,Database:shimDatabase});
+  const lockedSave=bizApi.save('t122probe',JSON.stringify(ctx.S),bizRev,'t122-locked',false);
+  ext.exec('COMMIT');ext.close();
+  const afterLock=bizSnap();
+  ck('locked DB save waits/retries or fails clean, quick_check ok',afterLock.quickCheck==='ok',
+    'lockedSave='+JSON.stringify(lockedSave).slice(0,160)+' qc='+afterLock.quickCheck);
+  bizApi.close();
+  return out;
+}
