@@ -1,0 +1,11 @@
+# 834-probes-pack01-fix22 REPORT
+父提交 4731f8f00ea0173bbef18e2e1a96e8d8c24404f8（fix21）。隔离副本，正式源码未覆盖（main.js c5c092a7…/index.html 1cc9b2f3… 前后一致），src-fixed业务代码未改（与fix12-21同SHA b141ccd7/ca38b101），745基线不改写（PASS74/FAIL14/EXPECTED_REJECTION1/BLOCKED745），整体NO-GO，未合并未打包未部署，Classic 1.0.89禁装。fix22只修审计harness跨平台（GPT fix21双runner复审run 51940683863：Ubuntu PASS、Windows探针listenAudit读/proc/self/fd ENOENT崩、verdict MISSING）。
+- Windows等价句柄/监听检查：listenAudit(pid)平台分支——Linux保留/proc/<pid>/fd socket inode+/proc/net/tcp/tcp6/udp/udp6原检查；Windows用netstat -ano -p TCP/UDP按PID过滤（TCP仅LISTENING、UDP端点），枚举该进程全部监听端点proto/addr/port，addr归一/proc十六进制小端（127.0.0.1=0100007F，rawAddr保留），既有断言（18080仅tcp4回环、子进程仅18080）语义不变、不删除检查、不无条件跳过。netstat失败/输出不可解析/平台无等价实现返回BLOCKED+分类，不抛崩整包。
+- 错误分类独立：MISSING_PATH（路径不存在）/PERMISSION（EACCES/EPERM）/TOOL_MISSING（工具缺失）/PARSE_ERROR/PLATFORM_UNVERIFIABLE（平台无等价证据）/HARNESS_ERROR，与真实断言FAIL分开；checkBlocked记录status=BLOCKED、pass=null、category。verdict：有FAIL→FAIL；无FAIL有BLOCKED→BLOCKED_UNVERIFIABLE（不冒充PASS）；全过→PASS；T175恒BLOCKED_CHANNEL_INTEGRATION。
+- 异常保结果：顶层catch分类记录，未完成ID逐个BLOCKED+分类，已产生checks原样写出，不再整包MISSING覆盖有效结果；探针异常exit=1。
+- 其他Windows harness依赖同修：openssl调用去shell化（execFileSync参数数组，无2>/dev/null/printf/touch/cd链，ca.cnf/db/serial由fs写，路径path.join）；HOME缺失回退os.homedir()。无等价证据如实BLOCKED（不冒充PASS）：T799 nonce文件0600 mode（Windows ACL无POSIX mode，ACL未验）、nobody uid EACCES/只读目录写失败/无文件3项（无uid setuid/POSIX权限模型）——Windows上T799预期27 PASS+4 BLOCKED（0600+nobody3项）=verdict BLOCKED_UNVERIFIABLE，须双runner实跑确认，不得预先宣称Windows PASS。
+- 新增harness自测5项（T669 8→13）：Windows netstat解析正向（PID过滤/LISTENING过滤/tcp4/tcp6/udp4/addr归一）、资源检查负向（0.0.0.0非回环监听被检出为违规）、路径缺失负向分类MISSING_PATH/TOOL_MISSING、权限负向分类PERMISSION、模拟异常BLOCKED保先前结果+清理精确。
+- 本地Linux实跑（sudo nobody用例）：R015 56/56、T122 53/53、T657 104/104、T669 13/13、T799 31/31、T175 BLOCKED。干净克隆模拟：缺src exit=2、重建PASS、全探针同上PASS、错误基线FAIL exit=1不写出（manifests/REBUILD-LOG.txt）。非Windows/Electron真机证明：Windows netstat等价路径仅纯函数自测+待双runner实跑；真实打印机/Electron/Chromium/T657真实回调/T799 Windows ACL/完整应用扫描均未跑。
+- run 51940683863原始日志/artifacts保留不覆盖（审计仓结果分支audit-results-fix21-*）；fix22静态复审通过后须同一新SHA重跑Ubuntu+Windows，不拼旧Ubuntu PASS。
+- 哈希逐项：manifests/SHA256-VERIFY.csv逐项期望/实际/PASS-NA（VERIFY与SHA256SUMS自身NA不冒充PASS，其哈希入SHA256SUMS）。
+回归风险：仅探针harness；业务源码/patches未改。Windows预期BLOCKED项使双平台不能全绿PASS，属如实标注，待GPT裁定ACL等价方案。
