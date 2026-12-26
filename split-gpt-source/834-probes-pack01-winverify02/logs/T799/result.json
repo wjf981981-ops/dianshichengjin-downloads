@@ -1,0 +1,591 @@
+{
+  "id": "T799",
+  "verdict": "PASS",
+  "pass": 96,
+  "failed": 0,
+  "blocked": 0,
+  "total": 96,
+  "checks": [
+    {
+      "name": "drawer no token",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "drawer wrong token",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "drawer ok",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=200 want=200 printCallsDelta=1"
+    },
+    {
+      "name": "print expired ts",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "first use ok",
+      "pass": true,
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "name": "same-process replay rejected",
+      "pass": true,
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "name": "cross-path replay rejected",
+      "pass": true,
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "name": "concurrent same nonce exactly one ok",
+      "pass": true,
+      "status": "PASS",
+      "detail": "200,401,401"
+    },
+    {
+      "name": "token persisted across restart",
+      "pass": true,
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "restart replay rejected (persisted nonce)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401"
+    },
+    {
+      "name": "nonce file exists 0600",
+      "pass": true,
+      "status": "PASS",
+      "detail": "600"
+    },
+    {
+      "name": "LAN IP cannot reach 18080 (loopback bind)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "198.19.0.2 status=0 HPE_INVALID_CONSTANT"
+    },
+    {
+      "name": "nonce file corrupt record checksum: startup blocked, service not listening, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0 delta=0 body=ECONNREFUSED"
+    },
+    {
+      "name": "nonce file corrupt record checksum: drawer also unreachable (startup blocked)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0 body=ECONNREFUSED"
+    },
+    {
+      "name": "nonce file corrupt middle line: startup blocked, service not listening, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0 delta=0 body=ECONNREFUSED"
+    },
+    {
+      "name": "nonce file corrupt middle line: drawer also unreachable (startup blocked)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0 body=ECONNREFUSED"
+    },
+    {
+      "name": "nonce file record wrong type: startup blocked, service not listening, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0 delta=0 body=ECONNREFUSED"
+    },
+    {
+      "name": "nonce file record wrong type: drawer also unreachable (startup blocked)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0 body=ECONNREFUSED"
+    },
+    {
+      "name": "nonce file unreadable directory in place: startup blocked, service not listening, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0 delta=0 body=ECONNREFUSED"
+    },
+    {
+      "name": "nonce file unreadable directory in place: drawer also unreachable (startup blocked)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0 body=ECONNREFUSED"
+    },
+    {
+      "name": "operator explicit reset (marker+journal+token removed) + restart: service recovers, token rotated",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "name": "child process print ok before kill",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=200 err="
+    },
+    {
+      "name": "nonce file persisted after SIGKILL",
+      "pass": true,
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "replay after SIGKILL+restart rejected",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401"
+    },
+    {
+      "name": "nonce file EACCES (nobody vs 0600) startup blocked, not listening",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0 err="
+    },
+    {
+      "name": "nonce init failure (read-only dir, token anchor present) startup blocked, not listening",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0 body=ECONNREFUSED"
+    },
+    {
+      "name": "no nonce file created on write failure",
+      "pass": true,
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "journal append + file fsync in persist (no rename)",
+      "pass": true,
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "journal fsync EIO: fail-closed reject 503 DURABILITY_UNCONFIRMED (never 200/401), no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=503 delta=0 body={\"ok\":false,\"error\":\"nonce_store_unavailable\",\"category\":\"DURABILITY_UNCONFIRMED\",\"stage\":\"journal-fsync\",\"code\":\"EIO\"}"
+    },
+    {
+      "name": "journal fsync EPERM (unsupported): fail-closed reject 503 BLOCKED (never 200/401), no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=503 delta=0 body={\"ok\":false,\"error\":\"nonce_store_unavailable\",\"category\":\"BLOCKED\",\"stage\":\"journal-fsync\",\"code\":\"EPERM\"}"
+    },
+    {
+      "name": "journal fsync EINVAL (unsupported): fail-closed reject 503 BLOCKED (never 200/401), no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=503 delta=0 body={\"ok\":false,\"error\":\"nonce_store_unavailable\",\"category\":\"BLOCKED\",\"stage\":\"journal-fsync\",\"code\":\"EINVAL\"}"
+    },
+    {
+      "name": "journal write EIO: fail-closed reject 500 FAILED (never 200/401), no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=500 delta=0 body={\"ok\":false,\"error\":\"nonce_store_unavailable\",\"category\":\"FAILED\",\"stage\":\"journal-write\",\"code\":\"EIO\"}"
+    },
+    {
+      "name": "journal open EACCES: fail-closed reject 500 FAILED (never 200/401), no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=500 delta=0 body={\"ok\":false,\"error\":\"nonce_store_unavailable\",\"category\":\"FAILED\",\"stage\":\"journal-open\",\"code\":\"EACCES\"}"
+    },
+    {
+      "name": "drawer BLOCKED storage: 503 category/stage/code, no drawer/print (printCallsDelta=0)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=503 delta=0 body={\"ok\":false,\"error\":\"nonce_store_unavailable\",\"category\":\"BLOCKED\",\"stage\":\"journal-fsync\",\"code\":\"EPERM\"}"
+    },
+    {
+      "name": "storage error body leaks no token/nonce/path",
+      "pass": true,
+      "status": "PASS",
+      "detail": "{\"ok\":false,\"error\":\"nonce_store_unavailable\",\"category\":\"BLOCKED\",\"stage\":\"journal-fsync\",\"code\":\"EPERM\"}"
+    },
+    {
+      "name": "journal write ok + fsync EIO: reject 503 DURABILITY_UNCONFIRMED no print, record on disk (no fake rollback)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=503 delta=0 diskHasNonce=true body={\"ok\":false,\"error\":\"nonce_store_unavailable\",\"category\":\"DURABILITY_UNCONFIRMED\",\"stage\":\"journal-fsync\",\"code\":\"EIO\"}"
+    },
+    {
+      "name": "same-process retry after durability-unconfirmed rejected (memory key retained)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "restart read-back: nonce persisted on disk, replay rejected (report/disk consistent)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "persist state COMMITTED when journal append+file fsync succeeds",
+      "pass": true,
+      "status": "PASS",
+      "detail": "{\"state\":\"COMMITTED\",\"stage\":\"done\",\"code\":null}"
+    },
+    {
+      "name": "persist state DURABILITY_UNCONFIRMED on journal fsync EIO after write",
+      "pass": true,
+      "status": "PASS",
+      "detail": "{\"state\":\"DURABILITY_UNCONFIRMED\",\"category\":null,\"stage\":\"journal-fsync\",\"code\":\"EIO\"}"
+    },
+    {
+      "name": "persist state BLOCKED on journal fsync EPERM (unsupported, not success)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "{\"state\":\"BLOCKED\",\"category\":null,\"stage\":\"journal-fsync\",\"code\":\"EPERM\"}"
+    },
+    {
+      "name": "persist state FAILED on journal open/write (stages classified)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "{\"state\":\"FAILED\",\"category\":null,\"stage\":\"journal-open\",\"code\":\"EACCES\"} {\"state\":\"FAILED\",\"category\":null,\"stage\":\"journal-write\",\"code\":\"EIO\"}"
+    },
+    {
+      "name": "no directory-handle flush dependency in nonce segment (no powershell/CreateFileW/DirSyncWin)",
+      "pass": true,
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "journal design in source: marker-first init + header gen + append a + startup load gate",
+      "pass": true,
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "stale timestamp: 401 TIMESTAMP_INVALID, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 body={\"ok\":false,\"error\":\"timestamp_invalid\",\"category\":\"TIMESTAMP_INVALID\",\"stage\":null,\"code\":null}"
+    },
+    {
+      "name": "short nonce: 401 NONCE_INVALID, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 body={\"ok\":false,\"error\":\"nonce_invalid\",\"category\":\"NONCE_INVALID\",\"stage\":null,\"code\":null}"
+    },
+    {
+      "name": "replay: 401 NONCE_REPLAY category, no print (COMMITTED path was 200)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "ok=200 status=401 body={\"ok\":false,\"error\":\"nonce_replay\",\"category\":\"NONCE_REPLAY\",\"stage\":null,\"code\":null}"
+    },
+    {
+      "name": "source: structured replay check, storage faults not 401/auth-fail counted",
+      "pass": true,
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "journal pre-created at startup before any request",
+      "pass": true,
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "append-only: prior journal bytes unchanged, file grows by one record",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=200 3540->3917"
+    },
+    {
+      "name": "journal record on disk: crc16 + JSON payload verifiable",
+      "pass": true,
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "concurrent distinct nonces all ok, journal lines all crc-intact",
+      "pass": true,
+      "status": "PASS",
+      "detail": "200,200,200 lines=15"
+    },
+    {
+      "name": "torn tail discarded on load, committed nonce replay still rejected",
+      "pass": true,
+      "status": "PASS",
+      "detail": "ok=200 replay=401"
+    },
+    {
+      "name": "append after torn-tail truncation works (no line merge corruption)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=200 body={\"ok\":true,\"channel\":\"stub\",\"sent\":true,\"printed\":true,\"confirmed\":true,\"delivery\":\"stub\"}"
+    },
+    {
+      "name": "legacy print-nonces.json live nonce merged, replay rejected after upgrade",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401"
+    },
+    {
+      "name": "partial journal write: reject 500 FAILED, no print (never 200)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=500 delta=0 body={\"ok\":false,\"error\":\"nonce_store_unavailable\",\"category\":\"FAILED\",\"stage\":\"journal-write\",\"code\":\"EIO\"}"
+    },
+    {
+      "name": "after partial-write crash recovery same nonce prints exactly once (was never printed)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=200 delta=1"
+    },
+    {
+      "name": "all-expired journal compacted on load, header keeps baseSeq/baseHead chain anchor, new record seq continues",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=200 lines=2 baseSeq=1"
+    },
+    {
+      "name": "first init: marker+journal header generation bound, print 200",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "name": "journal deleted after init: startup blocked, journal NOT auto-recreated, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0 delta=0"
+    },
+    {
+      "name": "marker+journal lost but token anchor remains: startup blocked, nothing recreated, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0 delta=0"
+    },
+    {
+      "name": "full reset rotates token: captured old-token request rejected, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "marker lost but journal intact: re-adopted, committed replay still rejected",
+      "pass": true,
+      "status": "PASS",
+      "detail": "ok=200 replay=401"
+    },
+    {
+      "name": "marker/journal generation mismatch: startup blocked, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0 delta=0"
+    },
+    {
+      "name": "corrupt marker: startup blocked, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0"
+    },
+    {
+      "name": "crash mid-init (marker only): startup blocked, journal not auto-created",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0"
+    },
+    {
+      "name": "legacy upgrade (token+legacy json): init allowed, legacy replay rejected, marker+journal created",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401"
+    },
+    {
+      "name": "fix28 journal adoption (no header): marker written adopted, replay rejected across restart",
+      "pass": true,
+      "status": "PASS",
+      "detail": "first=401 restart=401"
+    },
+    {
+      "name": "journal deleted at runtime: persist reject 503 STORE_LOST, not recreated, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=503 body={\"ok\":false,\"error\":\"nonce_store_unavailable\",\"category\":\"STORE_LOST\",\"stage\":\"runtime-verify\",\"code\":\"STORE_LOST\"}"
+    },
+    {
+      "name": "init file-sync failure injected: startup blocked, not listening, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0"
+    },
+    {
+      "name": "hash chain: seq increments, prev links prior head, marker anchor seq/head matches chain head",
+      "pass": true,
+      "status": "PASS",
+      "detail": "seq=1,2 anchorSeq=2"
+    },
+    {
+      "name": "journal rollback to older snapshot: startup blocked (anchor ahead), no print, journal not rebuilt",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0 delta=0"
+    },
+    {
+      "name": "marker-only rollback with intact journal: anchor adopted forward, committed replay still rejected",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 anchorSeq=2"
+    },
+    {
+      "name": "middle record tampered (valid crc, broken chain): startup blocked, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0 delta=0"
+    },
+    {
+      "name": "runtime journal truncation/rollback: 503 STORE_TAMPERED latched, no print (never 200/401)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=503 cat=STORE_TAMPERED second=503 delta=0"
+    },
+    {
+      "name": "runtime external append to journal: 503 STORE_TAMPERED, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=503 body={\"ok\":false,\"error\":\"nonce_store_unavailable\",\"category\":\"STORE_TAMPERED\",\"stage\":\"runtime-verify\",\"code\":\"STORE_TAMPERED\"}"
+    },
+    {
+      "name": "runtime marker tamper: 503 STORE_TAMPERED, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=503 body={\"ok\":false,\"error\":\"nonce_store_unavailable\",\"category\":\"STORE_TAMPERED\",\"stage\":\"runtime-verify\",\"code\":\"STORE_TAMPERED\"}"
+    },
+    {
+      "name": "multi-process mutex: second process blocked by live lock (owner=first pid), first still serves, replay rejected",
+      "pass": true,
+      "status": "PASS",
+      "detail": "okA=200 ownerPid=87245 pidA=87245 pidB=87258 replay=401"
+    },
+    {
+      "name": "stale lock after SIGKILL stolen on restart: replay rejected, new nonce prints 200",
+      "pass": true,
+      "status": "PASS",
+      "detail": "replay=401 fresh=200 err="
+    },
+    {
+      "name": "source: hash chain + marker anchor + runtime verify + lockdir mutex present",
+      "pass": true,
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "live lock heartbeat expired: never stolen while pid alive, startup blocked, owner untouched",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0 owner=liveowner0000001 fence=7"
+    },
+    {
+      "name": "corrupt owner: fail-closed blocked, never stolen by mtime, no journal created",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0"
+    },
+    {
+      "name": "owner missing within init window: not stolen, startup blocked",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0"
+    },
+    {
+      "name": "owner missing past 30s window: never stolen (creator may be paused alive), blocked, fence 41 unchanged, no journal",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0 fenceFile=41"
+    },
+    {
+      "name": "dead pid with fresh heartbeat: stale lock stolen, new owner serves print 200",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=200 deadPid=87280 ownerPid=87193"
+    },
+    {
+      "name": "owner atomic heartbeat update: heartbeat advances, crc always valid to readers, no tmp left",
+      "pass": true,
+      "status": "PASS",
+      "detail": "hb 1798302975952->1798302977953 crcOk=true tmp=0"
+    },
+    {
+      "name": "fencing: superseded owner heartbeat does not overwrite new owner, persist 503 STORE_TAMPERED no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "owner=newowner00000001 fence=2 status=503 delta=0"
+    },
+    {
+      "name": "lock race: 4 processes same userData, exactly one owner serves, print 200 once replay 401",
+      "pass": true,
+      "status": "PASS",
+      "detail": "ownerPid=87295 pids=87293,87294,87295,87296 print=200 replay=401"
+    },
+    {
+      "name": "fence monotonic across restart: epoch increments, owner matches, replay rejected",
+      "pass": true,
+      "status": "PASS",
+      "detail": "fence 1->2 ownerFence=2 replay=401"
+    },
+    {
+      "name": "source: no heartbeat-age steal, atomic owner rename, fence bump+ownership verify present",
+      "pass": true,
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "pid state unknown (EACCES injected): never treated as dead, blocked, owner+fence unchanged, no journal",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0 owner=unknownowner0001"
+    },
+    {
+      "name": "pid state unknown (EINVAL injected) and invalid pid=0: both blocked, owners untouched",
+      "pass": true,
+      "status": "PASS",
+      "detail": "einval=0 pid0=0"
+    },
+    {
+      "name": "pid EPERM treated alive: blocked, owner untouched",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=0 owner=epermowner000001"
+    },
+    {
+      "name": "only ESRCH counts dead: injected ESRCH steals stale lock, fence 9->10, print 200",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=200 owner=7b2c36ce61100d4f fence=10"
+    },
+    {
+      "name": "init pause race: A paused after mkdir (mtime aged 120s), B blocked never steals, A resumes sole owner print 200 once replay 401",
+      "pass": true,
+      "status": "PASS",
+      "detail": "bBlocked=true ownerPid=87355 childPid=87355 print=200 replay=401 err="
+    },
+    {
+      "name": "source: missing-owner age steal removed, only ESRCH dead, initial owner linkSync exclusive",
+      "pass": true,
+      "status": "PASS",
+      "detail": ""
+    }
+  ],
+  "state": {
+    "started": true,
+    "completed": true
+  },
+  "env": "linux node v24.22.1 isolated copy, real HTTP/TLS sockets + full index.html vm load, not Electron"
+}
