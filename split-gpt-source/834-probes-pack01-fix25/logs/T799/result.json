@@ -1,0 +1,273 @@
+{
+  "id": "T799",
+  "verdict": "PASS",
+  "pass": 43,
+  "failed": 0,
+  "blocked": 0,
+  "total": 43,
+  "checks": [
+    {
+      "name": "drawer no token",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "drawer wrong token",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "drawer ok",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=200 want=200 printCallsDelta=1"
+    },
+    {
+      "name": "print expired ts",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 want=401 printCallsDelta=0"
+    },
+    {
+      "name": "first use ok",
+      "pass": true,
+      "status": "PASS",
+      "detail": "200"
+    },
+    {
+      "name": "same-process replay rejected",
+      "pass": true,
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "name": "cross-path replay rejected",
+      "pass": true,
+      "status": "PASS",
+      "detail": "401"
+    },
+    {
+      "name": "concurrent same nonce exactly one ok",
+      "pass": true,
+      "status": "PASS",
+      "detail": "200,401,401"
+    },
+    {
+      "name": "token persisted across restart",
+      "pass": true,
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "restart replay rejected (persisted nonce)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401"
+    },
+    {
+      "name": "nonce file exists 0600",
+      "pass": true,
+      "status": "PASS",
+      "detail": "600"
+    },
+    {
+      "name": "LAN IP cannot reach 18080 (loopback bind)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "198.19.0.2 status=0 HPE_INVALID_CONSTANT"
+    },
+    {
+      "name": "nonce file corrupt JSON: fail-closed reject, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "nonce file corrupt JSON: drawer also rejected",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401"
+    },
+    {
+      "name": "nonce file truncated JSON: fail-closed reject, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "nonce file truncated JSON: drawer also rejected",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401"
+    },
+    {
+      "name": "nonce file JSON array wrong type: fail-closed reject, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "nonce file JSON array wrong type: drawer also rejected",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401"
+    },
+    {
+      "name": "nonce file unreadable directory in place: fail-closed reject, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "nonce file unreadable directory in place: drawer also rejected",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401"
+    },
+    {
+      "name": "operator removes corrupt file + restart: service recovers",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=200"
+    },
+    {
+      "name": "child process print ok before kill",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=200 err="
+    },
+    {
+      "name": "nonce file persisted after SIGKILL",
+      "pass": true,
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "replay after SIGKILL+restart rejected",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401"
+    },
+    {
+      "name": "nonce file EACCES (nobody vs 0600) fail-closed reject",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 err="
+    },
+    {
+      "name": "nonce persist write failure (read-only dir) fail-closed reject",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401"
+    },
+    {
+      "name": "no nonce file created on write failure",
+      "pass": true,
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "dir fsync after rename in persist",
+      "pass": true,
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "dir fsync failure: fail-closed reject, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "rename failure: fail-closed reject, no print",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "dir fsync EPERM (unsupported): fail-closed reject, no print (never 200)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "dir fsync EINVAL (unsupported): fail-closed reject, no print (never 200)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "file fsync failure: fail-closed reject, no print (never 200)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "dir open EACCES (permission): fail-closed reject, no print (never 200)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "rename ok + dir fsync EIO: reject no print, nonce on disk (durability unconfirmed, no fake rollback)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 delta=0 diskHasNonce=true"
+    },
+    {
+      "name": "same-process retry after durability-unconfirmed rejected (memory key retained)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "restart read-back: nonce persisted on disk, replay rejected (report/disk consistent)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "status=401 delta=0"
+    },
+    {
+      "name": "persist state COMMITTED when dir fsync succeeds",
+      "pass": true,
+      "status": "PASS",
+      "detail": "{\"state\":\"COMMITTED\",\"stage\":\"done\",\"code\":null}"
+    },
+    {
+      "name": "persist state DURABILITY_UNCONFIRMED on dir fsync EIO after rename",
+      "pass": true,
+      "status": "PASS",
+      "detail": "{\"state\":\"DURABILITY_UNCONFIRMED\",\"stage\":\"dir-fsync\",\"code\":\"EIO\"}"
+    },
+    {
+      "name": "persist state BLOCKED on dir fsync EPERM (unsupported, not success)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "{\"state\":\"BLOCKED\",\"stage\":\"dir-fsync\",\"code\":\"EPERM\"}"
+    },
+    {
+      "name": "persist state FAILED before rename (rename/file-fsync stages classified)",
+      "pass": true,
+      "status": "PASS",
+      "detail": "{\"state\":\"FAILED\",\"stage\":\"rename\",\"code\":\"EXDEV\"} {\"state\":\"FAILED\",\"stage\":\"file-fsync\",\"code\":\"EIO\"}"
+    },
+    {
+      "name": "dir fsync failure not swallowed in source",
+      "pass": true,
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "no win32 dir-fsync skip in persist (all platforms fail-closed)",
+      "pass": true,
+      "status": "PASS",
+      "detail": ""
+    }
+  ],
+  "state": {
+    "started": true,
+    "completed": true
+  },
+  "env": "linux node v24.22.1 isolated copy, real HTTP/TLS sockets + full index.html vm load, not Electron"
+}
