@@ -1,0 +1,12 @@
+# 834-probes-pack01-fix31 REPORT
+父提交 0f353f575d2887fe293fb571dc50ee039fa31b64（fix30）。隔离副本，正式源码未覆盖（main.js c5c092a7…/index.html 1cc9b2f3… 前后一致），745基线不改写（PASS74/FAIL14/EXPECTED_REJECTION1/BLOCKED745），整体NO-GO，未合并未打包未部署，Classic 1.0.89禁装。fix31只修活锁误抢+fencing+owner原子更新+竞争测试，fix24–fix30原始证据保留不覆盖，4项Windows BLOCKED原样保留。
+- 根因：fix30心跳>10s即rename抢锁，进程暂停/GC/系统睡眠/时钟跳变时活进程锁可被抢成双活双消费；owner用writeFileSync原地截断重写，读者读到半写JSON解析失败后按lockdir mtime（心跳重写不更新目录mtime）判陈锁，同样误抢活锁；无fencing，旧owner复活后心跳覆写新owner、persist仍可打印。
+- 修复（src-fixed/main.js新SHA e5180a5b…/348552字节，patches/main.patch重生成，index.patch未改）：pid存活（EPERM亦存活）绝不抢，心跳只作诊断不作抢占依据；仅pid确死（ESRCH）可rename抢占且复验被抢owner未变、出现活owner则恢复。owner损坏一律fail-closed不按mtime抢（原子更新后损坏只可能篡改/磁盘故障，运维显式重置）；owner缺失仅lockdir年龄>30s初始化窗口外且rename后复验仍缺失才抢。
+- owner原子更新：crc行{pid,id,fence,heartbeat,startedAt}写owner.tmp.<id>+文件fsync后rename覆盖owner，读者只见旧完整或新完整、永不见半写；fix30旧纯JSON owner兼容读。心跳更新前验lockdir dev/ino+owner id/fence+fence文件，失锁闩broken绝不覆写新owner。释放锁验inode后rename复验owner id才删，不删新owner锁目录。
+- fencing：print-nonces.fence持久单调epoch，每次成功抢锁在加载/监听前递增+fsync（损坏fail-closed不重置为1）；owner/日志记录payload/标记锚点均带fence。persist前（runtime verify）/日志fsync后锚点前/锚点后COMMITTED前三验所有权（dir ino+owner id/pid/fence+fence文件，标记fence领先亦篡改），失锁旧owner复活503 STORE_TAMPERED不打印不开钱箱、不写锚点。
+- 边界如实：pid复用且旧owner心跳停更时新进程误判活锁只会阻断启动（fail-closed可用性代价，不误抢）；owner损坏/缺失窗口内需运维显式重置（删lockdir+标记+日志+json+令牌+fence）；fence文件被删后epoch从1重计，靠owner id+inode校验兜底，不宣称外部锚；标记+日志一致回退本地不可检同fix30；Windows目录项/ACL语义未变。
+- 测试：T799 80→90（Linux），原80项保留（多进程owner改crc行解析）。新增10项竞争专项：活锁心跳过期+目录mtime旧绝不抢owner不动、owner损坏不按mtime误抢不建日志、owner缺失窗口内不抢、owner缺失超窗复验抢占+fence41→42、pid确死心跳新鲜抢占、owner原子心跳推进读者恒见完整crc无tmp残留、fencing新owner接管后旧owner心跳不覆写+persist503 STORE_TAMPERED不打印、4进程同userData同时启动恰一owner服务打印200重放401、fence跨重启单调递增重放拒、源码静态无心跳抢占+原子rename+fence三验。Windows runner另加1项真文件fsync正常打印200，Linux不冒充。4项Windows BLOCKED（0600/nobody/只读/无文件ACL无等价）原样保留。
+- 本地Linux实跑：R015 56/56、T122 53/53、T657 104/104、T669 18/18、T799 90/90、T175 BLOCKED。干净克隆：缺src exit=2、无HOME显式formal重建PASS（main e5180a5b…逐字节对）、重建产物全探针同上PASS、错误基线FAIL exit=1不写出（manifests/REBUILD-LOG.txt）。
+- 未证/风险如实：Windows真文件fsync/锁目录rename覆盖owner/fence尚未实跑，待静态复审后同一新SHA双runner（预期Windows T799 91项中87 PASS+4 BLOCKED=BLOCKED_UNVERIFIABLE）；真实打印机/Electron/Chromium未跑；正式源码仓库commit identity仍不可用，SHA清单为包内自报核验。
+- 哈希逐项：manifests/SHA256-VERIFY.csv（VERIFY与SHA256SUMS自身NA不冒充PASS）。
+回归风险：同userData双开第二进程打印服务不监听（单实例语义同fix30）；owner损坏/进程暂停超窗不再自动恢复，需运维显式重置。双runner回来前不宣称修复完成。
