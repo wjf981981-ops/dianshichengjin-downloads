@@ -1,0 +1,8 @@
+id,result,note
+R015,PASS 56/56,unchanged fix12; real printer/Chromium not run
+T122,PASS 32/32,22 retained (incl. multi-batch checkout + invConsume 4 cost modes) + 10 other-path checks: invMoveWh/invConsumeWh both support weighted/FIFO/batch/LIFO (no N/A); sample A2@10/B3@20/C5@30 kitchen + D4@40 other-wh total14 avg27.8571; invMoveWh 2.5 weighted amt57.5 proportional-in-source/FIFO amt30/batch amt50/LIFO amt75 + insufficient null unchanged; invConsumeWh 2.5 weighted amt69.6429 all-wh avg repriced/FIFO amt30/batch amt50/LIFO amt75; formal function-level independent expectations
+T175,BLOCKED_CHANNEL_INTEGRATION,no channel protocol
+T657,PASS 104/104,strict IP; zone only fe80::/10; real Electron not run
+T669,PASS 8/8,child PID audit only; full app scan not run
+T799,PASS 31/31,dir-fsync/rename fail-closed; Windows ACL not tested
+REBUILD,PASS,clean-clone simulation: rebuild writes src-fixed + probes run from it; wrong-baseline FAIL exit=1; missing-src exit=2

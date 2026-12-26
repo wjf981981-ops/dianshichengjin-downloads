@@ -1,0 +1,34 @@
+--- clean-clone simulation: evidence pack copy without src-fixed (as in repo) ---
+$ node probes/fix18-probes.cjs   (before rebuild: must error)
+MISSING rebuilt source <clean-clone>/src-fixed/main.js -- run first: node probes/rebuild-src.cjs [formalAppDir] [outDir]
+exit=2
+$ node probes/rebuild-src.cjs   (formal baseline default ~/workspace/.dscj-build/app, outDir default ./src-fixed)
+main.js formal c5c092a74dbe5d1c1288cf481e80fe7c714c94991db855a2fbe7577ab6ff4823 baseline-expected c5c092a74dbe5d1c1288cf481e80fe7c714c94991db855a2fbe7577ab6ff4823 PASS
+main.js rebuilt b141ccd7f60dfcf2121fed57b39450d4b0175e3d5bdb066e9784e9274bde17d0 expected b141ccd7f60dfcf2121fed57b39450d4b0175e3d5bdb066e9784e9274bde17d0 PASS
+index.html formal 1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8 baseline-expected 1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8 PASS
+index.html rebuilt ca38b10126e36ce363e1c432f259d1d9ed339613523b591224e458e8b9245ec7 expected ca38b10126e36ce363e1c432f259d1d9ed339613523b591224e458e8b9245ec7 PASS
+db.js formal e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13 baseline-expected e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13 PASS
+db.js rebuilt e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13 expected e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13 PASS
+main.js written <clean-clone>/src-fixed/main.js PASS
+index.html written <clean-clone>/src-fixed/index.html PASS
+db.js written <clean-clone>/src-fixed/db.js PASS
+outDir <clean-clone>/src-fixed
+REBUILD PASS
+exit=0
+$ node probes/fix18-probes.cjs   (after rebuild: full probes from rebuilt src-fixed)
+R015 PASS 56/56
+T122 PASS 32/32
+T175 BLOCKED_CHANNEL_INTEGRATION 1/1
+T657 PASS 104/104
+T669 PASS 8/8
+T799 PASS 31/31
+exit=0
+--- negative test: wrong baseline dir must FAIL, no output written ---
+$ node probes/rebuild-src.cjs <wrong-baseline-dir> ./src-fixed-wrong
+main.js formal b141ccd7f60dfcf2121fed57b39450d4b0175e3d5bdb066e9784e9274bde17d0 baseline-expected c5c092a74dbe5d1c1288cf481e80fe7c714c94991db855a2fbe7577ab6ff4823 FAIL
+index.html formal ca38b10126e36ce363e1c432f259d1d9ed339613523b591224e458e8b9245ec7 baseline-expected 1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8 FAIL
+db.js formal e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13 baseline-expected e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13 PASS
+db.js rebuilt e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13 expected e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13 PASS
+REBUILD FAIL
+exit=1
+no output written on FAIL (correct)
