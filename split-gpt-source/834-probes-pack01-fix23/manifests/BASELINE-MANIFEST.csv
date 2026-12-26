@@ -1,0 +1,8 @@
+file,role,sha256,bytes,version,path,uploaded
+main.js,formal baseline,c5c092a74dbe5d1c1288cf481e80fe7c714c94991db855a2fbe7577ab6ff4823,303739,1.0.90,~/workspace/.dscj-build/app/main.js,no (private source; identity by hash)
+index.html,formal baseline,1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8,5672140,1.0.90,~/workspace/.dscj-build/app/index.html,no (private source + size; identity by hash)
+db.js,formal baseline,e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13,256936,1.0.90,~/workspace/.dscj-build/app/db.js,no
+tools-agent.js,formal,e8ae2b2860c60a2e96fabcb7f43297d1eaf920e00cd82fd0170784a76eecdaec,42976,1.0.90,~/workspace/.dscj-build/app/tools-agent.js,no
+src-fixed/main.js,rebuilt expected,b141ccd7f60dfcf2121fed57b39450d4b0175e3d5bdb066e9784e9274bde17d0,319529,fix23,patches/main.patch applied to baseline,no (reproducible via probes/rebuild-src.cjs)
+src-fixed/index.html,rebuilt expected,ca38b10126e36ce363e1c432f259d1d9ed339613523b591224e458e8b9245ec7,5682594,fix23,patches/index.patch applied to baseline,no (reproducible via probes/rebuild-src.cjs)
+src-fixed/db.js,rebuilt expected (=baseline),e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13,256936,fix21,no patch,no
