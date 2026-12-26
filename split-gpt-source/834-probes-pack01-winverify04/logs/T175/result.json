@@ -1,0 +1,21 @@
+{
+  "id": "T175",
+  "verdict": "BLOCKED_CHANNEL_INTEGRATION",
+  "pass": 1,
+  "failed": 0,
+  "blocked": 0,
+  "total": 1,
+  "checks": [
+    {
+      "name": "BLOCKED_CHANNEL_INTEGRATION retained",
+      "pass": true,
+      "status": "PASS",
+      "detail": "no channel protocol; handler not wired to real server route; not PASS"
+    }
+  ],
+  "state": {
+    "started": true,
+    "completed": true
+  },
+  "env": "linux node v24.22.1 isolated copy, real HTTP/TLS sockets + full index.html vm load, not Electron"
+}
