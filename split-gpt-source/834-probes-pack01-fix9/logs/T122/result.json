@@ -1,0 +1,94 @@
+{
+  "id": "T122",
+  "verdict": "PASS",
+  "pass": 17,
+  "total": 17,
+  "checks": [
+    {
+      "name": "switch UI removed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "migration deletes legacy key",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "full index.html scripts load in vm",
+      "pass": true,
+      "detail": "scripts=25 loadErr=0"
+    },
+    {
+      "name": "formal db bridge active (_dbMode via dscjDb.load)",
+      "pass": true,
+      "detail": "loadCalls=1"
+    },
+    {
+      "name": "baseline persisted by app save() chain (no manual bizSave)",
+      "pass": true,
+      "detail": "{\"save\":1,\"saveFields\":0,\"saveRows\":0,\"load\":1}"
+    },
+    {
+      "name": "formal chain received=(empty) blocked, ALL tables+ALL state_fields unchanged (full gate)",
+      "pass": true,
+      "detail": "payable=80 bills=0->0 tableDiff=(none) fieldDiff=(none) tables=21 manual=true qc=ok err="
+    },
+    {
+      "name": "formal chain received=0 blocked, ALL tables+ALL state_fields unchanged (full gate)",
+      "pass": true,
+      "detail": "payable=80 bills=0->0 tableDiff=(none) fieldDiff=(none) tables=21 manual=true qc=ok err="
+    },
+    {
+      "name": "formal chain received=50 blocked, ALL tables+ALL state_fields unchanged (full gate)",
+      "pass": true,
+      "detail": "payable=80 bills=0->0 tableDiff=(none) fieldDiff=(none) tables=21 manual=true qc=ok err="
+    },
+    {
+      "name": "formal chain received=79.99 blocked, ALL tables+ALL state_fields unchanged (full gate)",
+      "pass": true,
+      "detail": "payable=80 bills=0->0 tableDiff=(none) fieldDiff=(none) tables=21 manual=true qc=ok err="
+    },
+    {
+      "name": "formal chain received=-1 blocked, ALL tables+ALL state_fields unchanged (full gate)",
+      "pass": true,
+      "detail": "payable=80 bills=0->0 tableDiff=(none) fieldDiff=(none) tables=21 manual=true qc=ok err="
+    },
+    {
+      "name": "formal chain received=abc blocked, ALL tables+ALL state_fields unchanged (full gate)",
+      "pass": true,
+      "detail": "payable=80 bills=0->0 tableDiff=(none) fieldDiff=(none) tables=21 manual=true qc=ok err="
+    },
+    {
+      "name": "formal chain received=80 typed via input events, received/change exact in memory+DB, diff within whitelist only",
+      "pass": true,
+      "detail": "payable=80 bills=0->1 paid=80 received=80 change=0 dbReceived=80 dbChange=0 tableDiff=big_bills:0->1,state_fields:117->120,state_meta:1->1 fieldDiff=_rev,_updatedAt,accountOps,bills,comm,fastCart,inventory,logs,printFaults,printQueue,printRecords,queue,seq,settings,stockLedger,ticketCfg,_fastReverseCount,stockCatTree,stockLedgerSeq memberTableSame=true ledgerCount=45->45 qc=ok bridge={\"save\":1,\"saveFields\":5,\"saveRows\":0,\"load\":1} err="
+    },
+    {
+      "name": "legacy cashRequireReceived=false migrated away in real cfg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "formal chain received=100 typed via input events, received/change exact in memory+DB, diff within whitelist only",
+      "pass": true,
+      "detail": "payable=80 bills=1->2 paid=80 received=100 change=20 dbReceived=100 dbChange=20 tableDiff=big_bills:1->2,state_fields:120->120,state_meta:1->1 fieldDiff=_rev,_updatedAt,accountOps,bills,inventory,logs,printFaults,printQueue,printRecords,queue,seq,stockLedger,stockLedgerSeq memberTableSame=true ledgerCount=45->45 qc=ok bridge={\"save\":1,\"saveFields\":7,\"saveRows\":0,\"load\":1} err="
+    },
+    {
+      "name": "member checkout: DB big_members/big_ledger/big_bills rows cross-checked item by item vs memory+calc",
+      "pass": true,
+      "detail": "memberSave=9 payable=0 balUsed=70 pointsUsed=100 pointsAmt=1 billId=BSCW-1178 earned=71 mem balance=130 points=471 totalSpent=71 dbMem balance=130 points=471 total_spent=71 dbLedgerNew=4 types=储值消费:-70/0,消费积分:0/71,短信:0/0,积分抵扣:0/-100 balNote=结账抵扣 · BSCW-1178 tableDiff=big_bills:2->3,big_ledger:45->49,big_members:14->14,state_fields:120->120,state_meta:1->1 fieldDiff=_rev,_updatedAt,accountOps,bills,inventory,logs,memberLedger,members,printFaults,printQueue,printRecords,queue,seq,smsQueue,stockLedger,stockLedgerSeq qc=ok err="
+    },
+    {
+      "name": "no manual save in probe (bridge only via app chain)",
+      "pass": true,
+      "detail": "bridge={\"save\":1,\"saveFields\":10,\"saveRows\":0,\"load\":1}"
+    },
+    {
+      "name": "locked DB: app save waits/fails clean, recovers after release, quick_check ok",
+      "pass": true,
+      "detail": "qc=ok bridge={\"save\":2,\"saveFields\":12,\"saveRows\":0,\"load\":1}"
+    }
+  ],
+  "env": "Linux node v24.22.1 isolated copy, real HTTP/TLS sockets + full index.html vm load, not Windows/Electron"
+}
