@@ -1,0 +1,71 @@
+{
+  "id": "T583",
+  "ranAt": "2026-12-26T01:55:32.246172+00:00",
+  "dbJs": "t583-db.js（业务db.js逐字节副本）",
+  "dbJsSha256": "e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13",
+  "dbJsSource": "~/workspace/.dscj-build/app/db.js",
+  "adapter": "node:sqlite垫片；随包better-sqlite3为Windows PE原生二进制，Linux加载invalid ELF不可用（nativeAttempt见各run），非Windows/Electron真机证明",
+  "busyTimeoutExplanation": "原证据busy_timeout=5000；当前固定db.js第521行busy_timeout=1000（注释T012占用快速失败）+busyRetry总等待约3.5s（第4007-4018行，注释明示不再5秒x15次卡约85秒）。即源码在原证据后有意调小。fix4两口径均复测：5000口径由垫片拦截pragma改写1000->5000模拟原配置（不改业务源码，appliedBusyTimeouts=[5000]为证）；1000为当前源码原样。两口径持锁1.8s均阻塞等待、释放后保存成功。",
+  "runs": [
+    {
+      "id": "T583",
+      "verdict": "PASS",
+      "busyTimeout": 5000,
+      "caliber": "original5000",
+      "appliedBusyTimeouts": [
+        5000
+      ],
+      "aliveAt1800": true,
+      "holdMs": 1803,
+      "childExit": 0,
+      "saveMs": 1836,
+      "saveResult": {
+        "ok": true,
+        "rev": 2,
+        "changed": 3,
+        "big": {},
+        "imagesRejected": 0,
+        "warnings": []
+      },
+      "quickCheck": "ok",
+      "loadedHasLockedSave": true,
+      "totalMs": 2037,
+      "dbJs": "t583-db.js",
+      "dbJsSha256": "e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13",
+      "adapter": "node:sqlite shim (better-sqlite3 Windows PE, Linux invalid ELF)",
+      "nativeAttempt": "FAIL ERR_DLOPEN_FAILED /home/hatch/workspace/.dscj-build/app/node_modules/better-sqlite3/build/Release/better_sqlite3.node: invalid ELF header",
+      "probeExit": 0
+    },
+    {
+      "id": "T583",
+      "verdict": "PASS",
+      "busyTimeout": 1000,
+      "caliber": "current1000",
+      "appliedBusyTimeouts": [
+        1000
+      ],
+      "aliveAt1800": true,
+      "holdMs": 1803,
+      "childExit": 0,
+      "saveMs": 1892,
+      "saveResult": {
+        "ok": true,
+        "rev": 2,
+        "changed": 3,
+        "big": {},
+        "imagesRejected": 0,
+        "warnings": []
+      },
+      "quickCheck": "ok",
+      "loadedHasLockedSave": true,
+      "totalMs": 2062,
+      "dbJs": "t583-db.js",
+      "dbJsSha256": "e3d9d529977821ab447a08d992e3d2f979f0dabcf7c205e01d422cf66a102d13",
+      "adapter": "node:sqlite shim (better-sqlite3 Windows PE, Linux invalid ELF)",
+      "nativeAttempt": "FAIL ERR_DLOPEN_FAILED /home/hatch/workspace/.dscj-build/app/node_modules/better-sqlite3/build/Release/better_sqlite3.node: invalid ELF header",
+      "probeExit": 0
+    }
+  ],
+  "baseline_strict_status": "BLOCKED_no_executable_probe（历史严格基线，不改写）",
+  "closure_review_status": "PROBE_PASS_BOTH_CALIBERS_AWAITING_STRICT_RELEASE（关闭复核：两口径probe PASS，待严格口径解除判定，本包不自行解除，745仍BLOCKED）"
+}
