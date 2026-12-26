@@ -1,0 +1,7 @@
+id,fix,verdict
+T657,"strict IP parse lanHostIsPrivate (net.isIP + 10/8 172.16/12 192.168/16 127/8 ::1 ULA link-local mapped); spoofed DNS 10.example.com etc excluded; pin-branch exception fail-closed",PASS 77/77 (real Electron callback not run - Linux)
+T122,"per-table snapshot all 21 tables + all state_fields; blocked=business tables/fields unchanged; success=big_bills+1 bills field changed member table unchanged diff recorded",PASS 16/16 (node:sqlite shim, DOM stub, member points/balance not covered)
+T799,"unchanged from fix6: dir-fsync/rename fail-closed, SIGKILL/EACCES/write-failure",PASS 31/31 (Windows ACL not tested)
+R015,"unchanged real HTTP matrix + child process",PASS 21/21 (full Electron/real printer not run)
+T669,"unchanged child PID listen audit",PASS 8/8 (full app scan not run)
+T175,keep BLOCKED_CHANNEL_INTEGRATION,BLOCKED
