@@ -1,0 +1,119 @@
+{
+  "id": "T122",
+  "verdict": "PASS",
+  "pass": 22,
+  "total": 22,
+  "checks": [
+    {
+      "name": "switch UI removed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "migration deletes legacy key",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "full index.html scripts load in vm",
+      "pass": true,
+      "detail": "scripts=25 loadErr=0"
+    },
+    {
+      "name": "formal db bridge active (_dbMode via dscjDb.load)",
+      "pass": true,
+      "detail": "loadCalls=1"
+    },
+    {
+      "name": "baseline persisted by app save() chain (no manual bizSave)",
+      "pass": true,
+      "detail": "{\"save\":1,\"saveFields\":0,\"saveRows\":0,\"load\":1}"
+    },
+    {
+      "name": "formal chain received=(empty) blocked, ALL tables+ALL state_fields unchanged (full gate)",
+      "pass": true,
+      "detail": "payable=80 bills=0->0 tableDiff=(none) fieldDiff=(none) tables=21 manual=true qc=ok err="
+    },
+    {
+      "name": "formal chain received=0 blocked, ALL tables+ALL state_fields unchanged (full gate)",
+      "pass": true,
+      "detail": "payable=80 bills=0->0 tableDiff=(none) fieldDiff=(none) tables=21 manual=true qc=ok err="
+    },
+    {
+      "name": "formal chain received=50 blocked, ALL tables+ALL state_fields unchanged (full gate)",
+      "pass": true,
+      "detail": "payable=80 bills=0->0 tableDiff=(none) fieldDiff=(none) tables=21 manual=true qc=ok err="
+    },
+    {
+      "name": "formal chain received=79.99 blocked, ALL tables+ALL state_fields unchanged (full gate)",
+      "pass": true,
+      "detail": "payable=80 bills=0->0 tableDiff=(none) fieldDiff=(none) tables=21 manual=true qc=ok err="
+    },
+    {
+      "name": "formal chain received=-1 blocked, ALL tables+ALL state_fields unchanged (full gate)",
+      "pass": true,
+      "detail": "payable=80 bills=0->0 tableDiff=(none) fieldDiff=(none) tables=21 manual=true qc=ok err="
+    },
+    {
+      "name": "formal chain received=abc blocked, ALL tables+ALL state_fields unchanged (full gate)",
+      "pass": true,
+      "detail": "payable=80 bills=0->0 tableDiff=(none) fieldDiff=(none) tables=21 manual=true qc=ok err="
+    },
+    {
+      "name": "formal chain received=80 typed via input events, received/change exact in memory+DB, diff within whitelist only",
+      "pass": true,
+      "detail": "payable=80 bills=0->1 paid=80 received=80 change=0 dbReceived=80 dbChange=0 tableDiff=big_bills:0->1,state_fields:117->120,state_meta:1->1 fieldDiff=_rev,_updatedAt,accountOps,bills,comm,fastCart,inventory,logs,printFaults,printQueue,printRecords,queue,seq,settings,stockLedger,ticketCfg,_fastReverseCount,stockCatTree,stockLedgerSeq memberTableSame=true ledgerCount=45->45 qc=ok bridge={\"save\":1,\"saveFields\":5,\"saveRows\":0,\"load\":1} err="
+    },
+    {
+      "name": "legacy cashRequireReceived=false migrated away in real cfg",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "formal chain received=100 typed via input events, received/change exact in memory+DB, diff within whitelist only",
+      "pass": true,
+      "detail": "payable=80 bills=1->2 paid=80 received=100 change=20 dbReceived=100 dbChange=20 tableDiff=big_bills:1->2,state_fields:120->120,state_meta:1->1 fieldDiff=_rev,_updatedAt,accountOps,bills,inventory,logs,printFaults,printQueue,printRecords,queue,seq,stockLedger,stockLedgerSeq memberTableSame=true ledgerCount=45->45 qc=ok bridge={\"save\":1,\"saveFields\":7,\"saveRows\":0,\"load\":1} err="
+    },
+    {
+      "name": "member checkout: DB big_members/big_ledger/big_bills rows cross-checked item by item vs memory+calc",
+      "pass": true,
+      "detail": "memberSave=9 payable=0 balUsed=70 pointsUsed=100 pointsAmt=1 billId=BMKK-1178 earned=71 mem balance=130 points=471 totalSpent=71 dbMem balance=130 points=471 total_spent=71 dbLedgerNew=4 types=储值消费:-70/0,积分抵扣:0/-100,短信:0/0,消费积分:0/71 balNote=结账抵扣 · BMKK-1178 billJson={\"payable\":0,\"paid\":70,\"memberId\":\"m-probe9\"} billFull={\"id\":\"BMKK-1178\",\"_u\":1798276418252,\"ts\":1798276418252,\"tz\":\"UTC\",\"tzOffset\":0,\"date\":\"2026-12-26\",\"bizDate\":\"2026-12-26\",\"time\":\"09:13\",\"label\":\"T122probe\",\"ctx\":\"fast\",\"tableId\":\"\",\"tableArea\":\"\",\"checkoutKey\":\"\",\"splitItemKeys\":[],\"marketId\":\"\",\"marketName\":\"其他时段\",\"items\":[{\"key\":\"probe-mem-1798276415814\",\"dishId\":\"d0\",\"name\":\"招牌水煮鱼\",\"price\":80,\"qty\":1,\"status\":\"sent\"}],\"subtotal\":80,\"discount\":100,\"coupon\":0,\"discAmt\":0,\"memberSave\":9,\"promoName\":\"\",\"promoOff\":0,\"promoId\":\"\",\"promoList\":[],\"memberPromoName\":\"\",\"memberPromoOff\":0,\"memberPromoId\":\"\",\"roomFee\":0,\"minTopup\":0,\"tableMin\":0,\"tableType\":\"\",\"deposit\":0,\"depositRemain\":0,\"memberOwners\":[],\"balUsed\":70,\"giftUsed\":0,\"serviceFee\":0,\"taxFee\":0,\"tablewareFee\":0,\"packFee\":0,\"deliveryFee\":0,\"tipFee\":0,\"otherFee\":0,\"pointsUsed\":100,\"pointsAmt\":1,\"prepaid\":0,\"prepaidAcctId\":\"\",\"prepaidAcctName\":\"\",\"depositMethod\":\"现金\",\"depositTradeNo\":\"\",\"roundOff\":0,\"payable\":0,\"payableTotal\":70,\"creditAmt\":0,\"creditPaid\":0,\"creditSettled\":false,\"_depInPaid\":1,\"_balInPaid\":1,\"paid\":70,\"method\":\"会员余额\",\"comboPays\":[],\"received\":0,\"change\":0,\"depositUsed\":0,\"depositRefund\":0,\"aaN\":1,\"aaEach\":0,\"aaRest\":0,\"aaRemN\":0,\"split\":false,\"people\":0,\"waiter\":\"\",\"openedAt\":\"\",\"cashier\":\"\",\"shift\":\"第1班（开班起）\",\"shiftNo\":1,\"seqNo\":\"LSMKK001178\",\"freeReason\":\"\",\"note\":\"\",\"invoice\":{\"on\":false,\"title\":\"个人\",\"taxNo\":\"\",\"email\":\"\"},\"sign\":\"\",\"payTradeNo\":\"\",\"payOutTradeNo\":\"\",\"payChannel\":\"线下\",\"memberCouponId\":\"\",\"memberCouponIds\":[],\"memberCouponAmt\":0,\"storeId\":\"st1\",\"memberCouponUsedStoreId\":\"\",\"memberId\":\"m-probe9\",\"stockDeducted\":true,\"memberPhone\":\"13800000000\",\"memberName\":\"probeMember\",\"memberCardNo\":\"900001\",\"reverseCount\":0,\"voided\":false,\"grants\":[],\"stockMoves\":[{\"dishId\":\"d0\",\"dishName\":\"招牌水煮鱼\",\"invId\":\"smy47bfv4yk2pzd3\",\"invName\":\"草鱼\",\"qty\":1,\"amt\":16,\"gift\":false,\"mode\":\"standard\",\"itemIdx\":0,\"restored\":0,\"batchAlloc\":[{\"batchId\":\"bt-fix16-a\",\"qty\":0.6,\"price\":16,\"expire\":\"2026-12-27\",\"inAt\":\"fix16\",\"wh\":\"后厨仓\",\"restored\":0},{\"batchId\":\"bt-fix16-b\",\"qty\":0.4,\"price\":16,\"expire\":\"2026-12-28\",\"inAt\":\"fix16\",\"wh\":\"后厨仓\",\"restored\":0}]},{\"dishId\":\"d0\",\"dishName\":\"招牌水煮鱼\",\"invId\":\"smy47bfv4rv1ii30\",\"invName\":\"干辣椒\",\"qty\":0.2,\"amt\":3.6,\"gift\":false,\"mode\":\"standard\",\"itemIdx\":0,\"restored\":0,\"batchAlloc\":[{\"batchId\":\"btmy47bg2zknkkd6w\",\"qty\":0.2,\"price\":18,\"expire\":\"2027-03-26\",\"inAt\":\"期初\",\"wh\":\"后厨仓\",\"restored\":0}]},{\"dishId\":\"d0\",\"dishName\":\"招牌水煮鱼\",\"invId\":\"smy47bg2y8jsp7e1\",\"invName\":\"花椒\",\"qty\":0.05,\"amt\":2.25,\"gift\":false,\"mode\":\"standard\",\"itemIdx\":0,\"restored\":0,\"batchAlloc\":[{\"batchId\":\"btmy47bg2zoxwmpkb\",\"qty\":0.05,\"price\":45,\"expire\":\"2027-06-24\",\"inAt\":\"期初\",\"wh\":\"后厨仓\",\"restored\":0}]},{\"dishId\":\"d0\",\"dishName\":\"招牌水煮鱼\",\"invId\":\"smy47bg2yj8l348a\",\"invName\":\"豆瓣酱\",\"qty\":0.1,\"amt\":0.7,\"gift\":false,\"mode\":\"standard\",\"itemIdx\":0,\"restored\":0,\"batchAlloc\":[{\"batchId\":\"btmy47bg2zp9hivv7\",\"qty\":0.1,\"price\":7,\"expire\":\"2027-04-25\",\"inAt\":\"期初\",\"wh\":\"后厨仓\",\"restored\":0}]}],\"consumeAmt\":71,\"pointsEarned\":71,\"memberBalance\":130,\"memberPoints\":471,\"queueNum\":5,\"stockMode\":\"标准库存\"} memBill={\"id\":\"BMKK-1178\",\"_u\":1798276418252,\"ts\":1798276418252,\"tz\":\"UTC\",\"tzOffset\":0,\"date\":\"2026-12-26\",\"bizDate\":\"2026-12-26\",\"time\":\"09:13\",\"label\":\"T122probe\",\"ctx\":\"fast\",\"tableId\":\"\",\"tableArea\":\"\",\"checkoutKey\":\"\",\"splitItemKeys\":[],\"marketId\":\"\",\"marketName\":\"其他时段\",\"items\":[{\"key\":\"probe-mem-1798276415814\",\"dishId\":\"d0\",\"name\":\"招牌水煮鱼\",\"price\":80,\"qty\":1,\"status\":\"sent\"}],\"subtotal\":80,\"discount\":100,\"coupon\":0,\"discAmt\":0,\"memberSave\":9,\"promoName\":\"\",\"promoOff\":0,\"promoId\":\"\",\"promoList\":[],\"memberPromoName\":\"\",\"memberPromoOff\":0,\"memberPromoId\":\"\",\"roomFee\":0,\"minTopup\":0,\"tableMin\":0,\"tableType\":\"\",\"deposit\":0,\"depositRemain\":0,\"memberOwners\":[],\"balUsed\":70,\"giftUsed\":0,\"serviceFee\":0,\"taxFee\":0,\"tablewareFee\":0,\"packFee\":0,\"deliveryFee\":0,\"tipFee\":0,\"otherFee\":0,\"pointsUsed\":100,\"pointsAmt\":1,\"prepaid\":0,\"prepaidAcctId\":\"\",\"prepaidAcctName\":\"\",\"depositMethod\":\"现金\",\"depositTradeNo\":\"\",\"roundOff\":0,\"payable\":0,\"payableTotal\":70,\"creditAmt\":0,\"creditPaid\":0,\"creditSettled\":false,\"_depInPaid\":1,\"_balInPaid\":1,\"paid\":70,\"method\":\"会员余额\",\"comboPays\":[],\"received\":0,\"change\":0,\"depositUsed\":0,\"depositRefund\":0,\"aaN\":1,\"aaEach\":0,\"aaRest\":0,\"aaRemN\":0,\"split\":false,\"people\":0,\"waiter\":\"\",\"openedAt\":\"\",\"cashier\":\"\",\"shift\":\"第1班（开班起）\",\"shiftNo\":1,\"seqNo\":\"LSMKK001178\",\"freeReason\":\"\",\"note\":\"\",\"invoice\":{\"on\":false,\"title\":\"个人\",\"taxNo\":\"\",\"email\":\"\"},\"sign\":\"\",\"payTradeNo\":\"\",\"payOutTradeNo\":\"\",\"payChannel\":\"线下\",\"memberCouponId\":\"\",\"memberCouponIds\":[],\"memberCouponAmt\":0,\"storeId\":\"st1\",\"memberCouponUsedStoreId\":\"\",\"memberId\":\"m-probe9\",\"stockDeducted\":true,\"memberPhone\":\"13800000000\",\"memberName\":\"probeMember\",\"memberCardNo\":\"900001\",\"reverseCount\":0,\"voided\":false,\"grants\":[],\"stockMoves\":[{\"dishId\":\"d0\",\"dishName\":\"招牌水煮鱼\",\"invId\":\"smy47bfv4yk2pzd3\",\"invName\":\"草鱼\",\"qty\":1,\"amt\":16,\"gift\":false,\"mode\":\"standard\",\"itemIdx\":0,\"restored\":0,\"batchAlloc\":[{\"batchId\":\"bt-fix16-a\",\"qty\":0.6,\"price\":16,\"expire\":\"2026-12-27\",\"inAt\":\"fix16\",\"wh\":\"后厨仓\",\"restored\":0},{\"batchId\":\"bt-fix16-b\",\"qty\":0.4,\"price\":16,\"expire\":\"2026-12-28\",\"inAt\":\"fix16\",\"wh\":\"后厨仓\",\"restored\":0}]},{\"dishId\":\"d0\",\"dishName\":\"招牌水煮鱼\",\"invId\":\"smy47bfv4rv1ii30\",\"invName\":\"干辣椒\",\"qty\":0.2,\"amt\":3.6,\"gift\":false,\"mode\":\"standard\",\"itemIdx\":0,\"restored\":0,\"batchAlloc\":[{\"batchId\":\"btmy47bg2zknkkd6w\",\"qty\":0.2,\"price\":18,\"expire\":\"2027-03-26\",\"inAt\":\"期初\",\"wh\":\"后厨仓\",\"restored\":0}]},{\"dishId\":\"d0\",\"dishName\":\"招牌水煮鱼\",\"invId\":\"smy47bg2y8jsp7e1\",\"invName\":\"花椒\",\"qty\":0.05,\"amt\":2.25,\"gift\":false,\"mode\":\"standard\",\"itemIdx\":0,\"restored\":0,\"batchAlloc\":[{\"batchId\":\"btmy47bg2zoxwmpkb\",\"qty\":0.05,\"price\":45,\"expire\":\"2027-06-24\",\"inAt\":\"期初\",\"wh\":\"后厨仓\",\"restored\":0}]},{\"dishId\":\"d0\",\"dishName\":\"招牌水煮鱼\",\"invId\":\"smy47bg2yj8l348a\",\"invName\":\"豆瓣酱\",\"qty\":0.1,\"amt\":0.7,\"gift\":false,\"mode\":\"standard\",\"itemIdx\":0,\"restored\":0,\"batchAlloc\":[{\"batchId\":\"btmy47bg2zp9hivv7\",\"qty\":0.1,\"price\":7,\"expire\":\"2027-04-25\",\"inAt\":\"期初\",\"wh\":\"后厨仓\",\"restored\":0}]}],\"consumeAmt\":71,\"pointsEarned\":71,\"memberBalance\":130,\"memberPoints\":471,\"queueNum\":5,\"stockMode\":\"标准库存\"} ledAfter=储值消费:130/500,积分抵扣:130/400,短信:130/471,消费积分:130/471 calc={\"sub\":80,\"items\":[{\"key\":\"probe-mem-1798276415814\",\"dishId\":\"d0\",\"name\":\"招牌水煮鱼\",\"price\":80,\"qty\":1,\"status\":\"sent\"}],\"disc\":100,\"discAmt\":0,\"discOff\":0,\"coupon\":0,\"memberCouponAmt\":0,\"memberCouponReason\":\"\",\"memberCouponUsed\":[],\"promoOff\":0,\"promoId\":\"\",\"promoList\":[],\"promoName\":\"\",\"memberSave\":9,\"memberPromoAmt\":0,\"memberPromoId\":\"\",\"memberPromoName\":\"\",\"balUsed\":70,\"giftUsed\":0,\"serviceFee\":0,\"servicePct\":0,\"taxFee\":0,\"taxPct\":0,\"tablewareFee\":0,\"packFee\":0,\"deliveryFee\":0,\"tipFee\":0,\"otherFee\":0,\"roomFee\":0,\"minTopup\":0,\"tableMin\":0,\"tableType\":\"\",\"pointsUsed\":100,\"pointsAmt\":1,\"prepaid\":0,\"prepaidAcctId\":\"\",\"prepaidError\":\"\",\"depositUsed\":0,\"depositRefund\":0,\"depositRemain\":0,\"roundOff\":0,\"roundMode\":\"\",\"aaN\":1,\"aaEach\":0,\"aaRest\":0,\"aaRemN\":0,\"comboOn\":false,\"comboPays\":[],\"comboSum\":0,\"pointsBase\":80,\"payable\":0} invBefore=[{\"id\":\"smy47bfv4yk2pzd3\",\"name\":\"草鱼\",\"qty\":16,\"unit\":\"条\",\"warn\":5,\"loss\":0,\"cat\":\"海鲜水产\",\"cost\":16,\"supplier\":\"海鲜市场老王\",\"expire\":\"2026-12-28\",\"location\":\"水产池\",\"barcode\":\"\",\"warehouse\":\"后厨仓\",\"buyUnit\":\"条\",\"buyRate\":1,\"shelfDays\":0,\"maxQty\":0,\"batches\":[{\"id\":\"bt-fix16-a\",\"qty\":0.6,\"price\":16,\"expire\":\"2026-12-27\",\"inAt\":\"fix16\",\"wh\":\"后厨仓\"},{\"id\":\"bt-fix16-b\",\"qty\":2,\"price\":16,\"expire\":\"2026-12-28\",\"inAt\":\"fix16\",\"wh\":\"后厨仓\"},{\"id\":\"bt-fix16-c\",\"qty\":13.4,\"price\":16,\"expire\":\"2026-12-29\",\"inAt\":\"fix16\",\"wh\":\"后厨仓\"}],\"cat1\":\"食材\",\"cat2\":\"海鲜水产\",\"cat3\":\"鱼类\"},{\"id\":\"smy47bfv4rv1ii30\",\"name\":\"干辣椒\",\"qty\":2.6,\"unit\":\"斤\",\"warn\":5,\"loss\":0,\"cat\":\"干货调料\",\"cost\":18,\"supplier\":\"粮油副食批发\",\"expire\":\"2027-03-26\",\"location\":\"干货架\",\"barcode\":\"\",\"warehouse\":\"后厨仓\",\"buyUnit\":\"斤\",\"buyRate\":1,\"shelfDays\":0,\"maxQty\":0,\"batches\":[{\"qty\":2.6,\"price\":18,\"expire\":\"2027-03-26\",\"inAt\":\"期初\",\"wh\":\"后厨仓\",\"id\":\"btmy47bg2zknkkd6w\"}],\"cat1\":\"调料\",\"cat2\":\"干货调料\",\"cat3\":\"香辛料\"},{\"id\":\"smy47bg2y8jsp7e1\",\"name\":\"花椒\",\"cat\":\"干货调料\",\"qty\":1.9,\"unit\":\"斤\",\"warn\":2,\"cost\":45,\"supplier\":\"粮油副食批发\",\"expire\":\"2027-06-24\",\"location\":\"干货架\",\"loss\":0,\"batches\":[{\"qty\":1.9,\"price\":45,\"expire\":\"2027-06-24\",\"inAt\":\"期初\",\"wh\":\"后厨仓\",\"id\":\"btmy47bg2zoxwmpkb\"}],\"cat1\":\"调料\",\"cat2\":\"干货调料\",\"cat3\":\"香辛料\",\"barcode\":\"\",\"warehouse\":\"干货仓\",\"buyUnit\":\"斤\",\"buyRate\":1,\"shelfDays\":0,\"maxQty\":0},{\"id\":\"smy47bg2yj8l348a\",\"name\":\"豆瓣酱\",\"cat\":\"干货调料\",\"qty\":7.8,\"unit\":\"斤\",\"warn\":3,\"cost\":7,\"supplier\":\"粮油副食批发\",\"expire\":\"2027-04-25\",\"location\":\"干货架\",\"loss\":0,\"batches\":[{\"qty\":7.8,\"price\":7,\"expire\":\"2027-04-25\",\"inAt\":\"期初\",\"wh\":\"后厨仓\",\"id\":\"btmy47bg2zp9hivv7\"}],\"cat1\":\"调料\",\"cat2\":\"干货调料\",\"cat3\":\"香辛料\",\"barcode\":\"\",\"warehouse\":\"干货仓\",\"buyUnit\":\"斤\",\"buyRate\":1,\"shelfDays\":0,\"maxQty\":0}] invAfter=[{\"id\":\"smy47bfv4yk2pzd3\",\"name\":\"草鱼\",\"qty\":15,\"unit\":\"条\",\"warn\":5,\"loss\":0,\"cat\":\"海鲜水产\",\"cost\":16,\"supplier\":\"海鲜市场老王\",\"expire\":\"2026-12-28\",\"location\":\"水产池\",\"barcode\":\"\",\"warehouse\":\"后厨仓\",\"buyUnit\":\"条\",\"buyRate\":1,\"shelfDays\":0,\"maxQty\":0,\"batches\":[{\"id\":\"bt-fix16-b\",\"qty\":1.6,\"price\":16,\"expire\":\"2026-12-28\",\"inAt\":\"fix16\",\"wh\":\"后厨仓\"},{\"id\":\"bt-fix16-c\",\"qty\":13.4,\"price\":16,\"expire\":\"2026-12-29\",\"inAt\":\"fix16\",\"wh\":\"后厨仓\"}],\"cat1\":\"食材\",\"cat2\":\"海鲜水产\",\"cat3\":\"鱼类\"},{\"id\":\"smy47bfv4rv1ii30\",\"name\":\"干辣椒\",\"qty\":2.4,\"unit\":\"斤\",\"warn\":5,\"loss\":0,\"cat\":\"干货调料\",\"cost\":18,\"supplier\":\"粮油副食批发\",\"expire\":\"2027-03-26\",\"location\":\"干货架\",\"barcode\":\"\",\"warehouse\":\"后厨仓\",\"buyUnit\":\"斤\",\"buyRate\":1,\"shelfDays\":0,\"maxQty\":0,\"batches\":[{\"qty\":2.4,\"price\":18,\"expire\":\"2027-03-26\",\"inAt\":\"期初\",\"wh\":\"后厨仓\",\"id\":\"btmy47bg2zknkkd6w\"}],\"cat1\":\"调料\",\"cat2\":\"干货调料\",\"cat3\":\"香辛料\"},{\"id\":\"smy47bg2y8jsp7e1\",\"name\":\"花椒\",\"cat\":\"干货调料\",\"qty\":1.85,\"unit\":\"斤\",\"warn\":2,\"cost\":45,\"supplier\":\"粮油副食批发\",\"expire\":\"2027-06-24\",\"location\":\"干货架\",\"loss\":0,\"batches\":[{\"qty\":1.85,\"price\":45,\"expire\":\"2027-06-24\",\"inAt\":\"期初\",\"wh\":\"后厨仓\",\"id\":\"btmy47bg2zoxwmpkb\"}],\"cat1\":\"调料\",\"cat2\":\"干货调料\",\"cat3\":\"香辛料\",\"barcode\":\"\",\"warehouse\":\"干货仓\",\"buyUnit\":\"斤\",\"buyRate\":1,\"shelfDays\":0,\"maxQty\":0},{\"id\":\"smy47bg2yj8l348a\",\"name\":\"豆瓣酱\",\"cat\":\"干货调料\",\"qty\":7.7,\"unit\":\"斤\",\"warn\":3,\"cost\":7,\"supplier\":\"粮油副食批发\",\"expire\":\"2027-04-25\",\"location\":\"干货架\",\"loss\":0,\"batches\":[{\"qty\":7.7,\"price\":7,\"expire\":\"2027-04-25\",\"inAt\":\"期初\",\"wh\":\"后厨仓\",\"id\":\"btmy47bg2zp9hivv7\"}],\"cat1\":\"调料\",\"cat2\":\"干货调料\",\"cat3\":\"香辛料\",\"barcode\":\"\",\"warehouse\":\"干货仓\",\"buyUnit\":\"斤\",\"buyRate\":1,\"shelfDays\":0,\"maxQty\":0}] tableDiff=big_bills:2->3,big_ledger:45->49,big_members:14->14,state_fields:120->120,state_meta:1->1 fieldDiff=_rev,_updatedAt,accountOps,bills,inventory,logs,memberLedger,members,printFaults,printQueue,printRecords,queue,seq,smsQueue,stockLedger,stockLedgerSeq qc=ok err="
+    },
+    {
+      "name": "multi-batch cross-batch allocation: A0.6 whole + B0.4 partial, C13.4 untouched, no new/lost batches",
+      "pass": true,
+      "detail": "expected alloc bt-fix16-a:0.6+bt-fix16-b:0.4 amt=16 after batches=[{\"id\":\"bt-fix16-b\",\"qty\":1.6,\"price\":16,\"expire\":\"2026-12-28\",\"inAt\":\"fix16\",\"wh\":\"后厨仓\"},{\"id\":\"bt-fix16-c\",\"qty\":13.4,\"price\":16,\"expire\":\"2026-12-29\",\"inAt\":\"fix16\",\"wh\":\"后厨仓\"}] dbAlloc=[{\"batchId\":\"bt-fix16-a\",\"qty\":0.6,\"price\":16,\"expire\":\"2026-12-27\",\"inAt\":\"fix16\",\"wh\":\"后厨仓\",\"restored\":0},{\"batchId\":\"bt-fix16-b\",\"qty\":0.4,\"price\":16,\"expire\":\"2026-12-28\",\"inAt\":\"fix16\",\"wh\":\"后厨仓\",\"restored\":0}] memAlloc=[{\"batchId\":\"bt-fix16-a\",\"qty\":0.6,\"price\":16,\"expire\":\"2026-12-27\",\"inAt\":\"fix16\",\"wh\":\"后厨仓\",\"restored\":0},{\"batchId\":\"bt-fix16-b\",\"qty\":0.4,\"price\":16,\"expire\":\"2026-12-28\",\"inAt\":\"fix16\",\"wh\":\"后厨仓\",\"restored\":0}]"
+    },
+    {
+      "name": "cost mode options supported: weighted-average/FIFO/batch/LIFO all in formal UI selects",
+      "pass": true,
+      "detail": "select occurrences=2 invConsume=function"
+    },
+    {
+      "name": "weighted-average multi-batch: avg23 consume2 amt46 proportional alloc A0.4/B0.6/C1.0 after 1.6/2.4/4 total8",
+      "pass": true,
+      "detail": "amt=46 alloc=[{\"batchId\":\"bt-fix17-a\",\"qty\":0.4,\"price\":10,\"expire\":\"2027-01-10\",\"inAt\":\"2026-12-20\",\"wh\":\"后厨仓\",\"restored\":0},{\"batchId\":\"bt-fix17-b\",\"qty\":0.6,\"price\":20,\"expire\":\"2027-01-05\",\"inAt\":\"2026-12-22\",\"wh\":\"后厨仓\",\"restored\":0},{\"batchId\":\"bt-fix17-c\",\"qty\":1,\"price\":30,\"expire\":\"2027-01-01\",\"inAt\":\"2026-12-24\",\"wh\":\"后厨仓\",\"restored\":0}] after=[{\"id\":\"bt-fix17-a\",\"qty\":1.6,\"price\":10,\"expire\":\"2027-01-10\",\"inAt\":\"2026-12-20\",\"wh\":\"后厨仓\"},{\"id\":\"bt-fix17-b\",\"qty\":2.4,\"price\":20,\"expire\":\"2027-01-05\",\"inAt\":\"2026-12-22\",\"wh\":\"后厨仓\"},{\"id\":\"bt-fix17-c\",\"qty\":4,\"price\":30,\"expire\":\"2027-01-01\",\"inAt\":\"2026-12-24\",\"wh\":\"后厨仓\"}] qty=8 cost=23"
+    },
+    {
+      "name": "FIFO multi-batch: consume2.5 = A2 whole + B0.5 amt30 after B2.5/C5 total7.5 (array order, not expire order)",
+      "pass": true,
+      "detail": "amt=30 alloc=[{\"batchId\":\"bt-fix17-a\",\"qty\":2,\"price\":10,\"expire\":\"2027-01-10\",\"inAt\":\"2026-12-20\",\"wh\":\"后厨仓\",\"restored\":0},{\"batchId\":\"bt-fix17-b\",\"qty\":0.5,\"price\":20,\"expire\":\"2027-01-05\",\"inAt\":\"2026-12-22\",\"wh\":\"后厨仓\",\"restored\":0}] after=[{\"id\":\"bt-fix17-b\",\"qty\":2.5,\"price\":20,\"expire\":\"2027-01-05\",\"inAt\":\"2026-12-22\",\"wh\":\"后厨仓\"},{\"id\":\"bt-fix17-c\",\"qty\":5,\"price\":30,\"expire\":\"2027-01-01\",\"inAt\":\"2026-12-24\",\"wh\":\"后厨仓\"}] qty=7.5 cost=26.6667"
+    },
+    {
+      "name": "LIFO multi-batch: consume2.5 = C2.5 amt75 after A2/B3/C2.5 total7.5",
+      "pass": true,
+      "detail": "amt=75 alloc=[{\"batchId\":\"bt-fix17-c\",\"qty\":2.5,\"price\":30,\"expire\":\"2027-01-01\",\"inAt\":\"2026-12-24\",\"wh\":\"后厨仓\",\"restored\":0}] after=[{\"id\":\"bt-fix17-a\",\"qty\":2,\"price\":10,\"expire\":\"2027-01-10\",\"inAt\":\"2026-12-20\",\"wh\":\"后厨仓\"},{\"id\":\"bt-fix17-b\",\"qty\":3,\"price\":20,\"expire\":\"2027-01-05\",\"inAt\":\"2026-12-22\",\"wh\":\"后厨仓\"},{\"id\":\"bt-fix17-c\",\"qty\":2.5,\"price\":30,\"expire\":\"2027-01-01\",\"inAt\":\"2026-12-24\",\"wh\":\"后厨仓\"}] qty=7.5 cost=20.6667"
+    },
+    {
+      "name": "no manual save in probe (bridge only via app chain)",
+      "pass": true,
+      "detail": "bridge={\"save\":1,\"saveFields\":10,\"saveRows\":0,\"load\":1}"
+    },
+    {
+      "name": "locked DB: app save waits/fails clean, recovers after release, quick_check ok",
+      "pass": true,
+      "detail": "qc=ok bridge={\"save\":2,\"saveFields\":12,\"saveRows\":0,\"load\":1}"
+    }
+  ],
+  "env": "Linux node v24.22.1 isolated copy, real HTTP/TLS sockets + full index.html vm load, not Windows/Electron"
+}
