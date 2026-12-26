@@ -1,0 +1,7 @@
+id,fix,verdict
+R015,"auto IPC token only to strict loopback literal (raw-host check rejects 0x7f/integer-IP/userinfo/spoof/public/LAN); remote requires explicit credential; CORS preflight lanPreflight Origin/method/header-whitelist with ACAO+Allow-Headers/Methods (print+KDS)",PASS 46/46 (full Electron/real printer/Chromium not run - doPrintRaw stub)
+T122,"SMS ledger independent expected values; bill DB json vs memory full key fields",PASS 17/17 (node:sqlite shim, DOM stub)
+T657,unchanged from fix10,PASS 104/104 (real Electron callback not run)
+T799,unchanged,PASS 31/31 (Windows ACL not tested)
+T669,unchanged,PASS 8/8 (full app scan not run)
+T175,keep BLOCKED_CHANNEL_INTEGRATION,BLOCKED

@@ -1,0 +1,7 @@
+id,result,note
+R015,PASS 46/46,auto-token loopback only + CORS preflight ACAO; real printer/Chromium not run
+T122,PASS 17/17,bill/ledger full fields incl SMS row expected values
+T175,BLOCKED_CHANNEL_INTEGRATION,no channel protocol
+T657,PASS 104/104,strict IP; zone only fe80::/10
+T669,PASS 8/8,child PID audit only; full app scan not run
+T799,PASS 31/31,dir-fsync/rename fail-closed; SIGKILL replay rejected
