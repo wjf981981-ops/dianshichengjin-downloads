@@ -1,0 +1,7 @@
+id,root_cause,files,fix,patch,probe_verdict,regression_risk
+R015,localhost/本机网卡免验打印令牌,main.js printAgentAuthOk/lanOriginOk,所有来源须令牌+子网;null/file/外站Origin拒,main.patch,PASS 24/24,客户端须带令牌
+T122,实收0静默转应收放行,index.html finishCheckoutNow守卫,received<cashDue一律拦截含0/空;默认cashRequireReceived=true,index.patch,PASS,UI默认实收=cashDue不受影响
+T175,无退款异步回调处理,index.html refundNotifyHandler新增,验签/商户/金额核对+状态机+幂等;未接通道服务器待协议,index.patch,PASS(探针);通道未接BLOCKED,无渠道协议依据不虚构接通
+T657,敏感信息明文HTTP,main.js kdsStartHttp/kdsLoginVerify,17888改HTTPS无证书fail-closed;删明文password回退只挑战proof,main.patch,PASS 14/14,部署须证书+客户端https/自签信任
+T669,LAN无TLS,main.js 17888/18080,17888 HTTPS;18080绑回环;无明文敏感入口,main.patch,PASS 7/7,同T657
+T799,打印助手0.0.0.0:18080明文,main.js startPrintAgent,绑127.0.0.1;令牌+时间戳nonce防重放;轮换撤销旧令牌,main.patch,PASS 17/17,LAN借打印停用待TLS;客户端须带时间戳nonce

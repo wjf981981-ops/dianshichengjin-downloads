@@ -1,0 +1,73 @@
+{
+  "id": "T175",
+  "source_file": "index.html",
+  "original_path": "/home/hatch/workspace/.dscj-build/app/index.html",
+  "fixed_copy_path": "/home/hatch/workspace/proactivity/834-probes-pack01-fix1/src-fixed/index.html",
+  "original_sha256": "1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8",
+  "fixed_copy_sha256": "35f4639d128b90bb6a545f372532027a3117df6fa4ec02919e36efd61d50a855",
+  "extracted": [
+    {
+      "label": "src-fixed/index.html:function ensurePayCfg",
+      "offset": 2688920,
+      "sha256": "e731f358d23e84dc051a01d305473a3f81c7ab2658eca6f7b3fb522cd5f18074",
+      "bytes": 422
+    },
+    {
+      "label": "src-fixed/index.html:function md5hex",
+      "offset": 2850708,
+      "sha256": "aac3e5eca77edcd6206b2cdbb45ef5aa7bb1ee58ee936cdb8d88bde20eb59949",
+      "bytes": 1371
+    },
+    {
+      "label": "src-fixed/index.html:function payLocalSecret",
+      "offset": 2691011,
+      "sha256": "ae3220875f984cbeff001f5c9ad8d3a23a8c914b64b30540d6975b93ab150604",
+      "bytes": 94
+    },
+    {
+      "label": "src-fixed/index.html:function paySign",
+      "offset": 2692183,
+      "sha256": "ddabd6d3b096ba31a57d70a68921821895990413d85c7b49febed615147c3bde",
+      "bytes": 355
+    },
+    {
+      "label": "src-fixed/index.html:function payVerifyResponse",
+      "offset": 2692539,
+      "sha256": "b74f5b4416dbbdd5b054f7d20f50418e1341c8a25ae1e9bfdb6a0f501f8098f1",
+      "bytes": 890
+    },
+    {
+      "label": "src-fixed/index.html:function refundChannelStatusOk",
+      "offset": 1502161,
+      "sha256": "d7205f9a002dfbb0dca5fbb5bf5a446db444a43fee23faca349802ee9892942e",
+      "bytes": 565
+    },
+    {
+      "label": "src-fixed/index.html:function refundResponseFen",
+      "offset": 1502649,
+      "sha256": "9c933200f95622e9ba1af321a5d0c63b7867458d9912357681e082904a530710",
+      "bytes": 389
+    },
+    {
+      "label": "src-fixed/index.html:function payRecordsAll",
+      "offset": 506951,
+      "sha256": "543057a41f0914b34d5b64b19541f3c7bbffe6e690f7157d4dd85cbafeea0f97",
+      "bytes": 77
+    },
+    {
+      "label": "src-fixed/index.html:function payRecordAdd",
+      "offset": 2696426,
+      "sha256": "7141a6ed804eb4016ad756ce62f88370bc86cd9b7bfcf3325d725eb2cb41e927",
+      "bytes": 1047
+    },
+    {
+      "label": "src-fixed/index.html:function refundNotifyHandler",
+      "offset": 2716331,
+      "sha256": "29e6c4f5ceaa23a31c41f6c4bc3d5eef156fcb99995564c8f575b9003b2bf2bb",
+      "bytes": 4743
+    }
+  ],
+  "probe_script": "/home/hatch/workspace/proactivity/834-probes-pack01-fix1/probes/index-probes.cjs",
+  "probe_script_sha256": "72ec3827538de41e4a66a6c4cddc9a1053491ab04695d54e669b2b2b301ad480",
+  "isolated_copy": "cp of original index.html to src-fixed/index.html, edits only on copy; main.js untouched"
+}

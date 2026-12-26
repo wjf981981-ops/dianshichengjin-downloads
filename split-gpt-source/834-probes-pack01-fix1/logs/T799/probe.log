@@ -1,0 +1,17 @@
+PASS 新鲜时间戳+nonce 通过 
+PASS 同 nonce 重放拒绝 
+PASS 过期时间戳(-6min)拒绝 
+PASS 未来时间戳(+6min)拒绝 
+PASS 边界内(-4min)通过 
+PASS 秒级时间戳兼容 
+PASS 缺 nonce 拒绝 
+PASS 缺时间戳拒绝 
+PASS 短 nonce 拒绝 
+PASS nonce 缓存过期清理后可复用 cacheSize=1
+PASS before 无防重放(对照) 
+PASS 18080 只绑 127.0.0.1(静态) 
+PASS 轮换前旧令牌可用 
+PASS 轮换生成新令牌 
+PASS 撤销验证: 旧令牌失效 
+PASS 撤销验证: 新令牌可用 
+PASS 轮换已持久化(重启不复活旧令牌) 

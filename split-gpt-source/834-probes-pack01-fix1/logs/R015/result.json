@@ -1,0 +1,142 @@
+{
+  "id": "R015",
+  "pass": true,
+  "before": {
+    "localhostNoToken": true,
+    "lanNoToken": false,
+    "nicNoToken": true,
+    "nullOrigin": true,
+    "fileOrigin": true,
+    "verdict": "localhost/本机网卡免验; null/file Origin 放行"
+  },
+  "after": {
+    "localhostNoToken": false,
+    "lanNoToken": false,
+    "nicNoToken": false,
+    "nullOrigin": false,
+    "fileOrigin": false,
+    "verdict": "所有来源须令牌+子网; null/file/外站 Origin 拒"
+  },
+  "checks": [
+    {
+      "name": "auth localhost 空令牌",
+      "pass": true,
+      "detail": "got=false want=false"
+    },
+    {
+      "name": "auth localhost 错令牌",
+      "pass": true,
+      "detail": "got=false want=false"
+    },
+    {
+      "name": "auth localhost 对令牌",
+      "pass": true,
+      "detail": "got=true want=true"
+    },
+    {
+      "name": "auth ::1 空令牌",
+      "pass": true,
+      "detail": "got=false want=false"
+    },
+    {
+      "name": "auth LAN 空令牌",
+      "pass": true,
+      "detail": "got=false want=false"
+    },
+    {
+      "name": "auth LAN 错令牌",
+      "pass": true,
+      "detail": "got=false want=false"
+    },
+    {
+      "name": "auth LAN 对令牌",
+      "pass": true,
+      "detail": "got=true want=true"
+    },
+    {
+      "name": "auth LAN ::ffff 对令牌",
+      "pass": true,
+      "detail": "got=true want=true"
+    },
+    {
+      "name": "auth 公网 对令牌(子网拒)",
+      "pass": true,
+      "detail": "got=false want=false"
+    },
+    {
+      "name": "auth 本机网卡IP(198.19.0.2) 空令牌",
+      "pass": true,
+      "detail": "got=false want=false"
+    },
+    {
+      "name": "auth 本机网卡IP(198.19.0.2) 对令牌",
+      "pass": true,
+      "detail": "got=false want=false"
+    },
+    {
+      "name": "before localhost 免验存在(对照)",
+      "pass": true,
+      "detail": "true"
+    },
+    {
+      "name": "after localhost 免验取消",
+      "pass": true,
+      "detail": "false"
+    },
+    {
+      "name": "origin 无Origin",
+      "pass": true,
+      "detail": "got=true want=true"
+    },
+    {
+      "name": "origin 同host http",
+      "pass": true,
+      "detail": "got=true want=true"
+    },
+    {
+      "name": "origin 同host https",
+      "pass": true,
+      "detail": "got=true want=true"
+    },
+    {
+      "name": "origin null Origin",
+      "pass": true,
+      "detail": "got=false want=false"
+    },
+    {
+      "name": "origin file Origin",
+      "pass": true,
+      "detail": "got=false want=false"
+    },
+    {
+      "name": "origin file路径 Origin",
+      "pass": true,
+      "detail": "got=false want=false"
+    },
+    {
+      "name": "origin 外站 Origin",
+      "pass": true,
+      "detail": "got=false want=false"
+    },
+    {
+      "name": "origin 同IP异端口 Origin",
+      "pass": true,
+      "detail": "got=false want=false"
+    },
+    {
+      "name": "CORS null 不回显",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "CORS 同源回显",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "/drawer 与 /print 同等验令牌+防重放(静态)",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

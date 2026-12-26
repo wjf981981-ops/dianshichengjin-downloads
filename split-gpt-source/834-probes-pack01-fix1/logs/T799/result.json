@@ -1,0 +1,101 @@
+{
+  "id": "T799",
+  "pass": true,
+  "before": {
+    "replayGuard": false,
+    "bind": "0.0.0.0",
+    "verdict": "绑 0.0.0.0 明文 LAN 可达, 无时间戳/nonce 防重放"
+  },
+  "after": {
+    "replayGuard": true,
+    "bind": "127.0.0.1 (LAN 借打印停用待 TLS)",
+    "verdict": "绑 127.0.0.1, POST 须时间戳±5min+一次性 nonce, 轮换使旧令牌失效"
+  },
+  "checks": [
+    {
+      "name": "新鲜时间戳+nonce 通过",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "同 nonce 重放拒绝",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "过期时间戳(-6min)拒绝",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "未来时间戳(+6min)拒绝",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "边界内(-4min)通过",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "秒级时间戳兼容",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "缺 nonce 拒绝",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "缺时间戳拒绝",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "短 nonce 拒绝",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "nonce 缓存过期清理后可复用",
+      "pass": true,
+      "detail": "cacheSize=1"
+    },
+    {
+      "name": "before 无防重放(对照)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "18080 只绑 127.0.0.1(静态)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "轮换前旧令牌可用",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "轮换生成新令牌",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "撤销验证: 旧令牌失效",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "撤销验证: 新令牌可用",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "轮换已持久化(重启不复活旧令牌)",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

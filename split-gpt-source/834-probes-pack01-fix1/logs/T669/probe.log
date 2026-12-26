@@ -1,0 +1,7 @@
+PASS MM 共用同一 17888 HTTPS 服务(静态注释+handler) 
+PASS 全文件仅剩打印助手一处 http.createServer 且绑回环 count=1
+PASS 注释不再写接受明文/迁移期(静态) 
+PASS after MM/KDS 同一登录校验拒明文 
+PASS 无证书 MM 同样不可用(同一服务不监听) 
+PASS userData/lan-tls 证书可读 
+PASS MM 端口同为 TLS(明文拒) 

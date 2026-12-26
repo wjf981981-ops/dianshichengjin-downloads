@@ -1,0 +1,51 @@
+{
+  "id": "T669",
+  "pass": true,
+  "before": {
+    "server": "http.createServer 明文 17888",
+    "passwordFallback": true,
+    "verdict": "明文 HTTP 17888 + 明文 password 迁移回退"
+  },
+  "after": {
+    "server": "https.createServer, 无证书 fail-closed",
+    "passwordFallback": false,
+    "verdict": "HTTPS 17888 + 只挑战 proof; 无证书不监听"
+  },
+  "checks": [
+    {
+      "name": "MM 共用同一 17888 HTTPS 服务(静态注释+handler)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "全文件仅剩打印助手一处 http.createServer 且绑回环",
+      "pass": true,
+      "detail": "count=1"
+    },
+    {
+      "name": "注释不再写接受明文/迁移期(静态)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "after MM/KDS 同一登录校验拒明文",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "无证书 MM 同样不可用(同一服务不监听)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "userData/lan-tls 证书可读",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "MM 端口同为 TLS(明文拒)",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

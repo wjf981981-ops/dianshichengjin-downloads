@@ -1,0 +1,290 @@
+--- a/app/main.js
++++ b/app/main.js
+@@ -3574,17 +3574,18 @@
+   return { ok: true, channel: 'Windows驱动', printer: hit.name };
+ });
+ 
+-// 打印助手 HTTP 服务: 手机/网页版填 http://收银电脑IP:18080 借PC出单 (POST /print)
+-// 安全: 令牌为空时自动生成随机令牌并持久化(print-agent.json), 局域网请求
+-// (/print /drawer /printers)必须带 X-Print-Token 验对才放行; 本机来源
+-// (回环/本机网卡IP, 渲染层默认 127.0.0.1:18080 且口令为空)免验, 现有本机
+-// 打印不中断; 但带外站 Origin 的请求(浏览器网页借本机开钱箱)不免验。
+-// 手机/副机借打印需在「打印助手口令」填此令牌(IPC dscj-print-agent-token 可取)。
+-/* T658/T659 局域网服务跨站防护: Host 必须是 IP 字面量/localhost(域名=DNS
+-   重绑定一律拒); Origin 存在时只认同源(http://本机IP:端口)、file://、null
+-   (副机 Electron file 页面), 外站 Origin 直接 403, 恶意网站不能借浏览器
+-   试 PIN/配对码/探活。CORS 不再 *: 只回显被放行的 Origin。明文局域网
+-   本身经商家确认接受(T657/669/799 不改 TLS), 靠令牌+签名+本防护兜底。 */
++// 打印助手 HTTP 服务: 只绑 127.0.0.1:18080 本机出单 (POST /print /drawer)。
++// T799: 明文 HTTP 不再对局域网开放——手机/副机借打印停用, 待 TLS 落地后再开,
++// 不得把本服务改回 0.0.0.0 明文监听。安全: 令牌为空时自动生成随机令牌并
++// 持久化(print-agent.json); R015 起所有来源(含回环/本机网卡)一律验
++// X-Print-Token + 来源子网, 无本机免验; POST /print /drawer 另须
++// X-Print-Timestamp(±5分钟) + X-Print-Nonce 一次性防重放(见 printAgentReplayOk)。
++// 令牌经 IPC dscj-print-agent-token 取; 撤销=轮换(dscj-print-agent-token-rotate),
++// 轮换后旧令牌立即失效。
++/* T658/T659+R015 局域网服务跨站防护: Host 必须是 IP 字面量/localhost(域名=DNS
++   重绑定一律拒); Origin 只认无 Origin(非浏览器客户端)或同 host 同源,
++   null/file://外站 Origin 一律拒(浏览器网页/file 页面借本机开钱箱/试 PIN
++   通道关闭), 直接 403。CORS 不再 *: 只回显被放行的同源 Origin。 */
+ function lanHostOk(req) {
+   const host = String((req.headers && req.headers.host) || '').trim();
+   const name = host.replace(/:\d+$/, '').replace(/^\[|\]$/g, '');
+@@ -3592,7 +3593,8 @@
+ }
+ function lanOriginOk(req) {
+   const origin = String((req.headers && req.headers.origin) || '').trim();
+-  if (!origin || origin === 'null' || /^file:/i.test(origin)) return true;
++  if (!origin) return true; // 无 Origin: 非浏览器客户端, 靠令牌/签名验
++  if (origin === 'null' || /^file:/i.test(origin)) return false; // R015: null/file 不再放行
+   try {
+     const u = new URL(origin);
+     return (u.protocol === 'http:' || u.protocol === 'https:') &&
+@@ -3603,8 +3605,7 @@
+ function lanCorsOrigin(req) {
+   const origin = req && String((req.headers && req.headers.origin) || '').trim();
+   if (!origin) return '';
+-  if (origin === 'null' || /^file:/i.test(origin)) return 'null';
+-  return lanOriginOk(req) ? origin : '';
++  return lanOriginOk(req) ? origin : ''; // R015: null/file/外站不回显 CORS
+ }
+ let printAgentServer = null;
+ let printAgentTokenCache = '';
+@@ -3632,8 +3633,8 @@
+   printAgentTokenExpiresAt = (createdAt && !rotate ? createdAt : Date.now()) + PRINT_TOKEN_TTL_MS;
+   return token;
+ }
+-/* S004 开钱箱更高权限: /drawer 必须带对 X-Print-Token, 本机免验不适用于
+-   开钱箱; 令牌只认局域网/回环来源网段, 公网来源带对令牌也拒。 */
++/* R015/S004: /print /drawer /printers 所有来源(含回环/本机网卡)都必须带对
++   X-Print-Token 且来源在局域网/回环子网内, 无本机免验; 公网来源带对令牌也拒。 */
+ function printAgentTokenOk(req) {
+   const token = printAgentToken();
+   const given = String((req.headers && req.headers['x-print-token']) || '');
+@@ -3663,24 +3664,27 @@
+   if (_printAuthFails.size > 500) _printAuthFails.clear();
+ }
+ function printAgentAuthOk(req) {
+-  const token = printAgentToken();
+-  const given = String((req.headers && req.headers['x-print-token']) || '');
+-  if (given && token) {
+-    const a = Buffer.from(given), b = Buffer.from(token);
+-    if (a.length === b.length && require('crypto').timingSafeEqual(a, b)) return true;
+-    // 令牌不对: 局域网来源在下面本机判定处被拒; 本机来源仍免验(见下)
+-  }
+-  const origin = String((req.headers && req.headers.origin) || '');
+-  if (origin && origin !== 'null' && !/^file:/i.test(origin)) return false;
+-  const ip = String((req.socket && req.socket.remoteAddress) || '').replace(/^::ffff:/, '');
+-  if (ip === '127.0.0.1' || ip === '::1') return true;
+-  try {
+-    const ifs = _os.networkInterfaces() || {};
+-    for (const name of Object.keys(ifs))
+-      for (const a of ifs[name] || [])
+-        if (a && a.address === ip) return true;
+-  } catch (e) {}
+-  return false;
++  // R015: 取消 localhost/本机网卡免验——所有来源须令牌对 + 子网内
++  return printAgentSubnetOk(req) && printAgentTokenOk(req);
++}
++/* T799 防重放: POST /print /drawer 须带 X-Print-Timestamp(毫秒, 兼容秒;
++   与服务器时间差 ±5 分钟) + X-Print-Nonce(8~128 字符, 一次性)。
++   nonce 缓存保留 10 分钟(>时间窗两倍), 每次调用先清过期项防内存涨;
++   同 nonce 第二次出现即重放拒绝。只在令牌验过后调用, 免被未授权请求灌缓存。 */
++const _printNonces = new Map(); // nonce -> 过期时间戳(ms)
++function printAgentReplayOk(req, nowMs) {
++  const now = typeof nowMs === 'number' ? nowMs : Date.now();
++  for (const [k, exp] of _printNonces) if (exp <= now) _printNonces.delete(k);
++  let ts = Number((req.headers && req.headers['x-print-timestamp']) || 0);
++  if (!isFinite(ts) || ts <= 0) return false;
++  if (ts < 1e11) ts = ts * 1000; // 秒级时间戳兼容
++  if (Math.abs(now - ts) > 5 * 60 * 1000) return false;
++  const nonce = String((req.headers && req.headers['x-print-nonce']) || '');
++  if (nonce.length < 8 || nonce.length > 128) return false;
++  if (_printNonces.has(nonce)) return false; // 重放
++  if (_printNonces.size >= 10000) return false; // 清过期后仍满: fail-closed
++  _printNonces.set(nonce, now + 10 * 60 * 1000);
++  return true;
+ }
+ function startPrintAgent() {
+   if (printAgentServer) return;
+@@ -3689,7 +3693,7 @@
+     const send = (code, obj) => {
+       const body = JSON.stringify(obj);
+       const headers = { 'Content-Type': 'application/json; charset=utf-8',
+-        'Access-Control-Allow-Headers': 'Content-Type,X-Print-Token',
++        'Access-Control-Allow-Headers': 'Content-Type,X-Print-Token,X-Print-Timestamp,X-Print-Nonce',
+         'Access-Control-Allow-Methods': 'GET,POST,OPTIONS', 'Vary': 'Origin' };
+       const acao = lanCorsOrigin(req); if (acao) headers['Access-Control-Allow-Origin'] = acao;
+       res.writeHead(code, headers);
+@@ -3714,13 +3718,17 @@
+         printAgentAuthFail(req);
+         return send(403, { ok: false, error: '只允许局域网内设备借打印' });
+       }
+-      /* S004 /drawer 必须带令牌(本机免验只给 /print); DB003 阻断期不开钱箱 */
+-      const authOk = req.url === '/drawer' ? printAgentTokenOk(req) : printAgentAuthOk(req);
+-      if (!authOk) {
++      /* R015 /print 与 /drawer 同等: 所有来源验令牌+子网(已在上), 无本机免验;
++         T799 再验时间戳+一次性 nonce 防重放; DB003 阻断期不开钱箱 */
++      if (!printAgentAuthOk(req)) {
+         printAgentAuthFail(req);
+         return send(401, { ok: false, error: req.url === '/drawer'
+           ? '开钱箱必须带打印助手令牌（在收银机打印设置里查看）' : '打印助手令牌不对' });
+       }
++      if (!printAgentReplayOk(req)) {
++        printAgentAuthFail(req);
++        return send(401, { ok: false, error: '打印请求时间戳无效或已重放（须带 X-Print-Timestamp 与一次性 X-Print-Nonce）' });
++      }
+       if (req.url === '/drawer' && DSCJ_DB_BLOCKED)
+         return send(503, { ok: false, blocked: true, error: DSCJ_DB_BLOCKED });
+       let data = '';
+@@ -3733,7 +3741,7 @@
+                 dataBase64: Buffer.from([0x1B, 0x70, 0x00, 0x19, 0xFA]).toString('base64'), title: '开钱箱' }
+             : { title: body.title, text: body.text, dataBase64: body.dataBase64,
+                 printer: { ip: body.ip, port: body.port, name: body.printerName } };
+-          /* 打印助手 HTTP 已验 X-Print-Token/本机来源(见 printAgentAuthOk), 含 /drawer 在内按令牌授权 */
++          /* 打印助手已验 X-Print-Token+子网+防重放(见 printAgentAuthOk/printAgentReplayOk), 含 /drawer 在内按令牌授权 */
+           const r = await doPrintRaw(payload, { drawerAuthorized: true });
+           send(200, { ok: true, channel: r.channel, sent: r.sent,
+             printed: r.printed, confirmed: r.confirmed, delivery: r.delivery,
+@@ -3745,7 +3753,7 @@
+     send(404, { ok: false, error: 'not found' });
+   });
+   server.on('error', () => { printAgentServer = null; });
+-  server.listen(18080, '0.0.0.0', () => { printAgentServer = server; });
++  server.listen(18080, '127.0.0.1', () => { printAgentServer = server; }); // T799 只绑回环: LAN 借打印停用待 TLS
+ }
+ try { ipcMain.handle('dscj-print-agent-token', async () => ({ ok: true, token: printAgentToken(), expiresAt: printAgentTokenExpiresAt })); } catch (e) {}
+ try { ipcMain.handle('dscj-print-agent-token-rotate', async () => ({ ok: true, token: printAgentToken(true), expiresAt: printAgentTokenExpiresAt })); } catch (e) {} // T673 手动轮换(老板角色)
+@@ -3849,9 +3857,9 @@
+ }
+ 
+ // ---- KDS 局域网自动发现: 收银与 KDS 同一数据库(点石成金.db 的 kds_local_* 表) ----
+-// KDS 开屏即用: UDP 17889 每2秒广播收银地址, KDS 连 HTTP 17888,
++// KDS 开屏即用: UDP 17889 每2秒广播收银地址, KDS 连 HTTPS 17888(T657/T669),
+ // 员工账号登录即发 token 直接进(无收银确认步骤, pair 仅兼容不产生事件)。
+-// 局域网 HTTP 只是通道: 订单/菜品/事件/设备/员工全读写同一 SQLite 库
++// 局域网 HTTPS 只是通道: 订单/菜品/事件/设备/员工全读写同一 SQLite 库
+ // (db.js 的 kds* 方法)。端口占用/无网卡/库不可用只记日志(内存兜底), 不崩溃。
+ const dgram = require('dgram');
+ const kdsCrypto = require('crypto');
+@@ -3886,7 +3894,7 @@
+     return got.length === want.length && kdsCrypto.timingSafeEqual(got, want);
+   } catch (e) { return false; }
+ }
+-// 81: 挑战-应答登录(密码不上网)+令牌短期/绑设备/请求签名防重放。局域网HTTP无TLS的缓解, 非真HTTPS。
++// 81: 挑战-应答登录(密码不上网)+令牌短期/绑设备/请求签名防重放。T657/T669 起 17888 走 TLS(见 lanTlsOptions), 登录只认挑战 proof。
+ const KDS_LOGIN_ITER = 6000;
+ /* 组B nonce 持久化: 主路径走 db.auth_nonces(nonceConsume/nonceStore/
+    nonceTake), 重启后重放也拒; 库不可用(内存兜底模式)才退回内存 Map。 */
+@@ -3949,7 +3957,7 @@
+   const tag = kdsCrypto.createHmac('sha256', dk).update('token-tag|' + nonce + '|' + encHex).digest('hex');
+   return { token_enc: encHex, token_tag: tag };
+ }
+-// 登录校验: 挑战proof优先; 明文password仅迁移期(该员工尚无login_key, 名册推送后自动关闭)
++// 登录校验(T657/T669): 只认挑战 proof; 明文 password 不再接受(无迁移期回退), 带 password 无 proof 直接拒
+ async function kdsLoginVerify(scope, body, req) {
+   const empNo = String((body && body.emp_no) || '').trim().slice(0, 64);
+   const deviceId = String((body && body.device_id) || '').trim().slice(0, 128);
+@@ -3982,11 +3990,8 @@
+         && kdsCrypto.timingSafeEqual(Buffer.from(got), Buffer.from(expect));
+     }
+   } else if (body && body.password != null && String(body.password) !== '') {
+-    if (emp && emp.login_key) return { error: 'challenge_required', code: 400 };
+-    const password = String(body.password);
+-    ok = emp && emp.pin_hash && emp.salt ? await kdsVerifyPinAsync(password, emp.salt, emp.pin_hash)
+-      : (await kdsHashPinAsync(password, 'dscj-kds-dummy-salt'), false);
+-  } else return { error: 'missing proof/password', code: 400 };
++    return { error: 'challenge_required', code: 400 }; // 明文 password 已停用, 必须先取挑战再回 proof
++  } else return { error: 'missing proof', code: 400 };
+   if (!ok) { kdsLoginFail(rateKeys); return { error: 'bad_credentials', code: 401 }; }
+   const devSt = kdsDeviceStatus(deviceId);
+   if (devSt && devSt.status === 'rejected') return { error: 'device_rejected', code: 403 };
+@@ -3995,8 +4000,8 @@
+   return { ok: true, emp, empNo, deviceId, dk, nonce };
+ }
+ function kdsLoginTokenFields(v, token) {
+-  // 挑战登录: 令牌加密下发, 嗅探到也解不开; 迁移期明文登录才回明文令牌
+-  return v.dk ? kdsEncryptToken(v.dk, v.nonce, token) : { token };
++  // 挑战登录: 令牌只加密下发, 嗅探到也解不开; 无 dk(非挑战登录)不发明文令牌
++  return v.dk ? kdsEncryptToken(v.dk, v.nonce, token) : {};
+ }
+ // 名册推送 PIN 缓存: emp_no -> {fp,salt,pin_hash}; fp=HMAC(进程随机钥,PIN)只在内存,
+ // PIN 没变直接复用旧盐/哈希, 不再每3秒全员 scrypt 重哈希堵主进程
+@@ -4195,7 +4200,7 @@
+       'Cache-Control': 'no-store',
+       'Vary': 'Origin'
+     };
+-    const acao = lanCorsOrigin(res._dscjReq); // T658 不再 *, 只回显同源/file/null
++    const acao = lanCorsOrigin(res._dscjReq); // T658/R015 不再 *, 只回显同源
+     if (acao) headers['Access-Control-Allow-Origin'] = acao;
+     res.writeHead(code, headers);
+     res.end(body);
+@@ -4873,17 +4878,42 @@
+   } catch (e) {
+     const msg = String((e && e.message) || e);
+     if (msg === 'bad_json' || msg === 'body_too_large') return kdsHttpSend(res, 400, { ok: false, error: msg });
+-    kdsLog('HTTP处理失败: ' + msg);
++    kdsLog('HTTPS处理失败: ' + msg);
+     return kdsHttpSend(res, 500, { ok: false, error: 'internal' });
+   }
+ }
++/* T657/T669 局域网 TLS: KDS/MM 17888 只走 HTTPS。证书来源(任一):
++   环境变量 DSCJ_LAN_TLS_CERT / DSCJ_LAN_TLS_KEY 指向的 PEM 文件, 或
++   userData/lan-tls/cert.pem + key.pem。无证书/读不到/解析失败一律
++   fail-closed: 不监听、记 kdsLog, 绝不降级明文 HTTP。https 已在文件头 require。 */
++function lanTlsOptions() {
++  try {
++    let certPath = String(process.env.DSCJ_LAN_TLS_CERT || '');
++    let keyPath = String(process.env.DSCJ_LAN_TLS_KEY || '');
++    if (!certPath || !keyPath) {
++      const dir = path.join(app.getPath('userData'), 'lan-tls');
++      certPath = path.join(dir, 'cert.pem');
++      keyPath = path.join(dir, 'key.pem');
++    }
++    if (!fs.existsSync(certPath) || !fs.existsSync(keyPath)) return null;
++    const cert = fs.readFileSync(certPath);
++    const key = fs.readFileSync(keyPath);
++    if (!cert.length || !key.length) return null;
++    return { cert, key };
++  } catch (e) { return null; }
++}
+ function kdsStartHttp() {
+   if (kdsHttpServer || kdsLanStopping) return;
+   try {
+-    const server = http.createServer((req, res) => { kdsHttpHandler(req, res); });
++    const tlsOpts = lanTlsOptions();
++    if (!tlsOpts) { // fail-closed: 无证书不监听, 不降级 HTTP
++      kdsLog('HTTPS ' + KDS_HTTP_PORT + ' 未启动: 缺局域网 TLS 证书(放 userData/lan-tls/cert.pem+key.pem 或设 DSCJ_LAN_TLS_CERT/KEY), KDS/多机暂不可用');
++      return;
++    }
++    const server = https.createServer(tlsOpts, (req, res) => { kdsHttpHandler(req, res); });
+     kdsHttpServer = server;
+     server.on('error', (err) => {
+-      kdsLog('HTTP ' + KDS_HTTP_PORT + ' 启动失败(端口占用?): ' + String((err && err.message) || err));
++      kdsLog('HTTPS ' + KDS_HTTP_PORT + ' 启动失败(端口占用/证书无效?): ' + String((err && err.message) || err));
+       if (kdsHttpServer === server) kdsHttpServer = null;
+       if (!kdsLanStopping && !kdsHttpRetryTimer) {
+         kdsHttpRetryTimer = setTimeout(() => { kdsHttpRetryTimer = null; kdsStartHttp(); }, 15000);
+@@ -4891,11 +4921,11 @@
+       }
+     });
+     server.listen(KDS_HTTP_PORT, '0.0.0.0', () => {
+-      try { console.log('[kds-lan] HTTP listening ' + KDS_HTTP_PORT + ' pos_id=' + kdsPosId); } catch (e) {}
++      try { console.log('[kds-lan] HTTPS listening ' + KDS_HTTP_PORT + ' pos_id=' + kdsPosId); } catch (e) {}
+     });
+   } catch (e) {
+     kdsHttpServer = null;
+-    kdsLog('HTTP启动失败: ' + String((e && e.message) || e));
++    kdsLog('HTTPS启动失败: ' + String((e && e.message) || e));
+   }
+ }
+ function kdsStartLan() {
+@@ -4916,7 +4946,7 @@
+   kdsUdpSocket = null; kdsHttpServer = null;
+ });
+ // ---- 多机: 主机/副机(完整系统, 登录账号决定权限) ----
+-// 主机数据权威(同一 SQLite), 副机经局域网 HTTP 17888 /mm/* 读写主机,
++// 主机数据权威(同一 SQLite), 副机经局域网 HTTPS 17888 /mm/* 读写主机(T669, 无证书主机不监听),
+ // 字段级 CAS 同步(db.js mm* 方法)。副机填连接码验证通过直接连,
+ // 不需主机确认; 主机设置里看已连副机、可断开。本机角色/主机地址/
+ // token 存 userData/multi-machine.json, 不进商家数据、不随备份导出。

@@ -1,0 +1,5 @@
+file,role,sha256,size
+main.js,original ~/workspace/.dscj-build/app/main.js,c5c092a74dbe5d1c1288cf481e80fe7c714c94991db855a2fbe7577ab6ff4823,303739
+index.html,original ~/workspace/.dscj-build/app/index.html,1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8,5672140
+src-fixed/main.js,fixed copy,41b73655af48c4a85b2b808af0034643688c4b9d329b0c9c4cb362a8bb0c81f5,305806
+src-fixed/index.html,fixed copy,35f4639d128b90bb6a545f372532027a3117df6fa4ec02919e36efd61d50a855,5678946

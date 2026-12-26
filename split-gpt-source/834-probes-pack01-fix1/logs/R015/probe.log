@@ -1,0 +1,24 @@
+PASS auth localhost 空令牌 got=false want=false
+PASS auth localhost 错令牌 got=false want=false
+PASS auth localhost 对令牌 got=true want=true
+PASS auth ::1 空令牌 got=false want=false
+PASS auth LAN 空令牌 got=false want=false
+PASS auth LAN 错令牌 got=false want=false
+PASS auth LAN 对令牌 got=true want=true
+PASS auth LAN ::ffff 对令牌 got=true want=true
+PASS auth 公网 对令牌(子网拒) got=false want=false
+PASS auth 本机网卡IP(198.19.0.2) 空令牌 got=false want=false
+PASS auth 本机网卡IP(198.19.0.2) 对令牌 got=false want=false
+PASS before localhost 免验存在(对照) true
+PASS after localhost 免验取消 false
+PASS origin 无Origin got=true want=true
+PASS origin 同host http got=true want=true
+PASS origin 同host https got=true want=true
+PASS origin null Origin got=false want=false
+PASS origin file Origin got=false want=false
+PASS origin file路径 Origin got=false want=false
+PASS origin 外站 Origin got=false want=false
+PASS origin 同IP异端口 Origin got=false want=false
+PASS CORS null 不回显 
+PASS CORS 同源回显 
+PASS /drawer 与 /print 同等验令牌+防重放(静态) 

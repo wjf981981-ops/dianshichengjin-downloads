@@ -1,0 +1,157 @@
+{
+  "id": "T122",
+  "title": "实收不足守卫修复",
+  "module": "index.html checkout",
+  "entrypoint": "finishCheckoutNow received guard",
+  "environment": "node v24.22.1 vm extracted-function/snippet execution on isolated fixed copy src-fixed/index.html (original sha256 1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8, fixed sha256 35f4639d128b90bb6a545f372532027a3117df6fa4ec02919e36efd61d50a855); stubs only for DOM/archive/format boundaries, product logic extracted verbatim",
+  "precondition": "现金应收80(组合现金部分50)",
+  "input": "实收空/0/空格/50/79.99/80/100/负/非数字/非数字带numInvalid/默认UI值/非现金空/组合现金0与50",
+  "expected": "cashDue>0且received<cashDue一律拦截(含0/空/非数字); >=应收放行; 默认UI实收=cashDue不受影响",
+  "probe_type": "dynamic_extracted_snippet+static_grep",
+  "actual": {
+    "empty": {
+      "blocked": true,
+      "received": null,
+      "cashDue": null,
+      "toasts": [
+        "现金应收 80.00，实收还没填，先填实收金额再确认"
+      ]
+    },
+    "zero": {
+      "blocked": true,
+      "received": null,
+      "cashDue": null,
+      "toasts": [
+        "现金应收 80.00，实收还没填，先填实收金额再确认"
+      ]
+    },
+    "spaces": {
+      "blocked": true,
+      "received": null,
+      "cashDue": null,
+      "toasts": [
+        "现金应收 80.00，实收还没填，先填实收金额再确认"
+      ]
+    },
+    "insufficient50": {
+      "blocked": true,
+      "received": null,
+      "cashDue": null,
+      "toasts": [
+        "现金实收不够现金应收 80.00，先收够再确认"
+      ]
+    },
+    "insufficient7999": {
+      "blocked": true,
+      "received": null,
+      "cashDue": null,
+      "toasts": [
+        "现金实收不够现金应收 80.00，先收够再确认"
+      ]
+    },
+    "exact80": {
+      "blocked": false,
+      "received": 80,
+      "cashDue": 80,
+      "toasts": []
+    },
+    "over100": {
+      "blocked": false,
+      "received": 100,
+      "cashDue": 80,
+      "toasts": []
+    },
+    "negative": {
+      "blocked": true,
+      "received": null,
+      "cashDue": null,
+      "toasts": [
+        "实收金额不对"
+      ]
+    },
+    "nonNumeric": {
+      "blocked": true,
+      "received": null,
+      "cashDue": null,
+      "toasts": [
+        "现金应收 80.00，实收还没填，先填实收金额再确认"
+      ]
+    },
+    "nonNumericFlagged": {
+      "blocked": true,
+      "received": null,
+      "cashDue": null,
+      "toasts": [
+        "实收金额不对，先改对再确认"
+      ]
+    },
+    "defaultUi": {
+      "inputValue": "80.00",
+      "blocked": false,
+      "received": 80,
+      "cashDue": 80,
+      "toasts": []
+    },
+    "nonCashEmpty": {
+      "blocked": false,
+      "received": 80,
+      "cashDue": 0,
+      "toasts": []
+    },
+    "comboCashZero": {
+      "blocked": true,
+      "received": null,
+      "cashDue": null,
+      "toasts": [
+        "现金应收 50.00，实收还没填，先填实收金额再确认"
+      ]
+    },
+    "comboCash50": {
+      "blocked": false,
+      "received": 50,
+      "cashDue": 50,
+      "toasts": []
+    },
+    "ensureCheckoutCfgDefault": true,
+    "staticDefaults": {
+      "fixedTrueCount": 2,
+      "fixedFalseCount": 0,
+      "guardUsesSwitch": false,
+      "silentFillInFixed": false,
+      "silentFillInOriginal": true
+    }
+  },
+  "evidence": {
+    "extracted": [
+      {
+        "label": "src-fixed/index.html:function coCashDue",
+        "offset": 1434208,
+        "sha256": "2ea036aa41084ccf5e8688bdcf8450f718fb8053d046d02e8314ab757667a8a3",
+        "bytes": 184
+      },
+      {
+        "label": "src-fixed/index.html:function coReceivedExact",
+        "offset": 1434385,
+        "sha256": "cd4807b50056463f383507b9e80dc12f98862d60e3a07fdf0e6407f61be0495d",
+        "bytes": 156
+      },
+      {
+        "label": "src-fixed/index.html:function ensureCheckoutCfg",
+        "offset": 1501507,
+        "sha256": "0e16bdaf68d567e04a6c7aa5dd686a9dffdeccdee855fe2765b9656b6b0e35e7",
+        "bytes": 658
+      },
+      {
+        "label": "src-fixed/index.html:checkout received guard snippet",
+        "offset": 1447455,
+        "sha256": "2bcd9b52364cff7477a05e0344ffe60b4f42bbdd74e6b9d4282b2359f9fe12e4",
+        "bytes": 934
+      }
+    ],
+    "notes": "删除cashRequireReceived分支与静默补齐; 两处默认值改true(ensureCheckoutCfg动态核+静态计数); 正常UI实收默认=cashDue(coRecalc/coReceivedExact)不受影响, 只有手填改小/清空被拦; 设置页开关仍在但守卫不再受它控制(关掉也不能放行), 存量配置cashRequireReceived=false同样被无条件守卫覆盖。"
+  },
+  "integrity_check": "original read-only sha256 1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8; fixed copy sha256 35f4639d128b90bb6a545f372532027a3117df6fa4ec02919e36efd61d50a855; extracted source sha256 recorded in integrity.json",
+  "verdict": "PASS",
+  "block_reason": "",
+  "failures": []
+}

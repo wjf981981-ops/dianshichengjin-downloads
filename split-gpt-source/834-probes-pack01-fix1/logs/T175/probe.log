@@ -1,0 +1,483 @@
+[T175] 退款回调处理新增
+module: index.html pay
+entrypoint: refundNotifyHandler(d)
+probe_type: dynamic_extracted_function+static_grep
+precondition: 已有退款流水amount=-80 outRefundNo=R1 outTradeNo=OT1, 商户MCH1, MD5签名
+input: 成功/重复成功x3/处理中后成功/失败/金额不符后正确/验签错/缺签/商户不符/商户缺失/outTradeNo不符与缺失/金额缺失/通用status=success/元字段/乱序(成功后失败处理中,失败后处理中,失败后成功)/未知退款单号重复/缺退款单号
+expected: 验签+商户+单号+金额fen核对通过才推进状态机; 同outRefundNo只一笔流水; 重复不重复记账; 已退款不回退; 金额不符进退款待确认
+actual: {
+  "success": {
+    "results": [
+      {
+        "ok": true,
+        "status": "已退款",
+        "duplicate": false,
+        "pending": false,
+        "outRefundNo": "R1",
+        "error": ""
+      }
+    ],
+    "records": [
+      {
+        "outRefundNo": "R1",
+        "outTradeNo": "OT1",
+        "amount": -80,
+        "status": "已退款",
+        "notifyUnknown": 0
+      }
+    ]
+  },
+  "duplicateSuccess": {
+    "results": [
+      {
+        "ok": true,
+        "status": "已退款",
+        "duplicate": false,
+        "pending": false,
+        "outRefundNo": "R1",
+        "error": ""
+      },
+      {
+        "ok": true,
+        "status": "已退款",
+        "duplicate": true,
+        "outRefundNo": "R1"
+      },
+      {
+        "ok": true,
+        "status": "已退款",
+        "duplicate": true,
+        "outRefundNo": "R1"
+      }
+    ],
+    "records": [
+      {
+        "outRefundNo": "R1",
+        "outTradeNo": "OT1",
+        "amount": -80,
+        "status": "已退款",
+        "notifyUnknown": 0
+      }
+    ]
+  },
+  "processingThenSuccess": {
+    "results": [
+      {
+        "ok": true,
+        "status": "退款处理中",
+        "duplicate": false,
+        "pending": false,
+        "outRefundNo": "R1",
+        "error": ""
+      },
+      {
+        "ok": true,
+        "status": "已退款",
+        "duplicate": false,
+        "pending": false,
+        "outRefundNo": "R1",
+        "error": ""
+      }
+    ],
+    "records": [
+      {
+        "outRefundNo": "R1",
+        "outTradeNo": "OT1",
+        "amount": -80,
+        "status": "已退款",
+        "notifyUnknown": 0
+      }
+    ]
+  },
+  "fail": {
+    "results": [
+      {
+        "ok": true,
+        "status": "退款失败",
+        "duplicate": false,
+        "pending": false,
+        "outRefundNo": "R1",
+        "error": ""
+      },
+      {
+        "ok": true,
+        "status": "退款失败",
+        "duplicate": true,
+        "outRefundNo": "R1",
+        "error": "退款已失败，后续非成功回调不回退状态"
+      }
+    ],
+    "records": [
+      {
+        "outRefundNo": "R1",
+        "outTradeNo": "OT1",
+        "amount": -80,
+        "status": "退款失败",
+        "notifyUnknown": 0
+      }
+    ]
+  },
+  "amountMismatchThenCorrect": {
+    "results": [
+      {
+        "ok": false,
+        "status": "退款待确认",
+        "duplicate": false,
+        "pending": true,
+        "outRefundNo": "R1",
+        "error": "退款回调金额 70.00 与应退 80.00 不符"
+      },
+      {
+        "ok": true,
+        "status": "已退款",
+        "duplicate": false,
+        "pending": false,
+        "outRefundNo": "R1",
+        "error": ""
+      }
+    ],
+    "records": [
+      {
+        "outRefundNo": "R1",
+        "outTradeNo": "OT1",
+        "amount": -80,
+        "status": "已退款",
+        "notifyUnknown": 0
+      }
+    ]
+  },
+  "signWrong": {
+    "results": [
+      {
+        "ok": false,
+        "status": "",
+        "duplicate": false,
+        "outRefundNo": "R1",
+        "error": "支付响应签名不对，已拦下不落账，联系服务商核对"
+      }
+    ],
+    "records": [
+      {
+        "outRefundNo": "R1",
+        "outTradeNo": "OT1",
+        "amount": -80,
+        "status": "退款处理中",
+        "notifyUnknown": 0
+      }
+    ]
+  },
+  "signMissing": {
+    "results": [
+      {
+        "ok": false,
+        "status": "",
+        "duplicate": false,
+        "outRefundNo": "R1",
+        "error": "支付响应缺签名，已拦下不落账，联系服务商核对（服务商确不签响应时，把签名方式改「不签名」再收款）"
+      }
+    ],
+    "records": [
+      {
+        "outRefundNo": "R1",
+        "outTradeNo": "OT1",
+        "amount": -80,
+        "status": "退款处理中",
+        "notifyUnknown": 0
+      }
+    ]
+  },
+  "merchantMismatch": {
+    "results": [
+      {
+        "ok": false,
+        "status": "",
+        "duplicate": false,
+        "outRefundNo": "R1",
+        "error": "支付响应商户号不符（OTHER），已拦下不落账"
+      }
+    ],
+    "records": [
+      {
+        "outRefundNo": "R1",
+        "outTradeNo": "OT1",
+        "amount": -80,
+        "status": "退款处理中",
+        "notifyUnknown": 0
+      }
+    ]
+  },
+  "merchantMissing": {
+    "results": [
+      {
+        "ok": false,
+        "status": "退款待确认",
+        "duplicate": false,
+        "pending": true,
+        "outRefundNo": "R1",
+        "error": "退款回调缺商户号，无法核对"
+      }
+    ],
+    "records": [
+      {
+        "outRefundNo": "R1",
+        "outTradeNo": "OT1",
+        "amount": -80,
+        "status": "退款待确认",
+        "notifyUnknown": 0
+      }
+    ]
+  },
+  "outTradeMismatch": {
+    "results": [
+      {
+        "ok": false,
+        "status": "退款待确认",
+        "duplicate": false,
+        "pending": true,
+        "outRefundNo": "R1",
+        "error": "退款回调商户单号 OT-OTHER 与原单 OT1 不符"
+      }
+    ],
+    "records": [
+      {
+        "outRefundNo": "R1",
+        "outTradeNo": "OT1",
+        "amount": -80,
+        "status": "退款待确认",
+        "notifyUnknown": 0
+      }
+    ]
+  },
+  "outTradeMissing": {
+    "results": [
+      {
+        "ok": false,
+        "status": "退款待确认",
+        "duplicate": false,
+        "pending": true,
+        "outRefundNo": "R1",
+        "error": "退款回调缺原商户单号，无法核对"
+      }
+    ],
+    "records": [
+      {
+        "outRefundNo": "R1",
+        "outTradeNo": "OT1",
+        "amount": -80,
+        "status": "退款待确认",
+        "notifyUnknown": 0
+      }
+    ]
+  },
+  "amountMissing": {
+    "results": [
+      {
+        "ok": false,
+        "status": "退款待确认",
+        "duplicate": false,
+        "pending": true,
+        "outRefundNo": "R1",
+        "error": "退款回调缺退款金额，无法核对"
+      }
+    ],
+    "records": [
+      {
+        "outRefundNo": "R1",
+        "outTradeNo": "OT1",
+        "amount": -80,
+        "status": "退款待确认",
+        "notifyUnknown": 0
+      }
+    ]
+  },
+  "genericSuccessOnly": {
+    "results": [
+      {
+        "ok": false,
+        "status": "退款待确认",
+        "duplicate": false,
+        "pending": true,
+        "outRefundNo": "R1",
+        "error": "退款回调状态未确认（success）"
+      }
+    ],
+    "records": [
+      {
+        "outRefundNo": "R1",
+        "outTradeNo": "OT1",
+        "amount": -80,
+        "status": "退款待确认",
+        "notifyUnknown": 0
+      }
+    ]
+  },
+  "yuanAmountField": {
+    "results": [
+      {
+        "ok": true,
+        "status": "已退款",
+        "duplicate": false,
+        "pending": false,
+        "outRefundNo": "R1",
+        "error": ""
+      }
+    ],
+    "records": [
+      {
+        "outRefundNo": "R1",
+        "outTradeNo": "OT1",
+        "amount": -80,
+        "status": "已退款",
+        "notifyUnknown": 0
+      }
+    ]
+  },
+  "outOfOrderAfterSuccess": {
+    "results": [
+      {
+        "ok": true,
+        "status": "已退款",
+        "duplicate": false,
+        "pending": false,
+        "outRefundNo": "R1",
+        "error": ""
+      },
+      {
+        "ok": true,
+        "status": "已退款",
+        "duplicate": true,
+        "outRefundNo": "R1"
+      },
+      {
+        "ok": true,
+        "status": "已退款",
+        "duplicate": true,
+        "outRefundNo": "R1"
+      }
+    ],
+    "records": [
+      {
+        "outRefundNo": "R1",
+        "outTradeNo": "OT1",
+        "amount": -80,
+        "status": "已退款",
+        "notifyUnknown": 0
+      }
+    ]
+  },
+  "failThenProcessing": {
+    "results": [
+      {
+        "ok": true,
+        "status": "退款失败",
+        "duplicate": false,
+        "pending": false,
+        "outRefundNo": "R1",
+        "error": ""
+      },
+      {
+        "ok": true,
+        "status": "退款失败",
+        "duplicate": true,
+        "outRefundNo": "R1",
+        "error": "退款已失败，后续非成功回调不回退状态"
+      }
+    ],
+    "records": [
+      {
+        "outRefundNo": "R1",
+        "outTradeNo": "OT1",
+        "amount": -80,
+        "status": "退款失败",
+        "notifyUnknown": 0
+      }
+    ]
+  },
+  "failThenSuccess": {
+    "results": [
+      {
+        "ok": true,
+        "status": "退款失败",
+        "duplicate": false,
+        "pending": false,
+        "outRefundNo": "R1",
+        "error": ""
+      },
+      {
+        "ok": true,
+        "status": "已退款",
+        "duplicate": false,
+        "pending": false,
+        "outRefundNo": "R1",
+        "error": ""
+      }
+    ],
+    "records": [
+      {
+        "outRefundNo": "R1",
+        "outTradeNo": "OT1",
+        "amount": -80,
+        "status": "已退款",
+        "notifyUnknown": 0
+      }
+    ]
+  },
+  "unknownRefundNo": {
+    "results": [
+      {
+        "ok": false,
+        "status": "退款待确认",
+        "duplicate": false,
+        "pending": true,
+        "outRefundNo": "R-UNKNOWN",
+        "error": "退款回调无对应退款流水，已记退款待确认人工核对"
+      },
+      {
+        "ok": false,
+        "status": "退款待确认",
+        "duplicate": true,
+        "pending": true,
+        "outRefundNo": "R-UNKNOWN",
+        "error": "退款回调无对应退款流水，待人工核对"
+      }
+    ],
+    "records": [
+      {
+        "outRefundNo": "R-UNKNOWN",
+        "outTradeNo": "OT-UNKNOWN",
+        "amount": -80,
+        "status": "退款待确认",
+        "notifyUnknown": 1
+      }
+    ]
+  },
+  "missingRefundNo": {
+    "results": [
+      {
+        "ok": false,
+        "status": "",
+        "duplicate": false,
+        "error": "退款回调缺退款单号，已拒绝不落账"
+      }
+    ],
+    "records": [
+      {
+        "outRefundNo": "R1",
+        "outTradeNo": "OT1",
+        "amount": -80,
+        "status": "退款处理中",
+        "notifyUnknown": 0
+      }
+    ]
+  },
+  "staticHandler": {
+    "handlerInFixed": 1,
+    "handlerInOriginal": 0,
+    "entryNotConnectedComment": true,
+    "processingKeptFromTruncation": true
+  }
+}
+notes: 回调入口未接通道服务器、待渠道协议确认: 本探针只验证本地refundNotifyHandler逻辑, 不证明渠道回调已接通; 字段别名/状态取值/应答格式沿用现有同步响应口径, 协议确认后须校准。退款失败仅可被核对全通过的成功回调推翻; 未知退款单号只记一笔带_notifyUnknown的待确认, 重复不自升级。
+extracted: [{"label":"src-fixed/index.html:function ensurePayCfg","offset":2688920,"sha256":"e731f358d23e84dc051a01d305473a3f81c7ab2658eca6f7b3fb522cd5f18074","bytes":422},{"label":"src-fixed/index.html:function md5hex","offset":2850708,"sha256":"aac3e5eca77edcd6206b2cdbb45ef5aa7bb1ee58ee936cdb8d88bde20eb59949","bytes":1371},{"label":"src-fixed/index.html:function payLocalSecret","offset":2691011,"sha256":"ae3220875f984cbeff001f5c9ad8d3a23a8c914b64b30540d6975b93ab150604","bytes":94},{"label":"src-fixed/index.html:function paySign","offset":2692183,"sha256":"ddabd6d3b096ba31a57d70a68921821895990413d85c7b49febed615147c3bde","bytes":355},{"label":"src-fixed/index.html:function payVerifyResponse","offset":2692539,"sha256":"b74f5b4416dbbdd5b054f7d20f50418e1341c8a25ae1e9bfdb6a0f501f8098f1","bytes":890},{"label":"src-fixed/index.html:function refundChannelStatusOk","offset":1502161,"sha256":"d7205f9a002dfbb0dca5fbb5bf5a446db444a43fee23faca349802ee9892942e","bytes":565},{"label":"src-fixed/index.html:function refundResponseFen","offset":1502649,"sha256":"9c933200f95622e9ba1af321a5d0c63b7867458d9912357681e082904a530710","bytes":389},{"label":"src-fixed/index.html:function payRecordsAll","offset":506951,"sha256":"543057a41f0914b34d5b64b19541f3c7bbffe6e690f7157d4dd85cbafeea0f97","bytes":77},{"label":"src-fixed/index.html:function payRecordAdd","offset":2696426,"sha256":"7141a6ed804eb4016ad756ce62f88370bc86cd9b7bfcf3325d725eb2cb41e927","bytes":1047},{"label":"src-fixed/index.html:function refundNotifyHandler","offset":2716331,"sha256":"29e6c4f5ceaa23a31c41f6c4bc3d5eef156fcb99995564c8f575b9003b2bf2bb","bytes":4743}]
+failures: []
+verdict: PASS

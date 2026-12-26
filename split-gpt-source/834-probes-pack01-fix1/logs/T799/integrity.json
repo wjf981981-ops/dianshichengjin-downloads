@@ -1,0 +1,21 @@
+{
+  "id": "T799",
+  "original": {
+    "path": "/home/hatch/workspace/.dscj-build/app/main.js",
+    "sha256": "c5c092a74dbe5d1c1288cf481e80fe7c714c94991db855a2fbe7577ab6ff4823"
+  },
+  "fixed": {
+    "path": "/home/hatch/workspace/proactivity/834-probes-pack01-fix1/src-fixed/main.js",
+    "sha256": "41b73655af48c4a85b2b808af0034643688c4b9d329b0c9c4cb362a8bb0c81f5"
+  },
+  "patch": {
+    "path": "/home/hatch/workspace/proactivity/834-probes-pack01-fix1/patches/main.patch",
+    "sha256": "4586bfd1f167abebcc4d2d55810f6df6906b465368e1d0a32d9d68b0425df453"
+  },
+  "probe": {
+    "path": "/home/hatch/workspace/proactivity/834-probes-pack01-fix1/probes/main-probes.cjs",
+    "sha256": "80e4a9965f2205ff654f964024cc23a4a006f3a496fcd61c88f329068ab360d0"
+  },
+  "nodeCheck": "ok",
+  "generatedAt": "2026-12-26T02:11:00.499Z"
+}

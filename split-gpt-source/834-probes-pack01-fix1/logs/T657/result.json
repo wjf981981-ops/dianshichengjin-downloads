@@ -1,0 +1,86 @@
+{
+  "id": "T657",
+  "pass": true,
+  "before": {
+    "server": "http.createServer 明文 17888",
+    "passwordFallback": true,
+    "verdict": "明文 HTTP 17888 + 明文 password 迁移回退"
+  },
+  "after": {
+    "server": "https.createServer, 无证书 fail-closed",
+    "passwordFallback": false,
+    "verdict": "HTTPS 17888 + 只挑战 proof; 无证书不监听"
+  },
+  "checks": [
+    {
+      "name": "17888 用 https.createServer(静态)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "17888 无 http.createServer(静态)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "证书来源 env+userData/lan-tls(静态)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "无证书 fail-closed 不监听(静态)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "https 已在文件头 require",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "登录无明文 password 回退(静态)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "before 明文 password 可登录(对照)",
+      "pass": true,
+      "detail": "\"ok\""
+    },
+    {
+      "name": "after 明文 password 拒(challenge_required)",
+      "pass": true,
+      "detail": "{\"error\":\"challenge_required\",\"code\":400}"
+    },
+    {
+      "name": "openssl 临时自签证书生成",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "无证书 lanTlsOptions=null",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "无证书 fail-closed: 不监听 + kdsLog",
+      "pass": true,
+      "detail": "HTTPS 0 未启动: 缺局域网 TLS 证书(放 userData/lan-tls/cert.pem+key.pem 或设 DSCJ_LAN_TLS_CERT/KEY), KDS/多机暂不可用"
+    },
+    {
+      "name": "env 证书可读",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "TLS 通: https GET 200",
+      "pass": true,
+      "detail": "{\"status\":200,\"body\":\"{\\\"ok\\\":true}\"}"
+    },
+    {
+      "name": "明文 HTTP 连不上 TLS 端口",
+      "pass": true,
+      "detail": "{\"error\":\"ECONNRESET\"}"
+    }
+  ]
+}

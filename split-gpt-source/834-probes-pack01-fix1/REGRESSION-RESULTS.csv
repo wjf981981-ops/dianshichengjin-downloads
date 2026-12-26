@@ -1,0 +1,7 @@
+id,regression,result
+R015,客户端须带令牌,PASS 24/24
+T122,UI默认实收=cashDue不受影响,PASS
+T175,无渠道协议依据不虚构接通,PASS(探针);通道未接BLOCKED
+T657,部署须证书+客户端https/自签信任,PASS 14/14
+T669,同T657,PASS 7/7
+T799,LAN借打印停用待TLS;客户端须带时间戳nonce,PASS 17/17

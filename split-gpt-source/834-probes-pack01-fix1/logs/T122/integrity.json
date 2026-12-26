@@ -1,0 +1,37 @@
+{
+  "id": "T122",
+  "source_file": "index.html",
+  "original_path": "/home/hatch/workspace/.dscj-build/app/index.html",
+  "fixed_copy_path": "/home/hatch/workspace/proactivity/834-probes-pack01-fix1/src-fixed/index.html",
+  "original_sha256": "1cc9b2f3dd7b11178fecf8bfdd14112a3e05994c1b54116841a7e633548d83c8",
+  "fixed_copy_sha256": "35f4639d128b90bb6a545f372532027a3117df6fa4ec02919e36efd61d50a855",
+  "extracted": [
+    {
+      "label": "src-fixed/index.html:function coCashDue",
+      "offset": 1434208,
+      "sha256": "2ea036aa41084ccf5e8688bdcf8450f718fb8053d046d02e8314ab757667a8a3",
+      "bytes": 184
+    },
+    {
+      "label": "src-fixed/index.html:function coReceivedExact",
+      "offset": 1434385,
+      "sha256": "cd4807b50056463f383507b9e80dc12f98862d60e3a07fdf0e6407f61be0495d",
+      "bytes": 156
+    },
+    {
+      "label": "src-fixed/index.html:function ensureCheckoutCfg",
+      "offset": 1501507,
+      "sha256": "0e16bdaf68d567e04a6c7aa5dd686a9dffdeccdee855fe2765b9656b6b0e35e7",
+      "bytes": 658
+    },
+    {
+      "label": "src-fixed/index.html:checkout received guard snippet",
+      "offset": 1447455,
+      "sha256": "2bcd9b52364cff7477a05e0344ffe60b4f42bbdd74e6b9d4282b2359f9fe12e4",
+      "bytes": 934
+    }
+  ],
+  "probe_script": "/home/hatch/workspace/proactivity/834-probes-pack01-fix1/probes/index-probes.cjs",
+  "probe_script_sha256": "72ec3827538de41e4a66a6c4cddc9a1053491ab04695d54e669b2b2b301ad480",
+  "isolated_copy": "cp of original index.html to src-fixed/index.html, edits only on copy; main.js untouched"
+}

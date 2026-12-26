@@ -1,0 +1,14 @@
+PASS 17888 用 https.createServer(静态) 
+PASS 17888 无 http.createServer(静态) 
+PASS 证书来源 env+userData/lan-tls(静态) 
+PASS 无证书 fail-closed 不监听(静态) 
+PASS https 已在文件头 require 
+PASS 登录无明文 password 回退(静态) 
+PASS before 明文 password 可登录(对照) "ok"
+PASS after 明文 password 拒(challenge_required) {"error":"challenge_required","code":400}
+PASS openssl 临时自签证书生成 
+PASS 无证书 lanTlsOptions=null 
+PASS 无证书 fail-closed: 不监听 + kdsLog HTTPS 0 未启动: 缺局域网 TLS 证书(放 userData/lan-tls/cert.pem+key.pem 或设 DSCJ_LAN_TLS_CERT/KEY), KDS/多机暂不可用
+PASS env 证书可读 
+PASS TLS 通: https GET 200 {"status":200,"body":"{\"ok\":true}"}
+PASS 明文 HTTP 连不上 TLS 端口 {"error":"ECONNRESET"}
