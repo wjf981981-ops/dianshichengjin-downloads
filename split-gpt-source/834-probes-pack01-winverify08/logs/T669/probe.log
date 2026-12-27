@@ -1,7 +1,7 @@
-listen audit (probe process): OK linux /proc pid=14583 [{"proto":"tcp4","addr":"0100007F","rawAddr":"0100007F","port":18080,"state":"LISTEN"}]
+listen audit (probe process): OK linux /proc pid=15456 [{"proto":"tcp4","addr":"0100007F","rawAddr":"0100007F","port":18080,"state":"LISTEN"}]
 PASS process listen audit captured [{"proto":"tcp4","addr":"0100007F","rawAddr":"0100007F","port":18080,"state":"LISTEN"}]
 PASS 18080 listening on 127.0.0.1 only in process audit [{"proto":"tcp4","addr":"0100007F","rawAddr":"0100007F","port":18080,"state":"LISTEN"}]
-child pid=14593 listen audit: OK linux /proc pid=14593 [{"proto":"tcp4","addr":"0100007F","rawAddr":"0100007F","port":18080,"state":"LISTEN"}]
+child pid=15464 listen audit: OK linux /proc pid=15464 [{"proto":"tcp4","addr":"0100007F","rawAddr":"0100007F","port":18080,"state":"LISTEN"}]
 PASS child process (real PID) listen audit: only 18080 tcp4 loopback [{"proto":"tcp4","addr":"0100007F","rawAddr":"0100007F","port":18080,"state":"LISTEN"}]
 PASS plaintext HTTP to TLS port fails status=0
 PASS listen sites audited 18080, '127.0.0.1', ( | KDS_HTTP_PORT, '0.0.0.0', (

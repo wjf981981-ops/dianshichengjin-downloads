@@ -142,7 +142,7 @@
       "name": "client HTTP path auto token+timestamp+fresh nonce each request, server accepts",
       "pass": true,
       "status": "PASS",
-      "detail": "{\"Content-Type\":\"application/json\",\"X-Print-Timestamp\":\"1798336299268\",\"X-Print-Nonce\":\"142562f595adb38166f0dcb3551749c7\",\"X-Print-Token\":\"604b334a21b0f44d50074887db83cea2e4040cea4e95a67a\"}"
+      "detail": "{\"Content-Type\":\"application/json\",\"X-Print-Timestamp\":\"1798336731602\",\"X-Print-Nonce\":\"d6867cb657086e98a6609e146baed1f8\",\"X-Print-Token\":\"f3ef1010e65642563809c8ae648fb5a67d32a3ec2fcbad9c\"}"
     },
     {
       "name": "preflight null origin ok (no side effect)",
@@ -340,7 +340,7 @@
       "name": "print service in independent child process (not in-process vm only)",
       "pass": true,
       "status": "PASS",
-      "detail": "pid=14593"
+      "detail": "pid=15464"
     }
   ],
   "state": {

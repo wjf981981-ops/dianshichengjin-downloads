@@ -5,6 +5,7 @@
 - C 删除正控Token fallback（实质性探针缺陷）：winverify07的`'X-Print-Token':h.token||tokW`已彻底删除（全文件无`h.token||`，tokW仅保留在deny路径作已授权令牌证明服务不监听，非正控）；h.token为空直接BLOCKED且不发送正控请求；必须取得标准用户子进程自己stdout的READY token（tokenSource=std-child-stdout）、有效Node PID>0、且Node进程owner SID（Win32_Process GetOwnerSid）等于标准用户SID，三者全成立才发送正控HTTP并要求200，positiveCallsDelta以print-calls.txt累计计数核验。
 - D 清理计划任务并验证：任务名dscj08-<runId>-<tag>带本轮唯一标识；清理段在try/catch之后无条件执行（每条退出路径），逐个schtasks /delete后/query确认不存在（QUERY exit非0记absent=True），再Remove-LocalUser并Get-LocalUser回读absent=True，最后删临时目录dirW/stdHome并确认不存在；清理任一不完整记cleanupIncomplete且原本PASS降BLOCKED，不把清理不完整的运行报成完全清洁。
 - 验收链保留不放宽：身份及权限核验→标准用户独立启动Node产生自己READY token和有效PID+owner SID→正控HTTP 200→deny其读journal→同一身份（readtest stage SID核验）实测UNREADABLE→同一身份启动打印服务阻断不监听（denyStatus=0）且printCallsDelta=0→恢复ACL后正常授权打印200+nonce重放401→计划任务/临时用户/临时目录清理完成。任一不成立仍BLOCKED/FAIL：deny后仍可读或服务仍响应或deny路径printCallsDelta非0=真实FAIL；身份/正控不可建立=BLOCKED。
+- 独立静态审查首轮FAIL（真空通过口）后已修：deny启动段补PID>0+stage标准用户SID+nodeStarted门禁（任务没真跑不得PASS）；两特权组必须明确member=False齐全、身份匹配的whoami必须含---priv---段且无SeBackup/SeRestore；kill后复读stage(nodeExited退出码)并再查LastTaskResult；positiveCallsDelta>=1断言；trLen<=261与cfg ACL可核断言；准备段崩溃exit清理临时目录。修复后复审。
 - 本地Linux实跑（2026-12-27）：R015 56/56、T122 53/53、T657 104/104、T669 18/18、T799 96/96、T175 BLOCKED_CHANNEL_INTEGRATION，exit=0。Windows段本地未跑（无Windows），须同一SHA双runner实跑；Windows预期100 PASS/0 FAIL/0 BLOCKED。
 - 未证：Windows标准用户凭据/schtasks/owner SID/清理链本地未跑；真实打印机/Electron/Chromium未跑；正式源码commit identity不可用；artifact存在性连接器无法独立核验。runner不等于真机，局部通过不抵消745。
 - 哈希逐项：manifests/SHA256-VERIFY.csv（VERIFY与SHA256SUMS自身NA）。

@@ -75,22 +75,22 @@ PASS middle record tampered (valid crc, broken chain): startup blocked, no print
 PASS runtime journal truncation/rollback: 503 STORE_TAMPERED latched, no print (never 200/401) status=503 cat=STORE_TAMPERED second=503 delta=0
 PASS runtime external append to journal: 503 STORE_TAMPERED, no print status=503 body={"ok":false,"error":"nonce_store_unavailable","category":"STORE_TAMPERED","stage":"runtime-verify","code":"STORE_TAMPERED"}
 PASS runtime marker tamper: 503 STORE_TAMPERED, no print status=503 body={"ok":false,"error":"nonce_store_unavailable","category":"STORE_TAMPERED","stage":"runtime-verify","code":"STORE_TAMPERED"}
-PASS multi-process mutex: second process blocked by live lock (owner=first pid), first still serves, replay rejected okA=200 ownerPid=14637 pidA=14637 pidB=14645 replay=401
+PASS multi-process mutex: second process blocked by live lock (owner=first pid), first still serves, replay rejected okA=200 ownerPid=15511 pidA=15511 pidB=15519 replay=401
 PASS stale lock after SIGKILL stolen on restart: replay rejected, new nonce prints 200 replay=401 fresh=200 err=
 PASS source: hash chain + marker anchor + runtime verify + lockdir mutex present 
 PASS live lock heartbeat expired: never stolen while pid alive, startup blocked, owner untouched status=0 owner=liveowner0000001 fence=7
 PASS corrupt owner: fail-closed blocked, never stolen by mtime, no journal created status=0
 PASS owner missing within init window: not stolen, startup blocked status=0
 PASS owner missing past 30s window: never stolen (creator may be paused alive), blocked, fence 41 unchanged, no journal status=0 fenceFile=41
-PASS dead pid with fresh heartbeat: stale lock stolen, new owner serves print 200 status=200 deadPid=14676 ownerPid=14583
-PASS owner atomic heartbeat update: heartbeat advances, crc always valid to readers, no tmp left hb 1798336322058->1798336324060 crcOk=true tmp=0
+PASS dead pid with fresh heartbeat: stale lock stolen, new owner serves print 200 status=200 deadPid=15545 ownerPid=15456
+PASS owner atomic heartbeat update: heartbeat advances, crc always valid to readers, no tmp left hb 1798336753922->1798336755924 crcOk=true tmp=0
 PASS fencing: superseded owner heartbeat does not overwrite new owner, persist 503 STORE_TAMPERED no print owner=newowner00000001 fence=2 status=503 delta=0
-PASS lock race: 4 processes same userData, exactly one owner serves, print 200 once replay 401 ownerPid=14694 pids=14692,14693,14694,14695 print=200 replay=401
+PASS lock race: 4 processes same userData, exactly one owner serves, print 200 once replay 401 ownerPid=15559 pids=15558,15559,15560,15561 print=200 replay=401
 PASS fence monotonic across restart: epoch increments, owner matches, replay rejected fence 1->2 ownerFence=2 replay=401
 PASS source: no heartbeat-age steal, atomic owner rename, fence bump+ownership verify present 
 PASS pid state unknown (EACCES injected): never treated as dead, blocked, owner+fence unchanged, no journal status=0 owner=unknownowner0001
 PASS pid state unknown (EINVAL injected) and invalid pid=0: both blocked, owners untouched einval=0 pid0=0
 PASS pid EPERM treated alive: blocked, owner untouched status=0 owner=epermowner000001
-PASS only ESRCH counts dead: injected ESRCH steals stale lock, fence 9->10, print 200 status=200 owner=010b23b9fe58b071 fence=10
-PASS init pause race: A paused after mkdir (mtime aged 120s), B blocked never steals, A resumes sole owner print 200 once replay 401 bBlocked=true ownerPid=14764 childPid=14764 print=200 replay=401 err=
+PASS only ESRCH counts dead: injected ESRCH steals stale lock, fence 9->10, print 200 status=200 owner=7da248a4d0562df6 fence=10
+PASS init pause race: A paused after mkdir (mtime aged 120s), B blocked never steals, A resumes sole owner print 200 once replay 401 bBlocked=true ownerPid=15610 childPid=15610 print=200 replay=401 err=
 PASS source: missing-owner age steal removed, only ESRCH dead, initial owner linkSync exclusive 

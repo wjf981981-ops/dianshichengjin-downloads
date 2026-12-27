@@ -419,6 +419,7 @@ function listenAudit(pid){
    const runId=crypto.randomBytes(4).toString('hex');
    const pubBase=fs.existsSync('C:\\Users\\Public')?'C:\\Users\\Public':os.tmpdir();
    const dirW=path.join(pubBase,'dscj8w'+runId);fs.mkdirSync(dirW,{recursive:true});
+   process.once('exit',()=>{for(const d of [dirW,path.join(pubBase,'dscj8h'+runId)])try{fs.rmSync(d,{recursive:true,force:true})}catch(e){}}); // 准备段崩溃也不留临时目录
    let cw=await runChild(dirW);const tokW=cw.token;await killChild(cw);
    const jW=path.join(dirW,'print-nonces.log');
    const callsFile=path.join(dirW,'print-calls.txt');
@@ -494,7 +495,9 @@ function listenAudit(pid){
      fs.writeFileSync(cfgPath,JSON.stringify(cfg));
      const tn='dscj08-'+runId+'-'+tag;
      const tr='powershell.exe -NoProfile -ExecutionPolicy Bypass -File "'+runnerPs+'" "'+cfgPath+'"';
+     if(tr.length>261)throw new Error('schtasks /tr length '+tr.length+' > 261');
      let cfgAcl='';try{cfgAcl=winIcacls([cfgPath]).replace(/\s+/g,' ').slice(0,140)}catch(e){cfgAcl='icaclsErr '+(e.code||'')}
+     if(cfgAcl.startsWith('icaclsErr'))throw new Error('cfg ACL unverifiable: '+cfgAcl);
      const out=psTry(
        `$o=schtasks /create /tn ${psq(tn)} /tr ${psq(tr)} /sc once /st 23:59 /ru ($env:COMPUTERNAME+'\\'+${psq(stdName)}) /rp $env:DSCJ_STD_PW /f 2>&1; Write-Output ('SCHED create exit='+$LASTEXITCODE+' '+($o -join ' ')); `+
        `$q=schtasks /query /tn ${psq(tn)} /v /fo list 2>&1; $runAs=($q | Where-Object {$_ -match 'Run As User'}); Write-Output ('SCHED runAs '+($runAs -join ' ')); `+
@@ -539,6 +542,8 @@ function listenAudit(pid){
      if(!stdSid||/STDUSER ERR/.test(setupOut))throw new Error('standard user create/reset unverified: '+setupOut.trim().slice(0,160));
      if(/sid=S-1-5-32-544 member=True/.test(setupOut)||/sid=S-1-5-32-551 member=True/.test(setupOut))
        throw new Error('standard user in Administrators/Backup Operators');
+     if(!/sid=S-1-5-32-544 member=False/.test(setupOut)||!/sid=S-1-5-32-551 member=False/.test(setupOut))
+       throw new Error('privileged group membership not explicitly verified False for both groups');
      if(!/enabled=True/.test(setupOut))throw new Error('standard user not enabled');
      winIcacls([dirW,'/grant',stdName+':(OI)(CI)F','/T','/C','/Q']);
      winIcacls([stdHome,'/grant',stdName+':(OI)(CI)M','/T','/C','/Q']);
@@ -552,15 +557,18 @@ function listenAudit(pid){
      const seBackup=/SeBackupPrivilege/.test(whoBody),seRestore=/SeRestorePrivilege/.test(whoBody);
      stdDetail+='schedWhoami tn='+ws.tn+' trLen='+ws.trLen+' '+ws.out+' whoSid='+whoSid+' sidMatch='+(whoSid===stdSid)+' seBackup='+seBackup+' seRestore='+seRestore+' ';
      let credSidMatch=false;
+     let privChecked=(whoSid===stdSid&&whoBody.includes('---priv---'));
+     let privBad=(whoSid===stdSid&&(seBackup||seRestore));
      for(const fmt of ['COMPUTER','DOT','BARE']){
        const userExpr=fmt==='COMPUTER'?`($env:COMPUTERNAME+'\\'+${psq(stdName)})`:fmt==='DOT'?`('.\\'+${psq(stdName)})`:psq(stdName);
        const cf=path.join(dirW,'std-who-'+fmt+'.out');try{fs.unlinkSync(cf)}catch(e){}
        const cres=psTry(`$sec=ConvertTo-SecureString $env:DSCJ_STD_PW -AsPlainText -Force; $cred=New-Object System.Management.Automation.PSCredential(${userExpr},$sec); try{$p=Start-Process ${psq(psExe)} -Credential $cred -LoadUserProfile -WorkingDirectory ${psq(stdHome)} -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-File',${psq('"'+whoPs+'"')},${psq('"'+cf+'"')}) -Wait -PassThru -ErrorAction Stop; Write-Output ('CRED ${fmt} exit='+$p.ExitCode)}catch{Write-Output ('CRED ${fmt} ERR '+$_.Exception.Message)}`);
        let cbody='';try{cbody=fs.readFileSync(cf,'utf8')}catch(e){}
-       const csid=parseSid(cbody);if(csid===stdSid)credSidMatch=true;
+       const csid=parseSid(cbody);if(csid===stdSid){credSidMatch=true;if(cbody.includes('---priv---'))privChecked=true;if(/SeBackupPrivilege|SeRestorePrivilege/.test(cbody))privBad=true;}
        stdDetail+='cred['+fmt+'] '+cres.trim().replace(/\s+/g,' ').slice(0,180)+' sid='+csid+' sidMatch='+(csid===stdSid)+' ';
      }
-     if(seBackup||seRestore)throw new Error('standard user token carries SeBackup/SeRestorePrivilege');
+     if(privBad)throw new Error('standard user token carries SeBackup/SeRestorePrivilege');
+     if(!privChecked)throw new Error('standard user privilege list not verified (no identity-matched whoami /priv section)');
      if(whoSid!==stdSid&&!credSidMatch)throw new Error('standard user identity not established by schtasks or credential whoami');
      // diag(schtasks短/tr): node/脚本/dir写/journal可见链
      stage='diag';
@@ -579,9 +587,11 @@ function listenAudit(pid){
      else if(!(h.nodePid>0)){stdVerdict='BLOCKED';stdDetail+='positive node pid missing, request not sent ';}
      else if(h.ownerSid!==stdSid){stdVerdict='BLOCKED';stdDetail+='positive node owner SID mismatch/unverified, request not sent ';}
      else{rr=await req(18080,'POST','/print',{'X-Print-Token':h.token,'X-Print-Timestamp':ts(),'X-Print-Nonce':'winstd08-positive-01'},'{}');posStatus=rr.status;}
-     stdDetail+='positiveStatus='+posStatus+' positiveCallsDelta='+(readCalls()-callsBefore)+' ';
-     await killStd(h);
-     stdDetail+='posTask '+taskInfo('pos')+' ';
+     const positiveCallsDelta=readCalls()-callsBefore;
+     stdDetail+='positiveStatus='+posStatus+' positiveCallsDelta='+positiveCallsDelta+' ';
+     await killStd(h);await sleep(1000);
+     stdDetail+='posStageAfterKill='+readTail(h.stagef)+' posTask '+taskInfo('pos')+' ';
+     if(!stdVerdict&&posStatus===200&&positiveCallsDelta<1){stdVerdict='BLOCKED';stdDetail+='positive printCallsDelta<1, deny delta proof invalid ';}
      if(!stdVerdict&&posStatus!==200){stdVerdict='BLOCKED';stdDetail+='positive control failed, deny-read inconclusive ';}
      if(!stdVerdict){
        stage='deny-read';
@@ -600,12 +610,17 @@ function listenAudit(pid){
          const callsBeforeDeny=readCalls();
          h=await launchStd('deny');
          await sleep(1500);
+         let denyStageBody='';try{denyStageBody=fs.readFileSync(h.stagef,'utf8')}catch(e){}
+         const denyStageSid=parseSid(denyStageBody);
+         const denyIdentityOk=h.nodePid>0&&denyStageSid===stdSid&&/nodeStarted pid=[1-9]/.test(denyStageBody);
+         stdDetail+='denyIdentityOk='+denyIdentityOk+' denyStageSid='+denyStageSid+' ';
          rr=await req(18080,'POST','/print',{'X-Print-Token':tokW,'X-Print-Timestamp':ts(),'X-Print-Nonce':'winstd08-deny-read-01'},'{}');
          const denyCallsDelta=readCalls()-callsBeforeDeny;
          stdDetail+='denyStatus='+rr.status+' denyCallsDelta='+denyCallsDelta+' denyLaunch '+h.launcherOut+' nodePid='+h.nodePid+' child[stage]='+readTail(h.stagef)+' child[out]='+readTail(h.out)+' child[err]='+readTail(h.err)+' ';
-         await killStd(h);
-         stdDetail+='denyTask '+taskInfo('deny')+' ';
-         if(rr.status!==0){stdVerdict='FAIL';stdDetail+='service still listening after deny-read ';}
+         await killStd(h);await sleep(1000);
+         stdDetail+='denyStageAfterKill='+readTail(h.stagef)+' denyTask '+taskInfo('deny')+' ';
+         if(!denyIdentityOk){stdVerdict='BLOCKED';stdDetail+='deny launch identity/actual run unverified (vacuum pass prevented) ';}
+         else if(rr.status!==0){stdVerdict='FAIL';stdDetail+='service still listening after deny-read ';}
          else if(denyCallsDelta!==0){stdVerdict='FAIL';stdDetail+='print called on deny path ';}
          else{
            // 恢复: 正常授权身份打印 + nonce重放拒绝仍正常

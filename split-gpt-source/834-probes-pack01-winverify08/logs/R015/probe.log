@@ -20,7 +20,7 @@ PASS print foreign origin no side effect
 PASS print no origin ok status=200 want=200 printCallsDelta=1
 PASS print expired ts no side effect 
 PASS client loopback agent + IPC bridge uses IPC, no HTTP (file origin bypass) 本地版直连
-PASS client HTTP path auto token+timestamp+fresh nonce each request, server accepts {"Content-Type":"application/json","X-Print-Timestamp":"1798336299268","X-Print-Nonce":"142562f595adb38166f0dcb3551749c7","X-Print-Token":"604b334a21b0f44d50074887db83cea2e4040cea4e95a67a"}
+PASS client HTTP path auto token+timestamp+fresh nonce each request, server accepts {"Content-Type":"application/json","X-Print-Timestamp":"1798336731602","X-Print-Nonce":"d6867cb657086e98a6609e146baed1f8","X-Print-Token":"f3ef1010e65642563809c8ae648fb5a67d32a3ec2fcbad9c"}
 PASS preflight null origin ok (no side effect) status=200
 PASS preflight foreign origin rejected status=403
 PASS preflight null origin returns ACAO null + allow headers/methods (browser-usable) status=200 acao=null acah=Content-Type,Authorization,X-Print-Token,X-Print-Timestamp,X-Print-Nonce
@@ -53,4 +53,4 @@ PASS nonce fail-closed when getRandomValues throws: print refused, no fetch err=
 PASS /status with token reachable probe {"ok":true,"reachable":true,"statusKnown":false}
 PASS /status no token rejected status=401
 PASS IPv6 ::1 not exposed (IPv4 loopback bind only) status=0 ECONNREFUSED
-PASS print service in independent child process (not in-process vm only) pid=14593
+PASS print service in independent child process (not in-process vm only) pid=15464

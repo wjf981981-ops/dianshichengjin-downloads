@@ -472,7 +472,7 @@
       "name": "multi-process mutex: second process blocked by live lock (owner=first pid), first still serves, replay rejected",
       "pass": true,
       "status": "PASS",
-      "detail": "okA=200 ownerPid=14637 pidA=14637 pidB=14645 replay=401"
+      "detail": "okA=200 ownerPid=15511 pidA=15511 pidB=15519 replay=401"
     },
     {
       "name": "stale lock after SIGKILL stolen on restart: replay rejected, new nonce prints 200",
@@ -514,13 +514,13 @@
       "name": "dead pid with fresh heartbeat: stale lock stolen, new owner serves print 200",
       "pass": true,
       "status": "PASS",
-      "detail": "status=200 deadPid=14676 ownerPid=14583"
+      "detail": "status=200 deadPid=15545 ownerPid=15456"
     },
     {
       "name": "owner atomic heartbeat update: heartbeat advances, crc always valid to readers, no tmp left",
       "pass": true,
       "status": "PASS",
-      "detail": "hb 1798336322058->1798336324060 crcOk=true tmp=0"
+      "detail": "hb 1798336753922->1798336755924 crcOk=true tmp=0"
     },
     {
       "name": "fencing: superseded owner heartbeat does not overwrite new owner, persist 503 STORE_TAMPERED no print",
@@ -532,7 +532,7 @@
       "name": "lock race: 4 processes same userData, exactly one owner serves, print 200 once replay 401",
       "pass": true,
       "status": "PASS",
-      "detail": "ownerPid=14694 pids=14692,14693,14694,14695 print=200 replay=401"
+      "detail": "ownerPid=15559 pids=15558,15559,15560,15561 print=200 replay=401"
     },
     {
       "name": "fence monotonic across restart: epoch increments, owner matches, replay rejected",
@@ -568,13 +568,13 @@
       "name": "only ESRCH counts dead: injected ESRCH steals stale lock, fence 9->10, print 200",
       "pass": true,
       "status": "PASS",
-      "detail": "status=200 owner=010b23b9fe58b071 fence=10"
+      "detail": "status=200 owner=7da248a4d0562df6 fence=10"
     },
     {
       "name": "init pause race: A paused after mkdir (mtime aged 120s), B blocked never steals, A resumes sole owner print 200 once replay 401",
       "pass": true,
       "status": "PASS",
-      "detail": "bBlocked=true ownerPid=14764 childPid=14764 print=200 replay=401 err="
+      "detail": "bBlocked=true ownerPid=15610 childPid=15610 print=200 replay=401 err="
     },
     {
       "name": "source: missing-owner age steal removed, only ESRCH dead, initial owner linkSync exclusive",
