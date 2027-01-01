@@ -1,0 +1,400 @@
+{
+ "zhongcan": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 1103,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "avatar-ref.png",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1638,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "avatar-ref.png",
+     "ok": true
+    }
+   ]
+  }
+ },
+ "qipai": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 681,
+   "scrollW": 1024,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1332,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  }
+ },
+ "fast": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 857,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/burger.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/chicken.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/fries.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/salad.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/noodle.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/taosu.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1562,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/burger.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/chicken.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/fries.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/salad.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/noodle.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/taosu.jpg",
+     "ok": true
+    }
+   ]
+  }
+ },
+ "tea": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 1001,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/tea.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/fruittea.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/greentea.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/coffee.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1600,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/tea.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/fruittea.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/greentea.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/coffee.jpg",
+     "ok": true
+    }
+   ]
+  }
+ },
+ "coffee": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 886,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/coffee.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/greentea.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/tea.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/cake.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1364,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/coffee.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/greentea.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/tea.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/cake.jpg",
+     "ok": true
+    }
+   ]
+  }
+ },
+ "bakery": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 1250,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/cake.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/laopobing.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/bakery.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/taosu.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1238,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/cake.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/laopobing.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/bakery.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/taosu.jpg",
+     "ok": true
+    }
+   ]
+  }
+ },
+ "retail": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 1189,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1189,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  }
+ },
+ "hotpot": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 1306,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/hotpot.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1231,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/hotpot.jpg",
+     "ok": true
+    }
+   ]
+  }
+ },
+ "buffet": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 1395,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/buffet.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1446,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/buffet.jpg",
+     "ok": true
+    }
+   ]
+  }
+ }
+}
