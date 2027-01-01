@@ -1,0 +1,196 @@
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+from typing import Callable
+
+from .media import find_tool, probe
+
+LogFn = Callable[[str], None]
+ProgressFn = Callable[[float], None]
+
+EXTRACT_FORMATS = {
+    "MP3": (".mp3", ["-c:a", "libmp3lame", "-b:a", "320k"]),
+    "WAV": (".wav", ["-c:a", "pcm_s16le"]),
+    "FLAC": (".flac", ["-c:a", "flac"]),
+}
+
+
+def extract_audio(source: Path, output_dir: Path, fmt: str, runner,
+                  log: LogFn, progress: ProgressFn) -> Path:
+    """把视频里的声音单独分离出来。"""
+    info = probe(source)
+    if not info.has_audio:
+        raise RuntimeError("这个文件没有声音轨")
+    suffix, codec = EXTRACT_FORMATS[fmt]
+    output = output_dir / f"{source.stem}_音频{suffix}"
+    cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
+           "-vn", *codec, str(output)]
+    log(f"正在提取音频（{fmt}）…")
+    runner.run_ffmpeg(cmd, info.duration, log, progress)
+    return output
+
+
+def add_audio(video: Path, audio: Path, output_dir: Path, mode: str,
+              runner, log: LogFn, progress: ProgressFn) -> Path:
+    """给视频添加音频：replace 换掉原声，mix 与原声混在一起。画面不重编码。"""
+    info = probe(video)
+    if not info.has_video:
+        raise RuntimeError("先选一个视频文件，再给它添加音频")
+    audio_info = probe(audio)
+    if not audio_info.has_audio:
+        raise RuntimeError("选的音频文件里没有声音")
+    output = output_dir / f"{video.stem}_加音频.mp4"
+    cmd = [find_tool("ffmpeg"), "-y", "-v", "error",
+           "-i", str(video), "-i", str(audio)]
+    if mode == "mix" and info.has_audio:
+        cmd += ["-filter_complex",
+                "[0:a][1:a]amix=inputs=2:duration=longest:dropout_transition=0[a]",
+                "-map", "0:v:0", "-map", "[a]"]
+    else:
+        cmd += ["-map", "0:v:0", "-map", "1:a:0"]
+    cmd += ["-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+            "-movflags", "+faststart", str(output)]
+    log("正在给视频添加音频…")
+    runner.run_ffmpeg(cmd, max(info.duration, audio_info.duration), log, progress)
+    return output
+
+
+def demucs_installed() -> bool:
+    try:
+        import demucs  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
+def install_demucs(log: LogFn) -> None:
+    """人声分离组件按需安装（体积大，不拖慢字幕功能首次安装）。"""
+    log("正在安装人声分离组件（第一次约下载 2GB，请耐心等）…")
+    result = subprocess.run(
+        [sys.executable, "-m", "pip", "install", "demucs"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if result.returncode != 0:
+        raise RuntimeError(f"人声分离组件安装失败：{result.stderr.strip()[-400:]}")
+
+
+def separate_vocals(source: Path, output_dir: Path, four_stems: bool,
+                    runner, log: LogFn, progress: ProgressFn) -> list[Path]:
+    """分离人声和伴奏（Demucs htdemucs，本地运行）。"""
+    info = probe(source)
+    if not info.has_audio:
+        raise RuntimeError("这个文件没有声音轨")
+    if not demucs_installed():
+        install_demucs(log)
+    work = output_dir / f"{source.stem}_分离"
+    work.mkdir(parents=True, exist_ok=True)
+    cmd = [sys.executable, "-m", "demucs", "-n", "htdemucs",
+           "-o", str(work)]
+    if not four_stems:
+        cmd.append("--two-stems=vocals")
+    cmd.append(str(source))
+    log("正在分离人声和伴奏（CPU 较慢，一首歌约几分钟）…")
+    process = subprocess.Popen(cmd, stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT, text=True,
+                               encoding="utf-8", errors="replace")
+    runner.process = process
+    assert process.stdout is not None
+    for line in process.stdout:
+        if "%" in line:
+            log(line.strip()[-80:])
+        if runner.stop_event.is_set():
+            process.terminate()
+            raise RuntimeError("已停止")
+    code = process.wait()
+    runner.process = None
+    if code != 0:
+        raise RuntimeError("人声分离失败，请确认文件能正常播放后重试")
+    stem_dir = work / "htdemucs" / source.stem
+    names = {"vocals": "人声", "no_vocals": "伴奏", "drums": "鼓",
+             "bass": "贝斯", "other": "其他乐器"}
+    outputs: list[Path] = []
+    for key, label in names.items():
+        found = stem_dir / f"{key}.wav"
+        if found.exists():
+            target = output_dir / f"{source.stem}_{label}.wav"
+            found.replace(target)
+            outputs.append(target)
+    if not outputs:
+        raise RuntimeError("分离完成但没找到输出文件")
+    progress(1.0)
+    return outputs
+
+
+AUDIO_FORMATS = {
+    "MP3": (".mp3", ["-c:a", "libmp3lame", "-b:a", "320k"]),
+    "WAV": (".wav", ["-c:a", "pcm_s16le"]),
+    "FLAC": (".flac", ["-c:a", "flac"]),
+    "AAC": (".m4a", ["-c:a", "aac", "-b:a", "256k"]),
+    "OGG": (".ogg", ["-c:a", "libvorbis", "-q:a", "6"]),
+}
+
+
+def convert_audio(source: Path, output_dir: Path, fmt: str, runner,
+                  log: LogFn, progress: ProgressFn) -> Path:
+    info = probe(source)
+    if not info.has_audio:
+        raise RuntimeError("这个文件没有声音")
+    suffix, codec = AUDIO_FORMATS[fmt]
+    output = output_dir / f"{source.stem}{suffix}"
+    if output.resolve() == source.resolve():
+        output = output_dir / f"{source.stem}_转换{suffix}"
+    cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
+           "-vn", *codec, str(output)]
+    log(f"正在转换音频为 {fmt}…")
+    runner.run_ffmpeg(cmd, info.duration, log, progress)
+    return output
+
+
+def trim_speed_audio(source: Path, output_dir: Path, start: float | None,
+                     end: float | None, speed: float, runner,
+                     log: LogFn, progress: ProgressFn) -> Path:
+    """裁剪音频（毫秒级）+ 调整速度，可只用其中一项。"""
+    from .video_tools import atempo_chain
+
+    info = probe(source)
+    if not info.has_audio:
+        raise RuntimeError("这个文件没有声音")
+    if not 0.1 <= speed <= 8:
+        raise RuntimeError("速度填 0.1 到 8 之间")
+    start = start or 0.0
+    if end is not None and end <= start:
+        raise RuntimeError("结束时间要比开始时间晚")
+    length = (end - start) if end else (info.duration - start)
+    output = output_dir / f"{source.stem}_裁剪调速.mp3"
+    cmd = [find_tool("ffmpeg"), "-y", "-v", "error",
+           "-ss", f"{start:.3f}", "-t", f"{length:.3f}", "-i", str(source),
+           "-vn"]
+    if speed != 1.0:
+        cmd += ["-af", atempo_chain(speed)]
+    cmd += ["-c:a", "libmp3lame", "-b:a", "320k", str(output)]
+    log("正在裁剪/调速音频…")
+    runner.run_ffmpeg(cmd, length / speed, log, progress)
+    return output
+
+
+def concat_audios(sources: list[Path], output_dir: Path, runner,
+                  log: LogFn, progress: ProgressFn) -> Path:
+    if len(sources) < 2:
+        raise RuntimeError("至少选两个音频拼接")
+    infos = [probe(s) for s in sources]
+    if any(not i.has_audio for i in infos):
+        raise RuntimeError("选的文件里有没声音的")
+    cmd = [find_tool("ffmpeg"), "-y", "-v", "error"]
+    for source in sources:
+        cmd += ["-i", str(source)]
+    filters = [f"[{i}:a]aresample=48000,pan=stereo|c0=c0|c1=c1[a{i}]"
+               for i in range(len(sources))]
+    joined = "".join(f"[a{i}]" for i in range(len(sources)))
+    filters.append(f"{joined}concat=n={len(sources)}:v=0:a=1[a]")
+    output = output_dir / "拼接音频.mp3"
+    cmd += ["-filter_complex", ";".join(filters), "-map", "[a]",
+            "-c:a", "libmp3lame", "-b:a", "320k", str(output)]
+    log(f"正在拼接 {len(sources)} 个音频…")
+    runner.run_ffmpeg(cmd, sum(i.duration for i in infos), log, progress)
+    return output

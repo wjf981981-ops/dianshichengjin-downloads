@@ -1,0 +1,246 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Callable
+
+from .media import (crop_rotate_filters, find_tool, probe, qsv_available,
+                    video_encoder_args)
+
+LogFn = Callable[[str], None]
+ProgressFn = Callable[[float], None]
+
+
+def parse_time(value: str) -> float | None:
+    """接受 秒 / 分:秒 / 时:分:秒.毫秒（毫秒级修剪），空返回 None。"""
+    value = (value or "").strip()
+    if not value:
+        return None
+    parts = value.split(":")
+    try:
+        nums = [float(p) for p in parts]
+    except ValueError:
+        raise RuntimeError(f"时间格式不对：{value}（例 00:01:30.500）")
+    total = 0.0
+    for num in nums:
+        total = total * 60 + num
+    return total
+
+
+def trim_crop_rotate(source: Path, output_dir: Path, start: float | None,
+                     end: float | None, crop_ratio: str, rotate: int,
+                     runner, log: LogFn, progress: ProgressFn,
+                     bitrate_mbps: float | None = None,
+                     audio_kbps: int = 192) -> Path:
+    """时间裁剪 + 画面裁剪 + 旋转，一次导出。"""
+    info = probe(source)
+    if not info.has_video:
+        raise RuntimeError("先选一个视频文件")
+    start = start or 0.0
+    if end is not None and end <= start:
+        raise RuntimeError("结束时间要比开始时间晚")
+    if start >= info.duration:
+        raise RuntimeError("开始时间超过视频时长")
+    length = (end - start) if end else (info.duration - start)
+    output = output_dir / f"{source.stem}_裁剪版.mp4"
+    cmd = [find_tool("ffmpeg"), "-y", "-v", "error",
+           "-ss", f"{start:.2f}", "-i", str(source), "-t", f"{length:.2f}"]
+    filters = crop_rotate_filters(info, crop_ratio, rotate)
+    filters.append("format=yuv420p")
+    cmd += ["-vf", ",".join(filters), "-map", "0:v:0"]
+    if info.has_audio:
+        cmd += ["-map", "0:a:0"]
+    cmd += video_encoder_args(qsv_available(), bitrate_mbps)
+    if info.has_audio:
+        cmd += ["-c:a", "aac", "-b:a", f"{audio_kbps}k"]
+    cmd += ["-movflags", "+faststart", str(output)]
+    log("正在裁剪/旋转导出…")
+    runner.run_ffmpeg(cmd, length, log, progress)
+    return output
+
+
+FORMATS = ["MP4", "MKV", "MOV", "WebM", "AVI", "GIF"]
+
+
+def convert_format(source: Path, output_dir: Path, fmt: str, runner,
+                   log: LogFn, progress: ProgressFn,
+                   bitrate_mbps: float | None = None,
+                   audio_kbps: int = 192) -> Path:
+    """视频格式转换。"""
+    info = probe(source)
+    if not info.has_video:
+        raise RuntimeError("先选一个视频文件")
+    fmt = fmt.upper()
+    suffix = {"MP4": ".mp4", "MKV": ".mkv", "MOV": ".mov",
+              "WEBM": ".webm", "AVI": ".avi", "GIF": ".gif"}[fmt]
+    output = output_dir / f"{source.stem}{suffix}"
+    if output.resolve() == source.resolve():
+        output = output_dir / f"{source.stem}_转换{suffix}"
+    cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source)]
+    if fmt == "GIF":
+        cmd += ["-vf", "fps=12,scale='min(720,iw)':-2:flags=lanczos,"
+                       "split[a][b];[a]palettegen[p];[b][p]paletteuse",
+                "-an", str(output)]
+    elif fmt == "WEBM":
+        cmd += ["-map", "0:v:0"]
+        if info.has_audio:
+            cmd += ["-map", "0:a:0"]
+        cmd += ["-c:v", "libvpx-vp9",
+                "-b:v", f"{bitrate_mbps:g}M" if bitrate_mbps else "0",
+                "-crf", "32",
+                "-deadline", "good", "-cpu-used", "4"]
+        if info.has_audio:
+            cmd += ["-c:a", "libopus", "-b:a", f"{audio_kbps}k"]
+        cmd.append(str(output))
+    elif fmt == "AVI":
+        cmd += ["-map", "0:v:0"]
+        if info.has_audio:
+            cmd += ["-map", "0:a:0"]
+        cmd += ["-c:v", "mpeg4", "-q:v", "3"]
+        if info.has_audio:
+            cmd += ["-c:a", "libmp3lame", "-b:a", f"{audio_kbps}k"]
+        cmd.append(str(output))
+    else:  # MP4 / MKV / MOV
+        cmd += ["-map", "0:v:0"]
+        if info.has_audio:
+            cmd += ["-map", "0:a:0"]
+        if info.video_codec == "h264":
+            cmd += ["-c:v", "copy"]
+        else:
+            cmd += video_encoder_args(qsv_available(), bitrate_mbps)
+        if info.has_audio:
+            cmd += ["-c:a", "aac", "-b:a", f"{audio_kbps}k"]
+        if fmt in {"MP4", "MOV"}:
+            cmd += ["-movflags", "+faststart"]
+        cmd.append(str(output))
+    log(f"正在转换格式为 {fmt}…")
+    runner.run_ffmpeg(cmd, info.duration, log, progress)
+    return output
+
+
+def compress_video(source: Path, output_dir: Path, target_mb: float | None,
+                   level: str, codec: str, resolution: str, runner,
+                   log: LogFn, progress: ProgressFn) -> Path:
+    """压缩视频：可填目标大小（MB），或选压缩程度；H.265 压得更小。"""
+    from .media import RESOLUTIONS, target_size
+
+    info = probe(source)
+    if not info.has_video or info.duration <= 0:
+        raise RuntimeError("先选一个视频文件")
+    audio_kbps = 128
+    if target_mb:
+        total_kbps = target_mb * 8 * 1024 / info.duration
+        video_kbps = max(200.0, total_kbps - audio_kbps)
+    else:
+        video_kbps = {"轻度压缩": 8000.0, "均衡压缩": 4000.0,
+                      "强力压缩": 1500.0}[level]
+    output = output_dir / f"{source.stem}_压缩版.mp4"
+    cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
+           "-map", "0:v:0"]
+    if info.has_audio:
+        cmd += ["-map", "0:a:0"]
+    if resolution in RESOLUTIONS:
+        out_w, out_h = target_size(info.width, info.height, resolution)
+        cmd += ["-vf", f"scale={out_w}:{out_h}:force_original_aspect_ratio="
+                       f"decrease:flags=lanczos,pad={out_w}:{out_h}:"
+                       f"(ow-iw)/2:(oh-ih)/2:black,format=yuv420p"]
+    rate = f"{video_kbps:.0f}k"
+    if codec == "H.265":
+        cmd += ["-c:v", "libx265", "-preset", "medium", "-b:v", rate,
+                "-maxrate", rate, "-bufsize", f"{video_kbps * 2:.0f}k",
+                "-tag:v", "hvc1"]
+    else:
+        cmd += ["-c:v", "libx264", "-preset", "medium", "-b:v", rate,
+                "-maxrate", rate, "-bufsize", f"{video_kbps * 2:.0f}k"]
+    if info.has_audio:
+        cmd += ["-c:a", "aac", "-b:a", f"{audio_kbps}k"]
+    cmd += ["-movflags", "+faststart", str(output)]
+    log(f"正在压缩（视频码率约 {video_kbps:.0f} kbps）…")
+    runner.run_ffmpeg(cmd, info.duration, log, progress)
+    size_mb = output.stat().st_size / 1024 / 1024
+    log(f"压缩完成：{size_mb:.1f} MB")
+    return output
+
+
+def atempo_chain(speed: float) -> str:
+    parts = []
+    remaining = speed
+    while remaining > 2.0:
+        parts.append("atempo=2.0")
+        remaining /= 2.0
+    while remaining < 0.5:
+        parts.append("atempo=0.5")
+        remaining /= 0.5
+    parts.append(f"atempo={remaining:.4f}")
+    return ",".join(parts)
+
+
+def concat_videos(sources: list[Path], output_dir: Path, runner,
+                  log: LogFn, progress: ProgressFn) -> Path:
+    """拼接多个视频：统一到第一个的宽高和帧率后合并。"""
+    if len(sources) < 2:
+        raise RuntimeError("至少选两个视频拼接")
+    infos = [probe(s) for s in sources]
+    if any(not i.has_video for i in infos):
+        raise RuntimeError("选的文件里有不是视频的")
+    first = infos[0]
+    width, height = first.width // 2 * 2, first.height // 2 * 2
+    fps = first.fps or 25.0
+    cmd = [find_tool("ffmpeg"), "-y", "-v", "error"]
+    for source in sources:
+        cmd += ["-i", str(source)]
+    filters = []
+    for i, info in enumerate(infos):
+        filters.append(
+            f"[{i}:v]scale={width}:{height}:force_original_aspect_ratio=decrease,"
+            f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:black,"
+            f"fps={fps:.3f},setsar=1,format=yuv420p[v{i}]")
+        if info.has_audio:
+            filters.append(f"[{i}:a]aresample=48000,pan=stereo|c0=c0|c1=c1[a{i}]")
+        else:
+            filters.append(
+                f"anullsrc=r=48000:cl=stereo,atrim=0:{info.duration:.3f}[a{i}]")
+    joined = "".join(f"[v{i}][a{i}]" for i in range(len(sources)))
+    filters.append(f"{joined}concat=n={len(sources)}:v=1:a=1[v][a]")
+    output = output_dir / "拼接视频.mp4"
+    cmd += ["-filter_complex", ";".join(filters), "-map", "[v]", "-map", "[a]",
+            *video_encoder_args(qsv_available(), None),
+            "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
+            str(output)]
+    log(f"正在拼接 {len(sources)} 个视频…")
+    runner.run_ffmpeg(cmd, sum(i.duration for i in infos), log, progress)
+    return output
+
+
+def resize_speed_video(source: Path, output_dir: Path, width: int | None,
+                       height: int | None, speed: float, runner,
+                       log: LogFn, progress: ProgressFn) -> Path:
+    """调整视频宽高和速度（声音同步变速不变调）。"""
+    info = probe(source)
+    if not info.has_video:
+        raise RuntimeError("先选一个视频文件")
+    if not 0.1 <= speed <= 8:
+        raise RuntimeError("速度填 0.1 到 8 之间")
+    filters = []
+    if width or height:
+        w = (width or info.width) // 2 * 2
+        h = (height or info.height) // 2 * 2
+        if w < 16 or h < 16:
+            raise RuntimeError("宽高太小")
+        filters.append(f"scale={w}:{h}:flags=lanczos")
+    if speed != 1.0:
+        filters.append(f"setpts=PTS/{speed:.4f}")
+    filters.append("format=yuv420p")
+    output = output_dir / f"{source.stem}_宽高速度版.mp4"
+    cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
+           "-vf", ",".join(filters), "-map", "0:v:0"]
+    if info.has_audio:
+        cmd += ["-map", "0:a:0"]
+        if speed != 1.0:
+            cmd += ["-af", atempo_chain(speed)]
+    cmd += video_encoder_args(qsv_available(), None)
+    if info.has_audio:
+        cmd += ["-c:a", "aac", "-b:a", "192k"]
+    cmd += ["-movflags", "+faststart", str(output)]
+    log("正在调整宽高/速度…")
+    runner.run_ffmpeg(cmd, info.duration / speed, log, progress)
+    return output
