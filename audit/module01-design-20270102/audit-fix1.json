@@ -1,0 +1,418 @@
+{
+ "hotpot": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 1349,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/hotpot.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1335,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/hotpot.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "fix1024": {
+   "hotpotCards": 6,
+   "hotpotOverlaps": 0,
+   "names": [],
+   "descs": [],
+   "titles": [],
+   "actsSvg": 0,
+   "actsText": ""
+  },
+  "fix150": {
+   "hotpotCards": 6,
+   "hotpotOverlaps": 0,
+   "names": [],
+   "descs": [],
+   "titles": [],
+   "actsSvg": 0,
+   "actsText": ""
+  }
+ },
+ "fast": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 1183,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/burger.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/chicken.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/fries.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/salad.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/noodle.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/taosu.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1512,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/burger.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/chicken.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/fries.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/salad.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/noodle.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/taosu.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "fix1024": {
+   "hotpotCards": 0,
+   "hotpotOverlaps": 0,
+   "names": [
+    {
+     "t": "双层牛肉堡套餐",
+     "h": 25,
+     "sw": 242,
+     "cw": 242
+    },
+    {
+     "t": "香辣鸡腿堡套餐",
+     "h": 25,
+     "sw": 242,
+     "cw": 242
+    },
+    {
+     "t": "大份薯条",
+     "h": 25,
+     "sw": 242,
+     "cw": 242
+    },
+    {
+     "t": "田园沙拉",
+     "h": 25,
+     "sw": 242,
+     "cw": 242
+    },
+    {
+     "t": "番茄牛肉面",
+     "h": 25,
+     "sw": 242,
+     "cw": 242
+    },
+    {
+     "t": "全家桶分享装",
+     "h": 25,
+     "sw": 242,
+     "cw": 242
+    }
+   ],
+   "descs": [
+    {
+     "t": "牛肉堡+薯条+可乐",
+     "h": 18,
+     "lh": 18.125
+    },
+    {
+     "t": "鸡腿堡+鸡块+可乐",
+     "h": 18,
+     "lh": 18.125
+    },
+    {
+     "t": "现炸 · 番茄酱",
+     "h": 18,
+     "lh": 18.125
+    },
+    {
+     "t": "低卡轻食",
+     "h": 18,
+     "lh": 18.125
+    },
+    {
+     "t": "现煮大碗",
+     "h": 18,
+     "lh": 18.125
+    },
+    {
+     "t": "4人分享",
+     "h": 18,
+     "lh": 18.125
+    }
+   ],
+   "titles": [],
+   "actsSvg": 0,
+   "actsText": ""
+  },
+  "fix150": {
+   "hotpotCards": 0,
+   "hotpotOverlaps": 0,
+   "names": [
+    {
+     "t": "双层牛肉堡套餐",
+     "h": 25,
+     "sw": 175,
+     "cw": 175
+    },
+    {
+     "t": "香辣鸡腿堡套餐",
+     "h": 25,
+     "sw": 175,
+     "cw": 175
+    },
+    {
+     "t": "大份薯条",
+     "h": 25,
+     "sw": 175,
+     "cw": 175
+    },
+    {
+     "t": "田园沙拉",
+     "h": 25,
+     "sw": 175,
+     "cw": 175
+    },
+    {
+     "t": "番茄牛肉面",
+     "h": 25,
+     "sw": 175,
+     "cw": 175
+    },
+    {
+     "t": "全家桶分享装",
+     "h": 25,
+     "sw": 175,
+     "cw": 175
+    }
+   ],
+   "descs": [
+    {
+     "t": "牛肉堡+薯条+可乐",
+     "h": 18,
+     "lh": 18.125
+    },
+    {
+     "t": "鸡腿堡+鸡块+可乐",
+     "h": 18,
+     "lh": 18.125
+    },
+    {
+     "t": "现炸 · 番茄酱",
+     "h": 18,
+     "lh": 18.125
+    },
+    {
+     "t": "低卡轻食",
+     "h": 18,
+     "lh": 18.125
+    },
+    {
+     "t": "现煮大碗",
+     "h": 18,
+     "lh": 18.125
+    },
+    {
+     "t": "4人分享",
+     "h": 18,
+     "lh": 18.125
+    }
+   ],
+   "titles": [],
+   "actsSvg": 0,
+   "actsText": ""
+  }
+ },
+ "buffet": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 1361,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/buffet.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1412,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/buffet.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "fix1024": {
+   "hotpotCards": 0,
+   "hotpotOverlaps": 0,
+   "names": [],
+   "descs": [],
+   "titles": [
+    {
+     "t": "B01 · 2人",
+     "h": 35,
+     "w": 118
+    },
+    {
+     "t": "B02 · 4人",
+     "h": 35,
+     "w": 118
+    },
+    {
+     "t": "B04 · 3人",
+     "h": 35,
+     "w": 118
+    }
+   ],
+   "actsSvg": 0,
+   "actsText": ""
+  },
+  "fix150": {
+   "hotpotCards": 0,
+   "hotpotOverlaps": 0,
+   "names": [],
+   "descs": [],
+   "titles": [
+    {
+     "t": "B01 · 2人",
+     "h": 35,
+     "w": 118
+    },
+    {
+     "t": "B02 · 4人",
+     "h": 35,
+     "w": 118
+    },
+    {
+     "t": "B04 · 3人",
+     "h": 35,
+     "w": 118
+    }
+   ],
+   "actsSvg": 0,
+   "actsText": ""
+  }
+ },
+ "zhongcan": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 1103,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "avatar-ref.png",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1638,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "avatar-ref.png",
+     "ok": true
+    }
+   ]
+  },
+  "fix1024": {
+   "hotpotCards": 0,
+   "hotpotOverlaps": 0,
+   "names": [],
+   "descs": [],
+   "titles": [],
+   "actsSvg": 6,
+   "actsText": "加菜 转台 并台 退菜 预结单 催菜"
+  },
+  "fix150": {
+   "hotpotCards": 0,
+   "hotpotOverlaps": 0,
+   "names": [],
+   "descs": [],
+   "titles": [],
+   "actsSvg": 6,
+   "actsText": "加菜 转台 并台 退菜 预结单 催菜"
+  }
+ }
+}
