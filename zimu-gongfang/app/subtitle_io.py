@@ -23,13 +23,15 @@ def read_subtitles(source: Path, external: Path | None) -> list[Segment]:
             raise RuntimeError("字幕文件里没读到字幕")
         return segments
     info = probe(source)
-    if not any(c in TEXT_CODECS for c in info.subtitle_codecs):
+    text_tracks = [(i, c) for i, c in info.subtitle_streams
+                   if c in TEXT_CODECS]
+    if not text_tracks:
         raise RuntimeError("这个视频没有可导出的文字字幕（图片字幕读不出文字）")
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp) / "embedded.srt"
         result = subprocess.run(
             [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
-             "-map", "0:s:0", "-c:s", "srt", str(out)],
+             "-map", f"0:{text_tracks[0][0]}", "-c:s", "srt", str(out)],
             capture_output=True, text=True, encoding="utf-8", errors="replace")
         if result.returncode != 0 or not out.exists():
             raise RuntimeError("导出内嵌字幕失败")

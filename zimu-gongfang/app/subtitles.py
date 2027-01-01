@@ -48,7 +48,7 @@ def wrap_line(text: str, language: str) -> str:
     if len(text) <= width:
         return text
     if language == "en":
-        return "\n".join(textwrap.wrap(text, width=width)[:2])
+        return "\n".join(textwrap.wrap(text, width=width))
     mid = len(text) // 2
     cut = min(range(max(1, mid - 4), min(len(text) - 1, mid + 5)),
               key=lambda i: abs(i - mid) + (0 if text[i - 1] in "，。！？、 " else 3))
@@ -146,7 +146,7 @@ def _parse_timestamp(value: str) -> float:
             return int(parts[0]) * 60 + float(parts[1])
         return float(value)
     except ValueError:
-        return 0.0
+        return -1.0
 
 
 def parse_srt_or_vtt(text: str) -> list[Segment]:
@@ -161,7 +161,7 @@ def parse_srt_or_vtt(text: str) -> list[Segment]:
         body = [ln for ln in lines if "-->" not in ln and not ln.isdigit()
                 and not ln.startswith("WEBVTT")]
         content = clean_text(re.sub(r"<[^>]+>", "", " ".join(body)))
-        if content:
+        if content and _parse_timestamp(start_raw) >= 0:
             segments.append(Segment(_parse_timestamp(start_raw),
                                     _parse_timestamp(end_raw.split()[0]),
                                     content))
@@ -178,7 +178,7 @@ def parse_ass(text: str) -> list[Segment]:
             continue
         content = clean_text(re.sub(r"\{[^}]*\}", "",
                                     parts[9].replace("\\N", " ")))
-        if content:
+        if content and _parse_timestamp(parts[1]) >= 0:
             segments.append(Segment(_parse_timestamp(parts[1]),
                                     _parse_timestamp(parts[2]), content))
     return segments
@@ -186,14 +186,29 @@ def parse_ass(text: str) -> list[Segment]:
 
 def load_subtitle_file(path: Path) -> list[Segment]:
     raw = path.read_bytes()
-    for encoding in ("utf-8-sig", "utf-8", "gb18030", "shift_jis", "euc_kr"):
-        try:
-            text = raw.decode(encoding)
-            break
-        except UnicodeDecodeError:
-            continue
+    text = None
+    if raw.startswith((b"\xef\xbb\xbf",)):
+        text = raw.decode("utf-8-sig", errors="replace")
     else:
-        text = raw.decode("utf-8", errors="replace")
+        try:
+            text = raw.decode("utf-8")  # 合法 UTF-8 是强信号，直接采用
+        except UnicodeDecodeError:
+            text = None
+    if text is None:
+        # 多编码试解码后按文字特征打分，避免 gb18030 抢先吞掉日韩字幕
+        best_score, best_text = -1, None
+        for encoding in ("shift_jis", "euc_kr", "gb18030"):
+            try:
+                candidate = raw.decode(encoding)
+            except UnicodeDecodeError:
+                continue
+            score = (len(re.findall(r"[぀-ヿ가-힣一-鿿]", candidate)) * 2
+                     - candidate.count("\ufffd") * 10
+                     - len(re.findall(r"[\x00-\x08\x0e-\x1f]", candidate)) * 5)
+            if score > best_score:
+                best_score, best_text = score, candidate
+        text = best_text if best_text is not None else raw.decode(
+            "utf-8", errors="replace")
     if path.suffix.lower() in {".ass", ".ssa"}:
         segments = parse_ass(text)
     else:

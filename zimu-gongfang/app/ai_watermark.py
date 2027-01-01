@@ -61,6 +61,11 @@ class AiInpainter:
                      if p in ort.get_available_providers()]
         self.session = ort.InferenceSession(str(ensure_model(log)),
                                             providers=providers)
+        inputs = {i.name: i.type for i in self.session.get_inputs()}
+        if inputs.get("image") != "tensor(uint8)" or \
+                inputs.get("mask") != "tensor(uint8)":
+            raise RuntimeError(f"AI 模型输入不匹配：{inputs}")
+        self.lost = 0
         log("AI 修复引擎：" + ("显卡加速" if "DmlExecutionProvider" in providers
                                else "CPU"))
         self.trackers: dict[int, dict] = {}
@@ -86,7 +91,7 @@ class AiInpainter:
         window = gray[y0:y1, x0:x1]
         if window.shape[0] < template.shape[0] or \
                 window.shape[1] < template.shape[1]:
-            return prev
+            return None
         result = cv2.matchTemplate(window, template, cv2.TM_CCOEFF_NORMED)
         _, score, _, loc = cv2.minMaxLoc(result)
         if score < 0.45:
@@ -94,7 +99,7 @@ class AiInpainter:
             result = cv2.matchTemplate(gray, template, cv2.TM_CCOEFF_NORMED)
             _, score, _, loc = cv2.minMaxLoc(result)
             if score < 0.45:
-                return prev
+                return None  # 跟丢：本帧不擦，避免擦错正常画面
             x0 = y0 = 0
         box = WatermarkBox(x0 + loc[0], y0 + loc[1], prev.w, prev.h)
         state["box"] = box
@@ -108,8 +113,11 @@ class AiInpainter:
         import cv2
         import numpy as np
 
-        box = self._track(frame, initial, index).clamped(
-            frame.shape[1], frame.shape[0])
+        tracked = self._track(frame, initial, index)
+        if tracked is None:
+            self.lost += 1
+            return frame
+        box = tracked.clamped(frame.shape[1], frame.shape[0])
         pad_x = max(48, box.w)
         pad_y = max(48, box.h * 2)
         x0 = max(0, box.x - pad_x)
@@ -140,7 +148,8 @@ class AiInpainter:
 def ai_remove_watermark(source: Path, info: MediaInfo,
                         boxes: WatermarkBox | list[WatermarkBox],
                         output: Path, runner, log: LogFn,
-                        progress: ProgressFn) -> Path:
+                        progress: ProgressFn,
+                        preview_time: float = 0.0) -> Path:
     """逐帧跟踪 + AI 修复移动水印，输出中间文件（原分辨率、带原声）。"""
     import numpy as np
 
@@ -150,10 +159,26 @@ def ai_remove_watermark(source: Path, info: MediaInfo,
     log(f"AI 擦除 {len(boxes)} 个框选区域（水印/不要的东西）")
     fps = info.fps or 25.0
     width, height = info.width, info.height
+    if preview_time > 0:
+        # 用圈选时那一帧做跟踪模板，位置与用户看到的一致
+        import cv2
+        seed = subprocess.run(
+            [find_tool("ffmpeg"), "-v", "error", "-ss", f"{preview_time:.3f}",
+             "-i", str(source), "-frames:v", "1",
+             "-vf", f"scale={width}:{height}", "-f", "rawvideo",
+             "-pix_fmt", "bgr24", "-"], capture_output=True)
+        if len(seed.stdout) >= width * height * 3:
+            seed_frame = np.frombuffer(
+                seed.stdout[:width * height * 3],
+                dtype=np.uint8).reshape(height, width, 3)
+            for idx, one in enumerate(boxes):
+                inpainter._track(seed_frame, one, idx)
     decode = subprocess.Popen(
         [find_tool("ffmpeg"), "-v", "error", "-i", str(source),
-         "-map", "0:v:0", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
+         "-map", "0:v:0", "-vf", f"scale={width}:{height}",
+         "-f", "rawvideo", "-pix_fmt", "bgr24", "-"],
         stdout=subprocess.PIPE)
+    runner.decoder = decode
     encode_cmd = [find_tool("ffmpeg"), "-y", "-v", "error",
                   "-f", "rawvideo", "-pix_fmt", "bgr24",
                   "-s", f"{width}x{height}", "-r", f"{fps:.3f}", "-i", "-",

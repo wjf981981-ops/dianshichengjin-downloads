@@ -13,6 +13,13 @@ from .subtitles import clean_text
 LogFn = Callable[[str], None]
 
 
+
+def _save_cache(cache_file, cache) -> None:
+    tmp = cache_file.with_suffix(".tmp")
+    tmp.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(cache_file)
+
+
 def _cache_path(work_dir: Path, source_lang: str, target: str) -> Path:
     return work_dir / f"翻译缓存-{source_lang}-{target}.json"
 
@@ -52,8 +59,7 @@ def translate_segments(segments: list[Segment], source_lang: str,
         log(f"翻译到 {target}：共 {len(unique)} 句待译")
         for i, (key, text) in enumerate(unique):
             if stop_event.is_set():
-                cache_file.write_text(json.dumps(cache, ensure_ascii=False),
-                                      encoding="utf-8")
+                _save_cache(cache_file, cache)
                 raise RuntimeError("已停止（翻译进度已保存）")
             last_error: Exception | None = None
             for attempt in range(3):
@@ -68,17 +74,14 @@ def translate_segments(segments: list[Segment], source_lang: str,
                     last_error = exc
                     time.sleep(1.5 * (attempt + 1))
             if last_error is not None:
-                cache_file.write_text(json.dumps(cache, ensure_ascii=False),
-                                      encoding="utf-8")
+                _save_cache(cache_file, cache)
                 raise RuntimeError(
                     f"翻译失败（请检查网络后重试，进度已保存）：{last_error}")
             if i % 20 == 19:
-                cache_file.write_text(json.dumps(cache, ensure_ascii=False),
-                                      encoding="utf-8")
+                _save_cache(cache_file, cache)
             progress(0.55 + 0.2 * ((step + (i + 1) / max(1, len(unique)))
                                     / max(1, len(todo))))
-        cache_file.write_text(json.dumps(cache, ensure_ascii=False),
-                              encoding="utf-8")
+        _save_cache(cache_file, cache)
         for seg in segments:
             key = hashlib.sha1(clean_text(seg.text).encode()).hexdigest()
             if key in cache:

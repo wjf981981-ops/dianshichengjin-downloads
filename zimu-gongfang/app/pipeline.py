@@ -22,12 +22,15 @@ class Runner:
 
     def __init__(self) -> None:
         self.process: subprocess.Popen | None = None
+        self.decoder: subprocess.Popen | None = None
         self.stop_event = threading.Event()
 
     def stop(self) -> None:
         self.stop_event.set()
         if self.process and self.process.poll() is None:
             self.process.terminate()
+        if self.decoder and self.decoder.poll() is None:
+            self.decoder.terminate()
 
     def run_ffmpeg(self, cmd: list[str], duration: float, log: LogFn,
                    progress: Callable[[float], None]) -> None:
@@ -56,7 +59,8 @@ def _check_disk(options: JobOptions, info: MediaInfo, log: LogFn) -> None:
     free = shutil.disk_usage(options.output_dir).free
     source_size = options.source.stat().st_size
     log(f"源文件 {source_size / 1e9:.2f} GB，输出盘可用 {free / 1e9:.1f} GB")
-    if options.mode != "srt" and free < source_size * 0.6:
+    est = info.duration * (options.video_bitrate_mbps or 12) * 1e6 / 8
+    if options.mode != "srt" and free < max(source_size * 0.6, est):
         raise RuntimeError("输出盘空间可能不够，请换一个空间大的盘再导出")
 
 
@@ -162,11 +166,13 @@ def _existing_segments(options: JobOptions, info: MediaInfo, work_dir: Path,
             log(f"已读取外挂字幕 {len(segments)} 句")
             return segments
         raise RuntimeError("外挂字幕文件里没读到字幕")
-    text_tracks = [c for c in info.subtitle_codecs if c in TEXT_SUB_CODECS]
+    text_tracks = [(i, c) for i, c in info.subtitle_streams
+                   if c in TEXT_SUB_CODECS]
     if text_tracks:
         out = work_dir / "内嵌字幕.srt"
         cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i",
-               str(options.source), "-map", "0:s:0", "-c:s", "srt", str(out)]
+               str(options.source), "-map", f"0:{text_tracks[0][0]}",
+               "-c:s", "srt", str(out)]
         result = subprocess.run(cmd, capture_output=True, text=True,
                                 encoding="utf-8", errors="replace")
         if result.returncode == 0 and out.exists():
@@ -183,12 +189,17 @@ def run_job(options: JobOptions, runner: Runner, log: LogFn,
             progress: Callable[[float], None]) -> list[Path]:
     options.output_dir.mkdir(parents=True, exist_ok=True)
     info = probe(options.source)
-    if not info.has_audio:
-        raise RuntimeError("这个文件没有声音轨，没法识别字幕")
+    has_existing = bool(options.external_subtitle) or any(
+        c in TEXT_SUB_CODECS for c in info.subtitle_codecs)
+    if not info.has_audio and not (has_existing
+                                   and options.subtitle_source != "voice"):
+        raise RuntimeError("这个文件没有声音轨，也没有已有字幕，没法加字幕")
     if info.duration <= 0:
         raise RuntimeError("读不到文件时长")
     _check_disk(options, info, log)
-    work_dir = work_dir_for(options.source, options.output_dir)
+    work_dir = work_dir_for(
+        options.source, options.output_dir,
+        f"{options.model}|{options.source_language}|{options.song_mode}")
     segments = None
     source_lang = options.source_language
     if options.subtitle_source in {"auto", "existing"}:
@@ -222,7 +233,8 @@ def run_job(options: JobOptions, runner: Runner, log: LogFn,
             from .ai_watermark import ai_remove_watermark
             cleaned = work_dir / f"{options.source.stem}.mp4"
             ai_remove_watermark(options.source, info, options.watermarks,
-                                cleaned, runner, log, progress)
+                                cleaned, runner, log, progress,
+                                preview_time=options.preview_time)
             options = JobOptions(
                 **{**options.__dict__, "source": cleaned, "watermarks": []})
             info = probe(cleaned)

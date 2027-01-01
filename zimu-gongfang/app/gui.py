@@ -262,8 +262,7 @@ class App(ActionsMixin, tk.Tk):
             filetypes=[("视频/歌曲", exts), ("所有文件", "*.*")])
         if path:
             self.source_var.set(path)
-            if Path(path).suffix.lower() in AUDIO_EXTS:
-                self.song_var.set(True)
+            self.song_var.set(Path(path).suffix.lower() in AUDIO_EXTS)
 
     def _pick_output(self) -> None:
         path = filedialog.askdirectory(title="选择输出文件夹")
@@ -287,14 +286,17 @@ class App(ActionsMixin, tk.Tk):
                 messagebox.showinfo("字幕工坊", "歌曲没有画面，不用水印框")
                 return
             frame = Path(tempfile.gettempdir()) / "字幕工坊预览.jpg"
-            extract_frame(source, info.duration * 0.25, frame, max_width=880)
-            image = tk.PhotoImage(file=str(frame))
+            self.preview_time = info.duration * 0.25
+            extract_frame(source, self.preview_time, frame, max_width=880)
+            from PIL import Image, ImageTk
+            pil = Image.open(frame)
+            image = ImageTk.PhotoImage(pil)
             self.preview_image = image
             self.preview_size = (info.width, info.height)
-            self.preview_scale = info.width / image.width()
+            self.preview_scale = info.width / pil.width
             self.canvas.delete("all")
             self.canvas.create_image(0, 0, anchor="nw", image=image)
-            self.canvas.configure(scrollregion=(0, 0, image.width(), image.height()))
+            self.canvas.configure(scrollregion=(0, 0, pil.width, pil.height))
             self._draw_marks()
             self._log("在画面上拖框圈住水印")
         except Exception as exc:
@@ -330,13 +332,16 @@ class App(ActionsMixin, tk.Tk):
                 outline="#ff3355", width=2, tags="mark")
 
     def _drag_begin(self, event) -> None:
-        self.drag_start = (event.x, event.y)
+        self.drag_start = (self.canvas.canvasx(event.x),
+                           self.canvas.canvasy(event.y))
 
     def _drag_move(self, event) -> None:
         if not self.drag_start:
             return
         self.canvas.delete("drag")
-        self.canvas.create_rectangle(*self.drag_start, event.x, event.y,
+        self.canvas.create_rectangle(*self.drag_start,
+                                     self.canvas.canvasx(event.x),
+                                     self.canvas.canvasy(event.y),
                                      outline="#ff3355", width=2, tags="drag")
 
     def _drag_end(self, event) -> None:
@@ -346,8 +351,9 @@ class App(ActionsMixin, tk.Tk):
         self.drag_start = None
         self.canvas.delete("drag")
         s = self.preview_scale
-        box = WatermarkBox(int(min(x0, event.x) * s), int(min(y0, event.y) * s),
-                           int(abs(event.x - x0) * s), int(abs(event.y - y0) * s))
+        ex, ey = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
+        box = WatermarkBox(int(min(x0, ex) * s), int(min(y0, ey) * s),
+                           int(abs(ex - x0) * s), int(abs(ey - y0) * s))
         if box.w >= 8 and box.h >= 6:
             self.watermarks.append(box.clamped(*self.preview_size))
             self.mark_label.configure(text=f"已选 {len(self.watermarks)} 个水印框")
@@ -398,6 +404,7 @@ class App(ActionsMixin, tk.Tk):
             crop_ratio=self.crop_var.get(), rotate=self._rotate_degrees(),
             watermark_mode=("ai" if self.mark_mode_var.get().startswith("AI")
                             else "fixed"),
+            preview_time=getattr(self, "preview_time", 0.0),
             video_bitrate_mbps=self._bitrates()[0],
             audio_bitrate_kbps=self._bitrates()[1])
         self.runner = Runner()

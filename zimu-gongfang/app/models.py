@@ -72,3 +72,4 @@ class JobOptions:
     watermark_mode: str = "fixed"  # fixed | ai
     video_bitrate_mbps: float | None = None  # None = 高质量自动
     audio_bitrate_kbps: int = 192
+    preview_time: float = 0.0  # 圈选水印的预览时间点

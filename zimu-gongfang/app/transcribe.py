@@ -15,10 +15,11 @@ LogFn = Callable[[str], None]
 CHUNK_SECONDS = 600
 
 
-def work_dir_for(source: Path, base: Path) -> Path:
+def work_dir_for(source: Path, base: Path, params: str = "") -> Path:
     stat = source.stat()
     key = hashlib.sha1(
-        f"{source.resolve()}|{stat.st_size}|{int(stat.st_mtime)}".encode()).hexdigest()[:16]
+        f"{source.resolve()}|{stat.st_size}|{stat.st_mtime_ns}|{params}"
+        .encode()).hexdigest()[:16]
     folder = base / f".字幕工坊缓存-{key}"
     folder.mkdir(parents=True, exist_ok=True)
     return folder
@@ -46,7 +47,7 @@ def transcribe(source: Path, duration: float, work_dir: Path, model_name: str,
 
     meta_path = work_dir / "识别信息.json"
     detected = source_language
-    if meta_path.exists():
+    if detected == "auto" and meta_path.exists():
         try:
             detected = json.loads(meta_path.read_text(encoding="utf-8")).get(
                 "language", detected)
@@ -66,11 +67,17 @@ def transcribe(source: Path, duration: float, work_dir: Path, model_name: str,
         length = min(CHUNK_SECONDS, max(1.0, duration - start))
         cache = work_dir / f"段{index:04d}.json"
         if cache.exists():
-            rows = json.loads(cache.read_text(encoding="utf-8"))
-            segments += [Segment.from_dict(r) for r in rows]
-            log(f"第 {index + 1}/{total_chunks} 段已识别，跳过")
-            progress((index + 1) / total_chunks * 0.55)
-            continue
+            try:
+                rows = json.loads(cache.read_text(encoding="utf-8"))
+            except Exception:
+                rows = None
+            if rows is None:
+                cache.unlink(missing_ok=True)
+            else:
+                segments += [Segment.from_dict(r) for r in rows]
+                log(f"第 {index + 1}/{total_chunks} 段已识别，跳过")
+                progress((index + 1) / total_chunks * 0.55)
+                continue
         wav = work_dir / f"段{index:04d}.wav"
         _extract_chunk(source, start, length, wav)
         language = None if detected == "auto" else detected
@@ -101,7 +108,9 @@ def transcribe(source: Path, duration: float, work_dir: Path, model_name: str,
                 seg.end = seg.start + 0.8
             rows.append(seg.to_dict())
             segments.append(seg)
-        cache.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+        tmp_cache = cache.with_suffix(".tmp")
+        tmp_cache.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+        tmp_cache.replace(cache)
         wav.unlink(missing_ok=True)
         log(f"识别完成第 {index + 1}/{total_chunks} 段，累计 {len(segments)} 句")
         progress((index + 1) / total_chunks * 0.55)

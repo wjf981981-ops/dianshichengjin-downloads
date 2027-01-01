@@ -16,9 +16,13 @@ def parse_time(value: str) -> float | None:
     if not value:
         return None
     parts = value.split(":")
+    if len(parts) > 3 or any(not p.strip() for p in parts):
+        raise RuntimeError(f"时间格式不对：{value}（例 00:01:30.500）")
     try:
         nums = [float(p) for p in parts]
     except ValueError:
+        raise RuntimeError(f"时间格式不对：{value}（例 00:01:30.500）")
+    if any(num < 0 for num in nums) or any(n >= 60 for n in nums[:-1]):
         raise RuntimeError(f"时间格式不对：{value}（例 00:01:30.500）")
     total = 0.0
     for num in nums:
@@ -43,7 +47,7 @@ def trim_crop_rotate(source: Path, output_dir: Path, start: float | None,
     length = (end - start) if end else (info.duration - start)
     output = output_dir / f"{source.stem}_裁剪版.mp4"
     cmd = [find_tool("ffmpeg"), "-y", "-v", "error",
-           "-ss", f"{start:.2f}", "-i", str(source), "-t", f"{length:.2f}"]
+           "-ss", f"{start:.3f}", "-i", str(source), "-t", f"{length:.3f}"]
     filters = crop_rotate_filters(info, crop_ratio, rotate)
     filters.append("format=yuv420p")
     cmd += ["-vf", ",".join(filters), "-map", "0:v:0"]
@@ -77,9 +81,10 @@ def convert_format(source: Path, output_dir: Path, fmt: str, runner,
         output = output_dir / f"{source.stem}_转换{suffix}"
     cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source)]
     if fmt == "GIF":
-        cmd += ["-vf", "fps=12,scale='min(720,iw)':-2:flags=lanczos,"
-                       "split[a][b];[a]palettegen[p];[b][p]paletteuse",
-                "-an", str(output)]
+        cmd += ["-filter_complex",
+                "[0:v]fps=12,scale='min(720,iw)':-2:flags=lanczos,"
+                "split[a][b];[a]palettegen[p];[b][p]paletteuse[v]",
+                "-map", "[v]", "-an", str(output)]
     elif fmt == "WEBM":
         cmd += ["-map", "0:v:0"]
         if info.has_audio:
@@ -127,6 +132,8 @@ def compress_video(source: Path, output_dir: Path, target_mb: float | None,
     if not info.has_video or info.duration <= 0:
         raise RuntimeError("先选一个视频文件")
     audio_kbps = 128
+    if target_mb is not None and target_mb <= 0:
+        raise RuntimeError("目标大小要填大于 0 的 MB")
     if target_mb:
         total_kbps = target_mb * 8 * 1024 / info.duration
         video_kbps = max(200.0, total_kbps - audio_kbps)
@@ -195,7 +202,7 @@ def concat_videos(sources: list[Path], output_dir: Path, runner,
             f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:black,"
             f"fps={fps:.3f},setsar=1,format=yuv420p[v{i}]")
         if info.has_audio:
-            filters.append(f"[{i}:a]aresample=48000,pan=stereo|c0=c0|c1=c1[a{i}]")
+            filters.append(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo[a{i}]")
         else:
             filters.append(
                 f"anullsrc=r=48000:cl=stereo,atrim=0:{info.duration:.3f}[a{i}]")

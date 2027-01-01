@@ -69,7 +69,7 @@ def install_demucs(log: LogFn) -> None:
     """人声分离组件按需安装（体积大，不拖慢字幕功能首次安装）。"""
     log("正在安装人声分离组件（第一次约下载 2GB，请耐心等）…")
     result = subprocess.run(
-        [sys.executable, "-m", "pip", "install", "demucs"],
+        [sys.executable, "-m", "pip", "install", "demucs==4.0.1"],
         capture_output=True, text=True, encoding="utf-8", errors="replace")
     if result.returncode != 0:
         raise RuntimeError(f"人声分离组件安装失败：{result.stderr.strip()[-400:]}")
@@ -184,7 +184,7 @@ def concat_audios(sources: list[Path], output_dir: Path, runner,
     cmd = [find_tool("ffmpeg"), "-y", "-v", "error"]
     for source in sources:
         cmd += ["-i", str(source)]
-    filters = [f"[{i}:a]aresample=48000,pan=stereo|c0=c0|c1=c1[a{i}]"
+    filters = [f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo[a{i}]"
                for i in range(len(sources))]
     joined = "".join(f"[a{i}]" for i in range(len(sources)))
     filters.append(f"{joined}concat=n={len(sources)}:v=0:a=1[a]")

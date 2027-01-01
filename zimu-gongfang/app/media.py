@@ -33,6 +33,7 @@ class MediaInfo:
     video_codec: str = ""
     audio_codec: str = ""
     subtitle_codecs: list[str] = field(default_factory=list)
+    subtitle_streams: list[tuple[int, str]] = field(default_factory=list)
     fps: float = 0.0
 
 
@@ -69,6 +70,10 @@ def probe(path: Path) -> MediaInfo:
         audio_codec=str((audio or {}).get("codec_name") or ""),
         subtitle_codecs=[str(s.get("codec_name") or "") for s in streams
                          if s.get("codec_type") == "subtitle"],
+        subtitle_streams=[(int(s.get("index") or 0),
+                           str(s.get("codec_name") or ""))
+                          for s in streams
+                          if s.get("codec_type") == "subtitle"],
         fps=fps,
     )
 
