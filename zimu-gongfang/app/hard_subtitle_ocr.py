@@ -29,9 +29,37 @@ LogFn = Callable[[str], None]
 # 采样点数与接管门槛：采样帧里至少 30% 认出字、至少 3 句不同字幕，
 # 才认定是硬字幕视频；否则按无硬字幕处理。
 SAMPLE_COUNT = 16
+# 快速探针：先抽全片分散的 4 帧（约 16%/41%/66%/91% 处），
+# 4 帧成功抽取且全无字就判定无硬字幕直接跳过，不再抽满 16 帧；
+# 任一帧认出字才继续抽满做成段判定。
+QUICK_PROBE_COUNT = 4
 MIN_HIT_RATIO = 0.3
 MIN_SEGMENTS = 3
 BAND_RATIO = 0.30  # 画面底部 30% 是字幕带
+
+# RapidOCR 引擎单例：构造要加载检测/分类/识别三套 ONNX 模型，
+# 每帧新建曾让探针跑到 96 秒。整个进程只建一次、逐帧复用；
+# 推理加锁串行，避免多线程共用同一引擎互相踩。
+_rapid_ocr = None
+_rapid_lock = threading.RLock()  # _ocr_image 持锁调 _get_rapid_ocr 需可重入
+
+
+def _get_rapid_ocr():
+    """懒加载 RapidOCR 单例（进程内只构造一次）。"""
+    global _rapid_ocr
+    if _rapid_ocr is None:
+        with _rapid_lock:
+            if _rapid_ocr is None:
+                from rapidocr_onnxruntime import RapidOCR
+                _rapid_ocr = RapidOCR()
+    return _rapid_ocr
+
+
+def reset_rapid_ocr() -> None:
+    """丢弃单例（测试/引擎损坏时下次调用重建）。"""
+    global _rapid_ocr
+    with _rapid_lock:
+        _rapid_ocr = None
 
 
 def ocr_engine() -> str:
@@ -89,8 +117,8 @@ def merge_ocr_hits(hits: list[tuple[float, str]],
 
 def _ocr_image(engine: str, image: Path) -> str:
     if engine == "rapidocr":
-        from rapidocr_onnxruntime import RapidOCR
-        result, _ = RapidOCR()(str(image))
+        with _rapid_lock:
+            result, _ = _get_rapid_ocr()(str(image))
         if not result:
             return ""
         # result: [[box, text, score], ...]，按纵坐标排序拼行
@@ -146,24 +174,47 @@ def probe_hard_subtitles(source: Path, info: MediaInfo, work_dir: Path,
     hits: list[tuple[float, str]] = []
     band_dir = work_dir / "硬字幕采样"
     band_dir.mkdir(parents=True, exist_ok=True)
-    for i in range(SAMPLE_COUNT):
+    # 采样顺序：先全片分散的快速探针帧，全无字就快速跳过；
+    # 有字才补抽其余帧做成段判定（merge 按时刻排序，顺序不影响结果）。
+    quick = [SAMPLE_COUNT * k // QUICK_PROBE_COUNT
+             + SAMPLE_COUNT // (QUICK_PROBE_COUNT * 2)
+             for k in range(QUICK_PROBE_COUNT)]
+    order = quick + [i for i in range(SAMPLE_COUNT) if i not in quick]
+    required_hits = math.ceil(SAMPLE_COUNT * MIN_HIT_RATIO)
+    sampled_ok = 0  # 成功抽帧并完成 OCR 的帧数（失败帧不算无字）
+    for pos, i in enumerate(order):
         at = span * (i + 0.5)
         frame = band_dir / f"band{i:02d}.png"
         text = ""
         if _sample_band(source, at, frame):
             try:
                 text = _ocr_image(engine, frame)
+                sampled_ok += 1
             except Exception as exc:  # 引擎坏了不拖死主流程
                 log(f"硬字幕 OCR 第 {i + 1} 帧失败：{exc}")
         hits.append((at, text))
+        hit_count = sum(1 for _, t in hits if normalize_text(t))
+        if pos + 1 == QUICK_PROBE_COUNT and hit_count == 0 \
+                and sampled_ok == QUICK_PROBE_COUNT:
+            log(f"硬字幕快速探针：分散 {QUICK_PROBE_COUNT} 帧全无字，"
+                "判定无硬字幕，快速跳过，改走声音识别")
+            cache.write_text(json.dumps(
+                {"engine": engine, "hits": 0, "accepted": False,
+                 "sampled": len(hits), "quick_skip": True,
+                 "segments": []}, ensure_ascii=False), encoding="utf-8")
+            return None
+        if hit_count + (SAMPLE_COUNT - len(hits)) < required_hits:
+            log("硬字幕探针：剩余帧全认出也达不到成段门槛，提前结束")
+            break
     hit_count = sum(1 for _, t in hits if normalize_text(t))
     segments = merge_ocr_hits(hits, span)
-    log(f"硬字幕探针：{SAMPLE_COUNT} 帧认出字 {hit_count} 帧，"
+    log(f"硬字幕探针：抽 {len(hits)} 帧认出字 {hit_count} 帧，"
         f"合并 {len(segments)} 句")
-    accepted = (hit_count >= SAMPLE_COUNT * MIN_HIT_RATIO
+    accepted = (hit_count >= required_hits
                 and len(segments) >= MIN_SEGMENTS)
     cache.write_text(json.dumps(
         {"engine": engine, "hits": hit_count, "accepted": accepted,
+         "sampled": len(hits),
          "segments": [{"start": s.start, "end": s.end, "text": s.text}
                       for s in segments] if accepted else []},
         ensure_ascii=False), encoding="utf-8")

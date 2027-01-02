@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.ai_judge import judge_segment, text_semantic_scores
+from app.ai_judge import direct_dialogue, judge_segment, text_semantic_scores
 from app.models import Segment
 from app.pipeline import NoDialogueError, _partition_segments
 from app.workbench import confirm_all_review, normalize_segments, track_counts
@@ -14,7 +14,8 @@ def test_uncertain_secondary_match_auto_dialogue():
     r = judge_segment(text="社長、聞こえますか", duration=2,
                       acoustic_category="UNCERTAIN",
                       vocals_similarity=0.8, accompaniment_similarity=0.1,
-                      asr_confidence=0.8)
+                      asr_confidence=0.8, vad_prob=0.9,
+                      avg_logprob=-0.3, no_speech_prob=0.1)
     assert r.category == "DIALOGUE" and r.confidence >= 0.78
     assert "直译" in r.reason_text
 
@@ -140,3 +141,36 @@ def test_gpt_direct_thresholds_boundary():
                          vad_prob=0.9, avg_logprob=-0.2,
                          no_speech_prob=0.05)
     assert hall.category == "BACKGROUND"  # 幻听不直译
+
+
+def test_singing_conf_060_074_never_direct_dialogue():
+    # GPT十四轮P0：SINGING conf 0.60~0.74 不得直译对话，优先 T2
+    perfect = dict(vad_prob=0.95, avg_logprob=-0.2, no_speech_prob=0.05)
+    for conf in (0.60, 0.65, 0.70, 0.74, 0.75, 0.9):
+        assert not direct_dialogue(
+            "聞こえますか", **perfect, acoustic_category="SINGING",
+            acoustic_confidence=conf)
+        r = judge_segment(text="聞こえますか", duration=2,
+                          acoustic_category="SINGING",
+                          acoustic_confidence=conf,
+                          vocals_similarity=0.95, asr_confidence=0.95,
+                          **perfect)
+        assert r.category == "SINGING", (conf, r)
+    # 0.59 未达拦截线，指标齐全达标仍可直译
+    r = judge_segment(text="聞こえますか", duration=2,
+                      acoustic_category="SINGING", acoustic_confidence=0.59,
+                      **perfect)
+    assert r.category == "DIALOGUE" and "直译" in r.reason_text
+
+
+def test_missing_fields_never_direct():
+    # GPT十四轮P0：字段缺失不直通
+    full = dict(vad_prob=0.95, avg_logprob=-0.2, no_speech_prob=0.05)
+    assert direct_dialogue("聞こえますか", **full)
+    for missing in full:
+        kw = {k: v for k, v in full.items() if k != missing}
+        assert not direct_dialogue("聞こえますか", **kw), missing
+        r = judge_segment(text="聞こえますか", duration=2,
+                          acoustic_category="UNCERTAIN", **kw)
+        assert "直译" not in r.reason_text, missing
+    assert not direct_dialogue("聞こえますか")

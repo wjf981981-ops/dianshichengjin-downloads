@@ -190,20 +190,35 @@ def strong_singing_evidence(text: str = "",
     return False
 
 
+SINGING_BLOCK_CONF = 0.60   # GPT十四轮P0：唱词置信达此值禁止直译对话
+
+
 def direct_dialogue(text: str = "", vad_prob=None, avg_logprob=None,
                     no_speech_prob=None, **singing_kw) -> bool:
-    """GPT 直译判定：达标且无强唱证据。未知指标不作门槛拦截
-    （旧缓存段无字段时不因此变 0 句）。"""
+    """GPT 直译判定：三字段齐全且达标、无唱证据才直译。
+
+    十四轮 P0：字段缺失不直通（缺任一指标不得走直译快路，
+    只能靠融合证据判类）；声学 SINGING 置信 0.60~0.74 虽未达
+    强唱 0.75，同样禁止直译对话，优先进 T2。
+    """
     raw = (text or "").strip()
     if not _units(raw):
         return False
     if any(cue in raw.lower() for cue in _HALLUCINATION_CUES):
         return False
-    if vad_prob is not None and float(vad_prob) < VAD_MIN:
+    if vad_prob is None or avg_logprob is None or no_speech_prob is None:
         return False
-    if avg_logprob is not None and float(avg_logprob) < LOGPROB_MIN:
+    if float(vad_prob) < VAD_MIN:
         return False
-    if no_speech_prob is not None and float(no_speech_prob) > NO_SPEECH_MAX:
+    if float(avg_logprob) < LOGPROB_MIN:
+        return False
+    if float(no_speech_prob) > NO_SPEECH_MAX:
+        return False
+    acoustic_pre = normalize_category(singing_kw.get("acoustic_category")) \
+        if singing_kw.get("acoustic_category") else None
+    if acoustic_pre == "SINGING" and \
+            float(singing_kw.get("acoustic_confidence") or 0) \
+            >= SINGING_BLOCK_CONF:
         return False
     # 强背景声学（测不到人声）不直译：合成噪声/纯伴奏段仍背景
     acoustic = normalize_category(singing_kw.get("acoustic_category")) \

@@ -317,7 +317,7 @@ def transcribe(source: Path, duration: float, work_dir: Path,
     from .perf import get_whisper_model
     model = get_whisper_model(chosen_model, log)
     timer.lap("模型加载")
-    cache_tag = f"v7-{chosen_model}-{profile}-mix"
+    cache_tag = f"v8-p0-{chosen_model}-{profile}-mix"
     chunk_seconds = 30 if effective_song else CHUNK_SECONDS
     total_chunks = max(1, int((duration + chunk_seconds - 1)
                               // chunk_seconds))

@@ -109,6 +109,71 @@ def test_ocr_probe_accepts_hard_subtitles(plain_video, tmp_path,
     assert any("缓存命中" in line for line in logs)
 
 
+def test_rapidocr_engine_is_singleton(monkeypatch, tmp_path):
+    """每帧新建 RapidOCR 曾致探针 96 秒：多帧只构造一次。"""
+    import sys
+    import types
+    built = []
+
+    class FakeRapidOCR:
+        def __init__(self):
+            built.append(1)
+
+        def __call__(self, image):
+            return ([[[[0, 0], [10, 0], [10, 5], [0, 5]], "你好", 0.9]],
+                    None)
+
+    fake = types.ModuleType("rapidocr_onnxruntime")
+    fake.RapidOCR = FakeRapidOCR
+    monkeypatch.setitem(sys.modules, "rapidocr_onnxruntime", fake)
+    ocr.reset_rapid_ocr()
+    try:
+        for _ in range(8):
+            assert ocr._ocr_image("rapidocr", tmp_path / "f.png") == "你好"
+        assert len(built) == 1
+        assert ocr._get_rapid_ocr() is ocr._get_rapid_ocr()
+    finally:
+        ocr.reset_rapid_ocr()
+
+
+def test_ocr_probe_no_subtitle_fast_skip(plain_video, tmp_path,
+                                         monkeypatch):
+    """无硬字幕：分散 4 帧全无字就跳过，不抽满 16 帧；负结果缓存。"""
+    monkeypatch.setattr(ocr, "ocr_engine", lambda: "fake")
+    sampled = []
+    monkeypatch.setattr(ocr, "_sample_band",
+                        lambda s, at, out: sampled.append(at) or True)
+    monkeypatch.setattr(ocr, "_ocr_image", lambda e, img: "")
+    logs = []
+    result = ocr.probe_hard_subtitles(plain_video, probe(plain_video),
+                                      tmp_path, logs.append)
+    assert result is None
+    assert len(sampled) == ocr.QUICK_PROBE_COUNT
+    # 快速帧分散全片，不是只看片头
+    assert max(sampled) > probe(plain_video).duration * 0.8
+    assert any("快速跳过" in line for line in logs)
+    # 二次打开读负缓存，不再抽帧
+    sampled.clear()
+    assert ocr.probe_hard_subtitles(plain_video, probe(plain_video),
+                                    tmp_path, logs.append) is None
+    assert sampled == []
+
+
+def test_ocr_probe_frame_failure_not_fast_skip(plain_video, tmp_path,
+                                               monkeypatch):
+    """抽帧失败不等于无字幕：不许快速跳过误判。"""
+    monkeypatch.setattr(ocr, "ocr_engine", lambda: "fake")
+    sampled = []
+    monkeypatch.setattr(ocr, "_sample_band",
+                        lambda s, at, out: sampled.append(at) or False)
+    logs = []
+    result = ocr.probe_hard_subtitles(plain_video, probe(plain_video),
+                                      tmp_path, logs.append)
+    assert result is None
+    assert len(sampled) > ocr.QUICK_PROBE_COUNT
+    assert not any("快速跳过" in line for line in logs)
+
+
 def test_pipeline_auto_tries_ocr_before_voice(monkeypatch, tmp_path):
     src = tmp_path / "v.mp4"
     src.write_bytes(b"x")

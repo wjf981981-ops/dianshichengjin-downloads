@@ -9,7 +9,7 @@ from .models import Segment, SegmentList
 
 def result_cache_path(work_dir, chosen, profile, dialogue_only,
                        classify_kinds, vocal_separation):
-    tag = (f"全结果-v3-direct-{chosen}-{profile}-"
+    tag = (f"全结果-v4-p0-{chosen}-{profile}-"
            f"{int(dialogue_only)}{int(classify_kinds)}"
            f"{int(vocal_separation)}.json")
     return work_dir / tag
