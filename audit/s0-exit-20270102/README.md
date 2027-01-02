@@ -1,0 +1,5 @@
+# S0 出口固化补丁（2027-01-02）
+
+只证据固化，不改代码、不重跑封存批次、不改834状态。834仍NO-GO：PASS 74 / FAIL 14 / EXPECTED_REJECTION 1 / BLOCKED 745，关闭+0。
+
+文件：REPORT.md、CHECKLIST.md、audit.json、S0-FAIL14-EXPECTED1.csv（T408定性同步版）、SHA256SUMS.txt。

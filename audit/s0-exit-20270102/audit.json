@@ -1,0 +1,200 @@
+{
+  "package": "s0-exit-20270102",
+  "date": "2027-01-02",
+  "scope": "S0 exit solidification patch only; no code change; no S1 authorization claimed",
+  "ledger_834": "PASS 74 / FAIL 14 / EXPECTED_REJECTION 1 / BLOCKED 745 / NO-GO",
+  "formal_closure_increment": 0,
+  "t408": {
+    "primary_domain": "营业主链P0",
+    "secondary_domain": "底座P0",
+    "in_745": false,
+    "gate": "FAIL14",
+    "mapping": "四断言同属T408映射无误",
+    "fail_cause": "login401连锁,未证DB状态丢失",
+    "scheduling": "S2营业主链出口,受S1底座PIN根因前置"
+  },
+  "t415": {
+    "primary_domain": "其他",
+    "secondary_domain": "底座P0(根因)",
+    "in_745": false
+  },
+  "fail14_domain_counts_primary": {
+    "底座P0": 8,
+    "资金P0": 1,
+    "营业主链P0": 4,
+    "其他": 1
+  },
+  "module01": {
+    "signing_head": "544b3ad08672d485d3a1012ca09ca750e5735e80",
+    "signing_time_cst": "2027-01-02 02:17 有条件签署",
+    "head_commit_time": "2027-01-01T18:14:46Z audit: module01 fix2 audit files",
+    "branch": "audit/module01-design-20270102",
+    "repo": "wjf981981-ops/dianshichengjin-downloads",
+    "image_count_final": 37,
+    "image_count_old_report": 34,
+    "image_count_note": "37=九业态27+规则7+跳转nav3;旧REPORT图清单标题34为fix1补nav3图前口径未同步标题,fix2 README/INDEX已为37,shots实测37张;以37为准,34作废",
+    "shots": [
+      {
+        "file": "shots/bakery-1024-native.png",
+        "sha256": "9a10a3adfcd3b5c00c1a3a8a842d7585b4d5803651731e37bbb004528b03cd04"
+      },
+      {
+        "file": "shots/bakery-150-bottom.png",
+        "sha256": "e5e46b8d6868eaced1d12af5470a503b3713db6fb4f84384193a7d9b44d4c44b"
+      },
+      {
+        "file": "shots/bakery-150.png",
+        "sha256": "3e3643a57335bc5c62aadaa8ee9cdf44e67b63534cb717ffde118180e9a2486d"
+      },
+      {
+        "file": "shots/buffet-1024-native.png",
+        "sha256": "53dbdf38e831f5b2bb4878ecd752e160f562c256814ebe4da40be79bb6f94163"
+      },
+      {
+        "file": "shots/buffet-150-bottom.png",
+        "sha256": "986f7323a4cdeddd6414daee45ff3b438197c70b12a3c1a473720f5c9f6b3d49"
+      },
+      {
+        "file": "shots/buffet-150.png",
+        "sha256": "a6c93f52bd020d2fb70e57bc8522712e6f1df0c90fa2ec9f841b8df9c24c81cc"
+      },
+      {
+        "file": "shots/coffee-1024-native.png",
+        "sha256": "db0d3b46886f0b72fb790c72fdffd6226564daeac143961f16e965a6a2cf4ddf"
+      },
+      {
+        "file": "shots/coffee-150-bottom.png",
+        "sha256": "3a67aae537094acf15f58ded938b6d68bb2498cd738f1dfea4c2ab61ec7ef4f2"
+      },
+      {
+        "file": "shots/coffee-150.png",
+        "sha256": "53a5aaafed0abd959d5b9d2e63d3caf600973d7519db3f11d5f3f49616700699"
+      },
+      {
+        "file": "shots/fast-1024-native.png",
+        "sha256": "6549130a5d7abbb375a9b144f220a493cb05dc3c5d3d2e7bba0a92b0bb39f34c"
+      },
+      {
+        "file": "shots/fast-150-bottom.png",
+        "sha256": "8d92134f3fe0df63676cd1cbda68614fadc9688a9c3e38dba933694ad35f082f"
+      },
+      {
+        "file": "shots/fast-150.png",
+        "sha256": "174cf71fd8838ace48cbe3d5fe6ddb5dff152992368e9e1d402257f1cf614ef6"
+      },
+      {
+        "file": "shots/hotpot-1024-native.png",
+        "sha256": "ab7eb468e37ee12d3b68cecdcd1f59f29de0ab8b69a20f3d0982725788c273ae"
+      },
+      {
+        "file": "shots/hotpot-150-bottom.png",
+        "sha256": "6bb6cc47accb9472d2eb6f3432eda74e4f98d93b2a7ef96540272eb871dd0eaf"
+      },
+      {
+        "file": "shots/hotpot-150.png",
+        "sha256": "dcb8fd73250ad1e150c166a594dec95c25e54c0f095b5df95b83ebc6a4a88639"
+      },
+      {
+        "file": "shots/nav-01-login-to-business.png",
+        "sha256": "5c365a02c69d5d90ce7c52eb405cf649469c72de21dcb03db51cbf7cae72ff40"
+      },
+      {
+        "file": "shots/nav-02-switch-module.png",
+        "sha256": "9f356b1fe127baf8039e8046b2eb0b7f65dd7396b9ec12422914f3ed8576b35c"
+      },
+      {
+        "file": "shots/nav-03-return-tiles.png",
+        "sha256": "2eca749c3f9a9faf458df39a0659e63be3e1911068861caa64d16ccf96ff0367"
+      },
+      {
+        "file": "shots/qipai-1024-native.png",
+        "sha256": "e3f7dea9fa2007413998632928b9c10deb71a5c5e66736aa4f22a008601daf4c"
+      },
+      {
+        "file": "shots/qipai-150-bottom.png",
+        "sha256": "4fa331f9dd7d79ebe4e8efbbfb6ab54c0947690daad77158644fd639a0a2e176"
+      },
+      {
+        "file": "shots/qipai-150.png",
+        "sha256": "8472483a407d325bddc2c32ca72e50420abc7e03ffc8edaca06432d1c310f912"
+      },
+      {
+        "file": "shots/retail-1024-native.png",
+        "sha256": "e7453ebbf9b83a6c0a1fcc860237abec4d41b5da312dae9e3cdf032df3e96832"
+      },
+      {
+        "file": "shots/retail-150-bottom.png",
+        "sha256": "98f5cce0f8561cf490fc67481f11370d338a35574a2be2d5d281e2a2d6164487"
+      },
+      {
+        "file": "shots/retail-150.png",
+        "sha256": "07a5a9ee3455bfb5c3bdf8d87119f67ef9e87e94832ee9f081da63dc2ac61696"
+      },
+      {
+        "file": "shots/rule-bakery-weighing.png",
+        "sha256": "b4266053d82986ce0764dcff833216394c611ba6f68f9848f5d5b96f2f0b5669"
+      },
+      {
+        "file": "shots/rule-buffet-deposit.png",
+        "sha256": "f15d818985dce763315950707e95d8dc4c9e562511d61a0e01fe02772060a6c4"
+      },
+      {
+        "file": "shots/rule-coffee-member.png",
+        "sha256": "5c9a6ed4696157ebf81476dc07480683b6fb0e00ba99e14327200239cdb6843b"
+      },
+      {
+        "file": "shots/rule-coffee-ops.png",
+        "sha256": "ce04033dd3064c9f1b39fb54e9d40437b5365ccefb6053af2c9e4ad44194e513"
+      },
+      {
+        "file": "shots/rule-discount-rounding.png",
+        "sha256": "081737df17f49d5d7d61185466680210b7aa17efdc2be37cfa707e60fbf48fe0"
+      },
+      {
+        "file": "shots/rule-hotpot-half-urge.png",
+        "sha256": "795df2723c54b14dfe834f74cf563a13b8a74cb8777606ce8605f05373d3621c"
+      },
+      {
+        "file": "shots/rule-retail-three.png",
+        "sha256": "e9d7892434d3324050d661393f663bd40e0d768a997592cb3894fd4ef56711b8"
+      },
+      {
+        "file": "shots/tea-1024-native.png",
+        "sha256": "41b01c7dcb45bb564ffc4e20fe59c5cac97ce58c7a944e04145c9c7192f15821"
+      },
+      {
+        "file": "shots/tea-150-bottom.png",
+        "sha256": "b8d8296de7a87d14535b3a3e912666cca86739c6b8cc7943999e221efae77502"
+      },
+      {
+        "file": "shots/tea-150.png",
+        "sha256": "8b99ecf2fe03c97dda9429927ca10a69aa528c9dd39b03a65630895cab2d2168"
+      },
+      {
+        "file": "shots/zhongcan-1024-native.png",
+        "sha256": "24def13030f5e581782dc7135e5ccc0a7f4765c104943b71d844b026a28a80f5"
+      },
+      {
+        "file": "shots/zhongcan-150-bottom.png",
+        "sha256": "a9488a0b0cc7ba3e67a4357f96a7ace55d78e4142b9fa5d76cccb88c1aa95c4b"
+      },
+      {
+        "file": "shots/zhongcan-150.png",
+        "sha256": "09902dd76b78fdc06d95f15c9f872e00371ad01ab8827ab66a5797b6cf509be0"
+      }
+    ],
+    "ft050610": {
+      "status": "已拍板关闭",
+      "decided_cst": "2027-01-02 08:55",
+      "decision": "快餐不预置套餐,安装新系统开始营业直接清除默认客户自设;奶茶学生专区不需要;顶栏全业态导航不需要,切换退登录界面选择;底部实收栏加上需要",
+      "note": "签署时(02:17)为保留项,08:55拍板后关闭;旧包内待拍板字样为签署时状态,现行状态以本包为准,不回改封存包"
+    }
+  },
+  "counts_745": {
+    "底座P0": 233,
+    "资金P0": 186,
+    "营业主链P0": 44,
+    "其他": 282,
+    "total": 745
+  }
+}
