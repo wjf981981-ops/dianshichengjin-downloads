@@ -1,0 +1,145 @@
+{
+  "package": "s0-evidence-20270102",
+  "date": "2027-01-02",
+  "scope": "evidence only; no code change; no implementation authorization",
+  "ledger_834": "PASS 74 / FAIL 14 / EXPECTED_REJECTION 1 / BLOCKED 745 / NO-GO",
+  "formal_closure_increment": 0,
+  "module01_final_signing_head": "544b3ad08672d485d3a1012ca09ca750e5735e80",
+  "module01_head_basis": "GitHub list_commits read-back on branch audit/module01-design-20270102: last module01 commit 2027-01-01T18:14:46Z (2027-01-02 02:14:46 CST) 'audit: module01 fix2 audit files'; conditional signing 2027-01-02 02:17 CST; next commit is module02 design text 18:19:29Z; no later module01 commit on branch. Local snapshot record 80109028ba2b12ce2419280c2366dcb723eed5ad is earlier text upload only, not final.",
+  "module01_commit_chain": [
+    [
+      "80109028ba2b12ce2419280c2366dcb723eed5ad",
+      "2027-01-01T17:45:08Z",
+      "audit: module01 design text evidence 20270102"
+    ],
+    [
+      "2853fcef9e9486cc7397a29c90bc0d4134157f4d",
+      "2027-01-01T17:48:37Z",
+      "audit: module01 images 20270102"
+    ],
+    [
+      "0c292ce351c896b18b8e4634cff9666f539e1393",
+      "2027-01-01T17:50:59Z",
+      "audit: module01 images 1024"
+    ],
+    [
+      "30b53605ef0364d64df4d62e75e7e7598b81df06",
+      "2027-01-01T17:53:30Z",
+      "audit: module01 images bottom"
+    ],
+    [
+      "f34d46b31969232a13565f12af27a8451b5090b7",
+      "2027-01-01T17:54:42Z",
+      "audit: module01 images rules nav"
+    ],
+    [
+      "162c03f3dd8e91ea834d0da4dffc739eb7095d34",
+      "2027-01-01T18:05:15Z",
+      "audit: module01 fix1 images"
+    ],
+    [
+      "8a71d9db9859490e31309e1d3d70e944fbd3e67a",
+      "2027-01-01T18:10:25Z",
+      "audit: module01 fix2 closure"
+    ],
+    [
+      "8d11fbac08d3206a9bb289c8893b0e65a0dab7c5",
+      "2027-01-01T18:10:58Z",
+      "audit: module01 fix2 closure"
+    ],
+    [
+      "544b3ad08672d485d3a1012ca09ca750e5735e80",
+      "2027-01-01T18:14:46Z",
+      "audit: module01 fix2 audit files"
+    ]
+  ],
+  "files745_sha_recheck": [
+    {
+      "path": "blocked745-mapping/BLOCKED745-EVIDENCE-MAPPING.csv",
+      "bytes": 878379,
+      "lines": 746,
+      "expected": "9f9ea88cb7eb87d03b60b8e686f6113af2d564df0d011d7e9a4c7a52bc77d91d",
+      "actual": "9f9ea88cb7eb87d03b60b8e686f6113af2d564df0d011d7e9a4c7a52bc77d91d",
+      "match": true
+    },
+    {
+      "path": "blocked745-mapping/MAPPING-STATS.json",
+      "bytes": 1969,
+      "lines": 114,
+      "expected": "c864f844c74bd4d26a73e041681ac5a06b6b66813612a44d244d2c3a66423885",
+      "actual": "c864f844c74bd4d26a73e041681ac5a06b6b66813612a44d244d2c3a66423885",
+      "match": true
+    },
+    {
+      "path": "blocked745-unified-ledger/BLOCKED745-UNIFIED-LEDGER.csv",
+      "bytes": 1070748,
+      "lines": 746,
+      "expected": "721cb5a363bd5ab15d5b3c6ade857438bd964116ad21f24132b54e846038505c",
+      "actual": "721cb5a363bd5ab15d5b3c6ade857438bd964116ad21f24132b54e846038505c",
+      "match": true
+    },
+    {
+      "path": "blocked745-unified-ledger/LEDGER-STATS.json",
+      "bytes": 3814,
+      "lines": 95,
+      "expected": "1dc0de107ad7b1e6ef7c2cdd98702c37203fc6a7d30bd34ceda40614cfb91bb6",
+      "actual": "1dc0de107ad7b1e6ef7c2cdd98702c37203fc6a7d30bd34ceda40614cfb91bb6",
+      "match": true
+    },
+    {
+      "path": "blocked745-gap-priority-plan/BLOCKED745-GAP-PRIORITY-PLAN.csv",
+      "bytes": 666174,
+      "lines": 746,
+      "expected": "2e525625314138d1a0b46ac5371af2bb4d536e5962431ea49397e7ea920db7b6",
+      "actual": "2e525625314138d1a0b46ac5371af2bb4d536e5962431ea49397e7ea920db7b6",
+      "match": true
+    },
+    {
+      "path": "834-blocked745-list/BLOCKED745-LIST.csv",
+      "bytes": 546846,
+      "lines": 746,
+      "expected": "fb7beab5091c7ee96bacfe220b9e97a9718b452f92f0df70932e748332c32879",
+      "actual": "fb7beab5091c7ee96bacfe220b9e97a9718b452f92f0df70932e748332c32879",
+      "match": true
+    }
+  ],
+  "all_sha_match": true,
+  "s0_level_counts": {
+    "P0": 50,
+    "P1": 86,
+    "P2": 517,
+    "P3": 92
+  },
+  "original_tier_counts": {
+    "P0-未核实补证": 2,
+    "P0-根因日志补证": 5,
+    "P0-第二轮证据补齐": 43,
+    "P1-修复溯源补证": 21,
+    "P1-初FAIL整改闭环核对": 18,
+    "P1-批次整改逐项闭环": 47,
+    "P2-隔离整改待回写门禁": 24,
+    "P2-历史FAIL闭环正式核对": 22,
+    "P2-全可追溯正式终审": 471,
+    "P3-OBSERVED补批次闭环": 46,
+    "P4-真实环境/硬件/材料到位": 43,
+    "P5-限定关闭只登记": 2,
+    "P5-冻结等待裁定": 1
+  },
+  "category_counts": {
+    "测试缺陷": 662,
+    "未分类": 8,
+    "代码缺陷": 29,
+    "环境不可用": 6,
+    "材料缺失": 1,
+    "真机待验证": 39
+  },
+  "list_file": "S0-745-P0P3-LIST.csv",
+  "list_rows": 745,
+  "unique_ids": 745,
+  "level_rule": "沿用gap-priority现有P0-P3;原P4/P5折叠P3。注:gap-priority的P0-P5是证据缺口优先级,与impl-plan§4按域定义的P0(安全/资金/权限/账务/数据完整性)口径不同;S1/S2硬门禁的底座/资金域P0子集须GPT在S0出口审查时按域圈定,本包不自行改级。分级未经GPT签署不构成关闭/放行。",
+  "pending": [
+    "员工实收金额可见待罗夏拍板",
+    "S0出口审查待GPT",
+    "FAIL14与EXPECTED_REJECTION1定性见总账/计划,本包未改台账"
+  ]
+}
