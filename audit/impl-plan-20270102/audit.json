@@ -1,1 +1,77 @@
-{"code_changed":false,"date":"2027-01-02","design_pass":"01-12","file_line_limit":500,"gate_834":{"blocked":745,"closed_delta":0,"expected_rejection":1,"fail":14,"pass":74,"verdict":"NO-GO"},"pending_decision":["员工实收金额可见"],"plan":"12模块代码拆分与实施总计划","pricing":{"all":1880,"single":998,"upgrade_diff":882},"real_device":false,"stages":["S0","S1","S2","S3","S4","S5","S6","S7","S8"]}
+{
+  "plan": "12模块代码拆分与实施总计划",
+  "version": "v2",
+  "date": "2027-01-02",
+  "revision": "GPT B1-B5",
+  "design_pass": "01-12",
+  "design_branch": "audit/module01-design-20270102",
+  "design_heads": {
+    "01": "待固定（有条件签署，FT05/06/10已拍板关闭，S0出口前回读固定）",
+    "02": "61c03bde82d615179d531aff77bdfe48584e2559",
+    "03": "dad2b9eaf39bbcd7b97d3869eb71010811333cbb",
+    "04": "6b5595673d2fb566d8998af793ddc5127154c423",
+    "05": "bf6315e045124498ee928e015cd110e25a934aab",
+    "06": "02753e54dd73930eb2693a26ed62c27f6032a8d8",
+    "07": "981ecefcbbee545e3c5b554fc2292b8ae9c06b59",
+    "08": "981ecefcbbee545e3c5b554fc2292b8ae9c06b59",
+    "09": "4d70ed3fd7c5444ca6eb5b694266af3e841a8e2b",
+    "10": "bbd0f9a9d9fed0b8d7177f1c7a4c20c683f56603",
+    "11": "b36367e0b019ecb43077ea4ec6afdfbce78fd385",
+    "12": "646326bed673b0956cb3976fc3298c2794c23f7e"
+  },
+  "ledger745_sha256": {
+    "blocked745-mapping/BLOCKED745-EVIDENCE-MAPPING.csv": "9f9ea88cb7eb87d03b60b8e686f6113af2d564df0d011d7e9a4c7a52bc77d91d",
+    "blocked745-mapping/MAPPING-STATS.json": "c864f844c74bd4d26a73e041681ac5a06b6b66813612a44d244d2c3a66423885",
+    "blocked745-unified-ledger/BLOCKED745-UNIFIED-LEDGER.csv": "721cb5a363bd5ab15d5b3c6ade857438bd964116ad21f24132b54e846038505c",
+    "blocked745-unified-ledger/LEDGER-STATS.json": "1dc0de107ad7b1e6ef7c2cdd98702c37203fc6a7d30bd34ceda40614cfb91bb6",
+    "blocked745-gap-priority-plan/BLOCKED745-GAP-PRIORITY-PLAN.csv": "2e525625314138d1a0b46ac5371af2bb4d536e5962431ea49397e7ea920db7b6",
+    "834-blocked745-list/BLOCKED745-LIST.csv": "fb7beab5091c7ee96bacfe220b9e97a9718b452f92f0df70932e748332c32879"
+  },
+  "gate_834": {
+    "pass": 74,
+    "fail": 14,
+    "expected_rejection": 1,
+    "blocked": 745,
+    "closed_delta": 0,
+    "verdict": "NO-GO"
+  },
+  "p0_hard_gates": {
+    "S0": "745 P0-P3分级固定+01 HEAD补齐+总账SHA复算，否则S1不开工",
+    "S1_exit": "底座P0正式关闭清零，否则S2不开工",
+    "S2_entry": "资金域P0用例GPT审过才写营业主链",
+    "S2_exit": "资金/主链P0正式关闭清零，残留即NO-GO不进S3",
+    "waiver": "无口头豁免，须罗夏+GPT书面批准登记"
+  },
+  "db_policy": "版本化迁移+迁移前备份校验+单事务/expand-contract+完整性校验+前向修复优先+已写新数据禁降级覆盖+断电停安全版",
+  "scale_gate": {
+    "file_line_limit": 500,
+    "function_line_limit": 80,
+    "counting": "物理行含注释空行",
+    "exceptions": "生成代码/vendor/静态资源/fixture数据/迁移SQL逐项登记到期，无整目录豁免",
+    "ci": "push/PR与打包前同脚本，红灯禁合并/打包/真机，存量ratchet只降不升"
+  },
+  "owner_matrix": "PLAN.md §2.1（20对象）",
+  "dependency_matrix": "PLAN.md §2.2（8层）",
+  "pricing": {
+    "single": 998,
+    "all": 1880,
+    "upgrade_diff": 882
+  },
+  "pending_decision": [
+    "员工实收金额可见",
+    "模块01设计HEAD待固定"
+  ],
+  "stages": [
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8"
+  ],
+  "code_changed": false,
+  "real_device": false
+}
