@@ -1,0 +1,16 @@
+# CHECKLIST
+- [x] F02 非 ENOENT 清理失败不吞：抛残留错误+cause 原始异常+残留路径
+- [x] 人工恢复明示：manualRecovery 核对 token/pid 后删残留再重试
+- [x] 不误删他人锁：换锁+rename EIO 时他人 token 完好、活锁仍生效
+- [x] ENOENT 不误报：锁已不在只抛原错误、无 cleanupError、立即重开
+- [x] ino 分支未移除复核：自己残留明示、他人锁恢复保留不删
+- [x] 主锁/回收互斥同走 cleanupOwnLockFile，一并覆盖
+- [x] rename EIO 故障注入：残留+cause 明示、人工删残留立即重开写读一致
+- [x] rename EACCES 故障注入：互斥残留明示、陈旧主锁未动、重试回收
+- [x] 文件数口径：全包 35 文件，audit/MANIFEST 列 35，SHA256SUMS 列其余 34
+- [x] 原 59 项回归 + 新增 4 项，63 PASS（logs/test.log）
+- [x] 每文件≤500、函数≤80（AST 门禁 logs/size-gate.log）
+- [x] 未上传/未碰正式数据/未合并/未换包/未真机/未部署，834 NO-GO 关闭+0
+- [ ] GPT 代码审（待上传送审，本包未上传）
+- [ ] 独立 Actions 复跑（未做，待固定 SHA）
+- [ ] 底座 P0 正式关闭登记（未做）
