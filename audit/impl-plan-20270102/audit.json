@@ -1,8 +1,8 @@
 {
   "plan": "12模块代码拆分与实施总计划",
-  "version": "v2",
+  "version": "v3",
   "date": "2027-01-02",
-  "revision": "GPT B1-B5",
+  "revision": "GPT复审B1/B3/B4/B5定点修订（B2不变）",
   "design_pass": "01-12",
   "design_branch": "audit/module01-design-20270102",
   "design_heads": {
@@ -40,18 +40,19 @@
     "S1_exit": "底座P0正式关闭清零，否则S2不开工",
     "S2_entry": "资金域P0用例GPT审过才写营业主链",
     "S2_exit": "资金/主链P0正式关闭清零，残留即NO-GO不进S3",
-    "waiver": "无口头豁免，须罗夏+GPT书面批准登记"
+    "waiver": "无豁免：带P0跨S1/S2门禁口头书面均不授权；书面批准仅限隔离调查/补证据，不改变门禁不计关闭"
   },
-  "db_policy": "版本化迁移+迁移前备份校验+单事务/expand-contract+完整性校验+前向修复优先+已写新数据禁降级覆盖+断电停安全版",
+  "db_policy": "版本化迁移+迁移前备份校验+WAL一致备份(Online Backup/VACUUM INTO或停写checkpoint整组拷贝,禁只拷.db主文件,manifest+integrity_check)+单事务/expand-contract+完整性校验+前向修复优先+已写新数据禁降级覆盖+断电停安全版",
   "scale_gate": {
     "file_line_limit": 500,
     "function_line_limit": 80,
     "counting": "物理行含注释空行",
     "exceptions": "生成代码/vendor/静态资源/fixture数据/迁移SQL逐项登记到期，无整目录豁免",
-    "ci": "push/PR与打包前同脚本，红灯禁合并/打包/真机，存量ratchet只降不升"
+    "ci": "push/PR与打包前同脚本，红灯禁合并/打包/真机，存量ratchet只降不升",
+    "function_detection": "AST解析识别函数声明/表达式/箭头函数/匿名回调/方法/getter-setter/async/生成器，嵌套各自计且外层含内层；Vue SFC全区块计文件行，script/script setup函数含composable/computed/watch/生命周期回调；门禁带箭头/回调/Vue超限自测样本"
   },
   "owner_matrix": "PLAN.md §2.1（20对象）",
-  "dependency_matrix": "PLAN.md §2.2（8层）",
+  "dependency_matrix": "PLAN.md §2.2（8层，v3端口/事件口径）",
   "pricing": {
     "single": 998,
     "all": 1880,
@@ -73,5 +74,6 @@
     "S8"
   ],
   "code_changed": false,
-  "real_device": false
+  "real_device": false,
+  "dependency_direction": "core定义存储接口(core/ports)data实现，data仅依赖端口接口与DTO/错误类型、不反向调用core业务，core/domain不依赖data实现；domain/core定义外部端口adapters实现，异步以端口返回值/事件交付不回调业务；实现仅shell组合根装配注入，无循环"
 }
