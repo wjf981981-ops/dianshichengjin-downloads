@@ -1,0 +1,13 @@
+# CHECKLIST
+- [x] 跨实例独占：同进程注册表第二实例拒绝，原实例不受影响
+- [x] 跨进程独占：store.lock O_EXCL 活锁拒绝（报 owner pid）
+- [x] 陈旧锁回收：同机死 pid 回收、损坏锁 mtime>30s 才回收、数据不丢
+- [x] close()：排队完成、token 校验删锁、幂等、关闭后操作拒绝
+- [x] 目录 fsync：仅 EINVAL/ENOTSUP/EOPNOTSUPP/EPERM 降级，EIO 上抛回滚
+- [x] 文件数口径：全包 28 文件，audit 列 28，SHA256SUMS 列其余 27
+- [x] 原 33 项回归 + 新增 5 项，38 PASS（logs/test.log）
+- [x] 每文件≤500、函数≤80（AST 门禁 logs/size-gate.log）
+- [x] 未碰正式数据/未合并/未换包/未真机/未部署，834 NO-GO
+- [ ] GPT 代码审（待送）
+- [ ] 独立 Actions 复跑（未做，待固定 SHA）
+- [ ] 底座 P0 正式关闭登记（未做）
