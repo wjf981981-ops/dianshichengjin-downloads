@@ -1,0 +1,380 @@
+{
+ "zhongcan": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 824,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/salad.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1485,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/salad.jpg",
+     "ok": true
+    }
+   ]
+  }
+ },
+ "qipai": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 824,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/greentea.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1485,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/greentea.jpg",
+     "ok": true
+    }
+   ]
+  }
+ },
+ "fast": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 824,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/burger.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/chicken.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/fries.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1485,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/burger.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/chicken.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/fries.jpg",
+     "ok": true
+    }
+   ]
+  }
+ },
+ "tea": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 824,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/tea.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/greentea.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/fruittea.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1485,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/tea.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/greentea.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/fruittea.jpg",
+     "ok": true
+    }
+   ]
+  }
+ },
+ "coffee": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 824,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/coffee.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1485,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/coffee.jpg",
+     "ok": true
+    }
+   ]
+  }
+ },
+ "bakery": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 824,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/cake.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/bakery.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1485,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/cake.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/bakery.jpg",
+     "ok": true
+    }
+   ]
+  }
+ },
+ "retail": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 824,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/retail.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/bakery.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1485,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/retail.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/bakery.jpg",
+     "ok": true
+    }
+   ]
+  }
+ },
+ "hotpot": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 824,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/hotpot.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/salad.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1485,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/hotpot.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/salad.jpg",
+     "ok": true
+    }
+   ]
+  }
+ },
+ "buffet": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 824,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/buffet.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/cake.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/salad.jpg",
+     "ok": true
+    }
+   ]
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1485,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": [
+    {
+     "src": "../img/buffet.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/cake.jpg",
+     "ok": true
+    },
+    {
+     "src": "../img/salad.jpg",
+     "ok": true
+    }
+   ]
+  }
+ }
+}
