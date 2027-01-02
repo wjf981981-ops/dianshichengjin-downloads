@@ -1,0 +1,2 @@
+dirs=app,tests,tools files=24 vendorSkipped=1 selftest=PASS
+size gate PASS (AST acorn)

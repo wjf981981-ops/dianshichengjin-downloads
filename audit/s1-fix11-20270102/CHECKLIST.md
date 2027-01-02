@@ -1,0 +1,19 @@
+# CHECKLIST
+- [x] F03 releaseLock 非 ENOENT 释放失败不吞：抛残留错误+cause+残留路径
+- [x] F03 releaseReclaim 非 ENOENT 释放失败不吞：同上，互斥残留明示
+- [x] 区分已替换/不存在：他人锁核对不符恢复不误删、ENOENT 不误报
+- [x] 人工恢复明示：manualRecovery 核对 token/pid 后删残留再重试
+- [x] close 失败拒绝且可重试：不表面完成，恢复后重试真正释放
+- [x] 回收释放失败不泄漏：主锁清理注销，人工清互斥后同进程立即重开
+- [x] 原错误不被释放错误掩盖：releaseError 附加明示
+- [x] rename EIO 故障注入：主锁残留+cause、打开被拒、重试 close 重开一致
+- [x] rename EACCES 故障注入：互斥残留+cause、人工恢复立即重开一致
+- [x] 换他人锁+rename EIO：他人 token 完好、重试不误删、活锁仍生效
+- [x] 锁拆分守门禁：lock.js 346 行、file-store.js 211 行，每文件≤500
+- [x] 文件数口径：全包 37 文件，audit/MANIFEST 列 37，SHA256SUMS 列其余 36
+- [x] 原 63 项回归 + 新增 4 项，67 PASS（logs/test.log）
+- [x] 每文件≤500、函数≤80（AST 门禁 logs/size-gate.log）
+- [x] 未上传/未碰正式数据/未合并/未换包/未真机/未部署，834 NO-GO 关闭+0
+- [ ] GPT 代码审（待上传送审，本包未上传）
+- [ ] 独立 Actions 复跑（未做，待固定 SHA）
+- [ ] 底座 P0 正式关闭登记（未做）
