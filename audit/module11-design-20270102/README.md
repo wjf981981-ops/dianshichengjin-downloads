@@ -13,7 +13,10 @@
 - 数量口径：九业态已开启+待接通=5组；今日打印中餐256=128+128、棋牌172=86+86、快餐428=214+214、奶茶572=286+286、咖啡352=176+176、火锅294=98+196；队列排队2+失败1=3个；模板应付¥474.00；真到纸0张。图内金额为演示数据，价格默认0/未设置、商家填不预填，押金单独核算不计收入。
 - **未接通如实标**：真打印/真秤/杯贴机/价签条码机/平台面单未接通，标待接通/未接通，不冒充已出纸/已打印/打印成功；成功须真实设备返回，未知先查原任务不直接重打，补打关联原任务标补打字样。
 - 无头设计稿出图，非真机通过；弹窗/空状态/异常/权限为 CHECKLIST 规格，实施后逐项真机验。
-- 代码将来严格按 GPT 要求写、不得巨型代码（每文件≤500行，build.py 304行）；操作教程最后同步。
+- 代码将来严格按 GPT 要求写、不得巨型代码（每文件≤500行，build.py 305行）；操作教程最后同步。
+
+## GPT阻断修订（2027-01-02）
+- GPT阻断修订(2027-01-02):九业态打印主面「补打上一单」按钮改「申请补打上一单」，点击只提交店长审批、不直接补打不出单；批准后才执行补打(关联原任务标补打字样)，驳回回申请人。27图重出(按钮在150%底部图可见，1024/150%首屏按钮在折叠下方像素未变)，规则页待审批禁用不变。build.py 305行。
 
 ## 说明
 - 源包：`workspace/proactivity/module11-final-gaps-20270102/`（35图+REPORT/CHECKLIST/audit.json）。本包 shots/35图与源包逐个 cmp 一致，REPORT/CHECKLIST 与源包同步，audit.json 原样复制。
@@ -25,31 +28,31 @@
 |---:|---|---:|---|
 | 1 | shots/zhongcan-1024-native.png | 823250 | 9310b92a71bdc1969ff94f4822302042351e2642ff2a7b5aea0fd7d0de5865bb |
 | 2 | shots/zhongcan-150.png | 359233 | 5ab1498d66ab2f00449521399c0aab591aecda917c69de463a86b85a4b72cf4b |
-| 3 | shots/zhongcan-150-bottom.png | 267983 | 650027ab23c46852d4281a27b24d2dbd14c4fb0de3f69dee125186c4238de700 |
+| 3 | shots/zhongcan-150-bottom.png | 269505 | 0d6590297bbe50d161776f5242ebb1114e19cfefe3f2d2d85e29745f77b81fa2 |
 | 4 | shots/qipai-1024-native.png | 915970 | 6047a3a8b1207f9ea36e5c1ede4336a8bcbf6557a20ed98fd162184a30577329 |
 | 5 | shots/qipai-150.png | 414199 | 0b29d1d10ca7410ddbee165d8adb409157255b3d49d16e200085d0c63aa3914a |
-| 6 | shots/qipai-150-bottom.png | 333696 | 955ed58946f0b5793a15ca8b17ab1d96cc5b6d116dbc9f70e348d2202562416f |
+| 6 | shots/qipai-150-bottom.png | 335011 | 4afbd63097740e97eb69d82103ad88377f42374e8e6df8dfdcd258c2281c1efb |
 | 7 | shots/fast-1024-native.png | 820279 | 9d354b514811b9fab0d9b272a125f494a5d9627d081607f65e7b14e1c05111ab |
 | 8 | shots/fast-150.png | 356835 | 91e56325cf62464f1cad49d59e539065f8a5ce7d327360eb67703bd5af0e6c0a |
-| 9 | shots/fast-150-bottom.png | 255446 | c26e8e0fb87451d5e7d7309a139cbb82d05ba1acbf9eca7e196477c6ccfe1bbc |
+| 9 | shots/fast-150-bottom.png | 256567 | ce8866784675d67530a14990f6ab1f2ad34b5ca6d5bc9125d16bb281e1625eb8 |
 | 10 | shots/tea-1024-native.png | 780984 | 17f432208656d7bb8d6cdd8f2a8f3b920dda66aaae3a7b4920067af938e0fbfb |
 | 11 | shots/tea-150.png | 338351 | 9b5ad7b1a4f459f1500326abc1921aba2809ac1632212f54ada76d9657b7285c |
-| 12 | shots/tea-150-bottom.png | 225181 | 423756ecff6350043c59aea54f905d60b42d5426671f2faeb45de05676d738dc |
+| 12 | shots/tea-150-bottom.png | 226669 | fbbec947fbb33d27c574bc246e10d472190bf25ea019bc7027d640f089c821f2 |
 | 13 | shots/coffee-1024-native.png | 866177 | ce5da6696ba5159a36f3e01ddf556640104f0cac1411d6d4338eff7d9dd0fe95 |
 | 14 | shots/coffee-150.png | 388215 | 64f944083b64493c0d95032b28381229ec4cdf62cd2565fb83da346d5cc13bde |
-| 15 | shots/coffee-150-bottom.png | 289102 | 9a58d32b66ba6b265f432cf530d1a33c3dcc0e184bb1b3d028f33277316b1885 |
+| 15 | shots/coffee-150-bottom.png | 290429 | 201ea384140a6f201f83fc47ffe9e61fd441004d53c1e5c6148ea86ff1310ac2 |
 | 16 | shots/bakery-1024-native.png | 866069 | 7532d5971b6e9daff8ee2a689cee1abf3eb91811f648da50cf3416bf07ba3ed2 |
 | 17 | shots/bakery-150.png | 398937 | 6f6d9460c74849d9558c867677210cc6726528f7241e4b7ff5d06c3b4da4bb65 |
-| 18 | shots/bakery-150-bottom.png | 294380 | 68afcad79511dac8c920c0daf8b469109752bb9efb992cc83384ebd3b3b3cd1e |
+| 18 | shots/bakery-150-bottom.png | 295807 | b0b74f8ccee027afd32d5ace3ce3f882b6ec9f142c703ac9bc749f930ebfdd91 |
 | 19 | shots/retail-1024-native.png | 874224 | 7c925312beb31e2e175921800f9b2a4f452c4201612204b15b637ba4439b4828 |
 | 20 | shots/retail-150.png | 392280 | e0b2b5a1e227d83153e0b5fb56b86a222ba82ff4c6cf4ac398cced9263398a92 |
-| 21 | shots/retail-150-bottom.png | 290710 | 83249479ccca30d7005857f9317673a86ec5ccdc42f50dd52ee086133743c72a |
+| 21 | shots/retail-150-bottom.png | 292047 | 107548417e82eea64470ed5fa2004f49c1f44350656865f0972678ef53f8be31 |
 | 22 | shots/hotpot-1024-native.png | 850390 | b832150cc3e307aac31a96bac8d08a133a6a789a0595e229dfb22ca5110c5d56 |
 | 23 | shots/hotpot-150.png | 384191 | 3e67e0f0c5a019f804b3bdc316d8b16c40af7927655ef53871ad9b0b894a44ea |
-| 24 | shots/hotpot-150-bottom.png | 277984 | 2cbdf79903d19a0257c5161bc4c43b1cad9c2bd87a95f655466ea924fa846a20 |
+| 24 | shots/hotpot-150-bottom.png | 279648 | f9a007bfc2d174d21f6879c1a2d34d42dd303a23bd3893e906d7c57d72b71885 |
 | 25 | shots/buffet-1024-native.png | 882054 | a32f8d95994891de1fbb9383d9e88be443e373847c39bf6c5398129b217e10c8 |
 | 26 | shots/buffet-150.png | 406312 | 979c5bcf6987ee8cf602b8819ed9d1774120ee6edb7ee85a00d0bbf2fe1c2740 |
-| 27 | shots/buffet-150-bottom.png | 307193 | 4bdcbd958c35b9e6f7bd9f540526d6553f6fab03504e0fb2f2910cd87514c2b4 |
+| 27 | shots/buffet-150-bottom.png | 308261 | c4d8c766bb393ec1fc9a1e6b42e7297aa2fc6d363daaf4d790438cd6806c79cc |
 | 28 | shots/rule-printer.png | 637459 | dcb822466f218db171ee8abdc918beea589a3c02fdd7acd70da94e3b998607dc |
 | 29 | shots/rule-task.png | 642261 | 35dc180ef8679765dfd8875216561ae4d0a72d1e4eaf82e2575f6b431b1fdee9 |
 | 30 | shots/rule-template.png | 696115 | ffacb05b3b4429613298a05775ffdebd99a3a1fcff658167e50f6db70aa9e5a5 |
