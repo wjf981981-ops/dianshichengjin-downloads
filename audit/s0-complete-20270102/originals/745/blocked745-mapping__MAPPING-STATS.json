@@ -1,0 +1,115 @@
+{
+  "total": 745,
+  "unique_ids": 745,
+  "missing_from_packs": [],
+  "extra_in_packs": [],
+  "duplicate_candidate_table_rows": [
+    [
+      "T067",
+      7,
+      7
+    ],
+    [
+      "T068",
+      7,
+      7
+    ],
+    [
+      "T688",
+      7,
+      7
+    ],
+    [
+      "T143",
+      7,
+      7
+    ],
+    [
+      "T632",
+      7,
+      7
+    ],
+    [
+      "T767",
+      7,
+      7
+    ],
+    [
+      "T784",
+      7,
+      7
+    ]
+  ],
+  "initial_verdict_counts": {
+    "PASS": 564,
+    "OBSERVED": 163,
+    "FAIL": 18
+  },
+  "conclusion_candidate_counts": {
+    "PASS_CANDIDATE_ISOLATED": 564,
+    "OBSERVED_RETAINED_BLOCKED_CANDIDATE": 139,
+    "FAIL_INITIAL_BLOCKED_CANDIDATE": 18,
+    "OBSERVED_REMEDIATED_ISOLATED_CANDIDATE": 24
+  },
+  "category_counts": {
+    "测试缺陷": 662,
+    "环境不可用": 6,
+    "真机待验证": 39,
+    "材料缺失": 1,
+    "代码缺陷": 29,
+    "未分类": 8
+  },
+  "pack_counts": {
+    "pack04": 20,
+    "pack05": 12,
+    "pack06": 19,
+    "pack07": 18,
+    "pack08": 18,
+    "pack09": 20,
+    "pack10": 18,
+    "pack11": 19,
+    "pack12": 19,
+    "pack13": 16,
+    "pack14": 18,
+    "pack15": 18,
+    "pack16": 18,
+    "pack17": 18,
+    "pack18": 18,
+    "pack19": 18,
+    "pack20": 18,
+    "pack21": 18,
+    "pack22": 18,
+    "pack23": 18,
+    "pack24": 18,
+    "pack25": 18,
+    "pack26": 18,
+    "pack27": 18,
+    "pack28": 18,
+    "pack29": 18,
+    "pack30": 18,
+    "pack31": 18,
+    "pack32": 18,
+    "pack33": 18,
+    "pack34": 18,
+    "pack35": 18,
+    "pack36": 18,
+    "pack37": 18,
+    "pack38": 18,
+    "pack39": 18,
+    "pack40": 16,
+    "pack41": 18,
+    "pack42": 18,
+    "pack43": 7,
+    "pack44": 18,
+    "pack45": 21
+  },
+  "initial_nonpass_by_category": {
+    "环境不可用": 6,
+    "测试缺陷": 124,
+    "真机待验证": 39,
+    "材料缺失": 1,
+    "代码缺陷": 8,
+    "未分类": 3
+  },
+  "formal_ledger": "834 PASS74/FAIL14/EXPECTED_REJECTION1/BLOCKED745 NO-GO，未改台账"
+}

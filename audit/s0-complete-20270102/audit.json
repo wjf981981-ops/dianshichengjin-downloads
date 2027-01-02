@@ -1,0 +1,294 @@
+{
+  "package": "s0-complete-20270102",
+  "date": "2027-01-02",
+  "scope": "S0完整出口固化:绑定一致性修订+745分类+P0P3清单+原始来源同一基线;只证据不改代码不关闭不授权S1",
+  "ledger_834": "PASS 74 / FAIL 14 / EXPECTED_REJECTION 1 / BLOCKED 745 / NO-GO",
+  "formal_closure_increment": 0,
+  "baseline_binding": {
+    "classify": "s0-classify-20270102纠正版 底座233/资金186/营业44/其他282",
+    "p0p3": "s0-evidence-20270102 P0 50/P1 86/P2 517/P3 92",
+    "consistency": "s0-consistency-20270102 FAIL14一致性修订(T365/T398/T408/T415)+ERRATA",
+    "originals_745": "s0-fix-20270102/originals六文件,逐份SHA与impl-plan §5.0期望一致",
+    "originals_t408": "s0-consistency-20270102/originals六原件",
+    "module01_head": "544b3ad08672d485d3a1012ca09ca750e5735e80",
+    "impl_plan_head": "71491a7920889fe9ddc90190cc3c13e8fe176dfd"
+  },
+  "checks": {
+    "745_rows": 745,
+    "745_unique_ids": 745,
+    "classify_p0p3_id_diff": [],
+    "level_mismatch": 0,
+    "domain_counts": {
+      "资金P0": 186,
+      "底座P0": 233,
+      "营业主链P0": 44,
+      "其他": 282
+    },
+    "level_counts": {
+      "P0": 50,
+      "P1": 86,
+      "P2": 517,
+      "P3": 92
+    },
+    "domain_x_level": {
+      "资金P0": {
+        "P0": 20,
+        "P1": 30,
+        "P2": 120,
+        "P3": 16
+      },
+      "底座P0": {
+        "P0": 25,
+        "P1": 33,
+        "P2": 153,
+        "P3": 22
+      },
+      "营业主链P0": {
+        "P0": 2,
+        "P1": 5,
+        "P2": 34,
+        "P3": 3
+      },
+      "其他": {
+        "P0": 3,
+        "P1": 18,
+        "P2": 210,
+        "P3": 51
+      }
+    },
+    "originals_745_csv": {
+      "834-blocked745-list__BLOCKED745-LIST.csv": {
+        "rows": 745,
+        "unique": 745,
+        "id_diff_vs_745": 0
+      },
+      "blocked745-gap-priority-plan__BLOCKED745-GAP-PRIORITY-PLAN.csv": {
+        "rows": 745,
+        "unique": 745,
+        "id_diff_vs_745": 0
+      },
+      "blocked745-mapping__BLOCKED745-EVIDENCE-MAPPING.csv": {
+        "rows": 745,
+        "unique": 745,
+        "id_diff_vs_745": 0
+      },
+      "blocked745-unified-ledger__BLOCKED745-UNIFIED-LEDGER.csv": {
+        "rows": 745,
+        "unique": 745,
+        "id_diff_vs_745": 0
+      }
+    },
+    "fail14_rows": 15,
+    "fail14_ids": [
+      "R005",
+      "R009",
+      "R018",
+      "R019",
+      "R021",
+      "T010",
+      "T029",
+      "T041",
+      "T060",
+      "T077",
+      "T365",
+      "T398",
+      "T408",
+      "T415",
+      "T747"
+    ],
+    "all_manifest_byte_identical": true,
+    "six_originals_sha_match_expected": {
+      "blocked745-mapping__BLOCKED745-EVIDENCE-MAPPING.csv": true,
+      "blocked745-mapping__MAPPING-STATS.json": true,
+      "blocked745-unified-ledger__BLOCKED745-UNIFIED-LEDGER.csv": true,
+      "blocked745-unified-ledger__LEDGER-STATS.json": true,
+      "blocked745-gap-priority-plan__BLOCKED745-GAP-PRIORITY-PLAN.csv": true,
+      "834-blocked745-list__BLOCKED745-LIST.csv": true
+    }
+  },
+  "manifest": [
+    {
+      "file": "S0-745-RISK-DOMAIN.csv",
+      "source": "~/workspace/proactivity/s0-classify-20270102/S0-745-RISK-DOMAIN.csv",
+      "role": "745风险域分类(纠正版233/186/44/282)",
+      "bytes": 568766,
+      "lines": 746,
+      "sha256": "ddfa27a583797c44db0eace56369dd00bc5c43809ffdecab986f0998fa2c7c67",
+      "source_sha256": "ddfa27a583797c44db0eace56369dd00bc5c43809ffdecab986f0998fa2c7c67",
+      "byte_identical": true
+    },
+    {
+      "file": "S0-745-P0P3-LIST.csv",
+      "source": "~/workspace/proactivity/s0-evidence-20270102/S0-745-P0P3-LIST.csv",
+      "role": "745 P0-P3清单(50/86/517/92)",
+      "bytes": 533854,
+      "lines": 746,
+      "sha256": "a9ab486fbfde54f2e0b1a35e711737104f089e5c0a621059fa042f506b79a4e9",
+      "source_sha256": "a9ab486fbfde54f2e0b1a35e711737104f089e5c0a621059fa042f506b79a4e9",
+      "byte_identical": true
+    },
+    {
+      "file": "S0-FAIL14-EXPECTED1.csv",
+      "source": "~/workspace/proactivity/s0-consistency-20270102/S0-FAIL14-EXPECTED1.csv",
+      "role": "FAIL14/EXPECTED1一致性修订版",
+      "bytes": 18930,
+      "lines": 16,
+      "sha256": "57b0e553a7e52af0e66b14753034176ff6c416a154a85a09c56417e6ce25ea32",
+      "source_sha256": "57b0e553a7e52af0e66b14753034176ff6c416a154a85a09c56417e6ce25ea32",
+      "byte_identical": true
+    },
+    {
+      "file": "ERRATA-retest_R3.md",
+      "source": "~/workspace/proactivity/s0-consistency-20270102/ERRATA-retest_R3.md",
+      "role": "R3复测摘要勘误",
+      "bytes": 2617,
+      "lines": 15,
+      "sha256": "c83355fadb33f1fc18185a884905057ccf7d68f0e5c6977a439933acad80e82d",
+      "source_sha256": "c83355fadb33f1fc18185a884905057ccf7d68f0e5c6977a439933acad80e82d",
+      "byte_identical": true
+    },
+    {
+      "file": "originals/745/834-blocked745-list__BLOCKED745-LIST.csv",
+      "source": "~/workspace/proactivity/s0-fix-20270102/originals/834-blocked745-list__BLOCKED745-LIST.csv",
+      "role": "745原始来源六文件之一",
+      "bytes": 546846,
+      "lines": 746,
+      "sha256": "fb7beab5091c7ee96bacfe220b9e97a9718b452f92f0df70932e748332c32879",
+      "source_sha256": "fb7beab5091c7ee96bacfe220b9e97a9718b452f92f0df70932e748332c32879",
+      "byte_identical": true
+    },
+    {
+      "file": "originals/745/blocked745-gap-priority-plan__BLOCKED745-GAP-PRIORITY-PLAN.csv",
+      "source": "~/workspace/proactivity/s0-fix-20270102/originals/blocked745-gap-priority-plan__BLOCKED745-GAP-PRIORITY-PLAN.csv",
+      "role": "745原始来源六文件之一",
+      "bytes": 666174,
+      "lines": 746,
+      "sha256": "2e525625314138d1a0b46ac5371af2bb4d536e5962431ea49397e7ea920db7b6",
+      "source_sha256": "2e525625314138d1a0b46ac5371af2bb4d536e5962431ea49397e7ea920db7b6",
+      "byte_identical": true
+    },
+    {
+      "file": "originals/745/blocked745-mapping__BLOCKED745-EVIDENCE-MAPPING.csv",
+      "source": "~/workspace/proactivity/s0-fix-20270102/originals/blocked745-mapping__BLOCKED745-EVIDENCE-MAPPING.csv",
+      "role": "745原始来源六文件之一",
+      "bytes": 878379,
+      "lines": 746,
+      "sha256": "9f9ea88cb7eb87d03b60b8e686f6113af2d564df0d011d7e9a4c7a52bc77d91d",
+      "source_sha256": "9f9ea88cb7eb87d03b60b8e686f6113af2d564df0d011d7e9a4c7a52bc77d91d",
+      "byte_identical": true
+    },
+    {
+      "file": "originals/745/blocked745-mapping__MAPPING-STATS.json",
+      "source": "~/workspace/proactivity/s0-fix-20270102/originals/blocked745-mapping__MAPPING-STATS.json",
+      "role": "745原始来源六文件之一",
+      "bytes": 1969,
+      "lines": 114,
+      "sha256": "c864f844c74bd4d26a73e041681ac5a06b6b66813612a44d244d2c3a66423885",
+      "source_sha256": "c864f844c74bd4d26a73e041681ac5a06b6b66813612a44d244d2c3a66423885",
+      "byte_identical": true
+    },
+    {
+      "file": "originals/745/blocked745-unified-ledger__BLOCKED745-UNIFIED-LEDGER.csv",
+      "source": "~/workspace/proactivity/s0-fix-20270102/originals/blocked745-unified-ledger__BLOCKED745-UNIFIED-LEDGER.csv",
+      "role": "745原始来源六文件之一",
+      "bytes": 1070748,
+      "lines": 746,
+      "sha256": "721cb5a363bd5ab15d5b3c6ade857438bd964116ad21f24132b54e846038505c",
+      "source_sha256": "721cb5a363bd5ab15d5b3c6ade857438bd964116ad21f24132b54e846038505c",
+      "byte_identical": true
+    },
+    {
+      "file": "originals/745/blocked745-unified-ledger__LEDGER-STATS.json",
+      "source": "~/workspace/proactivity/s0-fix-20270102/originals/blocked745-unified-ledger__LEDGER-STATS.json",
+      "role": "745原始来源六文件之一",
+      "bytes": 3814,
+      "lines": 95,
+      "sha256": "1dc0de107ad7b1e6ef7c2cdd98702c37203fc6a7d30bd34ceda40614cfb91bb6",
+      "source_sha256": "1dc0de107ad7b1e6ef7c2cdd98702c37203fc6a7d30bd34ceda40614cfb91bb6",
+      "byte_identical": true
+    },
+    {
+      "file": "originals/t408/initial_G13.md",
+      "source": "~/workspace/proactivity/s0-consistency-20270102/originals/initial_G13.md",
+      "role": "T408/R3原始证据六原件之一",
+      "bytes": 6538,
+      "lines": 41,
+      "sha256": "b93fdbbf9db88a4db07bd651212fb809438e692c1d12b3368825f48f76cfe780",
+      "source_sha256": "b93fdbbf9db88a4db07bd651212fb809438e692c1d12b3368825f48f76cfe780",
+      "byte_identical": true
+    },
+    {
+      "file": "originals/t408/probe_R3-http.cjs",
+      "source": "~/workspace/proactivity/s0-consistency-20270102/originals/probe_R3-http.cjs",
+      "role": "T408/R3原始证据六原件之一",
+      "bytes": 26969,
+      "lines": 392,
+      "sha256": "7b13217f31601be00b8c339ace29937de3a1646ab0f3c81e9366b13134526374",
+      "source_sha256": "7b13217f31601be00b8c339ace29937de3a1646ab0f3c81e9366b13134526374",
+      "byte_identical": true
+    },
+    {
+      "file": "originals/t408/rerun_R3-http-result.json",
+      "source": "~/workspace/proactivity/s0-consistency-20270102/originals/rerun_R3-http-result.json",
+      "role": "T408/R3原始证据六原件之一",
+      "bytes": 9747,
+      "lines": 289,
+      "sha256": "f7e41f0338de7233cffef3b2835a1bc4f72135f52f3bd76970a9a42f6cfc5758",
+      "source_sha256": "f7e41f0338de7233cffef3b2835a1bc4f72135f52f3bd76970a9a42f6cfc5758",
+      "byte_identical": true
+    },
+    {
+      "file": "originals/t408/rerun_R3-http.cjs.stderr.log",
+      "source": "~/workspace/proactivity/s0-consistency-20270102/originals/rerun_R3-http.cjs.stderr.log",
+      "role": "T408/R3原始证据六原件之一",
+      "bytes": 0,
+      "lines": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "byte_identical": true
+    },
+    {
+      "file": "originals/t408/rerun_R3-http.cjs.stdout.log",
+      "source": "~/workspace/proactivity/s0-consistency-20270102/originals/rerun_R3-http.cjs.stdout.log",
+      "role": "T408/R3原始证据六原件之一",
+      "bytes": 7168,
+      "lines": 51,
+      "sha256": "a62aeffbe615641ab4f3ab264885e529a2ddc81c78851fb6dcb5311e20d9f920",
+      "source_sha256": "a62aeffbe615641ab4f3ab264885e529a2ddc81c78851fb6dcb5311e20d9f920",
+      "byte_identical": true
+    },
+    {
+      "file": "originals/t408/retest_R3.md",
+      "source": "~/workspace/proactivity/s0-consistency-20270102/originals/retest_R3.md",
+      "role": "T408/R3原始证据六原件之一",
+      "bytes": 11347,
+      "lines": 75,
+      "sha256": "1faf8ad7f988db9001553215c5afe66f3eacb0a68c3f82c9b8cf8a1a6630be5a",
+      "source_sha256": "1faf8ad7f988db9001553215c5afe66f3eacb0a68c3f82c9b8cf8a1a6630be5a",
+      "byte_identical": true
+    },
+    {
+      "file": "S0-745-COMPLETE.csv",
+      "source": "本包生成:分类CSV+P0P3清单按id连接",
+      "role": "745完整清单(分类+P0P3+来源映射字段)",
+      "bytes": 681168,
+      "lines": 746,
+      "sha256": "02e9ab25c2bb76fcabaafc17edcb7588cb5e9eb10ac5e8b130b42a61254589fe",
+      "source_sha256": "",
+      "byte_identical": ""
+    }
+  ],
+  "complete_csv_extra_fields_from_p0p3": [
+    "level_basis",
+    "priority_rank",
+    "domain_batch",
+    "batch_name",
+    "subclass",
+    "formal_ledger_status"
+  ],
+  "known_open": [
+    "营业44/底座233与GPT目标45/232差1未凑数,T408在745外",
+    "员工实收可见待罗夏拍板默认隐藏",
+    "S0出口/S1授权待GPT裁定,本包不自称通过"
+  ]
+}
