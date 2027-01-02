@@ -68,7 +68,7 @@ def test_prepare_finish_lyric_keeps_rhyme_line():
     assert finish_text("你好。", "speech", True) == "你好。"
 
 
-def test_translate_split_background_skipped(tmp_path, monkeypatch):
+def test_translate_only_dialogue_lyric_uncertain_skipped(tmp_path, monkeypatch):
     import app.translate as tr
 
     class FakeLocal:
@@ -78,13 +78,15 @@ def test_translate_split_background_skipped(tmp_path, monkeypatch):
     monkeypatch.setattr(tr, "_local_translator", lambda log: FakeLocal())
     segs = [Segment(0, 2, "歌词。", kind="lyric"),
             Segment(2, 4, "说话。", kind="speech"),
-            Segment(4, 6, "背景音", kind="background")]
+            Segment(4, 6, "背景音", kind="background"),
+            Segment(6, 8, "待确认。", kind="uncertain")]
     translate_segments(segs, "ja", ["zh"], tmp_path, lambda *_: None,
                        threading.Event(), lambda *_: None,
                        split_kinds=True)
-    assert segs[0].translations["zh"] == "译:歌词"      # 唱词去句号
-    assert segs[1].translations["zh"] == "译:说话。。"    # 语音整句
+    assert segs[0].translations == {}                   # T2歌词不译
+    assert segs[1].translations["zh"] == "译:说话。。"    # 只译对话
     assert segs[2].translations == {}                   # 背景不译
+    assert segs[3].translations == {}                   # R1待确认不译
 
 
 def test_export_split_filenames_and_background_excluded(tmp_path):
@@ -96,13 +98,12 @@ def test_export_split_filenames_and_background_excluded(tmp_path):
                          targets=["zh"], split_kinds=True)
     files = _write_subtitle_files(options, segs, "ja", "v")
     names = sorted(p.name for p in files.values())
-    assert "v.中文.唱词.srt" in names
+    assert "v.中文.唱词.srt" not in names
     assert "v.中文.语音.srt" in names
-    assert "v.中文.待确认.srt" in names
+    assert "v.中文.待确认.srt" not in names
     merged = (tmp_path / "v.中文.srt").read_text(encoding="utf-8-sig")
-    assert "噪译" not in merged and "唱译" in merged
-    lyric = (tmp_path / "v.中文.唱词.srt").read_text(encoding="utf-8-sig")
-    assert "唱译" in lyric and "说译" not in lyric
+    assert "噪译" not in merged and "唱译" not in merged
+    assert "疑译" not in merged and "说译" in merged
 
 
 def test_ass_kind_colors_and_background_excluded(tmp_path):

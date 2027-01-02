@@ -173,17 +173,29 @@ def is_hallucination_phrase(text: str) -> bool:
 
 def is_hallucination(text: str, no_speech_prob=None, avg_logprob=None,
                      ratio=None) -> bool:
-    """置信度过滤：无声概率高且 logprob 低、或压缩比异常高，
-    判为幻听丢弃；单项略差不丢，避免误删真唱词。"""
-    if avg_logprob is not None and avg_logprob < -1.6:
-        return True
-    if (no_speech_prob is not None and avg_logprob is not None
-            and no_speech_prob > 0.7 and avg_logprob < -1.0):
-        return True
+    """只凭文本证据判幻听：套话或重复压缩比异常。
+
+    低 avg_logprob / 高 no_speech_prob 只是置信度弱，绝不单独
+    或组合起来直接删除人物对话；这类段保留并标待复核，由声学
+    分类与人工复核决定。
+    """
     if is_hallucination_phrase(text):
         return True
+    units = _text_units(text)
     effective = ratio if ratio is not None else compression_ratio(text)
-    return effective > 2.6 and len(_text_units(text)) >= 12
+    repeated = len(units) >= 12 and len(set(units)) <= 2
+    return repeated or (effective > 2.6 and len(units) >= 12)
+
+
+def low_confidence_reason(no_speech_prob=None,
+                          avg_logprob=None) -> str:
+    """低置信原因（保留段进复核，不删对话）。""" 
+    reasons = []
+    if avg_logprob is not None and avg_logprob < -1.2:
+        reasons.append(f"识别 logprob 低（{avg_logprob:.2f}）")
+    if no_speech_prob is not None and no_speech_prob > 0.6:
+        reasons.append(f"无声概率高（{no_speech_prob:.2f}）")
+    return "、".join(reasons)
 
 
 # ---- 原文校正闸门：翻译前校验，只译确认对话 ----

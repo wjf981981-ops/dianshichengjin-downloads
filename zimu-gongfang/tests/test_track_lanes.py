@@ -5,8 +5,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app.media import find_tool
-from app.track_lanes import (audition_sources, build_audition,
-                             default_lane_state, energy_blocks,
+from app.playback import audition_plan, build_isolated_audition
+from app.track_lanes import (default_lane_state, energy_blocks,
                              lane_audible, lane_height, masked_peaks,
                              toggle_lane)
 
@@ -41,7 +41,7 @@ def test_energy_blocks_from_accompaniment():
     peaks["rms"][700:900] = 0.3      # 7-9s
     blocks = energy_blocks(peaks)
     assert [(b["start"], b["end"]) for b in blocks] == [(1.0, 4.0), (7.0, 9.0)]
-    assert all(b["kind"] == "background" and b["text"] == "" for b in blocks)
+    assert all(b["kind"] == "uncertain" and b["text"] == "待确认" for b in blocks)
     assert energy_blocks(None) == []
 
 
@@ -70,20 +70,16 @@ def _wav(path: Path, freq: int, seconds: float = 3.0) -> Path:
 def test_audition_mix_respects_mute_solo(tmp_path):
     stems = {"vocals": _wav(tmp_path / "vocals.wav", 880),
              "no_vocals": _wav(tmp_path / "accomp.wav", 220)}
+    segs = [{"start": 0.0, "end": 3.0, "kind": "speech"}]
     state = default_lane_state()
-    assert [label for _p, label in audition_sources(state, stems, None)] == \
-        ["背景音乐", "人声"]
-    toggle_lane(state, "A2", "muted")    # 静音背景：试听只剩人声
-    assert [label for _p, label in audition_sources(state, stems, None)] == \
-        ["人声"]
-    toggle_lane(state, "A2", "solo")     # 独奏背景：只听伴奏
-    assert [label for _p, label in audition_sources(state, stems, None)] == \
-        ["背景音乐"]
-    out = build_audition(state, stems, None, 0.5, seconds=2.0)
+    assert [p["label"] for p in audition_plan(state, stems, None, segs)] == ["背景音乐", "对话"]
+    toggle_lane(state, "A2", "muted")
+    assert [p["label"] for p in audition_plan(state, stems, None, segs)] == ["对话"]
+    toggle_lane(state, "A2", "solo")
+    assert [p["label"] for p in audition_plan(state, stems, None, segs)] == ["背景音乐"]
+    out = build_isolated_audition(state, stems, None, segs, 0.5, seconds=2.0)
     assert out is not None and out.exists() and out.stat().st_size > 1000
-    # 无分离结果退回原声
-    assert audition_sources(state, {}, stems["vocals"])[0][1] == "原声"
-
+    assert audition_plan(state, {}, stems["vocals"], segs)[0]["label"] == "原声"
 
 def test_segment_model_track_classification_export():
     from app.models import Segment
@@ -99,10 +95,10 @@ def test_segment_model_track_classification_export():
     usable, review, excluded = _partition_segments(
         [dialogue, lyric, bg], "dialogue", ("T1",))
     assert usable == [dialogue] and excluded == [lyric, bg]
-    # 手动打开 T2 导出才译歌词
-    usable, _r, _e = _partition_segments(
-        [dialogue, lyric], "dialogue", ("T1", "T2"))
-    assert usable == [dialogue, lyric]
+    # T2 即使传进导出集合也永不进翻译集合，只独立显示
+    usable, _r, excluded = _partition_segments(
+        [dialogue, lyric], "dialogue", ("T1", "T2", "R1"))
+    assert usable == [dialogue] and excluded == [lyric]
     state = default_lane_state()
     assert state["T2"]["export_enabled"] is False
     assert state["T1"]["export_enabled"] is True

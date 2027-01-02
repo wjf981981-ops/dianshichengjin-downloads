@@ -17,7 +17,8 @@ class AudioClip:
     end: float = 0.0
     source_start: float = 0.0   # 源音频入点
     source_end: float = 0.0
-    activity: str = "bgm"       # bgm/ambient/sfx
+    activity: str = "uncertain"  # bgm/ambient/sfx/uncertain
+    activity_confidence: float = 0.0
     label: str = ""
     muted: bool = False
     export_enabled: bool = False
@@ -104,12 +105,13 @@ class ClipStore:
         self._restore(snap)
         return True
 
-    def add(self, start: float, end: float, activity: str = "bgm",
-            label: str = "") -> AudioClip:
+    def add(self, start: float, end: float, activity: str = "uncertain",
+            label: str = "", activity_confidence: float = 0.0) -> AudioClip:
         self._checkpoint()
         clip = AudioClip(id=next(self._ids), start=float(start),
                          end=float(end), source_start=float(start),
                          source_end=float(end), activity=activity,
+                         activity_confidence=activity_confidence,
                          label=label)
         self.clips.append(clip)
         self.clips.sort(key=lambda c: c.start)
@@ -121,8 +123,12 @@ class ClipStore:
             id=next(self._ids), start=float(b["start"]),
             end=float(b["end"]), source_start=float(b["start"]),
             source_end=float(b["end"]),
-            activity=b.get("activity", "bgm"),
+            activity=b.get("activity", "uncertain"),
+            activity_confidence=float(
+                b.get("activity_confidence") or 0.0),
             label=b.get("text", "")) for b in blocks or []]
+        self.selected_id = None
+        self.history = History()
 
     def find(self, clip_id: int) -> AudioClip | None:
         return next((c for c in self.clips if c.id == clip_id), None)
@@ -171,6 +177,7 @@ class ClipStore:
             end=clip.end,
             source_start=clip.source_start + (at - clip.start),
             source_end=clip.source_end, activity=clip.activity,
+            activity_confidence=clip.activity_confidence,
             label=clip.label, muted=clip.muted,
             export_enabled=clip.export_enabled)
         clip.end = at

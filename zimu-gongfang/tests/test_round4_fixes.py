@@ -52,8 +52,9 @@ def test_strict_local_no_online_on_partial_missing(tmp_path, monkeypatch):
     fake_deep.MyMemoryTranslator = Boom
     monkeypatch.setitem(sys.modules, "deep_translator", fake_deep)
 
-    segs = [Segment(0, 1, "你好"), Segment(1, 2, "第二句没译出来"),
-            Segment(2, 3, "第三句也没译出来")]
+    segs = [Segment(0, 1, "你好", kind="speech"),
+            Segment(1, 2, "第二句没译出来", kind="speech"),
+            Segment(2, 3, "第三句也没译出来", kind="speech")]
     with pytest.raises(RuntimeError) as exc:
         translate_segments(segs, "zh", ["ko"], tmp_path, LOG,
                            threading.Event(), PROG)  # online 默认 False
@@ -95,7 +96,7 @@ def test_subtitle_files_no_overwrite(tmp_path):
     source = tmp_path / "片.mp4"
     source.write_bytes(b"x")
     options = JobOptions(source=source, output_dir=tmp_path, targets=["ko"])
-    segs = [Segment(0, 1, "你好", {"ko": "안녕"})]
+    segs = [Segment(0, 1, "你好", {"ko": "안녕"}, kind="speech")]
     first = _write_subtitle_files(options, segs, "zh", "片")
     second = _write_subtitle_files(options, segs, "zh", "片")
     # 单成品确定性文件名：重复导出覆盖同一文件，不增殖 (2)(3)

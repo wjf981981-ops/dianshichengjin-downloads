@@ -136,9 +136,10 @@ class TimelineDrawMixin:
         if kind:
             c.create_rectangle(4, top + 4, 10, top + height - 4,
                                fill=color, outline="")
-        count = sum(1 for sg in self._segments if sg.get("kind") == kind)
-        if code == "A2" and not count:
-            count = len(self._bg_blocks)
+        count = sum(1 for sg in self._segments
+                    if (sg.get("track_id") or track_for_kind(sg.get("kind"))) == code)
+        if code == "A2":
+            count = len(self._bg_blocks) or count
         label = f"{code} {name}" + (f" {count}段" if kind else "")
         c.create_text(14, top + height / 2, anchor="w", text=label,
                       fill=color, font=("", 9, "bold"))
@@ -181,11 +182,12 @@ class TimelineDrawMixin:
         self._draw_subtitle_lanes(width, start, span)
     def _draw_subtitle_lanes(self, width, start, span) -> None:
         tops = self._lane_tops()
-        blocks = list(self._segments)
-        if not any(sg.get("kind") == "background" for sg in blocks):
-            blocks += self._bg_blocks
+        # A2 只画正式片段块，避免背景字幕段与片段重复；T1/T2/R1 画字幕段
+        blocks = [sg for sg in self._segments
+                  if (sg.get("track_id") or track_for_kind(sg.get("kind"))) != "A2"]
+        blocks += self._bg_blocks
         for seg in blocks:
-            code = track_for_kind(seg.get("kind"))
+            code = seg.get("track_id") or track_for_kind(seg.get("kind"))
             if not self._lane_state[code]["visible"]:
                 continue
             if seg["end"] < start or seg["start"] > start + span:
@@ -197,10 +199,12 @@ class TimelineDrawMixin:
             if x1 - x0 < 3:
                 continue
             active = seg["start"] <= self._playhead < seg["end"]
-            selected = seg["id"] == self._selected_id
+            selected = (seg["id"] == -self.clips.selected_id
+                        if code == "A2" and self.clips.selected_id is not None
+                        else seg["id"] == self._selected_id)
             bg, edge, _light = TRACK_COLORS[code]
-            if seg.get("kind") == "background" and not seg["text"]:
-                bg = ""      # 背景音乐块只描边，波形在块里看得见
+            if code == "A2" and seg.get("activity") == "bgm":
+                bg = ""      # 已证背景音乐块只描边，波形在块里看得见
             self.canvas.create_rectangle(x0 + 1, top, x1 - 1, top + height,
                 fill=edge if active else bg, width=2 if selected or active else 1,
                 outline=GOLD_LIGHT if selected else edge, tags="segblocks")

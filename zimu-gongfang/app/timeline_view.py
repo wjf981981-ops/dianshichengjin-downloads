@@ -6,7 +6,7 @@ from tkinter import simpledialog, ttk
 from .media import extract_frame, probe
 from .timeline_draw import TimelineDrawMixin
 from .clip_model import ClipStore, History
-from .music_activity import activity_blocks
+from .music_activity import activity_blocks, decode_activity_frames
 from .playback import PlaybackEngine, build_isolated_audition
 from .timeline_ops import TimelineOpsMixin
 from .track_lanes import (CONTROL_TRACKS, TRACK_COLORS, TRACK_KIND,
@@ -142,6 +142,9 @@ class TimelineView(TimelineOpsMixin, TimelineDrawMixin, ttk.Frame):
         self._thumbs, self._peaks = [], None
         self._source, self._stems, self._stem_peaks = path, {}, {}
         self._bg_blocks = []
+        self._segments, self._selected_id = [], None
+        self.clips = ClipStore()
+        self._reset_history()
         self._thumb_photos.clear()
         self._draw()
         def work() -> None:
@@ -171,11 +174,12 @@ class TimelineView(TimelineOpsMixin, TimelineDrawMixin, ttk.Frame):
                 elif kind == "peaks" and token == self._token:
                     self._peaks = data; self._draw()
                 elif kind == "stems" and token == self._token:
-                    self._stem_peaks = data
-                    if not any(sg.get("kind") == "background"
-                               for sg in self._segments):
-                        self._bg_blocks = activity_blocks(data.get("no_vocals"))
-                        self.clips.from_blocks(self._bg_blocks)
+                    peaks, frames = data if isinstance(data, tuple) else (data, [])
+                    self._stem_peaks = peaks
+                    # A2 必须过帧特征：无帧证据的块标待确认，不默认 BGM
+                    blocks = activity_blocks(peaks.get("no_vocals"), frames)
+                    self.clips.from_blocks(blocks)
+                    self._sync_clips(draw=False)
                     self._draw()
                 elif kind == "segments":
                     self.set_segments(data[0], data[1])
@@ -201,22 +205,31 @@ class TimelineView(TimelineOpsMixin, TimelineDrawMixin, ttk.Frame):
                     peaks[key] = compute_audio_peaks(path, buckets=20000)
                 except Exception:
                     pass
-            self._queue.put(("stems", token, peaks))
+            frames = []
+            accomp = self._stems.get("no_vocals")
+            if accomp:
+                try:
+                    frames = decode_activity_frames(accomp)
+                except Exception:
+                    frames = []
+            self._queue.put(("stems", token, (peaks, frames)))
         threading.Thread(target=work, daemon=True).start()
     def _audition(self) -> None:
         """按各轨静音/独奏状态从播放头试听 15 秒（真实混音）。"""
         def work() -> None:
-            out = build_isolated_audition(self._lane_state, self._stems,
-                                 self._source, self._segments,
-                                 self._playhead)
+            out = build_isolated_audition(
+                self._lane_state, self._stems, self._source,
+                self._segments, self._playhead, clips=self.clips.clips)
             if out:
                 play_audition(out)
         threading.Thread(target=work, daemon=True).start()
     def export_segments(self) -> list[dict]:
-        """只返回导出开关打开的轨上的段（显示/静音不影响导出）。"""
+        """只返回 T1 确认对话；T2/R1 只显示，永不进导出/翻译集合。"""
+        if not self._lane_state["T1"]["export_enabled"]:
+            return []
         return [dict(sg) for sg in self._segments
-                if self._lane_state[track_for_kind(
-                    sg.get("kind"))]["export_enabled"]
+                if sg.get("kind") == "speech"
+                and (sg.get("track_id") or "T1") == "T1"
                 and sg.get("export_enabled", True)]
     @property
     def lane_state(self) -> dict:
@@ -230,11 +243,21 @@ class TimelineView(TimelineOpsMixin, TimelineDrawMixin, ttk.Frame):
                                excluded_segments)
         self._segments = normalize_segments(merged, language,
                                             include_background=True)
-        self._selected_id = None; self._draw()
+        if not self.clips.clips:
+            bg = [sg for sg in self._segments
+                  if (sg.get("track_id") or track_for_kind(sg.get("kind"))) == "A2"]
+            if bg:
+                self.clips.from_blocks(bg)
+                self._sync_clips(draw=False)
+        self._selected_id = None
+        self._reset_history()
+        self._draw()
         if self.on_segments:
             self.on_segments(self.segments)
     def clear_segments(self) -> None:
-        self._segments, self._selected_id = [], None; self._draw()
+        self._segments, self._selected_id = [], None
+        self._reset_history()
+        self._draw()
         if self.on_segments:
             self.on_segments([])
     @property
@@ -301,29 +324,6 @@ class TimelineView(TimelineOpsMixin, TimelineDrawMixin, ttk.Frame):
         return tops
     def _canvas_h(self) -> int:
         return RULER_H + sum(h for _t, h in self._lane_tops().values())
-    def _segment_at(self, x: float, y: float):
-        """命中字幕块 -> (段, move/resize_start/resize_end)，否则 None。"""
-        if not self._eff_duration() or x < GUTTER:
-            return None
-        lane = next((code for code, (top, h) in self._lane_tops().items()
-                     if top <= y < top + h), None)
-        if lane not in CONTROL_TRACKS:
-            return None
-        hits = []
-        for seg in self._segments:
-            if track_for_kind(seg.get("kind")) != lane:
-                continue
-            x0 = max(GUTTER, self._time_to_x(seg["start"]))
-            x1 = self._time_to_x(seg["end"])
-            mode = hit_mode(x, x0, x1)
-            if mode:
-                hits.append((x1 - x0, seg, mode))
-        if not hits:
-            return None
-        # 重叠时边缘优先于块身、已选优先，其次最窄
-        hits.sort(key=lambda it: (it[2] == "move",
-                                  it[1]["id"] != self._selected_id, it[0]))
-        return hits[0][1], hits[0][2]
     # ---------- 交互 ----------
     def _zoom(self, factor: float) -> None:
         if not self._eff_duration():
@@ -368,108 +368,3 @@ class TimelineView(TimelineOpsMixin, TimelineDrawMixin, ttk.Frame):
         if self._pending_seek is not None and self._dragging:
             self._pending_seek = None
             self._emit_seek(precise=False)
-    def _on_press(self, event) -> None:
-        if event.x < GUTTER:
-            self._gutter_click(event.x, event.y)
-            return
-        if not self._eff_duration():
-            return
-        hit = self._segment_at(event.x, event.y)
-        if not hit:  # A2 正式片段选中
-            t = self._x_to_time(event.x)
-            clip = next((c for c in self.clips.clips
-                         if c.start <= t <= c.end), None)
-            if clip: self.clips.select(clip.id); self._draw()
-        if hit:
-            seg, mode = hit
-            if self._lane_state[track_for_kind(seg.get("kind"))]["locked"]:
-                self._selected_id = seg["id"]; self._draw()
-                if self.on_select:
-                    self.on_select(dict(seg))
-                return
-            self._selected_id = seg["id"]; self._checkpoint()
-            self._seg_drag = {"id": seg["id"], "mode": mode, "press_x": event.x,
-                              "start": seg["start"], "end": seg["end"]}
-            self._draw()
-            if self.on_select:
-                self.on_select(dict(seg))
-            return
-        self._dragging = True
-        self._playhead = self._x_to_time(event.x)
-        self._draw_playhead_only()
-        self._queue_seek()
-    def _gutter_click(self, x: float, y: float) -> None:
-        """轨道头五键：显隐/静音/独奏/锁定/导出（独立状态）。"""
-        for code, (top, height) in self._lane_tops().items():
-            if code not in CONTROL_TRACKS or not top <= y < top + height:
-                continue
-            for i, field in enumerate(("visible", "muted", "solo",
-                                       "locked", "export_enabled")):
-                if 108 + i * 23 <= x < 129 + i * 23:
-                    toggle_lane(self._lane_state, code, field)
-                    self.canvas.configure(height=self._canvas_h())
-                    self._draw()
-                    return
-    def _on_drag(self, event) -> None:
-        if self._seg_drag:
-            seg = self._find(self._seg_drag["id"])
-            if seg is None:
-                self._seg_drag = None
-                return
-            delta = (event.x - self._seg_drag["press_x"]) * self._span() / self._plot_w()
-            seg["start"], seg["end"] = drag_times(
-                self._seg_drag["start"], self._seg_drag["end"],
-                self._seg_drag["mode"], delta, duration=self._eff_duration())
-            self._draw()
-            if self.on_change:
-                self.on_change(dict(seg), False)
-            return
-        if not self._dragging:
-            return
-        self._playhead = self._x_to_time(event.x)
-        self._draw_playhead_only()
-        self._queue_seek()
-    def _on_release(self, event) -> None:
-        if self._seg_drag:
-            seg = self._find(self._seg_drag["id"])
-            self._seg_drag = None
-            self._draw()
-            if seg is not None and self.on_change:
-                self.on_change(dict(seg), True)
-            return
-        if not self._dragging:
-            return
-        self._dragging = False
-        self._playhead = self._x_to_time(event.x)
-        if self._seek_after is not None:
-            self.after_cancel(self._seek_after)
-            self._seek_after = None
-        self._pending_seek = None
-        self._draw_playhead_only()
-        self._emit_seek(precise=True)      # 松手精确定帧到毫秒
-    def _on_double(self, event) -> None:
-        hit = self._segment_at(event.x, event.y)
-        if not hit:
-            return
-        seg, _mode = hit
-        self._seg_drag = None
-        self._selected_id = seg["id"]
-        text = simpledialog.askstring("字幕", "文字", parent=self,
-                                      initialvalue=seg["text"])
-        if text is None:
-            return
-        apply_text_edit(seg, text)
-        self._draw()
-        if self.on_change:
-            self.on_change(dict(seg), True)
-        if self.on_select:
-            self.on_select(dict(seg))
-    def _on_hover(self, event) -> None:
-        if self._seg_drag or self._dragging:
-            return
-        hit = self._segment_at(event.x, event.y)
-        cursor = "crosshair"
-        if hit:
-            cursor = "fleur" if hit[1] == "move" else "sb_h_double_arrow"
-        if str(self.canvas.cget("cursor")) != cursor:
-            self.canvas.configure(cursor=cursor)

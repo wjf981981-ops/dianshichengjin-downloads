@@ -6,7 +6,6 @@ from __future__ import annotations
 状态真实混音。纯函数在此，绘制在 timeline_view。
 """
 import subprocess
-import tempfile
 from pathlib import Path
 
 # GPT 轨道：A1原声 A2背景音乐 A3人声辅助 T1对话 T2歌词 R1复核
@@ -40,6 +39,9 @@ def toggle_lane(state: dict, code: str, field: str) -> dict:
     """切换一轨的 visible/muted/solo；独奏互斥（同时只独奏一条）。"""
     if code not in state or field not in (
             "visible", "muted", "solo", "locked", "export_enabled"):
+        return state
+    if field == "export_enabled" and code in ("T2", "R1"):
+        state[code][field] = False  # 歌词/复核只独立显示，永不进翻译导出
         return state
     state[code][field] = not state[code][field]
     if field == "solo" and state[code]["solo"]:
@@ -96,10 +98,10 @@ def masked_peaks(peaks: dict | None, segments, kind: str) -> dict | None:
 def energy_blocks(peaks: dict | None, threshold: float = 0.03,
                   min_seconds: float = 0.8,
                   merge_gap: float = 1.2) -> list[dict]:
-    """从伴奏轨波形能量切背景音乐段落块（无背景段数据时用）。
+    """从伴奏轨波形能量切 A2 候选块。
 
-    RMS 超阈值的连续区间合并成块，短于 min_seconds 的丢弃。
-    块文字为空（背景音乐没有词），kind=background 进 A2 轨。
+    能量只是候选证据，不能证明是背景音乐：未过帧特征分类前
+    一律 activity/kind=uncertain、文字待确认。
     """
     if not peaks:
         return []
@@ -123,57 +125,14 @@ def energy_blocks(peaks: dict | None, threshold: float = 0.03,
             merged[-1][1] = block[1]
         else:
             merged.append(block)
-    return [{"id": -1 - i, "start": round(s, 3), "end": round(e, 3), "kind": "background",
-             "text": "", "source": "", "translation": "",
-             "track_id": "A2", "classification": "BACKGROUND",
+    return [{"id": -1 - i, "start": round(s, 3), "end": round(e, 3),
+             "kind": "uncertain", "activity": "uncertain",
+             "activity_confidence": 0.0,
+             "text": "待确认", "source": "", "translation": "",
+             "track_id": "A2", "classification": "UNCERTAIN",
              "export_enabled": False,
              "translations": {}, "display_lang": None}
             for i, (s, e) in enumerate(merged) if e - s >= min_seconds]
-
-
-def audition_sources(state: dict, stems: dict | None,
-                     source: Path | None) -> list[tuple[Path, str]]:
-    """试听要混的音源：背景轨出声用 no_vocals，歌词/对话轨
-    出声用 vocals；没分离结果时退回原声单轨。"""
-    stems = stems or {}
-    vocals, accomp = stems.get("vocals"), stems.get("no_vocals")
-    if not (vocals and Path(vocals).exists()
-            and accomp and Path(accomp).exists()):
-        return [(Path(source), "原声")] if source else []
-    if state.get("A1", {}).get("solo"):
-        return [(Path(source), "原声")] if source else []
-    out = []
-    if lane_audible(state, "A2"):
-        out.append((Path(accomp), "背景音乐"))
-    if lane_audible(state, "A3") or lane_audible(state, "T1") \
-            or lane_audible(state, "T2"):
-        out.append((Path(vocals), "人声"))
-    return out
-
-
-def build_audition(state: dict, stems: dict | None, source: Path | None,
-                   start: float, seconds: float = 15.0) -> Path | None:
-    """按显隐/静音/独奏状态从播放头起混一段试听 wav（真实混音）。"""
-    from .media import find_tool
-    sources = audition_sources(state, stems, source)
-    if not sources:
-        return None
-    out = Path(tempfile.gettempdir()) / "aifei-audition.wav"
-    cmd = [find_tool("ffmpeg"), "-y", "-v", "error"]
-    for path, _label in sources:
-        cmd += ["-ss", f"{max(0.0, start):.3f}", "-t", f"{seconds:.3f}",
-                "-i", str(path)]
-    if len(sources) == 1:
-        cmd += ["-map", "0:a"]
-    else:
-        labels = "".join(f"[{i}:a]" for i in range(len(sources)))
-        cmd += ["-filter_complex",
-                f"{labels}amix=inputs={len(sources)}:normalize=0[a]",
-                "-map", "[a]"]
-    cmd += ["-ac", "2", "-ar", "44100", "-c:a", "pcm_s16le", str(out)]
-    result = subprocess.run(cmd, capture_output=True, text=True,
-                            encoding="utf-8", errors="replace")
-    return out if result.returncode == 0 and out.exists() else None
 
 
 def play_audition(path: Path) -> None:

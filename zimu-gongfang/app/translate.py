@@ -61,16 +61,10 @@ def translate_segments(segments: list[Segment], source_lang: str,
 
     默认严格本地：本地模型没译出的句子直接停止报告，绝不发到网上；
     只有用户明确勾选在线翻译（online=True）才走在线通道。
-    split_kinds 时唱词/语音分开译（缓存键带 kind，互不串），
-    背景段不翻译，待确认段按语音译但保留待确认标记。
+    翻译集合只收确认对话：T2 歌词、R1 待确认、背景段即使被
+    调用方误传进来也在这里剔除，只独立显示不翻译。
     """
-    if split_kinds:
-        counts = {k: sum(1 for s in segments if s.kind == k)
-                  for k in ("lyric", "speech", "uncertain", "background")}
-        log(f"分开翻译：唱词 {counts['lyric']} 段走歌词参数，"
-            f"语音 {counts['speech']} 段走口语参数，"
-            f"待确认 {counts['uncertain']} 段，"
-            f"背景 {counts['background']} 段不翻译")
+    segments = [s for s in segments if s.kind == "speech"]
     todo = [t for t in targets if t != source_lang]
     if not todo:
         return
@@ -98,8 +92,6 @@ def translate_segments(segments: list[Segment], source_lang: str,
         unique = []
         seen = set()
         for seg in segments:
-            if split_kinds and seg.kind == "background":
-                continue  # 背景音不进字幕、不翻译
             kind = seg.kind if split_kinds else ""
             text = prepare_text(seg.text, kind, split_kinds)
             key = hashlib.sha1(f"{kind}|{text}".encode()).hexdigest()
@@ -178,8 +170,6 @@ def translate_segments(segments: list[Segment], source_lang: str,
                                     / max(1, len(todo))))
         _save_cache(cache_file, cache)
         for seg in segments:
-            if split_kinds and seg.kind == "background":
-                continue
             kind = seg.kind if split_kinds else ""
             text = prepare_text(seg.text, kind, split_kinds)
             key = hashlib.sha1(f"{kind}|{text}".encode()).hexdigest()

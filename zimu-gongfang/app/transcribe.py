@@ -27,6 +27,7 @@ from .models import Segment, SegmentList
 from .recognition import (apply_source_gate, category_counts,
                           compression_ratio, coverage_gaps,
                           filter_dialogue_only, is_hallucination,
+                          low_confidence_reason,
                           looks_like_music, merge_gap_segments,
                           postprocess, recognition_params,
                           recommended_model, split_dialogue_segments,
@@ -107,10 +108,17 @@ def _run_recognition(model, audio, start: float, language: str | None,
             pieces = split_long_segment(Segment(
                 start=start + float(item.start),
                 end=start + float(item.end), text=text))
+        reason = low_confidence_reason(
+            getattr(item, "no_speech_prob", None),
+            getattr(item, "avg_logprob", None))
         for piece in pieces:
             if piece.end <= piece.start:
                 piece.end = piece.start + 0.8
             piece.source = source_tag
+            if reason:
+                # 低 logprob 不删对话：保留原段，标待复核原因
+                piece.review_reason = reason
+                piece.kind_confidence = min(piece.kind_confidence, 0.4)
             segments.append(piece)
     return segments, (getattr(info, "language", "") or ""), dropped
 

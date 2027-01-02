@@ -35,7 +35,9 @@ def test_truncate_repetition():
 def test_hallucination_thresholds():
     assert is_hallucination("嗯嗯嗯嗯嗯嗯嗯嗯嗯嗯嗯嗯",
                             no_speech_prob=0.9, avg_logprob=-1.1)
-    assert is_hallucination("随便", avg_logprob=-1.8)
+    assert not is_hallucination("随便", avg_logprob=-1.8)  # 低logprob不删对话
+    assert not is_hallucination("正常对话", no_speech_prob=0.9,
+                                avg_logprob=-2.0)
     assert not is_hallucination("唱词置信偏低", no_speech_prob=0.4,
                                 avg_logprob=-1.3)
     assert not is_hallucination("正常唱词一句", no_speech_prob=0.2,

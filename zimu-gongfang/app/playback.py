@@ -81,15 +81,58 @@ def isolation_filter(spans: list[tuple[float, float]],
     return f"volume='if({cond},1,0)':eval=frame"
 
 
+def merge_spans(spans) -> list[tuple[float, float]]:
+    """合并重叠/相邻时间段，输出有序不重叠段。"""
+    rows = sorted((float(a), float(b)) for a, b in spans or []
+                  if float(b) > float(a))
+    out: list[tuple[float, float]] = []
+    for a, b in rows:
+        if out and a <= out[-1][1]:
+            out[-1] = (out[-1][0], max(out[-1][1], b))
+        else:
+            out.append((a, b))
+    return out
+
+
+def subtract_spans(spans, blockers) -> list[tuple[float, float]]:
+    """目标段减去阻挡段：重叠处静音，真正隔离声源。"""
+    cuts = merge_spans(blockers)
+    out: list[tuple[float, float]] = []
+    for a, b in merge_spans(spans):
+        pieces = [(a, b)]
+        for ca, cb in cuts:
+            nxt = []
+            for pa, pb in pieces:
+                if cb <= pa or ca >= pb:
+                    nxt.append((pa, pb))
+                    continue
+                if ca > pa:
+                    nxt.append((pa, min(ca, pb)))
+                if cb < pb:
+                    nxt.append((max(cb, pa), pb))
+            pieces = [(x, y) for x, y in nxt if y > x]
+            if not pieces:
+                break
+        out.extend(pieces)
+    return merge_spans(out)
+
+
+def _clip_value(clip, field, default=None):
+    return clip.get(field, default) if isinstance(clip, dict) \
+        else getattr(clip, field, default)
+
+
 def audition_plan(state: dict, stems: dict | None, source,
-                  segments) -> list[dict]:
+                  segments, clips=None) -> list[dict]:
     """试听计划：每路 {path,label,spans}，spans=None 表示整轨。
 
     - A1 原声：独奏才单独听（避免与分离轨叠加）；
-    - A2 背景：no_vocals 整轨，遵守静音/独奏；
-    - A3 人声辅助：vocals 整轨，遵守静音/独奏（不绕静音）；
-    - T1 对话 / T2 歌词：vocals 按分类段隔离，段外静音；
-      T1/T2 出声时不再叠加 A3 整轨（否则隔离失效）。
+    - A2 背景：有正式片段时逐片段听（移动/裁剪/分割/删除都生效），
+      无片段数据时才整轨 no_vocals；
+    - A3 人声辅助：vocals 整轨，遵守静音/独奏；
+    - T1/T2 各自一路 vocals 隔离：目标段减去其它分类段，
+      对话与歌词重叠处两边都静音，不把对方声音混进来；
+      T1/T2 出声时不再叠加 A3 整轨。
     """
     from .track_lanes import lane_audible
     stems = stems or {}
@@ -104,40 +147,79 @@ def audition_plan(state: dict, stems: dict | None, source,
                 if source else [])
     plan = []
     if lane_audible(state, "A2"):
-        plan.append({"path": Path(accomp), "label": "背景音乐",
-                     "spans": None})
-    t1 = lane_audible(state, "T1")
-    t2 = lane_audible(state, "T2")
-    if t1 or t2:
-        kinds = (["speech"] if t1 else []) + (["lyric"] if t2 else [])
-        spans = [(float(s["start"]), float(s["end"]))
-                 for s in segments or [] if s.get("kind") in kinds]
-        plan.append({"path": Path(vocals),
-                     "label": "对话" if t1 and not t2 else
-                     "歌词" if t2 and not t1 else "对话+歌词",
-                     "spans": spans})
-    elif lane_audible(state, "A3"):
+        if clips is None:
+            plan.append({"path": Path(accomp), "label": "背景音乐",
+                         "spans": None})
+        else:
+            for clip in clips:
+                if _clip_value(clip, "muted", False):
+                    continue
+                start = float(_clip_value(clip, "start", 0.0))
+                end = float(_clip_value(clip, "end", 0.0))
+                if end <= start:
+                    continue
+                plan.append({
+                    "path": Path(accomp), "label": "背景音乐",
+                    "spans": [(start, end)],
+                    "clip_start": start, "clip_end": end,
+                    "source_start": float(_clip_value(
+                        clip, "source_start", start)),
+                })
+    rows = list(segments or [])
+    audible_text = False
+    for code, kind, label in (("T1", "speech", "对话"),
+                              ("T2", "lyric", "歌词")):
+        if not lane_audible(state, code):
+            continue
+        audible_text = True
+        target = [(float(s["start"]), float(s["end"]))
+                  for s in rows if s.get("kind") == kind]
+        blockers = [(float(s["start"]), float(s["end"]))
+                    for s in rows if s.get("kind") != kind]
+        if target or state.get(code, {}).get("solo"):
+            plan.append({"path": Path(vocals), "label": label,
+                         "spans": subtract_spans(target, blockers)})
+    if not audible_text and lane_audible(state, "A3"):
         plan.append({"path": Path(vocals), "label": "人声辅助",
                      "spans": None})
     return plan
 
-
 def build_isolated_audition(state, stems, source, segments,
                             start: float,
-                            seconds: float = 15.0) -> Path | None:
+                            seconds: float = 15.0, clips=None) -> Path | None:
     """按计划混试听：隔离路加段外静音滤镜，真隔离不是整轨。"""
     from .media import find_tool
-    plan = audition_plan(state, stems, source, segments)
+    plan = audition_plan(state, stems, source, segments, clips=clips)
     if not plan:
         return None
     out = Path(tempfile.gettempdir()) / "aifei-audition.wav"
     cmd = [find_tool("ffmpeg"), "-y", "-v", "error"]
     for item in plan:
-        cmd += ["-ss", f"{max(0.0, start):.3f}", "-t",
-                f"{seconds:.3f}", "-i", str(item["path"])]
+        if "clip_start" in item:
+            audible_from = max(start, item["clip_start"])
+            seek = item["source_start"] + audible_from - item["clip_start"]
+            length = max(0.0, min(item["clip_end"], start + seconds)
+                         - audible_from)
+            item["_delay"] = max(0.0, item["clip_start"] - start)
+            item["_length"] = length
+            cmd += ["-ss", f"{max(0.0, seek):.3f}", "-t",
+                    f"{max(0.001, length):.3f}", "-i", str(item["path"])]
+        else:
+            cmd += ["-ss", f"{max(0.0, start):.3f}", "-t",
+                    f"{seconds:.3f}", "-i", str(item["path"])]
     filters, labels = [], []
     for i, item in enumerate(plan):
-        if item["spans"] is None:
+        if "clip_start" in item:
+            if item["_length"] <= 0:
+                filters.append(f"[{i}:a]volume=0[iso{i}]")
+            else:
+                delay_ms = int(round(item["_delay"] * 1000))
+                filters.append(
+                    f"[{i}:a]atrim=0:{item['_length']:.3f},"
+                    f"asetpts=PTS-STARTPTS,adelay={delay_ms}|{delay_ms}"
+                    f"[iso{i}]")
+            labels.append(f"[iso{i}]")
+        elif item["spans"] is None:
             labels.append(f"[{i}:a]")
         else:
             filters.append(

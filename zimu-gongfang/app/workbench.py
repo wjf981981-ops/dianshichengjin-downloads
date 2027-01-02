@@ -150,12 +150,19 @@ def normalize_segments(segments, language: str | None = None,
             kind = seg.get("kind")
             source = str(seg.get("source") or seg.get("text") or "")
             translations = dict(seg.get("translations") or {})
+            track_id, classification = seg.get("track_id"), seg.get("classification")
+            activity = seg.get("activity")
+            activity_confidence = seg.get("activity_confidence", 0.0)
         else:
             start = getattr(seg, "start", 0)
             end = getattr(seg, "end", 0)
             kind = getattr(seg, "kind", "uncertain")
             source = str(getattr(seg, "text", "") or "")
             translations = dict(getattr(seg, "translations", {}) or {})
+            track_id = getattr(seg, "track_id", None)
+            classification = getattr(seg, "classification", None)
+            activity = getattr(seg, "activity", None)
+            activity_confidence = getattr(seg, "activity_confidence", 0.0)
         try:
             start, end = float(start), float(end)
         except (TypeError, ValueError):
@@ -170,15 +177,17 @@ def normalize_segments(segments, language: str | None = None,
                        else next(iter(translations.values()), ""))
         out.append({"id": 0, "start": max(0.0, start), "end": end,
                     "kind": kind or "uncertain",
-                    "track_id": track_for_kind(kind),
-                    "classification": {"speech": "DIALOGUE",
-                                       "lyric": "SINGING",
-                                       "background": "BACKGROUND"}.get(
-                                           kind or "", "UNCERTAIN"),
-                    "export_enabled": bool(getattr(
-                        seg, "export_enabled", kind == "speech"))
-                    if not isinstance(seg, dict) else bool(
-                        seg.get("export_enabled", kind == "speech")),
+                    "track_id": track_id or track_for_kind(kind),
+                    "classification": classification or {
+                        "speech": "DIALOGUE", "lyric": "SINGING",
+                        "background": "BACKGROUND"}.get(kind or "", "UNCERTAIN"),
+                    "activity": activity,
+                    "activity_confidence": float(activity_confidence or 0.0),
+                    "export_enabled": bool(
+                        kind == "speech" and (
+                            getattr(seg, "export_enabled", True)
+                            if not isinstance(seg, dict) else
+                            seg.get("export_enabled", True))),
                     "text": segment_text(seg, language).replace("\n", " "),
                     "source": source.replace("\n", " "),
                     "translation": str(translation or "").replace("\n", " "),
@@ -366,7 +375,7 @@ class WorkbenchMixin:
                 row=0, column=1 + i, padx=5, pady=6)
         self.scope_var = tk.StringVar(value="dialogue")
         # R10：移除普通 split/all 出口，只留只翻译对话；
-        # 歌词要译须手动打开 T2 轨道导出开关
+        # T2 歌词/R1 复核只独立显示，永不进翻译集合
         for i, (value, name) in enumerate(
                 (("dialogue", "只翻译对话"),)):
             ttk.Radiobutton(trans, text=name, variable=self.scope_var,

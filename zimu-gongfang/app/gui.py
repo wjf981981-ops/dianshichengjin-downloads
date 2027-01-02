@@ -269,14 +269,17 @@ class App(VideoActionsMixin, AudioActionsMixin, BuildMixin, StyleMixin,
                 if not info.has_video:
                     self.messages.put(("preview", (token, None, None, auto)))
                     return
-                frame = (Path(tempfile.gettempdir())
-                         / f"爱飞视频工具预览-{token}.jpg")
                 at = (info.duration * 0.5 if at_seconds is None else
                       max(0.0, min(at_seconds, max(0.0, info.duration - 0.001))))
-                extract_frame(source, at, frame,
-                              max_width=1120 if precise else 640)
-                from PIL import Image
-                pil = Image.open(frame).convert("RGB")
+                # 预览临时帧只活在 TemporaryDirectory 内，成功/失败都清理
+                with tempfile.TemporaryDirectory(
+                        prefix="aifei-preview-") as tmp:
+                    frame = Path(tmp) / "preview.jpg"
+                    extract_frame(source, at, frame,
+                                  max_width=1120 if precise else 640)
+                    from PIL import Image
+                    with Image.open(frame) as opened:
+                        pil = opened.convert("RGB").copy()
                 # 原始宽高比完整显示：等比缩放进预览区，不拉伸不裁切
                 scale = min(canvas_w / info.width, self.preview_h / info.height)
                 disp = (max(1, round(info.width * scale)),

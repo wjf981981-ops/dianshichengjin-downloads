@@ -40,35 +40,28 @@ def _partition_segments(segments: list[Segment], scope: str,
                         export_tracks=None
                         ) -> tuple[list[Segment], list[Segment],
                                    list[Segment]]:
-    """按范围分轨：(翻译烧录段, 待确认复核段, 唱词/背景排除段)。
+    """翻译集合闸门：(确认对话, 待确认复核, 歌词/背景排除)。
 
-    R10：默认只导出确认对话，普通 split/all 出口已移除——
-    scope 传什么都按 dialogue 闸门走：只用 speech，uncertain
-    进复核轨不自动译，lyric/background 进排除轨。唯一例外是
-    用户在轨道头手动打开 T2/R1 导出开关（明确人工决定）。
+    T2 歌词与 R1 待确认彻底不进翻译集合，只在各自轨道独立显示；
+    scope、轨道导出开关都不能把它们放进来。人工在复核轨把段
+    改判为对话（kind=speech/T1）后，才作为确认对话进入。
+    T1 导出开关关闭时确认对话也不导出。
     """
     usable: list[Segment] = []
     review: list[Segment] = []
     excluded: list[Segment] = []
     for seg in segments:
         kind = getattr(seg, "kind", "") or "uncertain"
-        # 界面导出开关独立：关掉的轨不译不导出（T2 默认关）
-        if export_tracks is not None and \
-                getattr(seg, "track_id", "") not in export_tracks:
-            (review if kind == "uncertain" else excluded).append(seg)
-            continue
         if kind == "speech":
-            usable.append(seg)
-        elif kind == "lyric" and export_tracks and "T2" in export_tracks:
-            usable.append(seg)   # 用户手动打开 T2 导出才译歌词
+            if export_tracks is not None and "T1" not in export_tracks:
+                excluded.append(seg)
+            else:
+                usable.append(seg)
         elif kind in ("lyric", "background"):
             excluded.append(seg)
-        elif export_tracks and "R1" in export_tracks:
-            usable.append(seg)
-        else:  # uncertain 或未知 kind，一律待确认
+        else:
             review.append(seg)
     return usable, review, excluded
-
 
 def _merge_track(base: list[Segment],
                  extra: list[Segment]) -> list[Segment]:
@@ -129,6 +122,8 @@ def _write_subtitle_files(options: JobOptions, segments: list[Segment],
                           dest_dir: Path | None = None) -> dict[str, Path]:
     # 文件名确定性、重复导出覆盖同一文件，不生成 (2)(3) 增殖；
     # dest 是输出目录还是项目缓存由调用方决定（默认缓存）
+    # T2/R1 只独立显示：字幕文件层再过滤一次，只写确认对话
+    segments = [seg for seg in segments if seg.kind == "speech"]
     dest = dest_dir or options.output_dir
     dest.mkdir(parents=True, exist_ok=True)
     files: dict[str, Path] = {}
@@ -138,8 +133,7 @@ def _write_subtitle_files(options: JobOptions, segments: list[Segment],
         files[lang] = write_srt(dest / name, segments, lang, source_lang)
         if options.split_kinds:
             # 合并版之外再分开导出，文件名明确标注，不混淆
-            for kind, label in (("lyric", "唱词"), ("speech", "语音"),
-                                ("uncertain", "待确认")):
+            for kind, label in (("speech", "语音"),):
                 part = [seg for seg in segments if seg.kind == kind]
                 if part:
                     files[f"{lang}-{kind}"] = write_srt(
