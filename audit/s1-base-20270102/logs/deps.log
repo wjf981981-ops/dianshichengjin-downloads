@@ -1,0 +1,13 @@
+app/shell/compose.js:3:const { assertStoragePort } = require('../core/ports/storage');
+app/shell/compose.js:4:const { createEventBus } = require('../core/events');
+app/shell/compose.js:5:const { createAudit } = require('../core/audit');
+app/shell/compose.js:6:const { createApprovals } = require('../core/approvals');
+app/shell/compose.js:7:const { createConfig } = require('../core/config');
+app/shell/compose.js:8:const identity = require('../core/identity');
+app/shell/compose.js:9:const { tiles } = require('./tiles');
+app/shell/compose.js:10:const { ft10Bar } = require('./ft10');
+app/core/ports/storage.js:3:const { AppError, codes } = require('../errors');
+app/core/identity.js:3:const { AppError, codes } = require('./errors');
+app/core/approvals.js:3:const { AppError, codes } = require('./errors');
+app/data/isolation.js:3:const path = require('path');
+app/data/isolation.js:4:const { AppError, codes } = require('../core/errors');

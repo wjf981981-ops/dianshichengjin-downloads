@@ -1,0 +1,15 @@
+PASS login default tiles route
+PASS tiles 11+11 no overlap
+PASS ft10 nine industries
+PASS ft10 zhongcan
+PASS staff amount hidden by default
+PASS permission hide modules
+PASS pending final button disabled
+PASS execute before approval blocked
+PASS approved executes
+PASS audit append-only entries
+PASS isolation fail-closed x3
+PASS isolated dir ok
+PASS backup excludes members
+PASS config defaults
+TOTAL PASS 16 FAIL 0

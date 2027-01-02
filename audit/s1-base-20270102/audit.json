@@ -1,0 +1,37 @@
+{
+  "stage": "S1",
+  "scope": "shell+core+ui+data",
+  "isolated": true,
+  "merged": false,
+  "tests": {
+    "pass": 16,
+    "fail": 0
+  },
+  "size_gate": "PASS",
+  "gate_note": "tokenizer not AST, GPT ruling needed",
+  "gate_834": "NO-GO 74/14/1/745 +0",
+  "files": [
+    "CHECKLIST.md",
+    "README.md",
+    "REPORT.md",
+    "app/core/approvals.js",
+    "app/core/audit.js",
+    "app/core/config.js",
+    "app/core/errors.js",
+    "app/core/events.js",
+    "app/core/identity.js",
+    "app/core/ports/storage.js",
+    "app/data/isolation.js",
+    "app/data/memory-store.js",
+    "app/shell/compose.js",
+    "app/shell/ft10.js",
+    "app/shell/tiles.js",
+    "app/ui/components.js",
+    "logs/deps.log",
+    "logs/lines.log",
+    "logs/size-gate.log",
+    "logs/test.log",
+    "tests/s1.test.js",
+    "tools/size-gate.js"
+  ]
+}
