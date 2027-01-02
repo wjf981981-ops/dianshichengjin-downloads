@@ -52,6 +52,8 @@ def demucs_stems(source_wav: Path, log: LogFn, stop_event=None) -> dict:
     if stop_event is not None and stop_event.is_set():
         raise RuntimeError("已停止")
     data, rate = _read_wav(source_wav)
+    from .backend_log import log_backend
+    log_backend(log, "人声分离", "CPU", "Demucs htdemucs")
     log("正在分离人声（Demucs，第一次会下载模型）…")
     model = get_model("htdemucs")
     model.cpu()

@@ -128,11 +128,14 @@ class LocalTranslator:
         try:
             self._translator = ctranslate2.Translator(
                 str(folder), device="cuda", compute_type="int8")
-            log("本地翻译模型已加载（显卡加速）")
-        except Exception:
+            from .backend_log import log_backend
+            log_backend(log, "本地翻译", "CUDA", "CTranslate2 int8")
+        except Exception as exc:
             self._translator = ctranslate2.Translator(
                 str(folder), device="cpu", compute_type="int8")
-            log("本地翻译模型已加载")
+            from .backend_log import log_backend
+            log_backend(log, "本地翻译", "CPU", "CTranslate2 int8",
+                        fallback=f"CUDA 不可用（{exc}），改 CPU")
 
     def translate_batch(self, texts: list[str], source: str,
                         target: str) -> list[str]:

@@ -13,16 +13,24 @@ GUTTER = 228  # 与 timeline_view/timeline_draw 轨道头宽一致
 
 class TimelineOpsMixin:
     def _engine_tick(self, pos, playing):
+        # 同一主钟位置同时驱动播放头、视频帧、当前字幕
         self._playhead = pos
         self._draw_playhead_only()
+        if playing and self.on_seek:
+            import time as _time
+            now = _time.monotonic()
+            if now - getattr(self, "_last_frame_sync", 0.0) >= 0.12:
+                self._last_frame_sync = now
+                self.on_seek(pos, False)
 
     def toggle_play(self):
         self.engine.set_duration(self._eff_duration())
+        self.engine.attach(self._source)
         if self.engine.playing:
             self.engine.pause()
         else:
-            self.engine.seek(self._playhead)
-            self.engine.play()
+            self.engine.position = self._playhead
+            self.engine.play()  # 真音频输出作主钟
             self.after(50, self._play_tick)
 
     def _play_tick(self):
@@ -111,13 +119,33 @@ class TimelineOpsMixin:
         self._sync_clips()
         return True
 
-    def save_project_file(self, path):
-        return save_project(path, source=self._source,
-            segments=self._segments, clips=self.clips.to_dicts(),
-            lane_state=self._lane_state, playhead=self._playhead)
+    def save_project_file(self, path, settings=None):
+        from .project_io import peaks_to_data
+        return save_project(
+            path, source=self._source, segments=self._segments,
+            clips=self.clips.to_dicts(), lane_state=self._lane_state,
+            playhead=self._playhead, settings=settings or {},
+            stems={k: str(v) for k, v in (self._stems or {}).items()},
+            peaks=peaks_to_data(self._peaks),
+            stem_peaks={k: peaks_to_data(v) for k, v in
+                        (self._stem_peaks or {}).items()},
+            duration=self._duration)
 
     def load_project_file(self, path):
+        from pathlib import Path
+        from .project_io import peaks_from_data
         data = load_project(path)
+        # 先恢复源媒体/分离轨/波形，再恢复段与轨道状态，
+        # 不让 load() 的清空冲掉已恢复的字幕轨
+        source = data.get("source") or ""
+        if source:
+            self._source = Path(source)
+        self._duration = float(data.get("duration") or 0.0)
+        self._stems = {k: Path(v) for k, v in
+                       (data.get("stems") or {}).items() if v}
+        self._peaks = peaks_from_data(data.get("peaks"))
+        self._stem_peaks = {k: peaks_from_data(v) for k, v in
+                            (data.get("stem_peaks") or {}).items()}
         self._segments = data["segments"]
         self.clips = ClipStore.from_dicts(data["clips"])
         self._lane_state.update(data["lane_state"] or {})
@@ -125,6 +153,9 @@ class TimelineOpsMixin:
             if code in self._lane_state:
                 self._lane_state[code]["export_enabled"] = False
         self._playhead = float(data["playhead"] or 0)
+        self.engine.set_duration(self._eff_duration())
+        self.engine.attach(self._source)
+        self.engine.position = self._playhead
         self._selected_id = None
         self._reset_history()
         self._sync_clips()

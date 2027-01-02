@@ -179,17 +179,18 @@ def test_t1_t2_overlap_isolation(tmp_path):
     state = default_lane_state()
     toggle_lane(state, "T1", "solo")
     plan = audition_plan(state, _stems(tmp_path), None, segs)
-    assert [(p["label"], p["spans"]) for p in plan] == [("对话", [(0.0, 2.0)])]
+    # 第十二轮对话优先：重叠处保留完整对话，不双方静音
+    assert [(p["label"], p["spans"]) for p in plan] == [("对话", [(0.0, 4.0)])]
     state = default_lane_state()
     toggle_lane(state, "T2", "solo")
     plan = audition_plan(state, _stems(tmp_path), None, segs)
     assert [(p["label"], p["spans"]) for p in plan] == [("歌词", [(4.0, 6.0)])]
-    # 两轨都出声也各自隔离，重叠段两边静音，不混声
+    # 两轨都出声：对话完整保留，歌词重叠处静音
     state = default_lane_state()
     toggle_lane(state, "A2", "muted")
     plan = audition_plan(state, _stems(tmp_path), None, segs)
     assert [(p["label"], p["spans"]) for p in plan] == [
-        ("对话", [(0.0, 2.0)]), ("歌词", [(4.0, 6.0)])]
+        ("对话", [(0.0, 4.0)]), ("歌词", [(4.0, 6.0)])]
 
 
 def test_a2_audition_respects_clip_edits(tmp_path):

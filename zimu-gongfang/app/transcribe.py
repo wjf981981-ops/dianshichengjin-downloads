@@ -335,6 +335,9 @@ def transcribe(source: Path, duration: float, work_dir: Path,
         log("检测到歌曲/背景音乐：原声主识别 + 人声辅助 + 伴奏对照，"
             "只留人物对话" if dialogue_only else
             "检测到歌曲/背景音乐：原声主识别 + 人声辅助 + 伴奏对照")
+    from .backend_log import log_backend
+    log_backend(log, "声音识别", "CPU", "faster-whisper int8",
+                detail=f"模型={chosen_model}")
     log(f"加载识别模型 {chosen_model}（第一次会自动下载）…")
     model = WhisperModel(str(ensure_whisper_model(chosen_model, log)),
                          device="cpu", compute_type="int8",

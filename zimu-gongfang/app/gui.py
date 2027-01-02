@@ -5,6 +5,7 @@ from tkinter import filedialog, messagebox, ttk
 from .media import AUDIO_EXTS, VIDEO_EXTS, extract_frame, probe
 from .models import LANGUAGES, JobOptions, WatermarkBox
 from .pipeline import run_job
+from .project_io import apply_settings, collect_settings
 from .gui_actions import AudioActionsMixin, VideoActionsMixin
 from .gui_build import BuildMixin
 from .gui_common import ShellMixin
@@ -464,7 +465,8 @@ class App(VideoActionsMixin, AudioActionsMixin, BuildMixin, StyleMixin,
             title="保存项目", defaultextension=".json",
             filetypes=[("爱飞项目", "*.json")])
         if path:
-            self.timeline.save_project_file(Path(path))
+            self.timeline.save_project_file(
+                Path(path), settings=collect_settings(self))
             self._log(f"项目已保存：{path}")
     def _load_project(self) -> None:
         path = filedialog.askopenfilename(
@@ -475,8 +477,17 @@ class App(VideoActionsMixin, AudioActionsMixin, BuildMixin, StyleMixin,
             data = self.timeline.load_project_file(Path(path))
         except Exception as exc:
             messagebox.showerror("打开项目", str(exc)); return
+        # 恢复设置与源媒体；先记 _last_source 防换视频回调清掉已恢复字幕轨
+        settings = dict(data.get("settings") or {})
         if data.get("source"):
-            self.source_var.set(data["source"])
+            settings["source_var"] = data["source"]
+        self._last_source = settings.get("source_var",
+                                         self.source_var.get())
+        apply_settings(self, settings)
+        self._last_source = self.source_var.get()
+        if self.source_var.get():
+            self._preview(auto=True,
+                          at_seconds=self.timeline.playhead)
         self._log(f"项目已恢复：{path}")
 def main() -> None:
     App().mainloop()

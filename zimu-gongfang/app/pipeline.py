@@ -13,6 +13,7 @@ from .project_cache import (atomic_publish, deterministic_output_path,
                             discard, project_cache_dir, temp_export_path)
 from .subtitles import (guess_language, load_subtitle_file, write_ass,
                         write_lrc, write_srt)
+from .backend_log import encoder_backend, log_backend
 from .transcribe import transcribe
 from .translate import translate_segments
 
@@ -213,7 +214,7 @@ def _render_video(options: JobOptions, info: MediaInfo, segments: list[Segment],
     vf = build_video_filter(info, options.watermarks, options.resolution,
                             ass_path, options.crop_ratio, options.rotate)
     use_qsv = qsv_available()
-    log("使用 Intel 硬件编码" if use_qsv else "使用 CPU 编码（较慢）")
+    log_backend(log, "导出视频", *encoder_backend(use_qsv))
     cmd += ["-vf", vf, "-map", "0:v:0"]
     if info.has_audio:
         cmd += ["-map", "0:a:0"]
@@ -257,6 +258,7 @@ def _render_song(options: JobOptions, info: MediaInfo, segments: list[Segment],
           f"c2=0x831843:c3=0x0f172a:speed=0.002,"
           f"subtitles='{_escape_filter_path(ass_path)}',format=yuv420p")
     use_qsv = qsv_available()
+    log_backend(log, "导出歌词视频", *encoder_backend(use_qsv))
     cmd = [find_tool("ffmpeg"), "-y", "-v", "error",
            "-f", "lavfi", "-i", vf, "-i", str(options.source),
            "-map", "0:v:0", "-map", "1:a:0",

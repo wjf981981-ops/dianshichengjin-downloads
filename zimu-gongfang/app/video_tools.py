@@ -3,8 +3,15 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Callable
 
+from .backend_log import encoder_backend, log_backend
 from .media import (crop_rotate_filters, find_tool, probe, qsv_available,
                     unique_path, video_encoder_args)
+
+
+def _encoder_args(log, task, bitrate=None):
+    use_qsv = qsv_available()
+    log_backend(log, task, *encoder_backend(use_qsv))
+    return video_encoder_args(use_qsv, bitrate)
 
 LogFn = Callable[[str], None]
 ProgressFn = Callable[[float], None]
@@ -55,7 +62,7 @@ def trim_crop_rotate(source: Path, output_dir: Path, start: float | None,
     cmd += ["-vf", ",".join(filters), "-map", "0:v:0"]
     if info.has_audio:
         cmd += ["-map", "0:a:0"]
-    cmd += video_encoder_args(qsv_available(), bitrate_mbps)
+    cmd += _encoder_args(log, "裁剪旋转", bitrate_mbps)
     if info.has_audio:  # 固定 MP4：H.264 视频 + AAC 音频
         cmd += ["-c:a", "aac", "-b:a", f"{audio_kbps}k"]
     cmd += ["-movflags", "+faststart"]
@@ -115,7 +122,7 @@ def convert_format(source: Path, output_dir: Path, fmt: str, runner,
         if info.video_codec == "h264":
             cmd += ["-c:v", "copy"]
         else:
-            cmd += video_encoder_args(qsv_available(), bitrate_mbps)
+            cmd += _encoder_args(log, "格式转换", bitrate_mbps)
         if info.has_audio:
             cmd += ["-c:a", "aac", "-b:a", f"{audio_kbps}k"]
         if fmt in {"MP4", "MOV"}:
@@ -242,7 +249,7 @@ def concat_videos(sources: list[Path], output_dir: Path, runner,
     filters.append(f"{joined}concat=n={len(sources)}:v=1:a=1[v][a]")
     output = unique_path(output_dir / "拼接视频.mp4")
     cmd += ["-filter_complex", ";".join(filters), "-map", "[v]", "-map", "[a]",
-            *video_encoder_args(qsv_available(), None),
+            *_encoder_args(log, "拼接", None),
             "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
             str(output)]
     log(f"正在拼接 {len(sources)} 个视频…")
@@ -299,7 +306,7 @@ def _curve_speed(source, output_dir, width, height, speed, curve, info,
            "-filter_complex", ";".join(filters), "-map", "[v]"]
     if info.has_audio:
         cmd += ["-map", "[a]"]
-    cmd += video_encoder_args(qsv_available(), None)
+    cmd += _encoder_args(log, "曲线变速", None)
     if info.has_audio:
         cmd += ["-c:a", "aac", "-b:a", "192k"]
     cmd += ["-movflags", "+faststart", str(output)]
@@ -339,7 +346,7 @@ def resize_speed_video(source: Path, output_dir: Path, width: int | None,
         cmd += ["-map", "0:a:0"]
         if speed != 1.0:
             cmd += ["-af", atempo_chain(speed)]
-    cmd += video_encoder_args(qsv_available(), None)
+    cmd += _encoder_args(log, "宽高速度", None)
     if info.has_audio:
         cmd += ["-c:a", "aac", "-b:a", "192k"]
     cmd += ["-movflags", "+faststart", str(output)]
