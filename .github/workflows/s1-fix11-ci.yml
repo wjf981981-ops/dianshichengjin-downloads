@@ -1,0 +1,34 @@
+name: s1-fix11-ci
+on:
+  workflow_dispatch:
+  push:
+    branches: [audit/module01-design-20270102]
+    paths: [.github/workflows/s1-fix11-ci.yml]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8f4c00e53c9aada4f66f1b777ee4ce9b84b7846f
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: env
+        run: |
+          git rev-parse HEAD
+          node --version
+          uname -a
+      - name: verify
+        working-directory: audit/s1-fix11-20270102
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          node tools/size-gate.js app tests tools
+          node tests/s1.test.js
+          node tests/s1-fix5.test.js
+          node tests/s1-fix6.test.js
+          node tests/s1-fix7.test.js
+          node tests/s1-fix8.test.js
+          node tests/s1-fix9.test.js
+          node tests/s1-fix10.test.js
+          node tests/s1-fix11.test.js
