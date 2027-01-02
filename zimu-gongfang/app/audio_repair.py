@@ -32,13 +32,16 @@ class RepairParams:
     slap_delay: bool = False
     width: float = 1.0  # 立体声宽度 0~2
     loudness_lufs: float = 0.0  # 0=关, 如 -14
-    deess: bool = False  # 去齿音近似
+    deess: bool = False  # 动态去齿开关
+    deess_strength: float = 0.6  # 去齿强度 0~1（画像定制时按齿音峰调）
     hum_notch: bool = False  # 去嗡嗡声 50Hz 谐波陷波
     spectral_denoise: int = 0  # 频谱降噪档位 0关 1轻 2中 3强
     autotune_strength: float = 0.0  # 模板携带的音准修正强度 0~1
     autotune_speed_ms: float = 50.0  # 修正速度（越小越电音）
     true_peak_db: float = -1.0  # 母带真峰值上限 dBTP
-    ai_denoise: bool = False  # RNNoise 神经网络降噪（arnndn）
+    ai_denoise: bool = False  # RNNoise 实验降噪，默认关（未真人声验证）
+    sample_rate: int = 48000  # 母带采样率 44100/48000
+    wav_bit_depth: int = 24  # WAV 位深：24 母带交付，16 仅兼容导出
     multiband: bool = False  # 五段多段压缩（母带粘合）
 
     def to_dict(self) -> dict:
@@ -60,10 +63,9 @@ TEMPLATES: dict[str, RepairParams] = {
     "人声清晰": _p(highpass=80, eq=[0, 0, -2, -1, 0, 1, 3, 3, 2, 0],
                 comp_threshold=-18, comp_ratio=3, limiter_db=-1,
                 loudness_lufs=-16),
-    "去除噪音": _p(denoise=18, highpass=60, gate_threshold=-45,
-                ai_denoise=True),
+    "去除噪音": _p(denoise=18, highpass=60, gate_threshold=-45),
     "去除回声": _p(denoise=14, gate_threshold=-38, highpass=80,
-                eq=[0, 0, -2, -2, -1, 0, 1, 1, 0, 0], ai_denoise=True),
+                eq=[0, 0, -2, -2, -1, 0, 1, 1, 0, 0]),
     "音量均衡": _p(comp_threshold=-20, comp_ratio=2.5, limiter_db=-1,
                 loudness_lufs=-14),
     "老录音修复": _p(declip=True, declick=True, denoise=16, highpass=70,
@@ -184,6 +186,7 @@ def build_filter(params: RepairParams, log: LogFn,
         chain.append(expr)
 
     if params.ai_denoise:
+        log("AI 降噪（RNNoise 实验功能，未经真人声验证）已启用")
         model = rnnoise_model()
         if model is None:
             log("AI 降噪模型文件不在，已跳过（models/rnnoise-cb.rnnn）")
@@ -207,7 +210,8 @@ def build_filter(params: RepairParams, log: LogFn,
     if params.deess:
         # 动态去齿：只在齿音出现时压，不像静态 EQ 全程削高频
         if not have or "deesser" in have:
-            chain.append("deesser=i=0.6:m=0.6:f=0.5")
+            strength = max(0.0, min(1.0, params.deess_strength))
+            chain.append(f"deesser=i={strength:.2f}:m=0.6:f=0.5")
         else:
             log("当前 ffmpeg 没有 deesser，改用静态 EQ 近似去齿")
             add("equalizer", "equalizer=f=6500:width_type=o:width=1:g=-5")
@@ -258,10 +262,55 @@ def build_filter(params: RepairParams, log: LogFn,
     return ",".join(chain) if chain else "anull"
 
 
+class RepairOutput(Path):
+    """修音成品路径，带母带 QC 结果（.qc: QCResult|None）。
+    仍是 Path，旧调用方（播放器打开等）不受影响。"""
+    qc = None
+    float_master = None  # 保留的 32-bit float 中间母带路径
+
+
+def _output_codec(audio_fmt: str, params: RepairParams):
+    """(后缀, 编码参数, 是否整数 PCM 量化)。WAV 默认 24-bit 母带交付，
+    16-bit 仅兼容导出（wav_bit_depth=16 或格式 WAV16）；FLAC 24-bit。"""
+    fmt = audio_fmt.upper()
+    if fmt in ("WAV", "WAV24", "WAV16"):
+        depth = 16 if fmt == "WAV16" else params.wav_bit_depth
+        if depth not in (16, 24):
+            raise ValueError(f"WAV 位深只支持 16/24，收到 {depth}")
+        return ".wav", ["-c:a", f"pcm_s{depth}le"], True
+    if fmt == "FLAC":
+        return (".flac", ["-c:a", "flac", "-sample_fmt", "s32",
+                          "-bits_per_raw_sample", "24"], True)
+    return ".mp3", ["-c:a", "libmp3lame", "-b:a", "320k"], False
+
+
+def _finish(output: Path, params: RepairParams, log: LogFn,
+            float_master: Path | None = None) -> RepairOutput:
+    """最终编码文件过 QC 硬门：不合格不显示合格完成，返回值带 .qc。"""
+    from .master_qc import QCSpec, qc_check
+    spec = QCSpec(
+        target_lufs=params.loudness_lufs if params.loudness_lufs < 0 else None,
+        true_peak_max_db=params.true_peak_db)
+    qc = qc_check(output, spec, log)
+    result = RepairOutput(output)
+    result.qc = qc
+    result.float_master = float_master
+    if qc.ok:
+        log(f"修音完成（母带QC PASS）：{output.name}")
+    else:
+        log(f"修音已导出，但母带QC为 {qc.status}，不算合格完成："
+            f"{output.name}（问题见上方QC明细）")
+    return result
+
+
 def repair_audio(source: Path, output_dir: Path, params: RepairParams,
                  runner, log: LogFn, progress: ProgressFn,
                  audio_fmt: str = "MP3", preview_seconds: float = 0) -> Path:
-    """修音：视频画面拷贝只换音频；纯音频按所选格式输出。"""
+    """修音：视频画面拷贝只换音频；纯音频按所选格式输出。
+    母带链：混音 → 32-bit float 中间母带（保留）→ 最终编码文件
+    → 对最终文件跑 QC 硬门（不拿中间 PCM 替代）。"""
+    if params.sample_rate not in (44100, 48000):
+        raise ValueError(f"采样率只支持 44100/48000，收到 {params.sample_rate}")
     info = probe(source)
     if not info.has_audio:
         raise RuntimeError("这个文件没有声音轨")
@@ -274,59 +323,64 @@ def repair_audio(source: Path, output_dir: Path, params: RepairParams,
         log("正在生成试听…")
         runner.run_ffmpeg(cmd, preview_seconds, log, progress)
         return output
-    suffix, codec = {"MP3": (".mp3", ["-c:a", "libmp3lame", "-b:a", "320k"]),
-                     "WAV": (".wav", ["-c:a", "pcm_s16le"]),
-                     "FLAC": (".flac", ["-c:a", "flac"])}.get(
-                         audio_fmt.upper(),
-                         (".mp3", ["-c:a", "libmp3lame", "-b:a", "320k"]))
+    suffix, codec, quantize = _output_codec(audio_fmt, params)
+    sr = str(params.sample_rate)
     if params.loudness_lufs < 0:
-        # 母带阶段：先渲染混音链到临时 WAV，再两遍 loudnorm+真峰值限制
         from .mastering import master_audio
         mix_filter = build_filter(params, log, mastering_stage=True)
         temp = unique_path(output_dir / f".{source.stem}_母带前.wav")
         log("正在修音…")
         runner.run_ffmpeg(
             [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
-             "-vn", "-af", mix_filter, "-ac", "2", "-ar", "48000",
+             "-vn", "-af", mix_filter, "-ac", "2", "-ar", sr,
              "-c:a", "pcm_f32le", str(temp)], info.duration, log, progress)
         try:
+            # 32-bit float 中间母带保留交付，不删
+            float_master = unique_path(
+                output_dir / f"{source.stem}_母带32bit浮点.wav")
+            master_audio(temp, float_master, params.loudness_lufs,
+                         params.true_peak_db, ["-c:a", "pcm_f32le"],
+                         runner, log, progress, info.duration,
+                         sample_rate=params.sample_rate, dither=False)
+            log(f"32-bit float 中间母带已保留：{float_master.name}")
             if info.has_video:
-                mastered = unique_path(output_dir / f".{source.stem}_母带.wav")
-                master_audio(temp, mastered, params.loudness_lufs,
-                             params.true_peak_db, ["-c:a", "pcm_f32le"],
-                             runner, log, progress, info.duration)
                 output = unique_path(output_dir / f"{source.stem}_修音版.mp4")
                 runner.run_ffmpeg(
                     [find_tool("ffmpeg"), "-y", "-v", "error",
-                     "-i", str(source), "-i", str(mastered),
+                     "-i", str(source), "-i", str(float_master),
                      "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
-                     "-c:a", "aac", "-b:a", "256k",
+                     "-c:a", "aac", "-b:a", "256k", "-ar", sr,
                      "-movflags", "+faststart", str(output)],
                     info.duration, log, progress)
-                mastered.unlink(missing_ok=True)
             else:
                 output = unique_path(output_dir / f"{source.stem}_修音版{suffix}")
-                master_audio(temp, output, params.loudness_lufs,
-                             params.true_peak_db, codec,
-                             runner, log, progress, info.duration)
+                # 最终编码：整数 PCM 量化带三角高通抖动
+                final_filter = (f"aresample={sr}:dither_method=triangular_hp"
+                                if quantize else f"aresample={sr}")
+                runner.run_ffmpeg(
+                    [find_tool("ffmpeg"), "-y", "-v", "error",
+                     "-i", str(float_master), "-vn", "-af", final_filter,
+                     *codec, str(output)], info.duration, log, progress)
         finally:
             temp.unlink(missing_ok=True)
-        log(f"修音完成：{output.name}")
-        return output
+        return _finish(output, params, log, float_master)
+    # 非母带：采样率统一，整数 PCM 量化带抖动
+    tail = (f",aresample={sr}:dither_method=triangular_hp" if quantize
+            else f",aresample={sr}")
     if info.has_video:
         output = unique_path(output_dir / f"{source.stem}_修音版.mp4")
         cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
                "-map", "0:v:0", "-map", "0:a:0", "-c:v", "copy",
-               "-af", audio_filter, "-c:a", "aac", "-b:a", "256k",
+               "-af", audio_filter + f",aresample={sr}",
+               "-c:a", "aac", "-b:a", "256k",
                "-movflags", "+faststart", str(output)]
     else:
         output = unique_path(output_dir / f"{source.stem}_修音版{suffix}")
         cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
-               "-vn", "-af", audio_filter, *codec, str(output)]
+               "-vn", "-af", audio_filter + tail, *codec, str(output)]
     log("正在修音…")
     runner.run_ffmpeg(cmd, info.duration, log, progress)
-    log(f"修音完成：{output.name}")
-    return output
+    return _finish(output, params, log)
 
 
 def preset_params(name: str) -> RepairParams:
@@ -338,7 +392,8 @@ def one_click_repair(source: Path, output_dir: Path, template: str,
                      mode: str = "自动") -> Path:
     """一键修音：先分歌声/说话。说话不修音准；歌声修音准失败明确报错。
 
-    mode: 自动（保守判断）/ 歌声 / 说话。
+    mode: 自动（保守判断+音色画像量身定制）/ 歌声 / 说话
+    （手动模式用所选模板原样，覆盖自动定制）。
     """
     from .autotune import autotune, classify_material, detect_notes
     params = preset_params(template)
@@ -351,11 +406,24 @@ def one_click_repair(source: Path, output_dir: Path, template: str,
                else "，不做音准修正，只做降噪混音"
                + ("（判断不确定，如是唱歌请手动选「歌声」）"
                   if material == "不确定" else "")))
+        try:
+            from .template_library import recommend_template
+            from .voice_profile import analyze_voice, customize_params
+            profile = analyze_voice(source, notes=notes)
+            log(profile.report())
+            recommended = recommend_template(profile.f0_median_hz)
+            params, reasons = customize_params(
+                profile, preset_params(recommended),
+                material if material in ("歌声", "说话") else "说话")
+            log(f"量身定制：以推荐模板「{recommended}」为底微调"
+                + ("；" + "；".join(reasons) if reasons else "（参数已贴合）"))
+        except Exception as exc:  # 画像失败不挡修音，回退所选模板
+            log(f"音色画像没做成（{exc}），按所选模板「{template}」修")
     current = source
     if material == "歌声":
-        # 模板没带强度时默认 0.9：偏高 40 音分修后残差约 4 音分，
-        # 保留一成自然感；模板带强度（如电音 1.0）按模板走。
-        strength = params.autotune_strength or 0.9
+        # 模板没带强度时默认 1.0：每个音完美修复，残差归零；
+        # 模板带强度（如电音 1.0）按模板走。
+        strength = params.autotune_strength or 1.0
         current = autotune(source, output_dir, "自动", False, strength,
                            runner, log, progress)  # 失败直接报错
     return repair_audio(current, output_dir, params, runner, log, progress)

@@ -199,6 +199,10 @@ class AudioStudio(tk.Toplevel):
         ttk.Combobox(left, textvariable=self.spectral_var, width=8,
                      state="readonly",
                      values=["关", "轻", "中", "强"]).grid(row=10, column=1)
+        self.ai_denoise = tk.BooleanVar(value=False)  # 实验功能，默认关
+        ttk.Checkbutton(left, text="AI降噪（实验）",
+                        variable=self.ai_denoise).grid(row=11, column=0,
+                                                       pady=4)
 
         right = ttk.LabelFrame(body, text="音高 / 空间 / 响度")
         right.pack(side="left", fill="both", expand=True, padx=4)
@@ -216,6 +220,11 @@ class AudioStudio(tk.Toplevel):
         self._slider(right, 5, 0, "autotune_strength", "音准强度", 0, 1, "{:.2f}")
         ttk.Button(right, text="自动修音准", command=self._autotune).grid(
             row=6, column=0, pady=8)
+        ttk.Label(right, text="母带采样率").grid(row=7, column=0, pady=6)
+        self.sample_rate_var = tk.StringVar(value="48000")
+        ttk.Combobox(right, textvariable=self.sample_rate_var, width=8,
+                     state="readonly",
+                     values=["48000", "44100"]).grid(row=7, column=1)
 
         bottom = ttk.Frame(self)
         bottom.pack(fill="x", padx=8, pady=8)
@@ -237,6 +246,8 @@ class AudioStudio(tk.Toplevel):
         self.deess.set(params.deess)
         self.hum_notch.set(params.hum_notch)
         self.spectral_var.set(["关", "轻", "中", "强"][params.spectral_denoise])
+        self.ai_denoise.set(params.ai_denoise)
+        self.sample_rate_var.set(str(params.sample_rate))
         self.slap = params.slap_delay
         self._refresh_labels()
 
@@ -258,7 +269,9 @@ class AudioStudio(tk.Toplevel):
             width=get("width"), loudness_lufs=get("loudness_lufs"),
             deess=self.deess.get(), hum_notch=self.hum_notch.get(),
             spectral_denoise=["关", "轻", "中", "强"].index(
-                self.spectral_var.get()))
+                self.spectral_var.get()),
+            ai_denoise=self.ai_denoise.get(),
+            sample_rate=int(self.sample_rate_var.get()))
 
     def _refresh_templates(self) -> None:
         self.template_box.configure(values=list(all_templates()))

@@ -114,7 +114,7 @@ def test_autotune_pitch(tmp_path, midi, vibrato):
 
 
 def test_one_click_melody_each_note_corrected(tmp_path):
-    """多音旋律每音偏高40音分：一键修音后每音残差≤0.1半音。
+    """多音旋律每音偏高40音分：一键修音强度1.0，每音残差≤0.01半音。
 
     回归真机问题：旧版段中心宽窗均值跨音符边界，中间音几乎没修；
     单音测试测不出，必须用多音旋律逐音验。
@@ -138,11 +138,11 @@ def test_one_click_melody_each_note_corrected(tmp_path):
         input=pcm.tobytes(), check=True)
     out = one_click_repair(source, tmp_path, "抒情男声混音", Runner(),
                            LOG, PROG, mode="歌声")
-    detected = detect_notes(out)
+    detected = detect_notes(out, segment=0.05)  # 细帧测，粗帧中位数有偏差
     for i, midi in enumerate(notes_midi):
         seg = [m for s, _e, m in detected
                if i * 0.8 + 0.2 <= s < (i + 1) * 0.8 - 0.2 and m > 50]
-        assert seg and abs(statistics.median(seg) - round(midi)) <= 0.1
+        assert seg and abs(statistics.median(seg) - round(midi)) <= 0.01
 
 
 def test_one_click_speech_and_singing(tmp_path):
