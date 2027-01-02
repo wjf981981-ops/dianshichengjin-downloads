@@ -1,0 +1,66 @@
+SOURCE_SHA 84265105232d45f9b4569b02f7f6e985c5599b79
+htch-runtime
+Linux htch-runtime 7.0.0-58-generic #1 SMP PREEMPT_DYNAMIC Thu Dec 17 13:49:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+v24.22.1
+cd177badab4ca82286d1cd8f7e44621aab9f673c942195fd35221d2c21dd7c0a  tests/s1.test.js
+9e90752ddaa8fd2fa60eb2ce2b8c5dba0796631217eb12062167f476adaf2567  tests/s1-fix5.test.js
+a7104026e6a8ca999caabf01a16ff6cd06cf1cae363caedba848235d52ef2adc  tests/s1-fix6.test.js
+2027-01-02T18:20:08+08:00
+CMD node tests/s1.test.js
+PASS login default tiles route
+PASS tiles 11+11 no overlap
+PASS ft10 nine industries config
+PASS ft10 from orders+ledger
+PASS ft10 staff amount hidden
+PASS permission hide modules
+PASS approval idempotent request
+PASS pending final button disabled
+PASS execute before approval blocked
+PASS concurrent decide one wins
+PASS transaction rollback
+PASS audit put/delete rejected
+PASS audit hash chain verify
+PASS isolation fail-closed basic
+PASS symlink to formal blocked
+PASS isolated dir ok
+PASS backup manifest no members
+PASS file store reopen persists incl members
+PASS tampered backup restore rejected
+PASS good backup restore
+PASS ast gate selftest
+PASS config defaults staff hidden
+PASS inject tx persist fail rolls back
+PASS inject put persist fail rolls back
+PASS backup path traversal blocked
+PASS inject restore persist fail rolls back
+PASS isolation whitelist real path
+PASS member write-close-reopen-read
+PASS concurrent puts+tx+audit all persist
+PASS concurrent fail rollback keeps neighbours
+PASS outer write queued during transaction
+PASS legacy store.json migrates to internal
+PASS memory store serial queue
+PASS second instance same process blocked
+PASS close releases lock and blocks ops
+PASS cross-process lock blocks, stale reclaimed
+PASS dir fsync real error rolls back
+PASS dir fsync unsupported code tolerated
+TOTAL PASS 38 FAIL 0
+CMD node tests/s1-fix5.test.js
+PASS lock init fsync failure leaves no lock
+PASS lock init write failure leaves no lock
+PASS stale main+reclaim locks reclaimed
+PRESSURE round=1/3 kids=8 wins=2 locked=6 dual=0
+PASS multi-process stale reclaim exclusive round 1/3
+PRESSURE round=2/3 kids=8 wins=2 locked=6 dual=0
+PASS multi-process stale reclaim exclusive round 2/3
+PRESSURE round=3/3 kids=8 wins=2 locked=6 dual=0
+PASS multi-process stale reclaim exclusive round 3/3
+PASS persistent dir fsync EIO poisons store
+TOTAL PASS 7 FAIL 0
+CMD node tests/s1-fix6.test.js
+PASS lock init close failure leaves no lock
+PASS reclaim mutex close failure leaves no mutex
+PASS close failure cleanup keeps replaced lock
+TOTAL PASS 3 FAIL 0
+2027-01-02T18:20:30+08:00
