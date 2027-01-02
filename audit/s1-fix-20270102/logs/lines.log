@@ -1,0 +1,17 @@
+   50 app/core/approvals.js
+   11 app/core/audit.js
+   21 app/core/config.js
+   12 app/core/errors.js
+   19 app/core/events.js
+   19 app/core/identity.js
+   14 app/core/ports/storage.js
+   68 app/data/file-store.js
+   40 app/data/isolation.js
+  118 app/data/memory-store.js
+   25 app/shell/compose.js
+   44 app/shell/ft10.js
+   13 app/shell/tiles.js
+    9 app/ui/components.js
+  153 tests/s1.test.js
+  109 tools/size-gate.js
+  725 total

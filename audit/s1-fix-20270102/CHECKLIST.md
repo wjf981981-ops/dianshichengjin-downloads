@@ -1,0 +1,12 @@
+# CHECKLIST
+- [x] 真 AST 门禁（acorn）多目录扫描 app tests tools，自测 PASS
+- [x] FT10 数据源 orders+ledger，无写死金额，押金不计/退款扣减
+- [x] 审计不可改：put/delete 拒绝 + 哈希链 verify + 篡改可检
+- [x] 审批原子：事务回滚 + 并发 decide 一胜 + 幂等申请
+- [x] 符号链接隔离：realpath 判定，链接指正式/子路径阻断
+- [x] 存储备份证据：原子写/manifest SHA/篡改拒绝/恢复前备份/不带会员
+- [x] 测试 22 PASS 原始日志 logs/test.log
+- [x] 每文件≤500、函数≤80（AST 门禁 logs/size-gate.log）
+- [x] 未碰正式数据/未合并/未换包/未真机/未部署，834 NO-GO
+- [ ] GPT 代码审（待送）
+- [ ] 底座 P0 正式关闭登记（未做）
