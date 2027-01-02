@@ -1,0 +1,266 @@
+{
+ "personnel": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 815,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1084,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  }
+ },
+ "group": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 735,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 995,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  }
+ },
+ "smart": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 735,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1070,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  }
+ },
+ "service": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 735,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1084,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  }
+ },
+ "device": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 735,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1313,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  }
+ },
+ "network": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 735,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 995,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  }
+ },
+ "tools": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 735,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 903,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  }
+ },
+ "comm": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 735,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 995,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  }
+ },
+ "security": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 782,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1354,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  }
+ },
+ "apply": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 735,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1223,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  }
+ },
+ "settings": {
+  "1024": {
+   "vw": 1024,
+   "vh": 681,
+   "scrollH": 735,
+   "scrollW": 1009,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  },
+  "150": {
+   "vw": 911,
+   "vh": 425,
+   "scrollH": 1067,
+   "scrollW": 896,
+   "hOverflow": false,
+   "over": [],
+   "smallTouch": [],
+   "truncated": [],
+   "imgs": []
+  }
+ }
+}
