@@ -16,6 +16,7 @@ class ShellMixin:
     app_name = "爱飞"
     icon_file = "icon.ico"
     start_text = "开始"
+    tutorial_steps: list = []
 
     def _init_shell(self, title: str, geometry: str,
                     minsize: tuple[int, int]) -> None:
@@ -35,6 +36,10 @@ class ShellMixin:
     def _build_shell(self) -> ttk.Frame:
         """建固定底部与滚动区，返回可往里放控件的 body。"""
         pad = {"padx": 10, "pady": 6}
+        top = ttk.Frame(self)
+        top.pack(side="top", fill="x", padx=10, pady=(6, 0))
+        ttk.Button(top, text="教程", command=self._open_tutorial).pack(
+            side="right")
         bottom = ttk.Frame(self)
         bottom.pack(side="bottom", fill="x", **pad)
         self.start_btn = ttk.Button(bottom, text=self.start_text,
@@ -46,7 +51,7 @@ class ShellMixin:
         self.stop_btn.pack(side="left", padx=8)
         self.progress = ttk.Progressbar(bottom, maximum=1.0)
         self.progress.pack(side="left", fill="x", expand=True, padx=8)
-        self.log = tk.Text(self, height=5, state="disabled")
+        self.log = tk.Text(self, height=3, state="disabled")
         self.log.pack(side="bottom", fill="x", padx=10, pady=(0, 4))
         scroll = tk.Canvas(self, highlightthickness=0)
         scrollbar = ttk.Scrollbar(self, orient="vertical",
@@ -56,14 +61,31 @@ class ShellMixin:
         scroll.pack(side="left", fill="both", expand=True)
         body = ttk.Frame(scroll)
         window_id = scroll.create_window((0, 0), window=body, anchor="nw")
-        body.bind("<Configure>", lambda _e: scroll.configure(
-            scrollregion=scroll.bbox("all")))
-        scroll.bind("<Configure>", lambda e: scroll.itemconfigure(
-            window_id, width=e.width))
-        scroll.bind_all("<MouseWheel>", lambda e: scroll.yview_scroll(
-            -1 if e.delta > 0 else 1, "units"))
+        state = {}
+        def _body_cfg(_e):
+            region = scroll.bbox("all")
+            if state.get("region") != region:
+                state["region"] = region
+                scroll.configure(scrollregion=region)
+        def _scroll_cfg(e):
+            if state.get("width") != e.width:
+                state["width"] = e.width
+                scroll.itemconfigure(window_id, width=e.width)
+        body.bind("<Configure>", _body_cfg)
+        scroll.bind("<Configure>", _scroll_cfg)
+        def _wheel(e):
+            # 下拉框/日志/输入框上的滚轮不劫持，避免界面卡和误滚
+            if e.widget.winfo_class() in {"TCombobox", "Text", "TEntry",
+                                          "Listbox"}:
+                return
+            scroll.yview_scroll(-1 if e.delta > 0 else 1, "units")
+        scroll.bind_all("<MouseWheel>", _wheel)
         self.body = body
         return body
+
+    def _open_tutorial(self) -> None:
+        from .tutorial import open_tutorial
+        open_tutorial(self, f"{self.app_name}教程", self.tutorial_steps)
 
     def _build_source_rows(self, body, source_label: str,
                            pick_command, output_default: str) -> None:
@@ -123,8 +145,22 @@ class ShellMixin:
         threading.Thread(target=work, daemon=True).start()
 
     def _log(self, text: str) -> None:
+        # 日志批量刷新节流：攒 100ms 一次写入，不逐行堵 UI
+        if not hasattr(self, "_log_buffer"):
+            self._log_buffer: list[str] = []
+            self._log_after = None
+        self._log_buffer.append(text)
+        if self._log_after is None:
+            self._log_after = self.after(250, self._flush_log)
+
+    def _flush_log(self) -> None:
+        self._log_after = None
+        if not self._log_buffer:
+            return
+        text = "\n".join(self._log_buffer) + "\n"
+        self._log_buffer.clear()
         self.log.configure(state="normal")
-        self.log.insert("end", text + "\n")
+        self.log.insert("end", text)
         self.log.see("end")
         self.log.configure(state="disabled")
 
@@ -135,9 +171,15 @@ class ShellMixin:
                 if kind == "log":
                     self._log(str(payload))
                 elif kind == "progress":
-                    self.progress.configure(value=float(payload))
+                    value = float(payload)
+                    if abs(value - float(self.progress.cget("value"))) > 0.002:
+                        self.progress.configure(value=value)
                 elif kind == "mark":
                     self._on_mark(payload)
+                elif kind == "preview":
+                    self._on_preview(payload)
+                elif kind == "preview_error":
+                    self._on_preview_error(payload)
                 elif kind == "done":
                     self.start_btn.configure(state="normal")
                     self.stop_btn.configure(state="disabled")
@@ -149,6 +191,7 @@ class ShellMixin:
                             "REVIEW": messagebox.showwarning}.get(
                                 level, messagebox.showinfo)
                     show(self.app_name, text)
+                    self._on_done(payload)
                 elif kind == "error":
                     self.start_btn.configure(state="normal")
                     self.stop_btn.configure(state="disabled")
@@ -159,4 +202,13 @@ class ShellMixin:
         self.after(120, self._poll)
 
     def _on_mark(self, payload) -> None:  # 视频工具覆写（水印框）
+        pass
+
+    def _on_done(self, outputs) -> None:  # 修音覆写（修后波形轨道）
+        pass
+
+    def _on_preview(self, payload) -> None:  # 视频工具覆写
+        pass
+
+    def _on_preview_error(self, payload) -> None:
         pass

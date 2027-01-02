@@ -13,6 +13,7 @@ from .audio_repair import (EQ_FREQS, PRESET_NAMES, RepairParams,
                            preset_params, repair_audio, save_user_template,
                            templates_dir)
 from .autotune import KEYS, autotune
+from .pitch_info import KEY_OPTIONS, parse_key_option
 from .voice_convert import convert_voice
 
 
@@ -44,6 +45,25 @@ class RepairMixin:
                      values=list(VOICE_PRESETS)).grid(row=row + 1, column=1)
         ttk.Button(audio, text="变声导出", command=self._voice_change).grid(
             row=row + 1, column=2, padx=6)
+        ttk.Label(audio, text="原调").grid(
+            row=row + 2, column=0, padx=6, pady=6)
+        self.key_option = tk.StringVar(value="自动检测")
+        ttk.Combobox(audio, textvariable=self.key_option, width=10,
+                     state="readonly", values=KEY_OPTIONS).grid(
+            row=row + 2, column=1, sticky="w")
+        ttk.Label(audio, text="修正强度").grid(
+            row=row + 2, column=2, padx=(10, 2))
+        self.tune_strength = tk.DoubleVar(value=100)
+        self.strength_label = ttk.Label(audio, text="100%", width=5)
+        ttk.Scale(audio, from_=0, to=100, variable=self.tune_strength,
+                  length=150,
+                  command=lambda _v: self.strength_label.configure(
+                      text=f"{self.tune_strength.get():.0f}%")).grid(
+            row=row + 2, column=3)
+        self.strength_label.grid(row=row + 2, column=4)
+        ttk.Button(audio, text="自动修准（锁原调）",
+                   command=self._auto_tune_locked).grid(
+            row=row + 2, column=5, padx=6)
 
     def _search_repair(self, _event=None) -> None:
         keyword = self.repair_preset.get().strip()
@@ -71,9 +91,23 @@ class RepairMixin:
         from .audio_repair import one_click_repair
         template = self.repair_preset.get()
         mode = self.repair_mode.get()
+        key, minor = parse_key_option(self.key_option.get())
+        strength = float(self.tune_strength.get()) / 100.0
         out = self._out_dir()
         self._run_task(lambda r, log, prog: one_click_repair(
-            source, out, template, r, log, prog, mode=mode))
+            source, out, template, r, log, prog, mode=mode, key=key,
+            minor=minor, strength=strength))
+
+    def _auto_tune_locked(self) -> None:
+        """自动修：检测/锁定原调后，每音按修正强度吸附调内音。"""
+        source = self._source_path()
+        if source is None:
+            return
+        key, minor = parse_key_option(self.key_option.get())
+        strength = float(self.tune_strength.get()) / 100.0
+        out = self._out_dir()
+        self._run_task(lambda r, log, prog: autotune(
+            source, out, key, minor, strength, r, log, prog))
 
     def _open_studio(self) -> None:
         source = self._source_path()
@@ -106,7 +140,10 @@ class RepairMixin:
         if source is None:
             return
         from .note_editor import NoteEditorWindow
-        NoteEditorWindow(self, source, self._out_dir(), self._run_task)
+        NoteEditorWindow(
+            self, source, self._out_dir(), self._run_task,
+            key_option=self.key_option.get(),
+            strength=float(self.tune_strength.get()))
 
     def _realtime(self) -> None:
         from .realtime_tune import RealtimeTuneWindow

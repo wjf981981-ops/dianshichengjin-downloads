@@ -35,16 +35,42 @@ def _local_translator(log: LogFn):
     return _LOCAL
 
 
+def prepare_text(text: str, kind: str, split_kinds: bool) -> str:
+    """分开翻译的参数差异：唱词保留韵律行（去句末标点、不补句号），
+    语音按口语整句。背景段不翻译。"""
+    text = clean_text(text)
+    if split_kinds and kind == "lyric":
+        return text.rstrip("，。！？；,.!?;、…")
+    return text
+
+
+def finish_text(text: str, kind: str, split_kinds: bool) -> str:
+    text = clean_text(text)
+    if split_kinds and kind == "lyric":
+        text = text.rstrip("，。！？；,.!?;、…")
+    return text
+
+
 def translate_segments(segments: list[Segment], source_lang: str,
                        targets: list[str], work_dir: Path, log: LogFn,
                        stop_event: threading.Event,
                        progress: Callable[[float], None],
-                       online: bool = False) -> None:
+                       online: bool = False,
+                       split_kinds: bool = False) -> None:
     """逐句翻译并缓存；同句重复（副歌）只译一次，中断可续。
 
     默认严格本地：本地模型没译出的句子直接停止报告，绝不发到网上；
     只有用户明确勾选在线翻译（online=True）才走在线通道。
+    split_kinds 时唱词/语音分开译（缓存键带 kind，互不串），
+    背景段不翻译，待确认段按语音译但保留待确认标记。
     """
+    if split_kinds:
+        counts = {k: sum(1 for s in segments if s.kind == k)
+                  for k in ("lyric", "speech", "uncertain", "background")}
+        log(f"分开翻译：唱词 {counts['lyric']} 段走歌词参数，"
+            f"语音 {counts['speech']} 段走口语参数，"
+            f"待确认 {counts['uncertain']} 段，"
+            f"背景 {counts['background']} 段不翻译")
     todo = [t for t in targets if t != source_lang]
     if not todo:
         return
@@ -72,29 +98,33 @@ def translate_segments(segments: list[Segment], source_lang: str,
         unique = []
         seen = set()
         for seg in segments:
-            text = clean_text(seg.text)
-            key = hashlib.sha1(text.encode()).hexdigest()
+            if split_kinds and seg.kind == "background":
+                continue  # 背景音不进字幕、不翻译
+            kind = seg.kind if split_kinds else ""
+            text = prepare_text(seg.text, kind, split_kinds)
+            key = hashlib.sha1(f"{kind}|{text}".encode()).hexdigest()
             if text and key not in cache and key not in seen:
                 seen.add(key)
-                unique.append((key, text))
+                unique.append((key, text, kind))
         log(f"翻译到 {target}：共 {len(unique)} 句待译")
         if unique:
             try:
                 from .local_translate import LocalTranslator
                 local = _local_translator(log)
                 done = local.translate_batch(
-                    [text for _, text in unique], source_lang, target)
-                for (key, _), result in zip(unique, done):
+                    [text for _, text, _k in unique], source_lang, target)
+                for (key, _tx, kind), result in zip(unique, done):
                     if result:
-                        cache[key] = clean_text(result)
-                unique = [(k, tx) for k, tx in unique if k not in cache]
+                        cache[key] = finish_text(result, kind, split_kinds)
+                unique = [(k, tx, kd) for k, tx, kd in unique
+                          if k not in cache]
                 if not unique:
                     log(f"{target} 本地模型翻译完成（离线）")
                 elif not online:
                     _save_cache(cache_file, cache)
                     missing = "；".join(
                         f"第{i + 1}句「{text[:30]}」"
-                        for i, (_k, text) in enumerate(unique[:10]))
+                        for i, (_k, text, _kd) in enumerate(unique[:10]))
                     raise RuntimeError(
                         f"本地翻译模型有 {len(unique)} 句没译出来，已停止，"
                         f"没有改用在线翻译（字幕文字没有发到网上）：{missing}"
@@ -106,7 +136,7 @@ def translate_segments(segments: list[Segment], source_lang: str,
                     f"本地翻译模型不可用：{exc}。已停止，未改用在线翻译"
                     "（字幕文字没有发到网上）。请检查网络下载模型后重试"
                 ) from exc
-        for i, (key, text) in enumerate(unique):
+        for i, (key, text, kind) in enumerate(unique):
             if stop_event.is_set():
                 _save_cache(cache_file, cache)
                 raise RuntimeError("已停止（翻译进度已保存）")
@@ -116,7 +146,7 @@ def translate_segments(segments: list[Segment], source_lang: str,
                     result = (backup or translator).translate(text)
                     if not result:
                         raise RuntimeError("空译文")
-                    cache[key] = clean_text(result)
+                    cache[key] = finish_text(result, kind, split_kinds)
                     last_error = None
                     break
                 except Exception as exc:  # 限流/网络抖动：退避重试
@@ -148,7 +178,11 @@ def translate_segments(segments: list[Segment], source_lang: str,
                                     / max(1, len(todo))))
         _save_cache(cache_file, cache)
         for seg in segments:
-            key = hashlib.sha1(clean_text(seg.text).encode()).hexdigest()
+            if split_kinds and seg.kind == "background":
+                continue
+            kind = seg.kind if split_kinds else ""
+            text = prepare_text(seg.text, kind, split_kinds)
+            key = hashlib.sha1(f"{kind}|{text}".encode()).hexdigest()
             if key in cache:
                 seg.translations[target] = cache[key]
         log(f"{target} 翻译完成")

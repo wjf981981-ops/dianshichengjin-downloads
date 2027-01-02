@@ -407,7 +407,9 @@ def preset_params(name: str) -> RepairParams:
 
 def one_click_repair(source: Path, output_dir: Path, template: str,
                      runner, log: LogFn, progress: ProgressFn,
-                     mode: str = "自动") -> Path:
+                     mode: str = "自动", key: str = "自动",
+                     minor: bool = False,
+                     strength: float | None = None) -> Path:
     """一键修音：先分歌声/说话。说话不修音准；歌声修音准失败明确报错。
 
     mode: 自动（保守判断+音色画像量身定制）/ 歌声 / 说话
@@ -445,7 +447,9 @@ def one_click_repair(source: Path, output_dir: Path, template: str,
     if material == "歌声":
         # 模板没带强度时默认 1.0：每个音完美修复，残差归零；
         # 模板带强度（如电音 1.0）按模板走。
-        strength = params.autotune_strength or 1.0
-        current = autotune(source, output_dir, "自动", False, strength,
+        use_strength = (strength if strength is not None
+                        else params.autotune_strength or 1.0)
+        use_strength = max(0.0, min(1.0, use_strength))
+        current = autotune(source, output_dir, key, minor, use_strength,
                            runner, log, progress)  # 失败直接报错
     return repair_audio(current, output_dir, params, runner, log, progress)

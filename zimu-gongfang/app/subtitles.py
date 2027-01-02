@@ -67,6 +67,8 @@ def write_srt(path: Path, segments: list[Segment], language: str,
     lines: list[str] = []
     index = 1
     for seg in segments:
+        if getattr(seg, "kind", "") == "background":
+            continue  # 背景音不进字幕
         text = segment_text(seg, language, source_language)
         if not clean_text(text):
             continue
@@ -82,6 +84,8 @@ def write_lrc(path: Path, segments: list[Segment], language: str,
               source_language: str) -> Path:
     lines = []
     for seg in segments:
+        if getattr(seg, "kind", "") == "background":
+            continue
         text = segment_text(seg, language, source_language)
         if clean_text(text):
             lines.append(f"{_lrc_time(seg.start)}{clean_text(text)}")
@@ -94,9 +98,14 @@ def _ass_escape(text: str) -> str:
             .replace("}", "\\}").replace("\n", "\\N"))
 
 
+KIND_ASS_COLORS = {"lyric": "#FFD75E", "speech": "#FFFFFF",
+                   "uncertain": "#B8B8B8"}
+
+
 def write_ass(path: Path, segments: list[Segment], burn_language: str,
               source_language: str, width: int, height: int,
-              font_size: int = 54, style: SubtitleStyle | None = None) -> Path:
+              font_size: int = 54, style: SubtitleStyle | None = None,
+              split_kinds: bool = False) -> Path:
     """双语烧录字幕：译文在上、原文在下（同语言时只显示一行）。"""
     if style is None:
         style = SubtitleStyle(font_size=font_size)
@@ -123,15 +132,26 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     gap = sub + 14
     events = []
     for seg in segments:
+        if getattr(seg, "kind", "") == "background":
+            continue  # 背景音不烧进画面
         original = clean_text(seg.text)
         translated = clean_text(segment_text(seg, burn_language, source_language))
         if not original and not translated:
             continue
+        kind_tag = ""
+        if split_kinds:
+            from .subtitle_style import ass_color
+            color = KIND_ASS_COLORS.get(seg.kind, "#FFFFFF")
+            kind_tag = "{\\c" + ass_color(color) + "}"
+            if seg.kind == "lyric" and translated:
+                translated = "♪ " + translated
+            elif seg.kind == "uncertain" and translated:
+                translated = "[待确认] " + translated
         end_s = max(seg.end, seg.start + 0.4)
         start, end = _ass_time(seg.start), _ass_time(end_s)
         if translated and burn_language != source_language:
             main_off = 0 if top else -gap
-            text = animation_tags(
+            text = kind_tag + animation_tags(
                 style, _ass_escape(wrap_line(translated, burn_language)),
                 seg.start, end_s, width, height, y_offset=main_off)
             base = max(36, int(height * 0.045))
@@ -147,7 +167,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 events.append(
                     f"Dialogue: 0,{start},{end},Sub,,0,0,{sub_margin},,{text}")
         else:
-            text = animation_tags(
+            text = kind_tag + animation_tags(
                 style,
                 _ass_escape(wrap_line(translated or original, burn_language)),
                 seg.start, end_s, width, height)
@@ -255,6 +275,8 @@ def write_vtt(path: Path, segments: list[Segment], language: str,
               source_language: str) -> Path:
     lines = ["WEBVTT", ""]
     for seg in segments:
+        if getattr(seg, "kind", "") == "background":
+            continue
         text = segment_text(seg, language, source_language)
         if not clean_text(text):
             continue

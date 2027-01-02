@@ -75,14 +75,21 @@ def install_demucs(log: LogFn) -> None:
         raise RuntimeError(f"人声分离组件安装失败：{result.stderr.strip()[-400:]}")
 
 
+def ensure_demucs_runtime(log: LogFn) -> None:
+    """Demucs 已装但缺 torchcodec 时 torchaudio 保存人声轨会失败，补装。"""
+    if not demucs_installed():
+        install_demucs(log)
+        return
+    # 保存 wav 走自研 demucs_sep，不依赖 torchcodec
+
+
 def separate_vocals(source: Path, output_dir: Path, four_stems: bool,
                     runner, log: LogFn, progress: ProgressFn) -> list[Path]:
     """分离人声和伴奏（Demucs htdemucs，本地运行）。"""
     info = probe(source)
     if not info.has_audio:
         raise RuntimeError("这个文件没有声音轨")
-    if not demucs_installed():
-        install_demucs(log)
+    ensure_demucs_runtime(log)
     work = output_dir / f"{source.stem}_分离"
     work.mkdir(parents=True, exist_ok=True)
     # 视频文件先抽音频再分离，歌曲直接分离
@@ -95,41 +102,60 @@ def separate_vocals(source: Path, output_dir: Path, four_stems: bool,
              "-vn", "-ac", "2", "-ar", "44100", str(extracted)],
             info.duration, log, progress)
         source = extracted
-    cmd = [sys.executable, "-m", "demucs", "-n", "htdemucs",
-           "-o", str(work)]
-    if not four_stems:
-        cmd.append("--two-stems=vocals")
-    cmd.append(str(source))
+    if source.suffix.lower() != ".wav":
+        extracted = work / f"{source.stem}.wav"
+        runner.run_ffmpeg(
+            [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
+             "-vn", "-ac", "2", "-ar", "44100", str(extracted)],
+            info.duration, log, progress)
+        source = extracted
+    from .demucs_sep import demucs_stems, save_stem
     log("正在分离人声和伴奏（CPU 较慢，一首歌约几分钟）…")
-    process = subprocess.Popen(cmd, stdout=subprocess.PIPE,
-                               stderr=subprocess.STDOUT, text=True,
-                               encoding="utf-8", errors="replace")
-    runner.process = process
-    assert process.stdout is not None
-    for line in process.stdout:
-        if "%" in line:
-            log(line.strip()[-80:])
-        if runner.stop_event.is_set():
-            process.terminate()
-            raise RuntimeError("已停止")
-    code = process.wait()
-    runner.process = None
-    if code != 0:
-        raise RuntimeError("人声分离失败，请确认文件能正常播放后重试")
-    stem_dir = work / "htdemucs" / source.stem
-    names = {"vocals": "人声", "no_vocals": "伴奏", "drums": "鼓",
-             "bass": "贝斯", "other": "其他乐器"}
+    stems = demucs_stems(source, log, runner.stop_event)
+    names = ({"drums": "鼓", "bass": "贝斯", "other": "其他乐器",
+              "vocals": "人声"} if four_stems else
+             {"vocals": "人声", "no_vocals": "伴奏"})
     outputs: list[Path] = []
     for key, label in names.items():
-        found = stem_dir / f"{key}.wav"
-        if found.exists():
+        if key in stems:
             target = unique_path(output_dir / f"{source.stem}_{label}.wav")
-            found.replace(target)
+            save_stem(target, stems[key])
             outputs.append(target)
     if not outputs:
         raise RuntimeError("分离完成但没找到输出文件")
     progress(1.0)
     return outputs
+
+
+def separate_vocals_for_asr(source: Path, work_dir: Path, log: LogFn,
+                            stop_event=None) -> Path:
+    """识别前分离人声：结果缓存到任务目录，伴奏不进识别。
+
+    Demucs 未装时按需安装；分离失败由调用方决定是否回退原音。
+    """
+    work_dir.mkdir(parents=True, exist_ok=True)
+    vocals = work_dir / "人声轨.wav"
+    if vocals.exists() and vocals.stat().st_size > 1024:
+        log("已有人声分离缓存，直接用人声轨识别")
+        return vocals
+    ensure_demucs_runtime(log)
+    extracted = work_dir / "待分离原音.wav"
+    if not extracted.exists() or extracted.stat().st_size <= 1024:
+        result = subprocess.run(
+            [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
+             "-vn", "-ac", "2", "-ar", "44100", "-c:a", "pcm_s16le",
+             str(extracted)], capture_output=True, text=True,
+            encoding="utf-8", errors="replace")
+        if result.returncode != 0 or not extracted.exists():
+            raise RuntimeError(
+                f"抽取待分离音频失败：{result.stderr.strip()[-300:]}")
+    from .demucs_sep import demucs_stems, save_stem
+    stems = demucs_stems(extracted, log, stop_event)
+    if "vocals" not in stems:
+        raise RuntimeError("人声分离完成但没找到人声轨")
+    save_stem(vocals, stems["vocals"])
+    log("人声分离完成，只用人声轨识别对话和唱词，背景音乐不进字幕")
+    return vocals
 
 
 AUDIO_FORMATS = {

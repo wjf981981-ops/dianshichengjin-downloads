@@ -9,6 +9,9 @@ from typing import Callable
 from .audio_repair import available_filters
 from .autotune import auto_detect_key, detect_notes, snap_midi
 from .media import find_tool, probe, unique_path
+from .pitch_info import (KEY_OPTIONS, cents_deviation, format_cents,
+                         key_pitch_classes, note_name, parse_key_option,
+                         summarize_pitch)
 
 LogFn = Callable[[str], None]
 ProgressFn = Callable[[float], None]
@@ -59,7 +62,7 @@ def validate_notes(notes: list[Note], duration: float) -> list[Note]:
 
 def export_notes(source: Path, output_dir: Path, notes: list[Note],
                  vibrato: float, runner, log: LogFn,
-                 progress: ProgressFn) -> Path:
+                 progress: ProgressFn, strength: float = 1.0) -> Path:
     """按编辑结果分块（60秒）变调交叉淡化拼接导出。"""
     import tempfile
     from .autotune import CHUNK_SECONDS, _render_chunk
@@ -72,7 +75,9 @@ def export_notes(source: Path, output_dir: Path, notes: list[Note],
     for note in notes:
         if note.start > cursor + 0.01:
             segments.append([cursor, note.start, 0.0])
-        shift = (note.target - note.midi) * (1 - vibrato * 0.5)
+        # 修正强度控制拉向原音程度：100%到目标音，50%只拉一半保自然
+        shift = ((note.target - note.midi)
+                 * max(0.0, min(1.0, strength)) * (1 - vibrato * 0.5))
         segments.append([note.start, note.end,
                          max(-12.0, min(12.0, shift))])
         cursor = max(cursor, note.end)
@@ -130,62 +135,146 @@ def export_notes(source: Path, output_dir: Path, notes: list[Note],
 class NoteEditorWindow(tk.Toplevel):
     """音符编辑：钢琴卷帘拖动改音高/时间，双击拉回调内音。"""
 
-    def __init__(self, master, source: Path, output_dir: Path, run_task) -> None:
+    def __init__(self, master, source: Path, output_dir: Path, run_task,
+                 key_option: str = "自动检测",
+                 strength: float = 100.0) -> None:
         super().__init__(master)
-        self.title("音符编辑")
-        self.geometry("1000x560")
+        self.title("音符编辑（拉音调）")
+        self.geometry("1100x600")
+        self.initial_key_option = key_option
+        self.initial_strength = strength
         self.source, self.output_dir, self.run_task = source, output_dir, run_task
         self.notes = detect_note_blocks(source)
+        self.summary = summarize_pitch(
+            [(n.start, n.end, n.midi) for n in self.notes])
+        self.detected_summary = self.summary
+        key, minor = parse_key_option(self.initial_key_option)
+        if key != "自动":
+            from dataclasses import replace
+            self.summary = replace(self.summary, key=key, minor=minor,
+                                   confidence=1.0)
+        self.in_key = key_pitch_classes(self.summary.key,
+                                        self.summary.minor)
         self.duration = max((n.end for n in self.notes), default=10.0)
         self.drag: tuple[int, float, float] | None = None
+        self.selected: int | None = None
         self._build()
         self._draw()
 
     def _build(self) -> None:
         bar = ttk.Frame(self)
         bar.pack(fill="x", padx=8, pady=6)
-        ttk.Button(bar, text="一键全部修正", command=self._fix_all).pack(side="left")
-        ttk.Label(bar, text="颤音保留").pack(side="left", padx=(16, 4))
+        ttk.Button(bar, text="自动修准（锁原调）",
+                   command=self._fix_all).pack(side="left")
+        ttk.Label(bar, text="原调").pack(side="left", padx=(14, 4))
+        self.key_option = tk.StringVar(value=self.initial_key_option)
+        key_box = ttk.Combobox(bar, textvariable=self.key_option, width=10,
+                               state="readonly", values=KEY_OPTIONS)
+        key_box.pack(side="left")
+        key_box.bind("<<ComboboxSelected>>", self._key_changed)
+        ttk.Label(bar, text="修正强度").pack(side="left", padx=(14, 4))
+        self.strength = tk.DoubleVar(value=self.initial_strength)
+        self.strength_label = ttk.Label(
+            bar, text=f"{self.initial_strength:.0f}%", width=5)
+        ttk.Scale(bar, from_=0, to=100, variable=self.strength,
+                  length=130,
+                  command=lambda _v: self.strength_label.configure(
+                      text=f"{self.strength.get():.0f}%")).pack(side="left")
+        self.strength_label.pack(side="left")
+        ttk.Label(bar, text="颤音保留").pack(side="left", padx=(14, 4))
         self.vibrato = tk.DoubleVar(value=0.5)
         ttk.Scale(bar, from_=0, to=1, variable=self.vibrato,
                   length=160).pack(side="left")
         ttk.Button(bar, text="导出", command=self._export).pack(
             side="left", padx=16)
-        self.status = ttk.Label(bar, text=f"检测到 {len(self.notes)} 个音符")
-        self.status.pack(side="left", padx=10)
+        self.status = ttk.Label(
+            self, text=f"{self.summary.key_text}　{self.summary.range_text}"
+                       f"　检测到 {len(self.notes)} 个音符",
+            font=("Microsoft YaHei UI", 11, "bold"))
+        self.status.pack(fill="x", padx=8)
         self.canvas = tk.Canvas(self, bg="#14181f", highlightthickness=0)
         self.canvas.pack(fill="both", expand=True, padx=8, pady=8)
         self.canvas.bind("<ButtonPress-1>", self._press)
         self.canvas.bind("<B1-Motion>", self._move)
         self.canvas.bind("<Double-Button-1>", self._double)
-        self.canvas.bind("<Configure>", lambda _e: self._draw())
+        self._draw_after = None; self._last_size = (0,0)
+        self.canvas.bind("<Configure>", self._on_configure)
+
+    KEYBOARD_W = 72
 
     def _geometry(self):
         width = max(100, self.canvas.winfo_width())
         height = max(100, self.canvas.winfo_height())
         midis = [n.target for n in self.notes] or [60]
-        low, high = min(midis) - 4, max(midis) + 4
+        low = int(min(midis)) - 4
+        high = int(max(midis)) + 4
         return width, height, low, high
 
-    def _xy(self, note: Note):
-        width, height, low, high = self._geometry()
-        x0 = note.start / self.duration * width
-        x1 = note.end / self.duration * width
-        y = height - (note.target - low) / (high - low) * height
-        return x0, x1, y
+    def _y(self, midi: float) -> float:
+        _width, height, low, high = self._geometry()
+        return height - (midi - low) / (high - low) * height
 
+    def _xy(self, note: Note):
+        width, _height, _low, _high = self._geometry()
+        plot_w = max(1, width - self.KEYBOARD_W)
+        x0 = self.KEYBOARD_W + note.start / self.duration * plot_w
+        x1 = self.KEYBOARD_W + note.end / self.duration * plot_w
+        return x0, x1, self._y(note.target)
+
+    def _on_configure(self, e) -> None:
+        if (e.width, e.height) == self._last_size: return
+        self._last_size = (e.width, e.height)
+        if self._draw_after is None:
+            self._draw_after = self.after_idle(self._draw_idle)
+    def _draw_idle(self) -> None:
+        self._draw_after = None; self._draw()
     def _draw(self) -> None:
         self.canvas.delete("all")
         width, height, low, high = self._geometry()
-        for midi in range(int(low), int(high) + 1):
-            y = height - (midi - low) / (high - low) * height
-            color = "#2a3040" if midi % 12 in (0, 2, 4, 5, 7, 9, 11) else "#1d222c"
-            self.canvas.create_line(0, y, width, y, fill=color)
-        for note in self.notes:
-            x0, x1, y = self._xy(note)
+        row_h = height / max(1, high - low)
+        black = {1, 3, 6, 8, 10}
+        for midi in range(low, high + 1):
+            y = self._y(midi)
+            in_key = midi % 12 in self.in_key
+            if in_key:  # 调内音整行高亮
+                self.canvas.create_rectangle(
+                    self.KEYBOARD_W, y - row_h / 2, width, y + row_h / 2,
+                    fill="#1d3325", outline="")
+            self.canvas.create_line(
+                self.KEYBOARD_W, y, width, y,
+                fill="#2f6b42" if in_key else "#242a36")
+            # 左侧钢琴键盘：白键/黑键 + 音名，调内音金色标记
+            is_black = midi % 12 in black
+            key_w = 46 if is_black else self.KEYBOARD_W
             self.canvas.create_rectangle(
-                x0, y - 9, max(x1, x0 + 8), y + 9, fill="#f5c542",
-                outline="#8a6d1f")
+                0, y - row_h / 2, key_w, y + row_h / 2,
+                fill="#111111" if is_black else "#f2f2f2",
+                outline="#555555")
+            if in_key:
+                self.canvas.create_rectangle(
+                    key_w - 7, y - row_h / 2, key_w, y + row_h / 2,
+                    fill="#d4af37", outline="")
+            self.canvas.create_text(
+                4, y, text=note_name(midi), anchor="w",
+                fill="#ffffff" if is_black else "#111111",
+                font=("Microsoft YaHei UI", 8, "bold"))
+        for i, note in enumerate(self.notes):
+            x0, x1, y = self._xy(note)
+            x1 = max(x1, x0 + 8)
+            selected = i == self.selected
+            self.canvas.create_rectangle(
+                x0, y - 10, x1, y + 10,
+                fill="#35d05a" if selected else "#f5c542",
+                outline="#ffffff" if selected else "#8a6d1f",
+                width=2 if selected else 1)
+            # 未拖动时显示原音偏离正音的音分；拖动后显示距目标的音分
+            cents = (cents_deviation(note.midi)
+                     if abs(note.target - note.midi) < 0.01
+                     else cents_deviation(note.midi, note.target))
+            self.canvas.create_text(
+                (x0 + x1) / 2, y,
+                text=f"{note_name(note.target)} {cents:+d}¢",
+                fill="#111111", font=("Microsoft YaHei UI", 8, "bold"))
 
     def _hit(self, event) -> int | None:
         for i, note in enumerate(self.notes):
@@ -194,12 +283,24 @@ class NoteEditorWindow(tk.Toplevel):
                 return i
         return None
 
+    def _show_note_status(self, note: Note) -> None:
+        cents = cents_deviation(note.midi, note.target)
+        self.status.configure(
+            text=f"{self.summary.key_text}　{note_name(note.midi)}"
+                 f"（{format_cents(cents_deviation(note.midi))}）"
+                 f" → {note_name(note.target)}"
+                 f"　原音偏差 {format_cents(cents)}"
+                 f"　{note.start:.2f}–{note.end:.2f} 秒")
+
     def _press(self, event) -> None:
         index = self._hit(event)
         if index is not None:
             note = self.notes[index]
+            self.selected = index
             self.drag = (index, event.x, event.y)
             self._drag_note = (note.start, note.target)
+            self._show_note_status(note)
+            self._draw()
 
     def _move(self, event) -> None:
         if not self.drag:
@@ -212,7 +313,8 @@ class NoteEditorWindow(tk.Toplevel):
             delta = (start_y - event.y) / height * (high - low)
             note.target = max(24, min(96, round(orig_target + delta)))
         else:
-            delta_t = (event.x - start_x) / width * self.duration
+            delta_t = ((event.x - start_x)
+                       / max(1, width - self.KEYBOARD_W) * self.duration)
             length = note.end - note.start
             low = self.notes[index - 1].end if index else 0.0
             high = (self.notes[index + 1].start
@@ -220,31 +322,49 @@ class NoteEditorWindow(tk.Toplevel):
             note.start = max(low, min(orig_start + delta_t,
                                       high - length))
             note.end = note.start + length
+        self._show_note_status(note)
         self._draw()
 
     def _double(self, event) -> None:
         index = self._hit(event)
         if index is None:
             return
-        key, minor = auto_detect_key(
-            [(n.start, n.end, n.midi) for n in self.notes])
         note = self.notes[index]
-        note.target = snap_midi(note.midi, key, minor)
+        self.selected = index
+        note.target = snap_midi(note.midi, self.summary.key,
+                                self.summary.minor)
+        self._show_note_status(note)
+        self._draw()
+
+    def _key_changed(self, _event=None) -> None:
+        from dataclasses import replace
+        key, minor = parse_key_option(self.key_option.get())
+        if key == "自动":
+            self.summary = self.detected_summary
+        else:
+            self.summary = replace(self.detected_summary, key=key,
+                                   minor=minor, confidence=1.0)
+        self.in_key = key_pitch_classes(self.summary.key,
+                                        self.summary.minor)
+        self.status.configure(
+            text=f"{self.summary.key_text}　{self.summary.range_text}")
         self._draw()
 
     def _fix_all(self) -> None:
-        key, minor = auto_detect_key(
-            [(n.start, n.end, n.midi) for n in self.notes])
         for note in self.notes:
-            note.target = snap_midi(note.midi, key, minor)
+            note.target = snap_midi(note.midi, self.summary.key,
+                                    self.summary.minor)
         self.status.configure(
-            text=f"已按 {key}{'小调' if minor else '大调'} 全部修正")
+            text=f"已按{self.summary.key_text.removeprefix('原调：')}"
+                 f"全部修正　{self.summary.range_text}")
         self._draw()
 
     def _export(self) -> None:
         source, out = self.source, self.output_dir
         notes = list(self.notes)
         vibrato = float(self.vibrato.get())
+        strength = float(self.strength.get()) / 100.0
         out.mkdir(parents=True, exist_ok=True)
         self.run_task(lambda r, log, prog: export_notes(
-            source, out, notes, vibrato, r, log, prog))
+            source, out, notes, vibrato, r, log, prog,
+            strength=strength))

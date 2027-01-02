@@ -121,10 +121,11 @@ class StyleMixin:
 
     def _subtitle_xy(self) -> tuple[float, float]:
         width, height = self._canvas_size()
+        ox, oy = getattr(self, "preview_offset", (0, 0))
         if self.sub_pos:
-            return self.sub_pos[0] * width, self.sub_pos[1] * height
+            return ox + self.sub_pos[0] * width, oy + self.sub_pos[1] * height
         y = {"底部": 0.88, "顶部": 0.10, "中间": 0.5}[self.sub_position_var.get()]
-        return width / 2, y * height
+        return ox + width / 2, oy + y * height
 
     def _draw_subtitle_sample(self) -> None:
         self.canvas.delete("subtitle")
@@ -141,6 +142,14 @@ class StyleMixin:
 
     def _move_subtitle_to(self, event) -> None:
         width, height = self._canvas_size()
-        self.sub_pos = (min(0.98, max(0.02, event.x / width)),
-                        min(0.98, max(0.02, event.y / height)))
+        ox, oy = getattr(self, "preview_offset", (0, 0))
+        self.sub_pos = (min(0.98, max(0.02, (event.x - ox) / width)),
+                        min(0.98, max(0.02, (event.y - oy) / height)))
+        # Canvas 重绘合并：拖动连发只排一次 idle 重绘
+        if not getattr(self, "_sub_redraw_pending", False):
+            self._sub_redraw_pending = True
+            self.after_idle(self._redraw_subtitle)
+
+    def _redraw_subtitle(self) -> None:
+        self._sub_redraw_pending = False
         self._draw_subtitle_sample()
