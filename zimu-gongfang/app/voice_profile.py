@@ -44,6 +44,11 @@ class VoiceProfile:
     dynamic_range_db: float = 0.0
     noise_floor_db: float = -90.0
     labels: list[str] = field(default_factory=list)
+    # 可信度（第八轮）：疑似伴奏污染时画像只作参考，日志明示
+    confidence: float = 1.0          # 0~1
+    accompaniment_risk: bool = False
+    bass_ratio: float = 0.0          # 50-200Hz 能量占比（伴奏低频）
+    voiced_ratio: float = 0.0        # 有声帧占比
 
     def report(self) -> str:
         return (
@@ -57,7 +62,10 @@ class VoiceProfile:
             f"齿音 {self.sibilance:.2f}/峰{self.sibilance_peak:.2f}，"
             f"浑浊 {self.mud_ratio:.2f}，鼻音突出 {self.nasal_ratio:.2f}倍，"
             f"动态 {self.dynamic_range_db:.0f}dB，"
-            f"噪声底 {self.noise_floor_db:.0f}dBFS"
+            f"噪声底 {self.noise_floor_db:.0f}dBFS，"
+            f"画像可信度 {self.confidence:.0%}"
+            + ("（可信度不足：疑似伴奏污染，定制参数仅供参考，"
+               "建议用干声重测）" if self.accompaniment_risk else "")
             + (f"；判定：{'、'.join(self.labels)}" if self.labels else ""))
 
 
@@ -171,6 +179,27 @@ def analyze_voice(source: Path,
             (1.0 - peak_energy / float(hf.sum()))
             * min(1.0, hf_share / 0.08)))
     profile.labels = _labels(profile)
+    # 可信度：伴奏污染信号——低频伴奏占比高、谐波不突出（宽带乐器/
+    # 鼓组）、有声帧占比低（F0 跟不住）。干声谐波峰突出、低频占比低。
+    profile.bass_ratio = _band(power_sum, freqs, 50, 200) / total
+    profile.voiced_ratio = (len(voiced) / len(notes)) if notes else 0.0
+    risk = 0.0
+    if profile.bass_ratio > 0.35:
+        risk += 0.4
+    elif profile.bass_ratio > 0.25:
+        risk += 0.2
+    if profile.harmonic_richness < 0.35:
+        risk += 0.3
+    elif profile.harmonic_richness < 0.5:
+        risk += 0.15
+    if profile.voiced_ratio < 0.4:
+        risk += 0.3
+    elif profile.voiced_ratio < 0.6:
+        risk += 0.15
+    profile.confidence = round(max(0.0, 1.0 - risk), 2)
+    profile.accompaniment_risk = profile.confidence < 0.6
+    if profile.accompaniment_risk:
+        profile.labels.append("疑似伴奏污染")
     return profile
 
 

@@ -11,8 +11,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
-from .mastering import (LoudnessReport, audio_stream_info, measure_loudness,
-                        mono_compat, stream_stereo)
+from .mastering import (LoudnessReport, audio_stream_detail,
+                        audio_stream_info, measure_loudness, mono_compat,
+                        stream_stereo)
 
 LogFn = Callable[[str], None]
 PASS, REVIEW, FAIL = "PASS", "REVIEW", "FAIL"
@@ -31,6 +32,16 @@ class QCSpec:
     dc_fail: float = 0.01        # |DC| 超过 FAIL
     edge_silence_review_s: float = 2.0    # 头/尾静音超过进 REVIEW
     inner_silence_review_s: float = 5.0   # 中段最长静音超过进 REVIEW
+    # 最终交付规格硬门（第八轮）：None=未指定该项，不查；
+    # 指定了就查实际文件，不符直接 FAIL，不许 PASS。
+    expected_codec: str | None = None       # 如 pcm_s24le/flac/mp3/aac
+    expected_bit_depth: int | None = None   # 如 24；有损编码不设
+    expected_sample_rate: int | None = None
+    expected_channels: int | None = None
+    # 单声道兼容（与修音理论手册统一：相关>0.7、合并损失<1dB）
+    mono_corr_pass: float = 0.7
+    mono_loss_pass_db: float = -1.0         # 合并损失须 > 此值
+    mono_loss_fail_db: float = -6.0         # ≤ 此值严重抵消 FAIL
 
 
 @dataclass
@@ -187,12 +198,52 @@ def qc_check(path: Path, spec: QCSpec | None = None,
                 f"头 {stats['lead_silence_s']}s、尾 "
                 f"{stats['trail_silence_s']}s、中段最长 "
                 f"{stats['inner_silence_max_s']}s")
+    # 最终交付规格硬门：查实际编码/位深/采样率/声道，不符不 PASS
+    if any(v is not None for v in (spec.expected_codec,
+                                   spec.expected_bit_depth,
+                                   spec.expected_sample_rate,
+                                   spec.expected_channels)):
+        try:
+            detail = audio_stream_detail(result.path)
+            result.stats["stream"] = detail
+            problems = []
+            if (spec.expected_codec
+                    and detail["codec"] != spec.expected_codec):
+                problems.append(f"编码 {detail['codec'] or '未知'}"
+                                f"≠规格 {spec.expected_codec}")
+            if (spec.expected_bit_depth
+                    and detail["bit_depth"] != spec.expected_bit_depth):
+                problems.append(f"位深 {detail['bit_depth'] or '未知'}bit"
+                                f"≠规格 {spec.expected_bit_depth}bit")
+            if (spec.expected_sample_rate
+                    and detail["sample_rate"]
+                    != spec.expected_sample_rate):
+                problems.append(f"采样率 {detail['sample_rate']}Hz"
+                                f"≠规格 {spec.expected_sample_rate}Hz")
+            if (spec.expected_channels
+                    and detail["channels"] != spec.expected_channels):
+                problems.append(f"声道 {detail['channels']}"
+                                f"≠规格 {spec.expected_channels}")
+            actual = (f"{detail['codec']}、{detail['bit_depth'] or '-'}bit、"
+                      f"{detail['sample_rate']}Hz、{detail['channels']}声道")
+            add("交付规格", FAIL if problems else PASS,
+                actual + ("；不符：" + "；".join(problems)
+                          if problems else "，与规格一致"))
+        except Exception as exc:
+            add("交付规格", FAIL, f"规格测不了：{exc}")
     try:
         compat = mono_compat(result.path)
         result.mono_compat = compat
-        corr = compat["correlation"]
-        add("单声道兼容", FAIL if corr < 0 else REVIEW if corr < 0.3 else PASS,
-            f"相关系数 {corr}，合并损失 {compat['mono_loss_db']} dB，"
+        corr, loss = compat["correlation"], compat["mono_loss_db"]
+        if corr < -0.05 or loss <= spec.mono_loss_fail_db:
+            mono_status = FAIL      # 反相 / 严重抵消
+        elif corr <= spec.mono_corr_pass or loss <= spec.mono_loss_pass_db:
+            mono_status = REVIEW    # 偏宽，未达理论手册标准
+        else:
+            mono_status = PASS      # 相关>0.7 且合并损失<1dB
+        add("单声道兼容", mono_status,
+            f"相关系数 {corr}（标准>{spec.mono_corr_pass}），"
+            f"合并损失 {loss} dB（标准>{spec.mono_loss_pass_db:.0f}），"
             f"{compat['verdict']}")
     except Exception as exc:
         add("单声道兼容", FAIL, f"测不了：{exc}")
@@ -200,3 +251,24 @@ def qc_check(path: Path, spec: QCSpec | None = None,
         for line in result.summary().splitlines():
             log(line)
     return result
+
+
+def completion_verdict(outputs) -> tuple[str, str]:
+    """QC 状态闭环（第八轮）：完成弹窗与日志共用同一判定，界面结果一致。
+
+    返回 (等级, 文案)：等级 PASS/REVIEW/FAIL/NONE（无 QC 的普通任务）。
+    PASS 才合格完成；REVIEW 待人工审核；FAIL 不合格、禁止发行交付。
+    多个成品取最差等级。"""
+    qcs = [getattr(p, "qc", None) for p in outputs]
+    qcs = [q for q in qcs if q is not None]
+    names = "；".join(str(p) for p in outputs)
+    if not qcs:
+        return "NONE", f"完成了，文件在输出文件夹里\n{names}"
+    worst = max(qcs, key=lambda q: _RANK[q.status]).status
+    if worst == PASS:
+        return PASS, f"合格完成（母带QC PASS），文件在输出文件夹里\n{names}"
+    if worst == REVIEW:
+        return REVIEW, (f"已导出，但母带QC为 REVIEW，待人工审核，"
+                        f"审核通过前不要发行交付\n{names}")
+    return FAIL, (f"已导出，但母带QC为 FAIL，不合格，禁止发行交付，"
+                  f"问题见日志QC明细\n{names}")

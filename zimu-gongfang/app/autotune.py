@@ -221,51 +221,145 @@ def snap_midi(midi: float, key: str, minor: bool) -> float:
 
 def auto_detect_key(notes: list[tuple[float, float, float]]
                     ) -> tuple[str, bool]:
+    return auto_detect_key_conf(notes)[:2]
+
+
+def auto_detect_key_conf(notes: list[tuple[float, float, float]]
+                         ) -> tuple[str, bool, float]:
+    """调式检测+置信度：低置信时吸附最近半音，不硬掰进错调。"""
     histogram = [0.0] * 12
     for _s, _e, midi in notes:
         if midi:
             histogram[int(round(midi)) % 12] += 1
-    best, best_score = ("C", False), -1.0
+    total = sum(histogram)
+    if total < 10:
+        return "C", False, 0.0
+    scores = []
     for root in range(12):
         for minor, scale in [(False, MAJOR), (True, MINOR)]:
             score = sum(histogram[(root + step) % 12] for step in scale)
-            if score > best_score:
-                best, best_score = (KEYS[root], minor), score
-    return best
+            scores.append((score, KEYS[root], minor))
+    scores.sort(reverse=True)
+    best, second = scores[0], scores[1]
+    in_scale = best[0] / total
+    margin = (best[0] - second[0]) / total
+    confidence = max(0.0, min(1.0, (in_scale - 0.6) / 0.4 * 0.7
+                              + min(1.0, margin / 0.15) * 0.3))
+    return best[1], best[2], round(confidence, 3)
+
+
+def _snap(centre: float, key: str, minor: bool,
+          chromatic: bool) -> float:
+    """吸附目标：调式置信度低时吸附最近半音，不硬掰进错调。"""
+    return float(round(centre)) if chromatic else snap_midi(
+        centre, key, minor)
+
+
+def _glide_spans(voiced: list[float]) -> list[tuple[int, int]]:
+    """找滑音跨度（帧下标 [a, b] 含两端）：≥3 个连续同向移动、
+    总移动 ≥1 半音。颤音来回摆动同向段太短，不误判。"""
+    spans, i = [], 0
+    diffs = [b - a for a, b in zip(voiced, voiced[1:])]
+    while i < len(diffs):
+        if abs(diffs[i]) <= 0.12:
+            i += 1
+            continue
+        sign = diffs[i] > 0
+        j = i
+        while (j < len(diffs) and abs(diffs[j]) > 0.12
+               and (diffs[j] > 0) == sign):
+            j += 1
+        if j - i >= 3 and abs(voiced[j] - voiced[i]) >= 1.0:
+            spans.append((i, j))
+        i = j
+    return spans
 
 
 def _segments(notes, key: str, minor: bool,
-              strength: float) -> list[list[float]]:
-    """修正量按音符算：同一音符内修正量恒定，颤音起伏原样保留。
-
-    先按音高跳变把帧切成音符（相邻帧差 >0.7 半音或无声断开），
-    中心音高只用本音符内的帧取中位数——旧版用 ±3 帧宽窗均值，
-    跨音符边界会把相邻音混进来，snap 到错误音级、修正量甚至反向，
-    这是真机「部分音几乎没修」的根因。长音每 2 秒切一截重算中心，
-    跟得上慢漂移。段间不再平滑修正量（会稀释），靠渲染交叉淡化过渡。
-    """
-    runs: list[list[tuple[float, float, float]]] = []
+              strength: float,
+              chromatic: bool = False) -> list[list[float]]:
+    """修正量按音符算（恒定移调保颤音），中心只用本音符帧中位数，
+    防跨音符污染；长音 2 秒切截跟漂移。第八轮保护：滑音切跨度
+    两端插值保滑行落正音、句尾下滑沿用主音修正量保形、短过渡段
+    取两侧均值不强修、中心剔首尾帧。强度 1.0 每音完美不变。"""
+    phrases: list[list[tuple[float, float, float]]] = []
     for note in notes:
         start, end, midi = note
-        if (runs and midi and runs[-1][-1][2]
-                and abs(midi - runs[-1][-1][2]) <= 0.7
-                and end - runs[-1][0][0] <= 2.0):
-            runs[-1].append(note)
+        if (phrases and midi and phrases[-1][-1][2]
+                and abs(midi - phrases[-1][-1][2]) <= 0.7
+                and end - phrases[-1][0][0] <= 2.0):
+            phrases[-1].append(note)
         else:
-            runs.append([note])
+            phrases.append([note])
+    subs: list[dict] = []
+    for pi, phrase in enumerate(phrases):
+        voiced = [m for _s, _e, m in phrase if m]
+        if not voiced:
+            subs.append({"run": phrase, "kind": "unvoiced"})
+            continue
+        spans = _glide_spans(voiced)
+        if not spans:
+            subs.append({"run": phrase, "kind": "stable"})
+            continue
+        next_unvoiced = (pi + 1 >= len(phrases)
+                         or not any(m for _s, _e, m in phrases[pi + 1]))
+        cursor = 0
+        for a, b in spans:
+            if a > cursor:
+                subs.append({"run": phrase[cursor:a], "kind": "stable"})
+            falling_tail = (b == len(phrase) - 1 and next_unvoiced
+                            and voiced[b] < voiced[a] and a > 0)
+            subs.append({"run": phrase[a:b + 1],
+                         "kind": "tailfall" if falling_tail else "glide"})
+            cursor = b + 1
+        if cursor < len(phrase):
+            subs.append({"run": phrase[cursor:], "kind": "stable"})
+    for item in subs:
+        voiced = [m for _s, _e, m in item["run"] if m]
+        item["voiced"] = voiced
+        item["centre"] = item["shift"] = None
+        if voiced and item["kind"] == "stable":
+            core = voiced[1:-1] if len(voiced) >= 5 else voiced
+            item["centre"] = statistics.median(core)
+            item["shift"] = max(-3.0, min(3.0, (
+                _snap(item["centre"], key, minor, chromatic)
+                - item["centre"]) * strength))
+    for i, item in enumerate(subs):
+        if item["kind"] == "tailfall":
+            prev = next((subs[j] for j in range(i - 1, -1, -1)
+                         if subs[j]["shift"] is not None), None)
+            item["shift"] = prev["shift"] if prev else 0.0
+        elif (item["kind"] == "stable" and len(item["voiced"]) <= 2
+              and 0 < i < len(subs) - 1
+              and subs[i - 1]["shift"] is not None
+              and subs[i + 1]["shift"] is not None
+              and subs[i - 1]["centre"] is not None
+              and subs[i + 1]["centre"] is not None
+              and min(subs[i - 1]["centre"], subs[i + 1]["centre"]) - 0.5
+              <= item["centre"]
+              <= max(subs[i - 1]["centre"], subs[i + 1]["centre"]) + 0.5):
+            item["shift"] = (subs[i - 1]["shift"]
+                             + subs[i + 1]["shift"]) / 2
     segments: list[list[float]] = []
-    for run in runs:
-        voiced = [m for _s, _e, m in run if m]
-        shift = 0.0
-        if voiced:
-            centre = statistics.median(voiced)
-            shift = (snap_midi(centre, key, minor) - centre) * strength
-            shift = max(-3.0, min(3.0, shift))
-        start, end = run[0][0], run[-1][1]
+
+    def emit(start: float, end: float, shift: float) -> None:
         if segments and abs(segments[-1][2] - shift) < 0.06:
             segments[-1][1] = end
         else:
             segments.append([start, end, shift])
+
+    for item in subs:
+        run, voiced = item["run"], item["voiced"]
+        if item["kind"] == "glide" and voiced:
+            head = (_snap(voiced[0], key, minor, chromatic)
+                    - voiced[0]) * strength
+            tail = (_snap(voiced[-1], key, minor, chromatic)
+                    - voiced[-1]) * strength
+            span = max(1, len(run) - 1)
+            for j, (start, end, _m) in enumerate(run):
+                emit(start, end, head + (tail - head) * j / span)
+        else:
+            emit(run[0][0], run[-1][1], item["shift"] or 0.0)
     return segments
 
 
@@ -332,10 +426,16 @@ def autotune(source: Path, output_dir: Path, key: str, minor: bool,
     voiced = [n for n in notes if n[2]]
     if len(voiced) < 3:
         raise RuntimeError("没检测到人声/旋律音高，无法自动修音准")
+    chromatic = False
     if key == "自动":
-        key, minor = auto_detect_key(notes)
-        log(f"自动检测调式：{key}{'小调' if minor else '大调'}")
-    segments = _segments(notes, key, minor, strength)
+        key, minor, confidence = auto_detect_key_conf(notes)
+        log(f"自动检测调式：{key}{'小调' if minor else '大调'}"
+            f"（置信度 {confidence:.0%}）")
+        if confidence < 0.5:
+            chromatic = True
+            log("调式置信度低，不强修到调式音级，改吸附最近半音"
+                "（每音仍修准，不把调外音硬掰进错调）")
+    segments = _segments(notes, key, minor, strength, chromatic)
     if segments and segments[-1][1] < info.duration:
         segments.append([segments[-1][1], info.duration, 0.0])
     use_rubber = "rubberband" in available_filters()

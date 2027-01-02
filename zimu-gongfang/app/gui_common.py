@@ -141,9 +141,14 @@ class ShellMixin:
                 elif kind == "done":
                     self.start_btn.configure(state="normal")
                     self.stop_btn.configure(state="disabled")
-                    self._log("完成：" + "；".join(str(p) for p in payload))
-                    messagebox.showinfo(self.app_name,
-                                        "完成了，文件在输出文件夹里")
+                    # QC 状态闭环：弹窗读 .qc.status，与日志同一判定
+                    from .master_qc import completion_verdict
+                    level, text = completion_verdict(payload)
+                    self._log(text.replace("\n", "：", 1))
+                    show = {"FAIL": messagebox.showerror,
+                            "REVIEW": messagebox.showwarning}.get(
+                                level, messagebox.showinfo)
+                    show(self.app_name, text)
                 elif kind == "error":
                     self.start_btn.configure(state="normal")
                     self.stop_btn.configure(state="disabled")

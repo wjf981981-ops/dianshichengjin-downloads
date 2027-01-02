@@ -285,12 +285,27 @@ def _output_codec(audio_fmt: str, params: RepairParams):
 
 
 def _finish(output: Path, params: RepairParams, log: LogFn,
-            float_master: Path | None = None) -> RepairOutput:
-    """最终编码文件过 QC 硬门：不合格不显示合格完成，返回值带 .qc。"""
+            float_master: Path | None = None, audio_fmt: str = "MP3",
+            has_video: bool = False) -> RepairOutput:
+    """最终编码文件过 QC 硬门：不合格不显示合格完成，返回值带 .qc。
+    交付规格硬门（第八轮）：按所选格式定编码/位深/采样率/声道，
+    QC 查实际文件，不符不 PASS。"""
     from .master_qc import QCSpec, qc_check
+    fmt = audio_fmt.upper()
+    if has_video:
+        codec, depth = "aac", None
+    elif fmt in ("WAV", "WAV24", "WAV16"):
+        depth = 16 if fmt == "WAV16" else params.wav_bit_depth
+        codec = f"pcm_s{depth}le"
+    elif fmt == "FLAC":
+        codec, depth = "flac", 24
+    else:
+        codec, depth = "mp3", None
     spec = QCSpec(
         target_lufs=params.loudness_lufs if params.loudness_lufs < 0 else None,
-        true_peak_max_db=params.true_peak_db)
+        true_peak_max_db=params.true_peak_db,
+        expected_codec=codec, expected_bit_depth=depth,
+        expected_sample_rate=params.sample_rate, expected_channels=2)
     qc = qc_check(output, spec, log)
     result = RepairOutput(output)
     result.qc = qc
@@ -363,7 +378,8 @@ def repair_audio(source: Path, output_dir: Path, params: RepairParams,
                      *codec, str(output)], info.duration, log, progress)
         finally:
             temp.unlink(missing_ok=True)
-        return _finish(output, params, log, float_master)
+        return _finish(output, params, log, float_master,
+                       audio_fmt, info.has_video)
     # 非母带：采样率统一，整数 PCM 量化带抖动
     tail = (f",aresample={sr}:dither_method=triangular_hp" if quantize
             else f",aresample={sr}")
@@ -371,16 +387,18 @@ def repair_audio(source: Path, output_dir: Path, params: RepairParams,
         output = unique_path(output_dir / f"{source.stem}_修音版.mp4")
         cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
                "-map", "0:v:0", "-map", "0:a:0", "-c:v", "copy",
-               "-af", audio_filter + f",aresample={sr}",
+               "-af", audio_filter + f",aresample={sr}", "-ac", "2",
                "-c:a", "aac", "-b:a", "256k",
                "-movflags", "+faststart", str(output)]
     else:
         output = unique_path(output_dir / f"{source.stem}_修音版{suffix}")
         cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
-               "-vn", "-af", audio_filter + tail, *codec, str(output)]
+               "-vn", "-af", audio_filter + tail, "-ac", "2",
+               *codec, str(output)]
     log("正在修音…")
     runner.run_ffmpeg(cmd, info.duration, log, progress)
-    return _finish(output, params, log)
+    return _finish(output, params, log, None, audio_fmt,
+                   info.has_video)
 
 
 def preset_params(name: str) -> RepairParams:
@@ -411,6 +429,10 @@ def one_click_repair(source: Path, output_dir: Path, template: str,
             from .voice_profile import analyze_voice, customize_params
             profile = analyze_voice(source, notes=notes)
             log(profile.report())
+            if profile.accompaniment_risk:
+                log(f"画像可信度不足（{profile.confidence:.0%}，疑似伴奏"
+                    "污染）：量身定制参数仅供参考，建议先分离人声或"
+                    "用干声重测")
             recommended = recommend_template(profile.f0_median_hz)
             params, reasons = customize_params(
                 profile, preset_params(recommended),

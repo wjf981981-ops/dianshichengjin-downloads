@@ -72,6 +72,31 @@ def audio_stream_info(path: Path) -> tuple[int, int]:
             int(streams[0].get("sample_rate") or 0))
 
 
+def audio_stream_detail(path: Path) -> dict:
+    """最终交付规格实测：编码/采样率/声道/位深。ffprobe 失败抛错不猜。
+    位深优先 bits_per_raw_sample（FLAC 24-bit），其次 bits_per_sample；
+    有损编码（MP3/AAC）位深为 None，不冒充。"""
+    cmd = [find_tool("ffprobe"), "-v", "error", "-select_streams", "a:0",
+           "-show_entries",
+           "stream=codec_name,channels,sample_rate,bits_per_sample,"
+           "bits_per_raw_sample",
+           "-of", "json", str(path)]
+    proc = subprocess.run(cmd, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
+    if proc.returncode != 0:
+        raise RuntimeError(f"读不了音频流规格：{proc.stderr.strip()[:300]}")
+    streams = (json.loads(proc.stdout or "{}").get("streams") or [])
+    if not streams:
+        raise RuntimeError("这个文件没有声音轨")
+    s = streams[0]
+    bits = int(s.get("bits_per_raw_sample") or s.get("bits_per_sample")
+               or 0) or None
+    return {"codec": s.get("codec_name") or "",
+            "channels": int(s.get("channels") or 0),
+            "sample_rate": int(s.get("sample_rate") or 0),
+            "bit_depth": bits}
+
+
 def stream_stereo(path: Path) -> Iterator:
     """分块流式解码为立体声 float64 帧块 (n,2)，原生采样率不重采样。
     ffmpeg 返回码非零或无数据时抛 RuntimeError，绝不静默当空音频。"""
@@ -136,8 +161,9 @@ def master_filter(measured: LoudnessReport, target_lufs: float,
 
 def mono_compat(path: Path) -> dict:
     """单声道兼容（流式分块统计，长文件内存有界）：左右相关系数、
-    合并单声道电平损失、侧/中能量比。相关系数 <0 危险（合并会
-    抵消），0~0.3 偏宽需注意。解码失败抛 RuntimeError。"""
+    合并单声道电平损失、侧/中能量比。阈值与修音理论手册统一：
+    相关系数 >0.7 且合并损失 <1dB 才算兼容好；相关 <0 反相危险，
+    合并损失 ≥6dB 严重抵消。解码失败抛 RuntimeError。"""
     channels, _ = audio_stream_info(path)
     n = 0
     sum_l2 = sum_r2 = sum_lr = sum_mid2 = sum_side2 = 0.0
@@ -160,14 +186,14 @@ def mono_compat(path: Path) -> dict:
     stereo_rms = math.sqrt((sum_l2 + sum_r2) / (2 * n)) or 1e-12
     mono_loss = 20 * math.log10(mid_rms / stereo_rms)
     side_mid = 20 * math.log10((side_rms or 1e-12) / mid_rms)
-    if corr < 0:
+    if corr < -0.05:
         verdict = "危险：左右反相，合并单声道会严重抵消"
-    elif corr < 0.3:
-        verdict = "偏宽：单声道播放会明显变薄"
-    elif corr < 0.7:
-        verdict = "正常立体声，单声道兼容可接受"
+    elif mono_loss <= -6:
+        verdict = "严重抵消：合并单声道电平损失过大"
+    elif corr <= 0.7 or mono_loss <= -1:
+        verdict = "偏宽：单声道播放会变薄，需人工确认"
     else:
-        verdict = "接近单声道，兼容性好"
+        verdict = "单声道兼容好（相关>0.7、合并损失<1dB）"
     return {"correlation": round(corr, 3),
             "mono_loss_db": round(mono_loss, 2),
             "side_mid_db": round(side_mid, 2),
