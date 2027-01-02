@@ -1,0 +1,16 @@
+# CHECKLIST
+- [x] fstatSync 失败不留空锁：原 fd 写 token 标记后按 token 原子核对清理
+- [x] 不误删他人锁：路径已替换时核对不符 link 恢复保留
+- [x] 标记写也失败不静默：residualError+cleanupError 明示人工核对
+- [x] 主锁/回收互斥同走 writeLockFile，fstat 路径一并覆盖
+- [x] 主锁 fstat 故障注入：拒绝、无残留、立即重开写读一致
+- [x] 回收互斥 fstat 故障注入：无互斥残留、陈旧主锁未动、重试回收
+- [x] 换锁故障注入：他人活锁保留且打开被拒，人工清锁后重开
+- [x] 双失败故障注入：残留明示、人工删残留后立即重开
+- [x] 文件数口径：全包 33 文件，audit 列 33，SHA256SUMS 列其余 32
+- [x] 原 55 项回归 + 新增 4 项，59 PASS（logs/test.log）
+- [x] 每文件≤500、函数≤80（AST 门禁 logs/size-gate.log）
+- [x] 未碰正式数据/未合并/未换包/未真机/未部署，834 NO-GO
+- [ ] GPT 代码审（待送）
+- [ ] 独立 Actions 复跑（未做，待固定 SHA）
+- [ ] 底座 P0 正式关闭登记（未做）
