@@ -1,0 +1,13 @@
+# CHECKLIST
+- [x] 陈旧锁原子竞争：回收互斥 O_EXCL，互斥内复核 token 未变且仍陈旧才 unlink，互斥内建新锁
+- [x] 回收互斥陈旧清理：rename 唯一 trash 核对 token，不符恢复原文件并拒绝不放行
+- [x] 多进程压力：8 子进程同刻争抢陈旧锁，无双持有、胜者数据重开一致、锁无残留
+- [x] 锁初始化失败清理：write/fsync 失败按 inode 只删自建锁文件，无残锁可立即重试
+- [x] 持续 EIO 毒化：回滚持久失败不吞，store broken 后读写全拒绝，close 可释放，重开对账
+- [x] 文件数口径：全包 29 文件，audit 列 29，SHA256SUMS 列其余 28
+- [x] 原 38 项回归 + 新增 5 项，43 PASS（logs/test.log）
+- [x] 每文件≤500、函数≤80（AST 门禁 logs/size-gate.log）
+- [x] 未碰正式数据/未合并/未换包/未真机/未部署，834 NO-GO
+- [ ] GPT 代码审（待送）
+- [ ] 独立 Actions 复跑（未做，待固定 SHA）
+- [ ] 底座 P0 正式关闭登记（未做）
