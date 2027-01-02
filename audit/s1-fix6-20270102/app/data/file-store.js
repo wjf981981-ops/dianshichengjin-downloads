@@ -1,0 +1,354 @@
+'use strict';
+// 文件存储证据实现（隔离目录内）。串行临界区：快照、事务、单写、
+// 持久化、回滚、备份、恢复、读全部进同一队列，任一时刻只有一个
+// 操作在跑——回滚快照在队列内取得，不会覆盖并发已成功的数据。
+// 内部持久化 store.json 用 _internalSnapshot（含会员，kind=
+// internal-persist）；对外 backupToFile 用 backup()（不带会员，
+// kind=external-backup），两者不可混用。原子写 tmp+fsync+rename+
+// 目录 fsync，失败清 tmp；backup 只许纯文件名，restore 只许隔离根
+// 内真实路径。独占锁 store.lock（O_EXCL 创建，含 pid/host/token）：
+// 同进程第二实例、跨进程活锁一律拒绝；同机死 pid 的陈旧锁可回收；
+// close() 校验 token 后释放。陈旧锁回收须先取得回收互斥锁
+// store.lock.reclaim（O_EXCL），在互斥内复核 token 未变且仍陈旧
+// 才 unlink 并在互斥内创建新锁，杜绝双进程同时回收时后者删掉
+// 前者新锁；回收互斥本身陈旧时以 rename 到唯一 trash 后核对
+// token 清理，核对不符（抢到活互斥）恢复原文件并拒绝，不放行。
+// 锁文件创建后写入/fsync/close 任一步失败按 inode+token 核对
+// 清理自己刚建的文件，不留残锁，也不误删已被替换的新锁。
+// 目录 fsync 仅忽略平台不支持错误码 (EINVAL/ENOTSUP/EOPNOTSUPP/
+// EPERM)，其余错误上抛触发回滚；回滚持久也失败则 store 毒化
+// (broken)，后续读写一律拒绝（close 除外），须重开以磁盘为准
+// 对账——该次操作结果未知，不假装成功也不继续正常读写。
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const os = require('os');
+const { createMemoryStore } = require('./memory-store');
+const { assertIsolatedDir, realResolve, inside } = require('./isolation');
+const { AppError, codes } = require('../core/errors');
+function atomicWrite(file, text) {
+  const tmp = file + '.tmp-' + process.pid + '-' +
+    crypto.randomBytes(6).toString('hex');
+  try {
+    const fd = fs.openSync(tmp, 'w');
+    try { fs.writeSync(fd, text); fs.fsyncSync(fd); }
+    finally { fs.closeSync(fd); }
+    fs.renameSync(tmp, file);
+    fsyncDir(path.dirname(file));
+  } catch (e) {
+    try { fs.unlinkSync(tmp); } catch { /* tmp 可能不存在 */ }
+    throw e;
+  }
+}
+const DIR_FSYNC_UNSUPPORTED = new Set(
+  ['EINVAL', 'ENOTSUP', 'EOPNOTSUPP', 'EPERM']);
+function fsyncDir(dir) {
+  let dfd;
+  try {
+    dfd = fs.openSync(dir, 'r');
+    fs.fsyncSync(dfd);
+  } catch (e) {
+    // 仅平台/文件系统不支持目录 fsync 时降级；EIO 等真实错误上抛，
+    // 调用方 withRollback 回滚内存并重写旧状态，不静默假装落盘
+    if (!DIR_FSYNC_UNSUPPORTED.has(e.code)) throw e;
+  } finally {
+    if (dfd !== undefined) fs.closeSync(dfd);
+  }
+}
+const openRoots = new Map(); // 同进程独占注册表 root -> token
+function pidAlive(pid) {
+  try { process.kill(pid, 0); return true; }
+  catch (e) { return e.code === 'EPERM'; }
+}
+function readLock(lockFile) {
+  try { return JSON.parse(fs.readFileSync(lockFile, 'utf8')); }
+  catch { return null; }
+}
+function lockPayload(token) {
+  return JSON.stringify({ pid: process.pid, host: os.hostname(),
+    token, createdAt: new Date().toISOString() });
+}
+// O_EXCL 创建锁文件并写全+fsync+close；任一步失败（含 closeSync）
+// 都按 inode+token 核对清理自己刚建的文件：inode 相同且锁内 token
+// 仍是自己的才 unlink，不误删已被替换的新锁，不留不完整残锁。
+// close 失败也视为初始化失败上抛（不假装锁已完整落盘）。
+function cleanupOwnLockFile(lockFile, ino, token) {
+  try {
+    if (ino === undefined) return;
+    if (fs.statSync(lockFile).ino !== ino) return;
+    const owner = readLock(lockFile);
+    // owner 可解析且 token 不是自己的=已被替换的新锁，绝不删；
+    // owner 不可解析=自己写一半的不完整锁（inode 已核对），清理
+    if (!owner || owner.token === token) fs.unlinkSync(lockFile);
+  } catch { /* 文件已不在或已被替换 */ }
+}
+function writeLockFile(lockFile, token) {
+  const fd = fs.openSync(lockFile, 'wx');
+  let ino;
+  let closed = false;
+  try {
+    ino = fs.fstatSync(fd).ino;
+    fs.writeSync(fd, lockPayload(token));
+    fs.fsyncSync(fd);
+    fs.closeSync(fd);
+    closed = true;
+  } catch (e) {
+    if (!closed) { try { fs.closeSync(fd); } catch { /* 已关/关失败 */ } }
+    cleanupOwnLockFile(lockFile, ino, token);
+    throw e;
+  }
+}
+function isStaleLock(lockFile, owner) {
+  if (owner) {
+    return owner.host === os.hostname() &&
+      Number.isInteger(owner.pid) && owner.pid !== process.pid &&
+      !pidAlive(owner.pid);
+  }
+  // 锁文件损坏/写一半：仅 mtime 超 30s 才回收，避免抢活锁
+  try { return Date.now() - fs.statSync(lockFile).mtimeMs > 30000; }
+  catch { return false; }
+}
+function sameOwner(a, b) {
+  if (!a || !b) return !a && !b;
+  return a.token === b.token && a.pid === b.pid && a.host === b.host;
+}
+// 回收互斥：只有持互斥者可 unlink 陈旧主锁并创建新主锁。
+// 互斥被活进程持有时短暂等待重试；互斥本身陈旧（死 pid/损坏
+// 超 30s）时 rename 到唯一 trash 后核对 token，核对不符说明
+// 抢到的是活互斥，恢复原文件并拒绝，绝不凭此放行回收。
+function acquireReclaim(root) {
+  const file = path.join(root, 'store.lock.reclaim');
+  const token = crypto.randomBytes(16).toString('hex');
+  for (let attempt = 0; attempt < 100; attempt++) {
+    try { writeLockFile(file, token); return { file, token }; }
+    catch (e) { if (e.code !== 'EEXIST') throw e; }
+    const owner = readLock(file);
+    if (!isStaleLock(file, owner)) { sleepSync(20); continue; }
+    const trash = file + '.trash-' + process.pid + '-' +
+      crypto.randomBytes(6).toString('hex');
+    try { fs.renameSync(file, trash); }
+    catch (e) { if (e.code === 'ENOENT') continue; throw e; }
+    const trashed = readLock(trash);
+    const corruptOk = !owner && !trashed &&
+      Date.now() - fs.statSync(trash).mtimeMs > 30000;
+    if (!sameOwner(trashed, owner) && !corruptOk) {
+      try { fs.linkSync(trash, file); } catch { /* 已有新互斥 */ }
+      try { fs.unlinkSync(trash); } catch { /* 已不在 */ }
+      throw new AppError(codes.VALIDATION,
+        'store lock reclaim contended: ' + root);
+    }
+    try { fs.unlinkSync(trash); } catch { /* 已不在 */ }
+  }
+  throw new AppError(codes.VALIDATION,
+    'store lock reclaim contended: ' + root);
+}
+function sleepSync(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+}
+function releaseReclaim(reclaim) {
+  const owner = readLock(reclaim.file);
+  if (owner && owner.token === reclaim.token) {
+    try { fs.unlinkSync(reclaim.file); } catch { /* 已被回收 */ }
+  }
+}
+function acquireLock(root) {
+  if (openRoots.has(root)) {
+    throw new AppError(codes.VALIDATION,
+      'store already open in this process: ' + root);
+  }
+  const lockFile = path.join(root, 'store.lock');
+  const token = crypto.randomBytes(16).toString('hex');
+  try {
+    writeLockFile(lockFile, token);
+  } catch (e) {
+    if (e.code !== 'EEXIST') throw e;
+    return reclaimStaleLock(root, lockFile, token);
+  }
+  return registerLock(root, lockFile, token);
+}
+function registerLock(root, lockFile, token) {
+  const owner = readLock(lockFile);
+  if (!owner || owner.token !== token) {
+    throw new AppError(codes.VALIDATION,
+      'store lock lost during acquire: ' + root);
+  }
+  openRoots.set(root, token);
+  return { lockFile, token };
+}
+function reclaimStaleLock(root, lockFile, token) {
+  const owner = readLock(lockFile);
+  if (!isStaleLock(lockFile, owner)) {
+    throw new AppError(codes.VALIDATION,
+      'store locked by pid ' + (owner && owner.pid) + ': ' + root);
+  }
+  const reclaim = acquireReclaim(root);
+  try {
+    // 互斥内复核：主锁必须仍是刚才判定的那把陈旧锁（token 未变
+    // 且仍陈旧），否则说明已被他人回收/新建，绝不 unlink 新锁
+    const now = readLock(lockFile);
+    if (!sameOwner(now, owner) || !isStaleLock(lockFile, now)) {
+      throw new AppError(codes.VALIDATION,
+        'store locked by pid ' + (now && now.pid) + ': ' + root);
+    }
+    fs.unlinkSync(lockFile);
+    try { writeLockFile(lockFile, token); }
+    catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      const winner = readLock(lockFile);
+      throw new AppError(codes.VALIDATION,
+        'store locked by pid ' + (winner && winner.pid) + ': ' + root);
+    }
+    return registerLock(root, lockFile, token);
+  } finally { releaseReclaim(reclaim); }
+}
+function releaseLock(root, lock) {
+  if (openRoots.get(root) === lock.token) openRoots.delete(root);
+  const owner = readLock(lock.lockFile);
+  if (owner && owner.token === lock.token) {
+    try { fs.unlinkSync(lock.lockFile); } catch { /* 已被回收 */ }
+  }
+}
+function backupPath(root, name) {
+  const base = name || 'backup.json';
+  if (typeof base !== 'string' || base !== path.basename(base) ||
+      base.includes('/') || base.includes('\\') || base === '.' ||
+      base === '..' || !base.endsWith('.json')) {
+    throw new AppError(codes.VALIDATION, 'backup name blocked: ' + base);
+  }
+  return path.join(root, base);
+}
+function restorePath(root, file) {
+  if (!file || typeof file !== 'string') {
+    throw new AppError(codes.VALIDATION, 'restore path missing');
+  }
+  const resolved = realResolve(file);
+  if (!inside(resolved, root) || resolved === root) {
+    throw new AppError(codes.VALIDATION,
+      'restore path outside isolation root: ' + resolved);
+  }
+  return resolved;
+}
+async function createFileStore(dir, formalDir, allowedRoots) {
+  const root = assertIsolatedDir(dir, formalDir, allowedRoots);
+  fs.mkdirSync(root, { recursive: true });
+  const lock = acquireLock(root);
+  const dbFile = path.join(root, 'store.json');
+  const inner = createMemoryStore();
+  try {
+    if (fs.existsSync(dbFile)) {
+      // 内部快照读入（含会员）；旧无 kind 格式允许迁移，损坏直接抛错，
+      // 绝不静默清空或覆盖原文件
+      inner._internalRestore(JSON.parse(fs.readFileSync(dbFile, 'utf8')));
+    }
+  } catch (e) { releaseLock(root, lock); throw e; }
+  let queue = Promise.resolve();
+  let closed = false;
+  let broken = null; // 回滚持久失败后毒化：内存/磁盘可能不一致
+  function enqueue(fn) {
+    const result = queue.then(() => {
+      if (closed) {
+        throw new AppError(codes.VALIDATION, 'store closed: ' + root);
+      }
+      if (broken) {
+        throw new AppError(codes.VALIDATION,
+          'store broken, reopen required (durability unknown): ' +
+          broken.message);
+      }
+      return fn();
+    });
+    queue = result.catch(() => {});
+    return result;
+  }
+  function close() {
+    if (closed) return Promise.resolve();
+    const result = queue.then(() => {
+      closed = true;
+      releaseLock(root, lock);
+    });
+    queue = result.catch(() => {});
+    return result;
+  }
+  function persistLocked() {
+    atomicWrite(dbFile, JSON.stringify(inner._internalSnapshot()));
+  }
+  // 仅在队列内调用：快照→操作→持久 同一临界区；任一失败回滚内存
+  // 全量快照（含会员）并持久回滚后状态，不掩盖原错误。回滚持久
+  // 也失败（如 rename 后目录 fsync 持续 EIO）时磁盘可能已是新状态
+  // 而内存为旧状态：毒化 store，后续读写拒绝（close 除外），
+  // 须重开以磁盘为准对账；该次操作结果未知，不吞错继续读写。
+  async function withRollbackLocked(op) {
+    const snap = inner._fullSnapshot();
+    try {
+      const r = await op();
+      persistLocked();
+      return r;
+    } catch (e) {
+      inner._fullRestore(snap);
+      try { persistLocked(); }
+      catch (rollbackError) {
+        broken = rollbackError;
+        e.rollbackError = rollbackError;
+        e.message += '; rollback persist failed, store broken: ' +
+          rollbackError.message;
+      }
+      throw e;
+    }
+  }
+  function writeExternalBackupLocked(name) {
+    const file = backupPath(root, name);
+    return inner.backup().then((snap) => {
+      atomicWrite(file, JSON.stringify(snap));
+      return { file, manifest: snap.manifest };
+    });
+  }
+  return makeApi({ root, inner, enqueue, withRollbackLocked,
+    writeExternalBackupLocked, close });
+}
+function makeApi(ctx) {
+  const { root, inner, enqueue, withRollbackLocked,
+    writeExternalBackupLocked, close } = ctx;
+  return {
+    get: (t, id) => enqueue(() => inner.get(t, id)),
+    list: (t) => enqueue(() => inner.list(t)),
+    verifyAudit: () => enqueue(() => inner.verifyAudit()),
+    backup: () => enqueue(() => inner.backup()),
+    put: (t, id, v) =>
+      enqueue(() => withRollbackLocked(() => inner.put(t, id, v))),
+    delete: (t, id) =>
+      enqueue(() => withRollbackLocked(() => inner.delete(t, id))),
+    appendAudit: (e) =>
+      enqueue(() => withRollbackLocked(() => inner.appendAudit(e))),
+    restore: (s) =>
+      enqueue(() => withRollbackLocked(() => inner.restore(s))),
+    // 回调须用 tx 句柄操作；在回调里调外层 api 会排队等本事务，死锁
+    transaction: (fn) =>
+      enqueue(() => withRollbackLocked(() => inner.transaction(fn))),
+    backupToFile: (name) => enqueue(() => writeExternalBackupLocked(name)),
+    restoreFromFile(file) {
+      return enqueue(async () => {
+        const resolved = restorePath(root, file);
+        const snap = JSON.parse(fs.readFileSync(resolved, 'utf8'));
+        const pre = await writeExternalBackupLocked('pre-restore-backup.json');
+        try {
+          await withRollbackLocked(() => inner.restore(snap));
+        } catch (e) {
+          throw new AppError(codes.VALIDATION,
+            'restore rejected: ' + e.message + '; pre-backup=' + pre.file);
+        }
+        return { restored: true, preBackup: pre.file };
+      });
+    },
+    integrityCheck() {
+      return enqueue(async () => {
+        const chain = await inner.verifyAudit();
+        const snap = await inner.backup();
+        return { ok: chain.ok, audit: chain, kind: snap.manifest.kind,
+          sha256: snap.manifest.sha256, tables: snap.manifest.tables };
+      });
+    },
+    root,
+    close,
+  };
+}
+module.exports = { createFileStore, atomicWrite, backupPath, restorePath,
+  fsyncDir, acquireLock, releaseLock };

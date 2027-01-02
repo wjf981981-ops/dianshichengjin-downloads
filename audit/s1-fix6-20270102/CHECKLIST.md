@@ -1,0 +1,14 @@
+# CHECKLIST
+- [x] closeSync 失败清理：writeLockFile 的 write/fsync/close 任一失败同走 cleanupOwnLockFile
+- [x] 只清理自身：inode 相同且 token 为自己（或写一半不可解析）才 unlink，替换锁不误删
+- [x] 主锁 close 故障注入：无 store.lock/reclaim 残留，立即重试打开成功
+- [x] 回收互斥 close 故障注入：无 reclaim 残留、陈旧主锁不动，重试回收成功
+- [x] 替换锁保护故障注入：close 报错前锁被替换为他人 token，清理放过不删
+- [x] 压力三轮脚本体现：for round=1..3 全新目录/陈旧锁/go，8 子进程逐轮断言+PRESSURE 证据行
+- [x] 文件数口径：全包 30 文件，audit 列 30，SHA256SUMS 列其余 29
+- [x] 原 43 项回归（压力 1 项拆 3 轮计 7）+ 新增 3 项，48 PASS（logs/test.log）
+- [x] 每文件≤500、函数≤80（AST 门禁 logs/size-gate.log）
+- [x] 未碰正式数据/未合并/未换包/未真机/未部署，834 NO-GO
+- [ ] GPT 代码审（待送）
+- [ ] 独立 Actions 复跑（未做，待固定 SHA）
+- [ ] 底座 P0 正式关闭登记（未做）
