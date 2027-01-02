@@ -1,0 +1,96 @@
+{
+  "total": 745,
+  "unique_ids": 745,
+  "formal_pass_increment": 0,
+  "blocked_reduction": 0,
+  "ledger_834": "PASS 74 / FAIL 14 / EXPECTED_REJECTION 1 / BLOCKED 745 / NO-GO",
+  "by_batch": {
+    "7": 235,
+    "B1": 46,
+    "B2": 93,
+    "6": 236,
+    "C": 18,
+    "3": 43,
+    "5": 21,
+    "A": 24,
+    "4": 22,
+    "1": 2,
+    "2": 5
+  },
+  "by_initial_verdict": {
+    "PASS": 564,
+    "OBSERVED": 163,
+    "FAIL": 18
+  },
+  "by_category": {
+    "测试缺陷": 662,
+    "环境不可用": 6,
+    "真机待验证": 39,
+    "材料缺失": 1,
+    "代码缺陷": 29,
+    "未分类": 8
+  },
+  "by_conclusion_candidate": {
+    "PASS_CANDIDATE_ISOLATED": 564,
+    "OBSERVED_RETAINED_BLOCKED_CANDIDATE": 139,
+    "FAIL_INITIAL_BLOCKED_CANDIDATE": 18,
+    "OBSERVED_REMEDIATED_ISOLATED_CANDIDATE": 24
+  },
+  "sha_verified_candidate": 745,
+  "sha_verified_primary": 745,
+  "special_items": {
+    "T051": "基线回归仍FAIL（未回写预期），定向fix通过，历史FAIL保留",
+    "T102": "基线回归仍FAIL（未回写预期），定向fix通过，历史FAIL保留",
+    "T143": "双属单PASS+代码缺陷，唯一归第5批代码缺陷，第3批仅交叉引用不计数（毛数565去重564）",
+    "T313": "基线回归仍FAIL（未回写预期），定向fix通过，历史FAIL保留",
+    "T390": "EXECUTION_STATUS_UNVERIFIED登记，不追认",
+    "T450": "EXECUTION_STATUS_UNVERIFIED登记，不追认",
+    "T699": "需点菜宝真基站实物串口发送端，用户是否有未确认",
+    "T721": "已限定PASS关闭（2026-12-28 GPT正式链），pack45只登记不重测，保留项不覆盖；本映射不重复计数",
+    "T722": "已限定PASS关闭（2026-12-28 GPT正式链），pack45只登记不重测，保留项不覆盖；本映射不重复计数",
+    "T746": "最终封存冻结（GPT裁定），不改名stub/不换Update.exe/不启动Setup，解冻须GPT正式链新裁定"
+  },
+  "source_mapping_sha256": "9f9ea88cb7eb87d03b60b8e686f6113af2d564df0d011d7e9a4c7a52bc77d91d",
+  "detail_review_files": {
+    "2": {
+      "file": "blocked745-pass564-batch02/BATCH02-UNCLASSIFIED-REVIEW.csv",
+      "sha256": "706eb596e58d1fff3361a5fe06c78cf8e22d6880f2928143fb5653f96dd49d10"
+    },
+    "3": {
+      "file": "blocked745-pass564-batch03/BATCH03-SINGLE-PASS-REVIEW.csv",
+      "sha256": "680305f4a9f30d32c19ab659f48f0d21b858785fa6193f70e8dce2d6dacf94a1"
+    },
+    "4": {
+      "file": "blocked745-pass564-batch04/BATCH04-FAIL-HISTORY-REVIEW.csv",
+      "sha256": "4f4791edfd54dc547bd1d9e4d93cfedd0c030c83d70eafbef18518b99a01b940"
+    },
+    "5": {
+      "file": "blocked745-pass564-batch05/BATCH05-CODE-DEFECT-REVIEW.csv",
+      "sha256": "b0da424acfb88469b2f0678774a70e6ee719bd4c87b0a572e3fd3aa316dbfe65"
+    },
+    "6": {
+      "file": "blocked745-pass564-batch06/BATCH06-TRACEABLE-REVIEW.csv",
+      "sha256": "f4c2dff14c955af6c9e3450720017b7344c59026e9c800e47d0332781cec30d6"
+    },
+    "7": {
+      "file": "blocked745-pass564-batch07/BATCH07-TRACEABLE-REVIEW.csv",
+      "sha256": "c1e18c5ce17ad1258999e7e81a613e5567fb8cee284e81431e716940f0bcf705"
+    },
+    "A": {
+      "file": "blocked745-remaining181-groupA/GROUPA-REMEDIATED24-REVIEW.csv",
+      "sha256": "76a4554efa1df0a173f6c14d1d09691f7c5c655a64087640ff9b84296fef7d94"
+    },
+    "C": {
+      "file": "blocked745-remaining181-groupC/GROUPC-FAIL18-REVIEW.csv",
+      "sha256": "91aca57db3404eb5cfcf9f2249f27dc72fda2b28dbf5a5a704dff673194f03b0"
+    },
+    "B2": {
+      "file": "blocked745-remaining181-groupB2/GROUPB2-OBSERVED93-REVIEW.csv",
+      "sha256": "c0cdf47c9e53622ccc6e67c6dd86dac20b2348e6c3d91132e029a99a2534f015"
+    },
+    "B1": {
+      "file": "blocked745-remaining181-groupB1/GROUPB1-REALENV46-REVIEW.csv",
+      "sha256": "5ffaba6f0ce96980ff3947f6dfcbeb135a6a61722ce07d86ffe1e014707c68a0"
+    }
+  }
+}
