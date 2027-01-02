@@ -51,12 +51,12 @@
 | 26 | shots/buffet-150.png | 468367 | b0175e17f28acaae6eb19be29cf4d566887d79440bd1cd3894185a9567b90d68 |
 | 27 | shots/buffet-150-bottom.png | 320925 | be6bd38e3e72566c87edeb8ea009fa7a74c3f3cb94b8f8fd2fedbc69ca9682a1 |
 | 28 | shots/rule-profile.png | 700381 | 77baeefbaa1345c8a8e9c901ba913f39f674e2e35b8cce4c5d76ccb439bace80 |
-| 29 | shots/rule-stored.png | 712327 | 656d6185e3ecb8e3cdc0215e99181b3098d71bcac789b601edc4a36321943e93 |
-| 30 | shots/rule-points.png | 695152 | 6618186c3411832a697143d5cf58c058eae4a14deb438a0071c5f4f99899c683 |
-| 31 | shots/rule-coupons.png | 691345 | d5136c48360365a97c4b7d2d355b56419cec628b8c9172cf121d44dd1b197642 |
+| 29 | shots/rule-stored.png | 705898 | 03332003aab1e748f1dc3ccfdbed06cc534256c3e00d80d58d6a9e92d4d84907 |
+| 30 | shots/rule-points.png | 686493 | a726513ef54758d310e7de05d56ecb2c0ef9bfb0a0e38bb0c53a07cecf8282cb |
+| 31 | shots/rule-coupons.png | 685129 | 4cf503b2ba6eaba75b33feb9114c2b0d3cb0d643f67ec32d97cb12a16e3ddd4c |
 | 32 | shots/rule-consumption.png | 642499 | 5634663f31acac381ecc2f5761720bbf03b038d946ed6e630d34901dd9df4104 |
-| 33 | shots/rule-freeze.png | 690445 | 4249570322154b3a84ee52cbe179c273e1bef4e5b92a5b2f0974a7428f6c7ee3 |
-| 34 | shots/rule-refund.png | 697652 | c3acb51b9b54a3b76d3245caf662ad4bde79272ff702b1d74126eb9c3ec23c14 |
+| 33 | shots/rule-freeze.png | 686517 | 7fd071a9c22e41ee77b83e03df0945d6a7cf6b399fb11de421840a33ed315f6b |
+| 34 | shots/rule-refund.png | 691948 | 737ae23f6161924913bb93abe4b33de30953af439bc56900c6fd2104c42fda81 |
 | 35 | shots/rule-ledger.png | 666967 | 4b29588a725a1a1d19b9dddff000ecf1af2d9356902d1cee17ca5de9498c1ad3 |
 
 ## 文字文件

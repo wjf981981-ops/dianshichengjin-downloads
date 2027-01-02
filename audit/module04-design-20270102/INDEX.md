@@ -36,12 +36,12 @@
 |26|`shots/buffet-150.png`|M04-ZZ-01 / M04-ALL-01（图内标题「会员」，无编号文字）|自助|自助会员·次卡生日免单剩6次¥740（150%首屏）|1366×768@150%逻辑911×512·2倍像素|1822×1024|模块04终审缺口补齐版·2027-01-02（module04-final-gaps-20270102）|`pages/buffet-member.html`|`b0175e17f28a`|
 |27|`shots/buffet-150-bottom.png`|M04-ZZ-01 / M04-ALL-01（图内标题「会员」，无编号文字）|自助|自助会员·次卡生日免单剩6次¥740（150%底部详情主按钮）|同上·滚到底证明|1822×1024|模块04终审缺口补齐版·2027-01-02（module04-final-gaps-20270102）|`pages/buffet-member.html`|`be6bd38e3e72`|
 |28|`shots/rule-profile.png`|M04-ALL-02（图内编号）|全业态|档案·等级·标签|1366×768逻辑·2倍像素|2732×1536|模块04终审缺口补齐版·2027-01-02（module04-final-gaps-20270102）|`pages/rule-profile.html`|`77baeefbaa13`|
-|29|`shots/rule-stored.png`|M04-ALL-03（图内编号）|全业态|储值充值·扣款（店长审批）|1366×768逻辑·2倍像素|2732×1536|模块04终审缺口补齐版·2027-01-02（module04-final-gaps-20270102）|`pages/rule-stored.html`|`656d6185e3ec`|
-|30|`shots/rule-points.png`|M04-ALL-04（图内编号）|全业态|积分·抵现兑换（店长审批）|1366×768逻辑·2倍像素|2732×1536|模块04终审缺口补齐版·2027-01-02（module04-final-gaps-20270102）|`pages/rule-points.html`|`6618186c3411`|
-|31|`shots/rule-coupons.png`|M04-ALL-05（图内编号）|全业态|优惠券·次卡·集点集杯（店长审批）|1366×768逻辑·2倍像素|2732×1536|模块04终审缺口补齐版·2027-01-02（module04-final-gaps-20270102）|`pages/rule-coupons.html`|`d5136c483603`|
+|29|`shots/rule-stored.png`|M04-ALL-03（图内编号）|全业态|储值充值·扣款（店长审批）|1366×768逻辑·2倍像素|2732×1536|模块04终审缺口补齐版·2027-01-02（module04-final-gaps-20270102）|`pages/rule-stored.html`|`03332003aab1`|
+|30|`shots/rule-points.png`|M04-ALL-04（图内编号）|全业态|积分·抵现兑换（店长审批）|1366×768逻辑·2倍像素|2732×1536|模块04终审缺口补齐版·2027-01-02（module04-final-gaps-20270102）|`pages/rule-points.html`|`a726513ef547`|
+|31|`shots/rule-coupons.png`|M04-ALL-05（图内编号）|全业态|优惠券·次卡·集点集杯（店长审批）|1366×768逻辑·2倍像素|2732×1536|模块04终审缺口补齐版·2027-01-02（module04-final-gaps-20270102）|`pages/rule-coupons.html`|`4cf503b2ba6e`|
 |32|`shots/rule-consumption.png`|M04-ALL-06（图内编号）|全业态|消费记录|1366×768逻辑·2倍像素|2732×1536|模块04终审缺口补齐版·2027-01-02（module04-final-gaps-20270102）|`pages/rule-consumption.html`|`5634663f31ac`|
-|33|`shots/rule-freeze.png`|M04-ALL-07（图内编号）|全业态|冻结·注销（店长审批）|1366×768逻辑·2倍像素|2732×1536|模块04终审缺口补齐版·2027-01-02（module04-final-gaps-20270102）|`pages/rule-freeze.html`|`424957032215`|
-|34|`shots/rule-refund.png`|M04-ALL-08（图内编号）|全业态|退款回补（店长审批）|1366×768逻辑·2倍像素|2732×1536|模块04终审缺口补齐版·2027-01-02（module04-final-gaps-20270102）|`pages/rule-refund.html`|`c3acb51b9b54`|
+|33|`shots/rule-freeze.png`|M04-ALL-07（图内编号）|全业态|冻结·注销（店长审批）|1366×768逻辑·2倍像素|2732×1536|模块04终审缺口补齐版·2027-01-02（module04-final-gaps-20270102）|`pages/rule-freeze.html`|`7fd071a9c22e`|
+|34|`shots/rule-refund.png`|M04-ALL-08（图内编号）|全业态|退款回补（店长审批）|1366×768逻辑·2倍像素|2732×1536|模块04终审缺口补齐版·2027-01-02（module04-final-gaps-20270102）|`pages/rule-refund.html`|`737ae23f6161`|
 |35|`shots/rule-ledger.png`|M04-ALL-09（图内编号）|全业态|余额流水·权限日志|1366×768逻辑·2倍像素|2732×1536|模块04终审缺口补齐版·2027-01-02（module04-final-gaps-20270102）|`pages/rule-ledger.html`|`4b29588a725a`|
 
 ## 计数核对
