@@ -11,10 +11,14 @@
 - 自助：押金未退单列不混实收雾青
 
 ## 规则页
-rule-filter / rule-payment / rule-refund / rule-credit / rule-discount / rule-revenue / rule-product / rule-handover-export，口径见 REPORT.md。
+rule-filter（M06-ALL-02 筛选（含时段切换）） / rule-payment / rule-refund / rule-credit / rule-discount / rule-revenue / rule-product / rule-handover-export，口径见 REPORT.md。
 真支付对账/真打印未接通如实标注。
 
 ## 终审补缺核查（2027-01-02）
 - 顶栏无交班、实收底栏九业态（含零售待自提4单）、底栏不遮挡半截行：逐类亲眼核九业态1024/150/150-bottom底部与规则8图。
 - 规则编号02–09图内与 INDEX 一致；六涉钱规则店长审批+待审批禁用灰态。
 - 金额对平见 REPORT/README；押金未退单列不混收入；真支付/真打印未接通。
+
+## GPT阻断修订核查（2027-01-02）
+- B1：快餐214/咖啡176/烘焙158/零售342单KPI与FT10底栏一致，12图重出；客单价¥32.39/¥16.33/¥29.23/¥15.42按实收÷订单数对平，子项合计=订单数（烘焙称重86/蛋糕6为子集）。
+- B2：M06-ALL-02「筛选（含时段切换）」与INDEX/README/REPORT一致。
