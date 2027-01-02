@@ -20,7 +20,7 @@ def find_tool(name: str) -> str:
                       Path(__file__).resolve().parent.parent / "bin" / name):
         if candidate.exists():
             return str(candidate)
-    raise RuntimeError(f"找不到 {name}，请先双击「安装并启动.bat」")
+    raise RuntimeError(f"找不到 {name}，软件文件可能损坏，请重新安装爱飞视频工具")
 
 
 @dataclass
@@ -196,3 +196,14 @@ def crop_rotate_filters(info: MediaInfo, ratio: str, rotate: int) -> list[str]:
     elif rotate == 270:
         parts.append("transpose=2")
     return parts
+
+
+def unique_path(path: Path) -> Path:
+    """同名成品不覆盖：自动加 (2)(3)…"""
+    if not path.exists():
+        return path
+    for i in range(2, 1000):
+        candidate = path.with_name(f"{path.stem} ({i}){path.suffix}")
+        if not candidate.exists():
+            return candidate
+    return path

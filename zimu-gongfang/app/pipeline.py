@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Callable
 
 from .media import (MediaInfo, build_video_filter, effective_size, find_tool,
-                    probe, qsv_available, target_size, video_encoder_args)
+                    probe, qsv_available, target_size, unique_path, video_encoder_args)
 from .models import LANGUAGES, JobOptions, Segment
 from .subtitles import (guess_language, load_subtitle_file, write_ass,
                         write_lrc, write_srt)
@@ -89,10 +89,10 @@ def _render_video(options: JobOptions, info: MediaInfo, segments: list[Segment],
     if options.mode == "burn":
         ass_path = options.output_dir / f"{stem}.烧录字幕.ass"
         write_ass(ass_path, segments, options.burn_language, source_lang,
-                  out_w, out_h, options.font_size)
+                  out_w, out_h, options.font_size, style=options.style)
     suffix = ".mkv" if options.mode == "soft" else ".mp4"
     tag = options.resolution
-    output = options.output_dir / f"{stem}_{tag}字幕版{suffix}"
+    output = unique_path(options.output_dir / f"{stem}_{tag}字幕版{suffix}")
     cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(options.source)]
     soft_langs: list[str] = []
     if options.mode == "soft":
@@ -134,8 +134,8 @@ def _render_song(options: JobOptions, info: MediaInfo, segments: list[Segment],
     out_w, out_h = RESOLUTIONS.get(options.resolution, (1920, 1080))
     ass_path = options.output_dir / f"{stem}.歌词.ass"
     write_ass(ass_path, segments, options.burn_language, source_lang,
-              out_w, out_h, options.font_size + 10)
-    output = options.output_dir / f"{stem}_歌词视频.mp4"
+              out_w, out_h, options.font_size + 10, style=options.style)
+    output = unique_path(options.output_dir / f"{stem}_歌词视频.mp4")
     from .media import _escape_filter_path
     vf = (f"gradients=s={out_w}x{out_h}:c0=0x0f172a:c1=0x312e81:"
           f"c2=0x831843:c3=0x0f172a:speed=0.002,"

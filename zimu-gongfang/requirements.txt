@@ -5,3 +5,5 @@ numpy>=1.26,<3.0
 opencv-python-headless>=4.8,<5.0
 onnxruntime-directml>=1.17,<2.0; sys_platform == "win32"
 onnxruntime>=1.17,<2.0; sys_platform != "win32"
+sentencepiece>=0.2,<0.3
+sounddevice>=0.4,<0.6

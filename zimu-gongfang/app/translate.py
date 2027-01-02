@@ -24,6 +24,17 @@ def _cache_path(work_dir: Path, source_lang: str, target: str) -> Path:
     return work_dir / f"翻译缓存-{source_lang}-{target}.json"
 
 
+_LOCAL = None
+
+
+def _local_translator(log: LogFn):
+    global _LOCAL
+    if _LOCAL is None:
+        from .local_translate import LocalTranslator
+        _LOCAL = LocalTranslator(log)
+    return _LOCAL
+
+
 def translate_segments(segments: list[Segment], source_lang: str,
                        targets: list[str], work_dir: Path, log: LogFn,
                        stop_event: threading.Event,
@@ -33,7 +44,7 @@ def translate_segments(segments: list[Segment], source_lang: str,
     if not todo:
         return
     try:
-        from deep_translator import GoogleTranslator
+        from deep_translator import GoogleTranslator, MyMemoryTranslator
     except ImportError as exc:
         raise RuntimeError("翻译组件未安装，请先双击「安装并启动.bat」") from exc
 
@@ -48,6 +59,7 @@ def translate_segments(segments: list[Segment], source_lang: str,
         translator = GoogleTranslator(
             source=GOOGLE_CODES.get(source_lang, "auto"),
             target=GOOGLE_CODES[target])
+        backup = None  # 谷歌限流时自动切备用通道
         unique = []
         seen = set()
         for seg in segments:
@@ -57,26 +69,56 @@ def translate_segments(segments: list[Segment], source_lang: str,
                 seen.add(key)
                 unique.append((key, text))
         log(f"翻译到 {target}：共 {len(unique)} 句待译")
+        if unique:
+            try:
+                from .local_translate import LocalTranslator
+                local = _local_translator(log)
+                done = local.translate_batch(
+                    [text for _, text in unique], source_lang, target)
+                for (key, _), result in zip(unique, done):
+                    if result:
+                        cache[key] = clean_text(result)
+                unique = [(k, tx) for k, tx in unique if k not in cache]
+                if not unique:
+                    log(f"{target} 本地模型翻译完成（离线）")
+            except Exception as exc:
+                log(f"本地翻译模型不可用，改用在线翻译：{exc}")
         for i, (key, text) in enumerate(unique):
             if stop_event.is_set():
                 _save_cache(cache_file, cache)
                 raise RuntimeError("已停止（翻译进度已保存）")
             last_error: Exception | None = None
-            for attempt in range(3):
+            for attempt in range(6):
                 try:
-                    result = translator.translate(text)
+                    result = (backup or translator).translate(text)
                     if not result:
                         raise RuntimeError("空译文")
                     cache[key] = clean_text(result)
                     last_error = None
                     break
-                except Exception as exc:  # 网络抖动重试
+                except Exception as exc:  # 限流/网络抖动：退避重试
                     last_error = exc
-                    time.sleep(1.5 * (attempt + 1))
+                    msg = str(exc).lower()
+                    if "too many" in msg or "429" in msg or "rate" in msg:
+                        if backup is None:
+                            try:
+                                backup = MyMemoryTranslator(
+                                    source=GOOGLE_CODES.get(source_lang, "zh-CN"),
+                                    target=GOOGLE_CODES[target])
+                                log("谷歌翻译限流，已自动切备用翻译通道")
+                                continue
+                            except Exception:
+                                pass
+                        wait = 5 * (attempt + 1)
+                        log(f"翻译服务限流，{wait} 秒后自动重试…")
+                        time.sleep(wait)
+                    else:
+                        time.sleep(1.5 * (attempt + 1))
+            time.sleep(0.35)  # 谷歌免费翻译限速约 5 次/秒，主动放慢
             if last_error is not None:
                 _save_cache(cache_file, cache)
                 raise RuntimeError(
-                    f"翻译失败（请检查网络后重试，进度已保存）：{last_error}")
+                    "翻译失败：网络或翻译服务暂时不可用，进度已保存，稍后点开始可续上")
             if i % 20 == 19:
                 _save_cache(cache_file, cache)
             progress(0.55 + 0.2 * ((step + (i + 1) / max(1, len(unique)))

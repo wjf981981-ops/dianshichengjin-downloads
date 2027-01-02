@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .subtitle_style import SubtitleStyle
+
 LANGUAGES = {
     "zh": "中文",
     "ko": "韩语",
@@ -73,3 +75,4 @@ class JobOptions:
     video_bitrate_mbps: float | None = None  # None = 高质量自动
     audio_bitrate_kbps: int = 192
     preview_time: float = 0.0  # 圈选水印的预览时间点
+    style: SubtitleStyle | None = None

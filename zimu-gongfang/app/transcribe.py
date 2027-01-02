@@ -20,7 +20,7 @@ def work_dir_for(source: Path, base: Path, params: str = "") -> Path:
     key = hashlib.sha1(
         f"{source.resolve()}|{stat.st_size}|{stat.st_mtime_ns}|{params}"
         .encode()).hexdigest()[:16]
-    folder = base / f".字幕工坊缓存-{key}"
+    folder = base / f".爱飞视频工具缓存-{key}"
     folder.mkdir(parents=True, exist_ok=True)
     return folder
 
@@ -69,6 +69,9 @@ def transcribe(source: Path, duration: float, work_dir: Path, model_name: str,
         if cache.exists():
             try:
                 rows = json.loads(cache.read_text(encoding="utf-8"))
+                if not isinstance(rows, list):
+                    raise ValueError("缓存结构不对")
+                [Segment.from_dict(r) for r in rows]
             except Exception:
                 rows = None
             if rows is None:

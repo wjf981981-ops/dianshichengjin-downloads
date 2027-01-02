@@ -11,13 +11,22 @@ from .media import AUDIO_EXTS, VIDEO_EXTS, extract_frame, probe
 from .models import LANGUAGES, JobOptions, WatermarkBox
 from .pipeline import Runner, run_job
 from .gui_actions import ActionsMixin
+from .gui_style import StyleMixin
+from .audio_studio import RepairMixin
 from .watermark import detect_watermark
 
 
-class App(ActionsMixin, tk.Tk):
+class App(ActionsMixin, StyleMixin, RepairMixin, tk.Tk):
     def __init__(self) -> None:
         super().__init__()
-        self.title("字幕工坊")
+        self.title("爱飞视频工具")
+        try:
+            from pathlib import Path as _P
+            _icon = _P(__file__).resolve().parent.parent / "assets" / "icon.ico"
+            if _icon.exists():
+                self.iconbitmap(default=str(_icon))
+        except Exception:
+            pass
         self.geometry("1060x940")
         self.minsize(880, 760)
         self.runner = Runner()
@@ -40,7 +49,7 @@ class App(ActionsMixin, tk.Tk):
             row=0, column=1, sticky="ew", padx=8)
         ttk.Button(top, text="选择文件", command=self._pick_source).grid(row=0, column=2)
         ttk.Label(top, text="输出文件夹").grid(row=1, column=0, sticky="w", pady=6)
-        self.output_var = tk.StringVar(value=str(Path.home() / "Videos" / "字幕工坊输出"))
+        self.output_var = tk.StringVar(value=str(Path.home() / "Videos" / "爱飞视频工具输出"))
         ttk.Entry(top, textvariable=self.output_var).grid(
             row=1, column=1, sticky="ew", padx=8)
         ttk.Button(top, text="选择文件夹", command=self._pick_output).grid(row=1, column=2)
@@ -105,6 +114,9 @@ class App(ActionsMixin, tk.Tk):
                      values=["SRT", "ASS", "VTT", "LRC"]).grid(row=3, column=2)
         ttk.Button(options, text="导出字幕", command=self._export_subtitle).grid(
             row=3, column=3, padx=6)
+        ttk.Button(options, text="批量编辑字幕",
+                   command=self._batch_edit).grid(row=3, column=4, padx=6)
+        self._build_style_row(options)
 
         mark = ttk.LabelFrame(self, text="水印 / AI擦除不要的东西")
         mark.pack(fill="both", expand=True, **pad)
@@ -113,6 +125,8 @@ class App(ActionsMixin, tk.Tk):
         ttk.Button(bar, text="预览画面", command=self._preview).pack(side="left", padx=6, pady=6)
         ttk.Button(bar, text="自动找水印", command=self._auto_mark).pack(side="left", padx=6)
         ttk.Button(bar, text="清除框", command=self._clear_marks).pack(side="left", padx=6)
+        ttk.Checkbutton(bar, text="移动字幕", variable=self.move_subtitle,
+                        command=self._toggle_move_subtitle).pack(side="left", padx=6)
         self.mark_label = ttk.Label(bar, text="未选框")
         self.mark_label.pack(side="left", padx=12)
         ttk.Label(bar, text="去除方式").pack(side="left", padx=(16, 4))
@@ -174,8 +188,9 @@ class App(ActionsMixin, tk.Tk):
         ttk.Entry(video, textvariable=self.compress_mb, width=8).grid(row=2, column=3)
         ttk.Label(video, text="编码").grid(row=2, column=4, padx=(12, 4))
         self.compress_codec = tk.StringVar(value="H.264")
-        ttk.Combobox(video, textvariable=self.compress_codec, width=7,
-                     state="readonly", values=["H.264", "H.265"]).grid(row=2, column=5)
+        ttk.Combobox(video, textvariable=self.compress_codec, width=8,
+                     state="readonly", values=["H.264", "H.265", "AV1", "VP9", "VP8", "MPEG-4",
+                             "ProRes", "DNxHD", "MJPEG", "WMV", "Theora"]).grid(row=2, column=5)
         ttk.Button(video, text="压缩视频", command=self._compress).grid(
             row=2, column=6, padx=10)
 
@@ -192,8 +207,13 @@ class App(ActionsMixin, tk.Tk):
         ttk.Combobox(video, textvariable=self.video_speed, width=6,
                      values=["0.25", "0.5", "0.75", "1.0", "1.25", "1.5",
                              "2.0", "3.0", "4.0"]).grid(row=3, column=7)
+        self.curve_var = tk.StringVar(value="匀速")
+        ttk.Combobox(video, textvariable=self.curve_var, width=13,
+                     state="readonly",
+                     values=["匀速", "先慢后快", "先快后慢", "中间慢两头快",
+                             "中间快两头慢"]).grid(row=3, column=8, padx=6)
         ttk.Button(video, text="调整宽高速度", command=self._resize_speed).grid(
-            row=3, column=8, padx=10)
+            row=3, column=9, padx=10)
 
         audio = ttk.LabelFrame(self, text="音频")
         audio.pack(fill="x", **pad)
@@ -243,6 +263,7 @@ class App(ActionsMixin, tk.Tk):
         ttk.Button(audio, text="裁剪调速音频", command=self._trim_speed_audio).grid(
             row=3, column=6, padx=6)
 
+        self._build_repair_row(audio)
         bottom = ttk.Frame(self)
         bottom.pack(fill="x", **pad)
         self.start_btn = ttk.Button(bottom, text="开始", command=self._start)
@@ -272,7 +293,7 @@ class App(ActionsMixin, tk.Tk):
     def _source_path(self) -> Path | None:
         path = Path(self.source_var.get().strip())
         if not path.exists():
-            messagebox.showwarning("字幕工坊", "先选择视频或歌曲文件")
+            messagebox.showwarning("爱飞视频工具", "先选择视频或歌曲文件")
             return None
         return path
 
@@ -283,9 +304,9 @@ class App(ActionsMixin, tk.Tk):
         try:
             info = probe(source)
             if not info.has_video:
-                messagebox.showinfo("字幕工坊", "歌曲没有画面，不用水印框")
+                messagebox.showinfo("爱飞视频工具", "歌曲没有画面，不用水印框")
                 return
-            frame = Path(tempfile.gettempdir()) / "字幕工坊预览.jpg"
+            frame = Path(tempfile.gettempdir()) / "爱飞视频工具预览.jpg"
             self.preview_time = info.duration * 0.25
             extract_frame(source, self.preview_time, frame, max_width=880)
             from PIL import Image, ImageTk
@@ -298,9 +319,10 @@ class App(ActionsMixin, tk.Tk):
             self.canvas.create_image(0, 0, anchor="nw", image=image)
             self.canvas.configure(scrollregion=(0, 0, pil.width, pil.height))
             self._draw_marks()
+            self._draw_subtitle_sample()
             self._log("在画面上拖框圈住水印")
         except Exception as exc:
-            messagebox.showerror("字幕工坊", str(exc))
+            messagebox.showerror("爱飞视频工具", str(exc))
 
     def _auto_mark(self) -> None:
         source = self._source_path()
@@ -332,10 +354,16 @@ class App(ActionsMixin, tk.Tk):
                 outline="#ff3355", width=2, tags="mark")
 
     def _drag_begin(self, event) -> None:
+        if self.move_subtitle.get():
+            self._move_subtitle_to(event)
+            return
         self.drag_start = (self.canvas.canvasx(event.x),
                            self.canvas.canvasy(event.y))
 
     def _drag_move(self, event) -> None:
+        if self.move_subtitle.get():
+            self._move_subtitle_to(event)
+            return
         if not self.drag_start:
             return
         self.canvas.delete("drag")
@@ -345,6 +373,9 @@ class App(ActionsMixin, tk.Tk):
                                      outline="#ff3355", width=2, tags="drag")
 
     def _drag_end(self, event) -> None:
+        if self.move_subtitle.get():
+            self._move_subtitle_to(event)
+            return
         if not self.drag_start or not self.preview_size[0]:
             return
         x0, y0 = self.drag_start
@@ -384,7 +415,7 @@ class App(ActionsMixin, tk.Tk):
             return
         targets = [c for c, v in self.target_vars.items() if v.get()]
         if not targets:
-            messagebox.showwarning("字幕工坊", "至少选一种字幕语言")
+            messagebox.showwarning("爱飞视频工具", "至少选一种字幕语言")
             return
         burn = next(c for c, n in LANGUAGES.items() if n == self.burn_var.get())
         if burn not in targets:
@@ -406,7 +437,8 @@ class App(ActionsMixin, tk.Tk):
                             else "fixed"),
             preview_time=getattr(self, "preview_time", 0.0),
             video_bitrate_mbps=self._bitrates()[0],
-            audio_bitrate_kbps=self._bitrates()[1])
+            audio_bitrate_kbps=self._bitrates()[1],
+            style=self.collect_style())
         self.runner = Runner()
         self.stop_btn.configure(command=self.runner.stop)
         self.start_btn.configure(state="disabled")
@@ -450,12 +482,12 @@ class App(ActionsMixin, tk.Tk):
                     self.start_btn.configure(state="normal")
                     self.stop_btn.configure(state="disabled")
                     self._log("完成：" + "；".join(str(p) for p in payload))
-                    messagebox.showinfo("字幕工坊", "完成了，文件在输出文件夹里")
+                    messagebox.showinfo("爱飞视频工具", "完成了，文件在输出文件夹里")
                 elif kind == "error":
                     self.start_btn.configure(state="normal")
                     self.stop_btn.configure(state="disabled")
                     self._log(str(payload))
-                    messagebox.showerror("字幕工坊", str(payload))
+                    messagebox.showerror("爱飞视频工具", str(payload))
         except queue.Empty:
             pass
         self.after(120, self._poll)

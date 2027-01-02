@@ -85,6 +85,16 @@ def separate_vocals(source: Path, output_dir: Path, four_stems: bool,
         install_demucs(log)
     work = output_dir / f"{source.stem}_分离"
     work.mkdir(parents=True, exist_ok=True)
+    # 视频文件先抽音频再分离，歌曲直接分离
+    if source.suffix.lower() in {".mp4", ".mkv", ".mov", ".webm",
+                                  ".avi", ".flv", ".ts", ".m4v"}:
+        extracted = work / f"{source.stem}.wav"
+        log("视频文件：先抽取音频…")
+        runner.run_ffmpeg(
+            [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
+             "-vn", "-ac", "2", "-ar", "44100", str(extracted)],
+            info.duration, log, progress)
+        source = extracted
     cmd = [sys.executable, "-m", "demucs", "-n", "htdemucs",
            "-o", str(work)]
     if not four_stems:

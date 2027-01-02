@@ -5,6 +5,7 @@ import textwrap
 from pathlib import Path
 
 from .models import Segment
+from .subtitle_style import SubtitleStyle, animation_tags, style_lines
 
 
 def _srt_time(seconds: float) -> str:
@@ -95,11 +96,11 @@ def _ass_escape(text: str) -> str:
 
 def write_ass(path: Path, segments: list[Segment], burn_language: str,
               source_language: str, width: int, height: int,
-              font_size: int = 54) -> Path:
+              font_size: int = 54, style: SubtitleStyle | None = None) -> Path:
     """双语烧录字幕：译文在上、原文在下（同语言时只显示一行）。"""
-    main = max(30, int(font_size * height / 1440)) if height else font_size
-    sub = max(24, int(main * 0.78))
-    margin_v = max(36, int(height * 0.045))
+    if style is None:
+        style = SubtitleStyle(font_size=font_size)
+    styles, main, sub = style_lines(style, width, height)
     header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {width}
@@ -109,32 +110,50 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Main,Microsoft YaHei UI,{main},&H00FFFFFF,&H000000FF,&H00000000,&H90000000,-1,0,0,0,100,100,0,0,1,3,1,2,60,60,{margin_v},1
-Style: Sub,Microsoft YaHei UI,{sub},&H00E8F4FF,&H000000FF,&H00000000,&H90000000,0,0,0,0,100,100,0,0,1,3,1,2,60,60,{margin_v},1
+{styles}
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
+    if style.position == "中间" and style.pos_y is None:
+        from dataclasses import replace
+        style = replace(style, pos_x=0.5, pos_y=0.5)
+    top = style.position == "顶部" or (
+        style.pos_y is not None and style.pos_y < 0.34)
+    gap = sub + 14
     events = []
     for seg in segments:
         original = clean_text(seg.text)
         translated = clean_text(segment_text(seg, burn_language, source_language))
         if not original and not translated:
             continue
-        start, end = _ass_time(seg.start), _ass_time(max(seg.end, seg.start + 0.4))
+        end_s = max(seg.end, seg.start + 0.4)
+        start, end = _ass_time(seg.start), _ass_time(end_s)
         if translated and burn_language != source_language:
-            text = _ass_escape(wrap_line(translated, burn_language))
+            main_off = 0 if top else -gap
+            text = animation_tags(
+                style, _ass_escape(wrap_line(translated, burn_language)),
+                seg.start, end_s, width, height, y_offset=main_off)
+            base = max(36, int(height * 0.045))
+            margin = 0 if (style.pos_y is not None or top) else base + gap
             events.append(
-                f"Dialogue: 0,{start},{end},Main,,0,0,{margin_v + sub + 14},,{text}")
+                f"Dialogue: 0,{start},{end},Main,,0,0,{margin},,{text}")
             if original:
-                text = _ass_escape(wrap_line(original, source_language))
-                events.append(f"Dialogue: 0,{start},{end},Sub,,0,0,0,,{text}")
+                text = animation_tags(
+                    style, _ass_escape(wrap_line(original, source_language)),
+                    seg.start, end_s, width, height,
+                    y_offset=gap if top else 0)
+                sub_margin = base + gap if (top and style.pos_y is None) else 0
+                events.append(
+                    f"Dialogue: 0,{start},{end},Sub,,0,0,{sub_margin},,{text}")
         else:
-            text = _ass_escape(wrap_line(translated or original, burn_language))
+            text = animation_tags(
+                style,
+                _ass_escape(wrap_line(translated or original, burn_language)),
+                seg.start, end_s, width, height)
             events.append(f"Dialogue: 0,{start},{end},Main,,0,0,0,,{text}")
     path.write_text(header + "\n".join(events) + "\n", encoding="utf-8-sig")
     return path
-
 
 def _parse_timestamp(value: str) -> float:
     value = value.strip().replace(",", ".")

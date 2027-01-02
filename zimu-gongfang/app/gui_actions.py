@@ -40,7 +40,7 @@ class ActionsMixin:
             return
         audio = Path(self.add_audio_var.get().strip())
         if not audio.exists():
-            messagebox.showwarning("字幕工坊", "先选择要添加的音频文件")
+            messagebox.showwarning("爱飞视频工具", "先选择要添加的音频文件")
             return
         out = Path(self.output_var.get().strip())
         out.mkdir(parents=True, exist_ok=True)
@@ -81,7 +81,7 @@ class ActionsMixin:
             start = parse_time(self.trim_start.get())
             end = parse_time(self.trim_end.get())
         except RuntimeError as exc:
-            messagebox.showwarning("字幕工坊", str(exc))
+            messagebox.showwarning("爱飞视频工具", str(exc))
             return
         out = Path(self.output_var.get().strip())
         out.mkdir(parents=True, exist_ok=True)
@@ -109,7 +109,7 @@ class ActionsMixin:
         try:
             target = float(text) if text else None
         except ValueError:
-            messagebox.showwarning("字幕工坊", "目标大小填数字，单位 MB")
+            messagebox.showwarning("爱飞视频工具", "目标大小填数字，单位 MB")
             return
         out = Path(self.output_var.get().strip())
         out.mkdir(parents=True, exist_ok=True)
@@ -145,11 +145,12 @@ class ActionsMixin:
             height = int(self.custom_h.get()) if self.custom_h.get().strip() else None
             speed = float(self.video_speed.get())
         except ValueError:
-            messagebox.showwarning("字幕工坊", "宽高填整数，速度填数字")
+            messagebox.showwarning("爱飞视频工具", "宽高填整数，速度填数字")
             return
         out = self._out_dir()
+        curve = self.curve_var.get()
         self._run_task(lambda r, log, prog: resize_speed_video(
-            source, out, width, height, speed, r, log, prog))
+            source, out, width, height, speed, r, log, prog, curve=curve))
 
     def _convert_audio(self) -> None:
         source = self._source_path()
@@ -180,7 +181,7 @@ class ActionsMixin:
             end = parse_time(self.audio_end.get())
             speed = float(self.audio_speed.get())
         except (RuntimeError, ValueError) as exc:
-            messagebox.showwarning("字幕工坊", str(exc))
+            messagebox.showwarning("爱飞视频工具", str(exc))
             return
         out = self._out_dir()
         self._run_task(lambda r, log, prog: trim_speed_audio(
@@ -194,7 +195,7 @@ class ActionsMixin:
         try:
             segments = read_subtitles(path, path)
         except Exception as exc:
-            messagebox.showerror("字幕工坊", str(exc))
+            messagebox.showerror("爱飞视频工具", str(exc))
             return
         self.sub_source_var.set("已有字幕")
         self._log(f"已导入字幕 {len(segments)} 句，点开始翻译添加")
@@ -213,3 +214,16 @@ class ActionsMixin:
             return result
 
         self._run_task(job)
+
+
+    def _batch_edit(self) -> None:
+        path = filedialog.askopenfilename(
+            title="选择要批量编辑的字幕",
+            filetypes=[("字幕", "*.srt *.ass *.ssa *.vtt"), ("所有文件", "*.*")])
+        if not path:
+            return
+        from .subtitle_editor import SubtitleEditor
+        try:
+            SubtitleEditor(self, Path(path))
+        except Exception as exc:
+            messagebox.showerror("爱飞视频工具", str(exc))

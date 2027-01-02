@@ -167,7 +167,9 @@ def ai_remove_watermark(source: Path, info: MediaInfo,
              "-i", str(source), "-frames:v", "1",
              "-vf", f"scale={width}:{height}", "-f", "rawvideo",
              "-pix_fmt", "bgr24", "-"], capture_output=True)
-        if len(seed.stdout) >= width * height * 3:
+        if seed.returncode != 0 or len(seed.stdout) < width * height * 3:
+            raise RuntimeError("读取圈选画面失败，请重新预览圈选后再试")
+        if True:
             seed_frame = np.frombuffer(
                 seed.stdout[:width * height * 3],
                 dtype=np.uint8).reshape(height, width, 3)
@@ -224,7 +226,10 @@ def ai_remove_watermark(source: Path, info: MediaInfo,
                 pass
     stderr = encode.stderr.read().decode("utf-8", "replace") if encode.stderr else ""
     code = encode.wait()
+    decode_code = decode.wait()
     runner.process = None
+    if decode_code != 0 and not runner.stop_event.is_set():
+        raise RuntimeError("AI 去水印读取视频中途失败，结果不完整，已中止")
     if runner.stop_event.is_set():
         raise RuntimeError("已停止")
     if code != 0 or count == 0:
