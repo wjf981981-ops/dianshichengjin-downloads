@@ -1,0 +1,22 @@
+# CHECKLIST
+- [x] P0-1 审批伪造：request 白名单、status 系统强制 pending
+- [x] P0-1 审批授权：decide 验审批人身份+approval.decide 权限
+- [x] P0-1 申请人=审批人拒绝
+- [x] P0-2 审批绑定：折扣 orderId+金额、退款 orderId+支付单+金额
+- [x] P0-2 一次性消费：同事务 consumed，重复/并发仅一次
+- [x] P0-3 pending/unknown 互斥：同订单未决拒新发起
+- [x] P0-3 并发不同键外部支付仅一次 channel.charge
+- [x] P0-3 pending 崩溃恢复：recoverUnresolved 查原单、paid 只结清一次
+- [x] P0-3 仍 unknown 保持阻断不重扣
+- [x] P0-4 幂等参数冲突：支付跨订单/金额、退款跨支付单拒绝
+- [x] P0-5 金额乘法/累计溢出拒绝，账本无记录
+- [x] 事务持久化失败：订单/支付/审批/账本一致可重试
+- [x] 现金并发部分付款不超应收、同键不重复入账
+- [x] 外部退款未确认标 local-recorded/channelConfirmed=false
+- [x] F-P0-01~22 新增 22 项 + S1 67 + S2 10，99 PASS（logs/test.log）
+- [x] 每文件≤500、函数≤80（AST 门禁 logs/size-gate.log）
+- [x] 文件数口径一致（audit/MANIFEST/SHA256SUMS，见 MANIFEST.txt）
+- [x] 未上传/未碰正式数据/未合并/未换包/未真机/未部署，834 NO-GO 关闭+0
+- [ ] GPT 复审五组 P0 关闭（待上传送审，本包未上传）
+- [ ] 真支付/真退款通道、自动未决扫描、九业态 UI（后续增量）
+- [ ] S2 出口 P0 正式关闭登记（未做）
