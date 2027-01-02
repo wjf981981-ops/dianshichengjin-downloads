@@ -1,0 +1,7 @@
+file,source,bytes,lines,sha256,note,byte_identical
+originals/initial_G13.md,full-test-table-20261221/groups/G13.md,6538,41,b93fdbbf9db88a4db07bd651212fb809438e692c1d12b3368825f48f76cfe780,初测原件 T408行29 done/served回退200 FAIL,True
+originals/retest_R3.md,full-test-table-20261221/retest/groups/R3.md,11347,75,1faf8ad7f988db9001553215c5afe66f3eacb0a68c3f82c9b8cf8a1a6630be5a,复测摘要原件 T408行44 回退409,True
+originals/rerun_R3-http.cjs.stdout.log,vpack19-834-item/probe-out/R3-http.cjs.stdout.log,7168,51,a62aeffbe615641ab4f3ab264885e529a2ddc81c78851fb6dcb5311e20d9f920,重跑原始日志 行31-33 PASS409 行50 FAIL401,True
+originals/rerun_R3-http.cjs.stderr.log,vpack19-834-item/probe-out/R3-http.cjs.stderr.log,0,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,重跑stderr原件(空),True
+originals/rerun_R3-http-result.json,vpack19-834-item/work/R3-http-result.json,9747,290,f7e41f0338de7233cffef3b2835a1bc4f72135f52f3bd76970a9a42f6cfc5758,"机器结果JSON T408 ok true,true,true,false",True
+originals/probe_R3-http.cjs,vpack19-834-item/work/R3-http.cjs,26969,392,7b13217f31601be00b8c339ace29937de3a1646ab0f3c81e9366b13134526374,探针脚本原件,True

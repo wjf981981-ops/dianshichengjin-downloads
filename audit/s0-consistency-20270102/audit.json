@@ -1,0 +1,107 @@
+{
+  "package": "s0-consistency-20270102",
+  "date": "2027-01-02",
+  "scope": "S0出口一致性修订只证据不改代码不关闭不授权S1",
+  "ledger_834": "PASS 74 / FAIL 14 / EXPECTED_REJECTION 1 / BLOCKED 745 / NO-GO",
+  "formal_closure_increment": 0,
+  "originals_kept": [
+    {
+      "file": "originals/initial_G13.md",
+      "source": "full-test-table-20261221/groups/G13.md",
+      "bytes": 6538,
+      "lines": 41,
+      "sha256": "b93fdbbf9db88a4db07bd651212fb809438e692c1d12b3368825f48f76cfe780",
+      "note": "初测原件 T408行29 done/served回退200 FAIL",
+      "byte_identical": true
+    },
+    {
+      "file": "originals/retest_R3.md",
+      "source": "full-test-table-20261221/retest/groups/R3.md",
+      "bytes": 11347,
+      "lines": 75,
+      "sha256": "1faf8ad7f988db9001553215c5afe66f3eacb0a68c3f82c9b8cf8a1a6630be5a",
+      "note": "复测摘要原件 T408行44 回退409",
+      "byte_identical": true
+    },
+    {
+      "file": "originals/rerun_R3-http.cjs.stdout.log",
+      "source": "vpack19-834-item/probe-out/R3-http.cjs.stdout.log",
+      "bytes": 7168,
+      "lines": 51,
+      "sha256": "a62aeffbe615641ab4f3ab264885e529a2ddc81c78851fb6dcb5311e20d9f920",
+      "note": "重跑原始日志 行31-33 PASS409 行50 FAIL401",
+      "byte_identical": true
+    },
+    {
+      "file": "originals/rerun_R3-http.cjs.stderr.log",
+      "source": "vpack19-834-item/probe-out/R3-http.cjs.stderr.log",
+      "bytes": 0,
+      "lines": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "note": "重跑stderr原件(空)",
+      "byte_identical": true
+    },
+    {
+      "file": "originals/rerun_R3-http-result.json",
+      "source": "vpack19-834-item/work/R3-http-result.json",
+      "bytes": 9747,
+      "lines": 290,
+      "sha256": "f7e41f0338de7233cffef3b2835a1bc4f72135f52f3bd76970a9a42f6cfc5758",
+      "note": "机器结果JSON T408 ok true,true,true,false",
+      "byte_identical": true
+    },
+    {
+      "file": "originals/probe_R3-http.cjs",
+      "source": "vpack19-834-item/work/R3-http.cjs",
+      "bytes": 26969,
+      "lines": 392,
+      "sha256": "7b13217f31601be00b8c339ace29937de3a1646ab0f3c81e9366b13134526374",
+      "note": "探针脚本原件",
+      "byte_identical": true
+    }
+  ],
+  "csv_sync": {
+    "file": "S0-FAIL14-EXPECTED1.csv",
+    "changed_rows": [
+      "T365",
+      "T398",
+      "T408",
+      "T415"
+    ],
+    "changes": {
+      "T365": [
+        "historical_status",
+        "detail_evidence_summary",
+        "evidence_pointer"
+      ],
+      "T398": [
+        "historical_status",
+        "detail_evidence_summary",
+        "evidence_pointer"
+      ],
+      "T415": [
+        "historical_status",
+        "detail_evidence_summary",
+        "evidence_pointer"
+      ],
+      "T408": [
+        "evidence_pointer"
+      ]
+    },
+    "other_rows_unchanged": true,
+    "historical_status": {
+      "T365": "勘误误标通过,日志行6 FAIL",
+      "T398": "勘误误标通过,日志行36-38三FAIL",
+      "T415": "401系T398连锁非404",
+      "T408": "勘误误标通过,3PASS/1FAIL(上一包已同步)"
+    }
+  },
+  "r3_counts": {
+    "summary_original": "32项23/8/1作废",
+    "minimal_errata_arithmetic": "20/11/1不作最终计数(忽略T369/T379/T381/T385反向矛盾)",
+    "citable": "R3-http子断言TOTAL 42PASS/6FAIL;CDP44/4另一探针不合并",
+    "item32_final": "未证/不可合并,不伪造总数"
+  },
+  "t415_root_cause": "T398名册/PIN推送未生效连锁无效token401,非history接口缺失;本体其他根因底座P0;代码级根因未证",
+  "errata_file": "ERRATA-retest_R3.md"
+}
