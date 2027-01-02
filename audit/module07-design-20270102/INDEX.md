@@ -12,20 +12,20 @@
 |4|`shots/qipai-1024-native.png`|M07-QP-01 / M07-ALL-01（图内标题「财务」）|棋牌|棋牌财务（1024原生重排）|1024×768逻辑·2倍|2048×1536|`pages/qipai-finance.html`|`2a92aac388c6`|
 |5|`shots/qipai-150.png`|M07-QP-01 / M07-ALL-01（图内标题「财务」）|棋牌|棋牌财务（150%首屏）|911×512逻辑·2倍|1822×1024|`pages/qipai-finance.html`|`f12905657f9b`|
 |6|`shots/qipai-150-bottom.png`|M07-QP-01 / M07-ALL-01（图内标题「财务」）|棋牌|棋牌财务（150%底部主按钮）|911×512滚到底|1822×1024|`pages/qipai-finance.html`|`009f323209ca`|
-|7|`shots/fast-1024-native.png`|M07-KC-01 / M07-ALL-01（图内标题「财务」）|快餐|快餐财务（1024原生重排）|1024×768逻辑·2倍|2048×1536|`pages/fast-finance.html`|`b12280495a1f`|
-|8|`shots/fast-150.png`|M07-KC-01 / M07-ALL-01（图内标题「财务」）|快餐|快餐财务（150%首屏）|911×512逻辑·2倍|1822×1024|`pages/fast-finance.html`|`67c56cb15cd2`|
-|9|`shots/fast-150-bottom.png`|M07-KC-01 / M07-ALL-01（图内标题「财务」）|快餐|快餐财务（150%底部主按钮）|911×512滚到底|1822×1024|`pages/fast-finance.html`|`7c62ff20292d`|
-|10|`shots/tea-1024-native.png`|M07-NC-01 / M07-ALL-01（图内标题「财务」）|奶茶|奶茶财务（1024原生重排）|1024×768逻辑·2倍|2048×1536|`pages/tea-finance.html`|`6d35a9235d78`|
-|11|`shots/tea-150.png`|M07-NC-01 / M07-ALL-01（图内标题「财务」）|奶茶|奶茶财务（150%首屏）|911×512逻辑·2倍|1822×1024|`pages/tea-finance.html`|`727b69a67bf7`|
+|7|`shots/fast-1024-native.png`|M07-KC-01 / M07-ALL-01（图内标题「财务」）|快餐|快餐财务（1024原生重排）|1024×768逻辑·2倍|2048×1536|`pages/fast-finance.html`|`84700669ffe1`|
+|8|`shots/fast-150.png`|M07-KC-01 / M07-ALL-01（图内标题「财务」）|快餐|快餐财务（150%首屏）|911×512逻辑·2倍|1822×1024|`pages/fast-finance.html`|`fb1e0385ca77`|
+|9|`shots/fast-150-bottom.png`|M07-KC-01 / M07-ALL-01（图内标题「财务」）|快餐|快餐财务（150%底部主按钮）|911×512滚到底|1822×1024|`pages/fast-finance.html`|`43b42a60cbc6`|
+|10|`shots/tea-1024-native.png`|M07-NC-01 / M07-ALL-01（图内标题「财务」）|奶茶|奶茶财务（1024原生重排）|1024×768逻辑·2倍|2048×1536|`pages/tea-finance.html`|`45f2eb599736`|
+|11|`shots/tea-150.png`|M07-NC-01 / M07-ALL-01（图内标题「财务」）|奶茶|奶茶财务（150%首屏）|911×512逻辑·2倍|1822×1024|`pages/tea-finance.html`|`9a5286c5105e`|
 |12|`shots/tea-150-bottom.png`|M07-NC-01 / M07-ALL-01（图内标题「财务」）|奶茶|奶茶财务（150%底部主按钮）|911×512滚到底|1822×1024|`pages/tea-finance.html`|`7ece3137e96b`|
-|13|`shots/coffee-1024-native.png`|M07-KF-01 / M07-ALL-01（图内标题「财务」）|咖啡|咖啡财务（1024原生重排）|1024×768逻辑·2倍|2048×1536|`pages/coffee-finance.html`|`59335ffc49b2`|
-|14|`shots/coffee-150.png`|M07-KF-01 / M07-ALL-01（图内标题「财务」）|咖啡|咖啡财务（150%首屏）|911×512逻辑·2倍|1822×1024|`pages/coffee-finance.html`|`c24360d3247e`|
-|15|`shots/coffee-150-bottom.png`|M07-KF-01 / M07-ALL-01（图内标题「财务」）|咖啡|咖啡财务（150%底部主按钮）|911×512滚到底|1822×1024|`pages/coffee-finance.html`|`e6154a2bbd70`|
+|13|`shots/coffee-1024-native.png`|M07-KF-01 / M07-ALL-01（图内标题「财务」）|咖啡|咖啡财务（1024原生重排）|1024×768逻辑·2倍|2048×1536|`pages/coffee-finance.html`|`b56f61dc86aa`|
+|14|`shots/coffee-150.png`|M07-KF-01 / M07-ALL-01（图内标题「财务」）|咖啡|咖啡财务（150%首屏）|911×512逻辑·2倍|1822×1024|`pages/coffee-finance.html`|`afb198285560`|
+|15|`shots/coffee-150-bottom.png`|M07-KF-01 / M07-ALL-01（图内标题「财务」）|咖啡|咖啡财务（150%底部主按钮）|911×512滚到底|1822×1024|`pages/coffee-finance.html`|`27a202cc1e3f`|
 |16|`shots/bakery-1024-native.png`|M07-HB-01 / M07-ALL-01（图内标题「财务」）|烘焙|烘焙财务（1024原生重排）|1024×768逻辑·2倍|2048×1536|`pages/bakery-finance.html`|`a49eb9f9d0ad`|
-|17|`shots/bakery-150.png`|M07-HB-01 / M07-ALL-01（图内标题「财务」）|烘焙|烘焙财务（150%首屏）|911×512逻辑·2倍|1822×1024|`pages/bakery-finance.html`|`1d4cbe6ab95d`|
+|17|`shots/bakery-150.png`|M07-HB-01 / M07-ALL-01（图内标题「财务」）|烘焙|烘焙财务（150%首屏）|911×512逻辑·2倍|1822×1024|`pages/bakery-finance.html`|`508585dfdc63`|
 |18|`shots/bakery-150-bottom.png`|M07-HB-01 / M07-ALL-01（图内标题「财务」）|烘焙|烘焙财务（150%底部主按钮）|911×512滚到底|1822×1024|`pages/bakery-finance.html`|`21688af8aea2`|
-|19|`shots/retail-1024-native.png`|M07-LS-01 / M07-ALL-01（图内标题「财务」）|零售|零售财务（1024原生重排）|1024×768逻辑·2倍|2048×1536|`pages/retail-finance.html`|`d3ed98a893a1`|
-|20|`shots/retail-150.png`|M07-LS-01 / M07-ALL-01（图内标题「财务」）|零售|零售财务（150%首屏）|911×512逻辑·2倍|1822×1024|`pages/retail-finance.html`|`c4443f084fcd`|
+|19|`shots/retail-1024-native.png`|M07-LS-01 / M07-ALL-01（图内标题「财务」）|零售|零售财务（1024原生重排）|1024×768逻辑·2倍|2048×1536|`pages/retail-finance.html`|`92de8917b899`|
+|20|`shots/retail-150.png`|M07-LS-01 / M07-ALL-01（图内标题「财务」）|零售|零售财务（150%首屏）|911×512逻辑·2倍|1822×1024|`pages/retail-finance.html`|`ebf73f735de0`|
 |21|`shots/retail-150-bottom.png`|M07-LS-01 / M07-ALL-01（图内标题「财务」）|零售|零售财务（150%底部主按钮）|911×512滚到底|1822×1024|`pages/retail-finance.html`|`1e4d8d6cf616`|
 |22|`shots/hotpot-1024-native.png`|M07-HG-01 / M07-ALL-01（图内标题「财务」）|火锅|火锅财务（1024原生重排）|1024×768逻辑·2倍|2048×1536|`pages/hotpot-finance.html`|`97403c49902c`|
 |23|`shots/hotpot-150.png`|M07-HG-01 / M07-ALL-01（图内标题「财务」）|火锅|火锅财务（150%首屏）|911×512逻辑·2倍|1822×1024|`pages/hotpot-finance.html`|`b297a724ad68`|
@@ -41,6 +41,9 @@
 |33|`shots/rule-block.png`|M07-ALL-07（图内编号）|全业态|未完成交易阻断（强制交班店长审批）|1366×768逻辑·2倍|2732×1536|`pages/rule-block.html`|`0a70bfbd4950`|
 |34|`shots/rule-dayclose.png`|M07-ALL-08（图内编号）|全业态|日结（店长审批）|1366×768逻辑·2倍|2732×1536|`pages/rule-dayclose.html`|`745bde54465a`|
 |35|`shots/rule-arrival.png`|M07-ALL-09（图内编号）|全业态|真到账·未接通区分|1366×768逻辑·2倍|2732×1536|`pages/rule-arrival.html`|`2e6a6cf0f263`|
+
+## GPT阻断修订（2027-01-02）
+快餐214单（139+75，客单¥32.39）/奶茶286杯（118+168杯，¥12.19/杯）/咖啡176单（77+99，¥16.33）/烘焙158单（¥29.23）/零售342单（318+24，¥15.42），15图重出，左栏/分项/底栏同源。
 
 ## 计数核对
 - 九业态27+规则8=35。金额：收入12,846−支出7,240=利润5,606；挂账1,600+460−800=1,260；退款474−98=376、98+88=186≤474；阻断88+460+88=636；账户3,860+18,420+9,640+42,800=74,720。审计三0。

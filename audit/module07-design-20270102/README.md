@@ -9,10 +9,16 @@
 - 涉钱审批：挂账还款/交班差额/退款/强制交班/日结对账调整员工申请店长审批（小李/王店长/授权码/批准驳回/驳回原因必填/时间/审计不可删），待审批最终按钮禁用灰态，未审批不落账。
 - 支付未知先查原交易、确认未付才解锁、不得重收；押金/储值负债单列不混收入；挂账不计收入还款才计。
 - 真支付/真打印/通道对账未接通，不冒充到账/已打印。价格默认0商家填，演示金额非默认。
-- 代码按GPT要求、每文件≤500行（build.py 295行）；教程最后同步。
+- 代码按GPT要求、每文件≤500行（build.py 303行）；教程最后同步。
 
 ## 说明
 源包 module07-final-gaps-20270102，shots35与源包cmp一致。SHA256SUMS覆盖40项（5文字+35图）。
+
+## GPT阻断修订（2027-01-02，顶部统计与底栏同源）
+- 左栏今日量改与FT10实收底栏一致：快餐412→214单、奶茶286单→286杯、咖啡196→176单、烘焙324→158单、零售486→342单。
+- 派生分项按原比例同步、分项合计=总量：快餐堂食139+打包75=214（取餐号至214）；奶茶堂食118杯+打包168杯=286杯；咖啡堂食77+自提99=176（取餐码至A176）；烘焙无数量分项（现烤·称重·蛋糕）；零售扫码318+手输24=342。
+- 客单（收入/总量）：快餐6,932/214=¥32.39、奶茶3,486/286杯=¥12.19/杯、咖啡2,874/176=¥16.33、烘焙4,618/158=¥29.23、零售5,274/342=¥15.42。收入/支出/利润金额未动。
+- 五业态各3图（1024原生/150%首屏/150%底部）共15图重出，亲眼核左栏/分项/底栏三处一致（烘焙1024左栏脚注在折叠下方、像素与旧图一致，150%图可见今日158单）；无头审计溢出/小触控/截断三0。build.py inject()加同源校正防重跑回退，303行（≤500）。
 
 ## 35图清单
 | # | 文件 | 字节 | SHA256 |
@@ -23,20 +29,20 @@
 | 4 | shots/qipai-1024-native.png | 881833 | 2a92aac388c6c649e86f60c06e05bb7db6a2477c090121b2bf6a08739ae2a982 |
 | 5 | shots/qipai-150.png | 419437 | f12905657f9bedc521ebc0d97bdae0542e923604f32c121f52b597726af10c28 |
 | 6 | shots/qipai-150-bottom.png | 346766 | 009f323209caf21a4c8c410633648b10d485b32cdcdc0c76e23a9a061a910bd1 |
-| 7 | shots/fast-1024-native.png | 783850 | b12280495a1ff530e4a225814a5a8ecf08cd5212d96c84ff3c7572037ec943a9 |
-| 8 | shots/fast-150.png | 361736 | 67c56cb15cd2043de21f8f572759e3301deec0c7345da9af1f6c1bc806f7a21c |
-| 9 | shots/fast-150-bottom.png | 265188 | 7c62ff20292d1497d23668adbc4a5fe88a0ddcea0b4726b670f32e5b5944b3e5 |
-| 10 | shots/tea-1024-native.png | 744896 | 6d35a9235d7807db4742532439ff96a6b730ce7e1bf4c5a5b1bb0483c5c12a3a |
-| 11 | shots/tea-150.png | 337582 | 727b69a67bf7a4280b8e38074a075c72d38acfd2796bcd2222d97034b3688bf3 |
+| 7 | shots/fast-1024-native.png | 783645 | 84700669ffe123b8711331f0ea2bc44ff3a27e8bdcd86ea988b2387fa5ddc1f7 |
+| 8 | shots/fast-150.png | 361605 | fb1e0385ca77b30885d139f09b98c098b7c2bd4bb87ea18bd77e17110f099457 |
+| 9 | shots/fast-150-bottom.png | 265165 | 43b42a60cbc64d0daa25f7de8ec268476cd8a313f41dc4963441e56015807ac7 |
+| 10 | shots/tea-1024-native.png | 746595 | 45f2eb599736a6fe42057929e1c5c2385a92834c724d7a2a63ca2a28177c4724 |
+| 11 | shots/tea-150.png | 339270 | 9a5286c5105ebdd9435f457f36c5cc5403846b75d6775bfb724088e909d870a9 |
 | 12 | shots/tea-150-bottom.png | 237692 | 7ece3137e96b1fb00bbf749fcaa3b404cbaa4904f85ede8d451b01b8a1a5ce96 |
-| 13 | shots/coffee-1024-native.png | 817716 | 59335ffc49b201f1bc999773f4298e6c56027aa8ec8eb7affac9bb2fb023030c |
-| 14 | shots/coffee-150.png | 386207 | c24360d3247e041066e35b79ce78505e280e6f94546f78890c3053e34269560b |
-| 15 | shots/coffee-150-bottom.png | 299024 | e6154a2bbd709e7d3f9ceaf9b131104c5c80c46b516dda776bf088c605a4b8a4 |
+| 13 | shots/coffee-1024-native.png | 817062 | b56f61dc86aa56010434f3be3d24b124bcd4d7edb462b0e95e55b60d4a85d25f |
+| 14 | shots/coffee-150.png | 385299 | afb1982855601fc190e04113e5313b625e824e895064c5f2af0228da19d32a0d |
+| 15 | shots/coffee-150-bottom.png | 298813 | 27a202cc1e3f4a0a4b717aa5dc6afff372303fa9e1695eda621fd7cfcc58ee6b |
 | 16 | shots/bakery-1024-native.png | 828212 | a49eb9f9d0adf14a3d1af7596e6fac7f51b6980b54f5ff80a57faeed47de844a |
-| 17 | shots/bakery-150.png | 398380 | 1d4cbe6ab95de81b44fe3567942d81cb7cb0445057e03778190c8bbe7fa763f3 |
+| 17 | shots/bakery-150.png | 398440 | 508585dfdc63f85e55616d7506c55c0dd729573d5b4e882675eddcffbaf92af0 |
 | 18 | shots/bakery-150-bottom.png | 306498 | 21688af8aea29f13fc1807c60619ffced7a2b25876e8954b5541c0b4ec3d8445 |
-| 19 | shots/retail-1024-native.png | 824864 | d3ed98a893a14c651a261105cc9b50485849c10b959e331614ad68081a6ee86e |
-| 20 | shots/retail-150.png | 390600 | c4443f084fcd79b45fd7a9876c5e49fae28f6e6fc251084f30ac1a739b24bbd3 |
+| 19 | shots/retail-1024-native.png | 825017 | 92de8917b8993a163c9150ae93439d4a2ac62f1eeeaf362c791de41249c7b198 |
+| 20 | shots/retail-150.png | 390468 | ebf73f735de0d7c83d13c9c811ffca8c355f745a7f4d54683e15136e5e6a81cd |
 | 21 | shots/retail-150-bottom.png | 302463 | 1e4d8d6cf6166702783c1672c92d72dc1288700781d7860ae9c0f3fb48e78507 |
 | 22 | shots/hotpot-1024-native.png | 810514 | 97403c49902cff749e2cee683c2ea8e810b768f475aeca5b999111de32972d2b |
 | 23 | shots/hotpot-150.png | 383203 | b297a724ad68c95d0514d0bd64a2dda7d2103fd77a0746674677b2275dc4313f |
