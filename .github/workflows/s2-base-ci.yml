@@ -1,0 +1,27 @@
+name: s2-base-ci
+on:
+  workflow_dispatch:
+  push:
+    branches: [audit/module01-design-20270102]
+    paths: [.github/workflows/s2-base-ci.yml]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 46aabceeb5d8071bc2844c073c846b824c71d7f9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: env
+        run: |
+          git rev-parse HEAD
+          node --version
+          uname -a
+      - name: verify
+        working-directory: audit/s2-base-20270102
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          node tools/size-gate.js app tests tools
+          for f in tests/*.test.js; do echo "== $f"; node "$f"; done
