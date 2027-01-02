@@ -41,9 +41,9 @@
 | 16 | shots/bakery-1024-native.png | 890550 | e581f105d276cb0ad01aeb645a590cb688e36d15dd89de4678980fd4c3447d88 |
 | 17 | shots/bakery-150.png | 404910 | 1a12a4d26eaf297b9ad2e2ac6b5e2cbf87eed61bdbf17acaa9d9bd977ce3bd88 |
 | 18 | shots/bakery-150-bottom.png | 265539 | d95a627fa3833655e7c4424d6fb0aca998b6acdbc7188189596be6c3c969c97d |
-| 19 | shots/retail-1024-native.png | 861746 | 07ac669f4f664d1a52d7d5bc8e2dbcb56cbf747a78eed66e04b9c3ce7b3d1637 |
-| 20 | shots/retail-150.png | 392021 | 29552e2b551031c58fe0b7cf1ecf38f9efa0e3c52231678475e32f7fab3e1d46 |
-| 21 | shots/retail-150-bottom.png | 256792 | e16a13618c8925cfa16a9427ffc9f89d2f8c75b7c5f6ba37aa96cb3bf6c22dc6 |
+| 19 | shots/retail-1024-native.png | 865928 | 3bf1f2fc7a1fe1f8b50dd83c3a516b28e24935ccddaac67d47c0ad6188c2781c |
+| 20 | shots/retail-150.png | 396134 | 0eee749f584dac2557c2f5d631a4301fa4c4a5a715b9ffb20cbdc6cbf0b7af14 |
+| 21 | shots/retail-150-bottom.png | 261569 | 5ed6e996d8c312695806d82d94b59e281da13d54daff974ef11d42973430d988 |
 | 22 | shots/hotpot-1024-native.png | 864990 | ad681d0fd46fc503e66a8dd7da1fb88177589b341896a6e170bd9dd0ff76b019 |
 | 23 | shots/hotpot-150.png | 383045 | 8b2fbb859f65ce1a5600fb340d28f2af4ccc17ad41d73c3ffc7cc5f61aad8161 |
 | 24 | shots/hotpot-150-bottom.png | 255115 | 5ee3121e4126b0ab1966c5188a5a2ba588bf44d8037e3da4ec2e5bc206ffdd52 |
