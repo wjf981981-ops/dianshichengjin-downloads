@@ -1,0 +1,1 @@
+{"code_changed":false,"date":"2027-01-02","design_pass":"01-12","file_line_limit":500,"gate_834":{"blocked":745,"closed_delta":0,"expected_rejection":1,"fail":14,"pass":74,"verdict":"NO-GO"},"pending_decision":["员工实收金额可见"],"plan":"12模块代码拆分与实施总计划","pricing":{"all":1880,"single":998,"upgrade_diff":882},"real_device":false,"stages":["S0","S1","S2","S3","S4","S5","S6","S7","S8"]}
