@@ -1,0 +1,240 @@
+{
+ "package": "s0-final-20270102",
+ "date": "2027-01-02",
+ "scope": "evidence only; no code change; no S0 pass claim; no S1 authorization",
+ "ledger_834": "PASS 74 / FAIL 14 / EXPECTED_REJECTION 1 / BLOCKED 745 / NO-GO",
+ "formal_closure_increment": 0,
+ "originals_recheck": [
+  {
+   "source": "blocked745-mapping/BLOCKED745-EVIDENCE-MAPPING.csv",
+   "copy": "s0-fix-20270102/originals/blocked745-mapping__BLOCKED745-EVIDENCE-MAPPING.csv",
+   "expected_sha256_impl_plan": "9f9ea88cb7eb87d03b60b8e686f6113af2d564df0d011d7e9a4c7a52bc77d91d",
+   "source_stat": {
+    "bytes": 878379,
+    "wc_l_newlines": 746,
+    "logical_lines": 746,
+    "sha256": "9f9ea88cb7eb87d03b60b8e686f6113af2d564df0d011d7e9a4c7a52bc77d91d"
+   },
+   "copy_stat": {
+    "bytes": 878379,
+    "wc_l_newlines": 746,
+    "logical_lines": 746,
+    "sha256": "9f9ea88cb7eb87d03b60b8e686f6113af2d564df0d011d7e9a4c7a52bc77d91d"
+   },
+   "source_eq_expected": true,
+   "copy_eq_source": true
+  },
+  {
+   "source": "blocked745-mapping/MAPPING-STATS.json",
+   "copy": "s0-fix-20270102/originals/blocked745-mapping__MAPPING-STATS.json",
+   "expected_sha256_impl_plan": "c864f844c74bd4d26a73e041681ac5a06b6b66813612a44d244d2c3a66423885",
+   "source_stat": {
+    "bytes": 1969,
+    "wc_l_newlines": 114,
+    "logical_lines": 115,
+    "sha256": "c864f844c74bd4d26a73e041681ac5a06b6b66813612a44d244d2c3a66423885"
+   },
+   "copy_stat": {
+    "bytes": 1969,
+    "wc_l_newlines": 114,
+    "logical_lines": 115,
+    "sha256": "c864f844c74bd4d26a73e041681ac5a06b6b66813612a44d244d2c3a66423885"
+   },
+   "source_eq_expected": true,
+   "copy_eq_source": true
+  },
+  {
+   "source": "blocked745-unified-ledger/BLOCKED745-UNIFIED-LEDGER.csv",
+   "copy": "s0-fix-20270102/originals/blocked745-unified-ledger__BLOCKED745-UNIFIED-LEDGER.csv",
+   "expected_sha256_impl_plan": "721cb5a363bd5ab15d5b3c6ade857438bd964116ad21f24132b54e846038505c",
+   "source_stat": {
+    "bytes": 1070748,
+    "wc_l_newlines": 746,
+    "logical_lines": 746,
+    "sha256": "721cb5a363bd5ab15d5b3c6ade857438bd964116ad21f24132b54e846038505c"
+   },
+   "copy_stat": {
+    "bytes": 1070748,
+    "wc_l_newlines": 746,
+    "logical_lines": 746,
+    "sha256": "721cb5a363bd5ab15d5b3c6ade857438bd964116ad21f24132b54e846038505c"
+   },
+   "source_eq_expected": true,
+   "copy_eq_source": true
+  },
+  {
+   "source": "blocked745-unified-ledger/LEDGER-STATS.json",
+   "copy": "s0-fix-20270102/originals/blocked745-unified-ledger__LEDGER-STATS.json",
+   "expected_sha256_impl_plan": "1dc0de107ad7b1e6ef7c2cdd98702c37203fc6a7d30bd34ceda40614cfb91bb6",
+   "source_stat": {
+    "bytes": 3814,
+    "wc_l_newlines": 95,
+    "logical_lines": 96,
+    "sha256": "1dc0de107ad7b1e6ef7c2cdd98702c37203fc6a7d30bd34ceda40614cfb91bb6"
+   },
+   "copy_stat": {
+    "bytes": 3814,
+    "wc_l_newlines": 95,
+    "logical_lines": 96,
+    "sha256": "1dc0de107ad7b1e6ef7c2cdd98702c37203fc6a7d30bd34ceda40614cfb91bb6"
+   },
+   "source_eq_expected": true,
+   "copy_eq_source": true
+  },
+  {
+   "source": "blocked745-gap-priority-plan/BLOCKED745-GAP-PRIORITY-PLAN.csv",
+   "copy": "s0-fix-20270102/originals/blocked745-gap-priority-plan__BLOCKED745-GAP-PRIORITY-PLAN.csv",
+   "expected_sha256_impl_plan": "2e525625314138d1a0b46ac5371af2bb4d536e5962431ea49397e7ea920db7b6",
+   "source_stat": {
+    "bytes": 666174,
+    "wc_l_newlines": 746,
+    "logical_lines": 746,
+    "sha256": "2e525625314138d1a0b46ac5371af2bb4d536e5962431ea49397e7ea920db7b6"
+   },
+   "copy_stat": {
+    "bytes": 666174,
+    "wc_l_newlines": 746,
+    "logical_lines": 746,
+    "sha256": "2e525625314138d1a0b46ac5371af2bb4d536e5962431ea49397e7ea920db7b6"
+   },
+   "source_eq_expected": true,
+   "copy_eq_source": true
+  },
+  {
+   "source": "834-blocked745-list/BLOCKED745-LIST.csv",
+   "copy": "s0-fix-20270102/originals/834-blocked745-list__BLOCKED745-LIST.csv",
+   "expected_sha256_impl_plan": "fb7beab5091c7ee96bacfe220b9e97a9718b452f92f0df70932e748332c32879",
+   "source_stat": {
+    "bytes": 546846,
+    "wc_l_newlines": 746,
+    "logical_lines": 746,
+    "sha256": "fb7beab5091c7ee96bacfe220b9e97a9718b452f92f0df70932e748332c32879"
+   },
+   "copy_stat": {
+    "bytes": 546846,
+    "wc_l_newlines": 746,
+    "logical_lines": 746,
+    "sha256": "fb7beab5091c7ee96bacfe220b9e97a9718b452f92f0df70932e748332c32879"
+   },
+   "source_eq_expected": true,
+   "copy_eq_source": true
+  }
+ ],
+ "originals_all_match": true,
+ "line_count_note": "wc_l_newlines counts LF only; two JSON files lack trailing LF so logical_lines = wc_l+1 (MAPPING-STATS 114->115, LEDGER-STATS 95->96). Prior packs reported wc -l values; bytes/SHA unaffected.",
+ "evidence_files": {
+  "full-test-table-20261221/retest/R3-http.cjs": {
+   "bytes": 26969,
+   "wc_l_newlines": 392,
+   "logical_lines": 392,
+   "sha256": "7b13217f31601be00b8c339ace29937de3a1646ab0f3c81e9366b13134526374"
+  },
+  "full-test-table-20261221/retest/FB-http.cjs": {
+   "bytes": 21050,
+   "wc_l_newlines": 325,
+   "logical_lines": 325,
+   "sha256": "63bec5bfcf6df4f6914a82e91f97047860cd297b75948941f7bbf23edccef980"
+  },
+  "vpack19-834-item/probe-out/R3-http.cjs.stdout.log": {
+   "bytes": 7168,
+   "wc_l_newlines": 51,
+   "logical_lines": 51,
+   "sha256": "a62aeffbe615641ab4f3ab264885e529a2ddc81c78851fb6dcb5311e20d9f920"
+  },
+  "vpack19-834-item/probe-out/FB-http.cjs.stdout.log": {
+   "bytes": 3551,
+   "wc_l_newlines": 32,
+   "logical_lines": 32,
+   "sha256": "e994e6f0b8541e5e86fb77abd68568b1e9af263b5db4e63fc664781e7134a850"
+  },
+  "blocked745-pack07/groupA/results.json": {
+   "bytes": 35254,
+   "wc_l_newlines": 1230,
+   "logical_lines": 1231,
+   "sha256": "099d3fea2622ae1235e0a366cc5f9edabbb977f7365d210d71aa3eca9849ef77"
+  },
+  "blocked745-pack07/groupB/results.json": {
+   "bytes": 20144,
+   "wc_l_newlines": 785,
+   "logical_lines": 785,
+   "sha256": "578d54351e3c58acc66e28c6e564b88c477bddb011a4175b57771bf9315eda81"
+  },
+  "blocked745-pack07/groupA/REPORT-A.md": {
+   "bytes": 16051,
+   "wc_l_newlines": 152,
+   "logical_lines": 152,
+   "sha256": "5c3816b00b71e30f398da64b4702de682fbcbed52c5afc00f380497c88d08fb8"
+  },
+  "blocked745-pack07/groupB/REPORT-B.md": {
+   "bytes": 5750,
+   "wc_l_newlines": 30,
+   "logical_lines": 30,
+   "sha256": "15e8e03fb4e20fb0c270d6c9830510f77e5d87fce36998affeb167ad4ea55a43"
+  },
+  "s0-fix-20270102/S0-FAIL14-EXPECTED1.csv": {
+   "bytes": 15471,
+   "wc_l_newlines": 16,
+   "logical_lines": 16,
+   "sha256": "c8531f40d3f82dfd5c88dc65788f472360480a73865ab013bc8f31b3c111735f"
+  },
+  "s0-fix-20270102/S0-745-RISK-DOMAIN.csv": {
+   "bytes": 569190,
+   "wc_l_newlines": 746,
+   "logical_lines": 746,
+   "sha256": "408db4da13cae72d9fe8e883879f6c819d60633c7eadfae925752bcf92975133"
+  }
+ },
+ "t408": {
+  "mapping_verified": true,
+  "assertions": [
+   "done回退cooking409 PASS",
+   "served回退pending409 PASS",
+   "读回仍served PASS",
+   "重启后状态仍served(DB持久) FAIL login401 orders401"
+  ],
+  "verdict": "ID-断言映射无误:同一probe R3-http.cjs四条断言同属T408,前三为rank守卫,第四为重启持久延伸;非映射错位。FAIL根因同T398改PIN未生效连锁(login用新PIN4444得401),未证DB状态丢失。",
+  "domain": "营业主链P0(KDS订单状态)主域 + 底座P0次级(DB持久/登录);s0-fix原标底座P0,建议GPT确认主次,门禁S2出口且受S1底座PIN根因前置阻塞"
+ },
+ "t415": {
+  "root_cause": "R3重跑中T398改PIN推送未生效:旧token仍200、旧PIN3333仍可登录、新PIN4444登录401;T415随后用新PIN登录得到的无效token(kNew)查history得401。FB-http独立probe用有效token时history全过(无鉴权401为预期、含已结单/分页/档口过滤PASS)。故401非history接口缺失/非history自身鉴权缺陷,而是底座员工名册/PIN同步未生效的连锁。",
+  "unproven": "名册推送未生效的代码级根因(快照字段/合并/缓存)本地证据未定位,标未证,须S1修复时查。",
+  "domain": "本体其他(KDS历史查询次链路)保持;根因域底座P0,排期随T398底座修复后复测,不单独升域"
+ },
+ "other_s0p0_five": [
+  {
+   "id": "T784",
+   "name": "盘点期间并发出入库",
+   "judgement": "建议升资金P0",
+   "reason": "与已标资金P0的T272同族同包:库存流水seq修正账面、差异-1/diffVal-2、盘点调整流水,属账务对平/防重复记账;仅因名称未含流水关键词被标其他,分类不一致"
+  },
+  {
+   "id": "T273",
+   "name": "盘点重复确认不重复调整",
+   "judgement": "建议升资金P0",
+   "reason": "盘点确认幂等防重复调整流水(盘点调整:-2只落1条),与T784/T272同族;重复调整即账面重复记账"
+  },
+  {
+   "id": "T067",
+   "name": "批量导入(菜品)",
+   "judgement": "保持其他",
+   "reason": "菜品主数据导入/导出落库,含价格会员价字段但无交易记账/支付/退款;属商品模块S3,非资金/底座/主链P0"
+  },
+  {
+   "id": "T068",
+   "name": "导入重复(菜品)",
+   "judgement": "保持其他",
+   "reason": "导入预览去重防重复建菜、已有价格不覆盖;数据质量面,非重复记账"
+  },
+  {
+   "id": "T693",
+   "name": "旧版xls/损坏文件",
+   "judgement": "保持其他",
+   "reason": "文件格式拒绝/编码回退健壮性,不导入不落库;非三域"
+  }
+ ],
+ "pending": [
+  "GPT S0出口审查确认T408主次域与T784/T273升域",
+  "T398名册/PIN推送未生效代码级根因未证",
+  "员工实收金额可见待罗夏拍板"
+ ]
+}
