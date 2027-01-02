@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Callable
 
-from .media import find_tool, probe
+from .media import find_tool, probe, unique_path
 
 LogFn = Callable[[str], None]
 ProgressFn = Callable[[float], None]
@@ -34,6 +35,8 @@ class RepairParams:
     deess: bool = False  # 去齿音近似
     hum_notch: bool = False  # 去嗡嗡声 50Hz 谐波陷波
     spectral_denoise: int = 0  # 频谱降噪档位 0关 1轻 2中 3强
+    autotune_strength: float = 0.0  # 模板携带的音准修正强度 0~1
+    autotune_speed_ms: float = 50.0  # 修正速度（越小越电音）
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -116,15 +119,24 @@ def all_templates() -> dict[str, RepairParams]:
     return merged
 
 
+def safe_name(name: str) -> str:
+    """净化用户模板名：防路径穿越（../、绝对路径、分隔符）。"""
+    cleaned = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", name).strip(" .")
+    cleaned = cleaned.replace("..", "_")[:60].strip(" .")
+    if not cleaned:
+        raise RuntimeError("模板名字不能为空")
+    return cleaned
+
+
 def save_user_template(name: str, params: RepairParams) -> Path:
-    path = templates_dir() / f"修音-{name}.json"
+    path = templates_dir() / f"修音-{safe_name(name)}.json"
     path.write_text(json.dumps(params.to_dict(), ensure_ascii=False, indent=1),
                     encoding="utf-8")
     return path
 
 
 def delete_user_template(name: str) -> bool:
-    path = templates_dir() / f"修音-{name}.json"
+    path = templates_dir() / f"修音-{safe_name(name)}.json"
     if path.exists():
         path.unlink()
         return True
@@ -228,7 +240,7 @@ def repair_audio(source: Path, output_dir: Path, params: RepairParams,
         raise RuntimeError("这个文件没有声音轨")
     audio_filter = build_filter(params, log)
     if preview_seconds > 0:
-        output = output_dir / f"{source.stem}_修音试听.wav"
+        output = unique_path(output_dir / f"{source.stem}_修音试听.wav")
         cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
                "-t", f"{preview_seconds:.0f}", "-vn", "-af", audio_filter,
                "-c:a", "pcm_s16le", str(output)]
@@ -236,7 +248,7 @@ def repair_audio(source: Path, output_dir: Path, params: RepairParams,
         runner.run_ffmpeg(cmd, preview_seconds, log, progress)
         return output
     if info.has_video:
-        output = output_dir / f"{source.stem}_修音版.mp4"
+        output = unique_path(output_dir / f"{source.stem}_修音版.mp4")
         cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
                "-map", "0:v:0", "-map", "0:a:0", "-c:v", "copy",
                "-af", audio_filter, "-c:a", "aac", "-b:a", "256k",
@@ -247,7 +259,7 @@ def repair_audio(source: Path, output_dir: Path, params: RepairParams,
                          "FLAC": (".flac", ["-c:a", "flac"])}.get(
                              audio_fmt.upper(),
                              (".mp3", ["-c:a", "libmp3lame", "-b:a", "320k"]))
-        output = output_dir / f"{source.stem}_修音版{suffix}"
+        output = unique_path(output_dir / f"{source.stem}_修音版{suffix}")
         cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
                "-vn", "-af", audio_filter, *codec, str(output)]
     log("正在修音…")
@@ -261,14 +273,24 @@ def preset_params(name: str) -> RepairParams:
 
 
 def one_click_repair(source: Path, output_dir: Path, template: str,
-                     runner, log: LogFn, progress: ProgressFn) -> Path:
-    """一键修音：自动音准修正 + 降噪混音链，全自动。"""
-    from .autotune import autotune
+                     runner, log: LogFn, progress: ProgressFn,
+                     mode: str = "自动") -> Path:
+    """一键修音：先分歌声/说话。说话不修音准；歌声修音准失败明确报错。
+
+    mode: 自动（保守判断）/ 歌声 / 说话。
+    """
+    from .autotune import autotune, classify_material, detect_notes
+    params = preset_params(template)
+    material = mode
+    if mode == "自动":
+        notes = detect_notes(source, cache_dir=output_dir / ".音高缓存")
+        material = classify_material(notes)
+        log(f"素材判断：{material}"
+            + ("，做音准修正" if material == "歌声"
+               else "，不做音准修正，只做降噪混音"))
     current = source
-    try:
-        current = autotune(source, output_dir, "自动", False, 0.8,
-                           runner, log, progress)
-    except Exception as exc:
-        log(f"音准修正跳过（{exc}），继续混音修复")
-    return repair_audio(current, output_dir, preset_params(template),
-                        runner, log, progress)
+    if material == "歌声":
+        strength = params.autotune_strength or 0.8
+        current = autotune(source, output_dir, "自动", False, strength,
+                           runner, log, progress)  # 失败直接报错
+    return repair_audio(current, output_dir, params, runner, log, progress)

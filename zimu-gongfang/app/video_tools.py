@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Callable
 
 from .media import (crop_rotate_filters, find_tool, probe, qsv_available,
-                    video_encoder_args)
+                    unique_path, video_encoder_args)
 
 LogFn = Callable[[str], None]
 ProgressFn = Callable[[float], None]
@@ -47,7 +47,7 @@ def trim_crop_rotate(source: Path, output_dir: Path, start: float | None,
     if start >= info.duration:
         raise RuntimeError("开始时间超过视频时长")
     length = (end - start) if end else (info.duration - start)
-    output = output_dir / f"{source.stem}_裁剪版.mp4"
+    output = unique_path(output_dir / f"{source.stem}_裁剪版.mp4")
     cmd = [find_tool("ffmpeg"), "-y", "-v", "error",
            "-ss", f"{start:.3f}", "-i", str(source), "-t", f"{length:.3f}"]
     filters = crop_rotate_filters(info, crop_ratio, rotate)
@@ -56,14 +56,9 @@ def trim_crop_rotate(source: Path, output_dir: Path, start: float | None,
     if info.has_audio:
         cmd += ["-map", "0:a:0"]
     cmd += video_encoder_args(qsv_available(), bitrate_mbps)
-    if info.has_audio:
-        audio_codec = {"VP9": "libopus", "VP8": "libopus",
-                       "ProRes": "pcm_s16le", "DNxHD": "pcm_s16le",
-                       "MJPEG": "pcm_s16le", "WMV": "wmav2",
-                       "Theora": "libvorbis"}.get(codec, "aac")
-        cmd += ["-c:a", audio_codec, "-b:a", f"{audio_kbps}k"]
-    if ext == "mp4":
-        cmd += ["-movflags", "+faststart"]
+    if info.has_audio:  # 固定 MP4：H.264 视频 + AAC 音频
+        cmd += ["-c:a", "aac", "-b:a", f"{audio_kbps}k"]
+    cmd += ["-movflags", "+faststart"]
     cmd += [str(output)]
     log("正在裁剪/旋转导出…")
     runner.run_ffmpeg(cmd, length, log, progress)
@@ -87,6 +82,7 @@ def convert_format(source: Path, output_dir: Path, fmt: str, runner,
     output = output_dir / f"{source.stem}{suffix}"
     if output.resolve() == source.resolve():
         output = output_dir / f"{source.stem}_转换{suffix}"
+    output = unique_path(output)
     cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source)]
     if fmt == "GIF":
         cmd += ["-filter_complex",
@@ -151,7 +147,7 @@ def compress_video(source: Path, output_dir: Path, target_mb: float | None,
     ext = {"VP9": "webm", "VP8": "webm", "ProRes": "mov",
            "DNxHD": "mov", "MJPEG": "mov", "WMV": "wmv",
            "Theora": "ogv"}.get(codec, "mp4")
-    output = output_dir / f"{source.stem}_压缩版.{ext}"
+    output = unique_path(output_dir / f"{source.stem}_压缩版.{ext}")
     cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
            "-map", "0:v:0"]
     if info.has_audio:
@@ -244,7 +240,7 @@ def concat_videos(sources: list[Path], output_dir: Path, runner,
                 f"anullsrc=r=48000:cl=stereo,atrim=0:{info.duration:.3f}[a{i}]")
     joined = "".join(f"[v{i}][a{i}]" for i in range(len(sources)))
     filters.append(f"{joined}concat=n={len(sources)}:v=1:a=1[v][a]")
-    output = output_dir / "拼接视频.mp4"
+    output = unique_path(output_dir / "拼接视频.mp4")
     cmd += ["-filter_complex", ";".join(filters), "-map", "[v]", "-map", "[a]",
             *video_encoder_args(qsv_available(), None),
             "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
@@ -298,7 +294,7 @@ def _curve_speed(source, output_dir, width, height, speed, curve, info,
         filters.append(f"{joined}concat=n=3:v=1:a=1[v][a]")
     else:
         filters.append("[vs0][vs1][vs2]concat=n=3:v=1:a=0[v]")
-    output = output_dir / f"{source.stem}_曲线变速版.mp4"
+    output = unique_path(output_dir / f"{source.stem}_曲线变速版.mp4")
     cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
            "-filter_complex", ";".join(filters), "-map", "[v]"]
     if info.has_audio:
@@ -336,7 +332,7 @@ def resize_speed_video(source: Path, output_dir: Path, width: int | None,
     if speed != 1.0:
         filters.append(f"setpts=PTS/{speed:.4f}")
     filters.append("format=yuv420p")
-    output = output_dir / f"{source.stem}_宽高速度版.mp4"
+    output = unique_path(output_dir / f"{source.stem}_宽高速度版.mp4")
     cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
            "-vf", ",".join(filters), "-map", "0:v:0"]
     if info.has_audio:

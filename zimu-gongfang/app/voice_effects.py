@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Callable
 
 from .audio_repair import available_filters
-from .media import find_tool, probe
+from .media import find_tool, probe, unique_path
 
 LogFn = Callable[[str], None]
 ProgressFn = Callable[[float], None]
@@ -74,17 +74,37 @@ def voice_change(source: Path, output_dir: Path, preset: str,
     effect = VOICE_PRESETS.get(preset, VOICE_PRESETS["原声"])
     if effect.autotune_strength > 0:
         from .autotune import autotune
-        return autotune(source, output_dir, "自动", False,
-                        effect.autotune_strength, runner, log, progress)
+        tuned = autotune(source, output_dir, "自动", False,
+                         effect.autotune_strength, runner, log, progress)
+        if effect.echo <= 0:
+            return tuned
+        # 电音预设的 echo 必须真正应用：音准修正后再过回声链
+        echo_filter = build_voice_filter(
+            VoiceEffect(echo=effect.echo), log)
+        if info.has_video:
+            output = unique_path(output_dir / f"{source.stem}_{preset}版.mp4")
+            cmd = [find_tool("ffmpeg"), "-y", "-v", "error",
+                   "-i", str(tuned), "-map", "0:v:0", "-map", "0:a:0",
+                   "-c:v", "copy", "-af", echo_filter, "-c:a", "aac",
+                   "-b:a", "256k", "-movflags", "+faststart", str(output)]
+        else:
+            output = unique_path(output_dir / f"{source.stem}_{preset}版.mp3")
+            cmd = [find_tool("ffmpeg"), "-y", "-v", "error",
+                   "-i", str(tuned), "-vn", "-af", echo_filter,
+                   "-c:a", "libmp3lame", "-b:a", "320k", str(output)]
+        log(f"正在变声（{preset}：音准修正+回声）…")
+        runner.run_ffmpeg(cmd, info.duration, log, progress)
+        log(f"变声完成：{output.name}")
+        return output
     audio_filter = build_voice_filter(effect, log)
     if info.has_video:
-        output = output_dir / f"{source.stem}_{preset}版.mp4"
+        output = unique_path(output_dir / f"{source.stem}_{preset}版.mp4")
         cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
                "-map", "0:v:0", "-map", "0:a:0", "-c:v", "copy",
                "-af", audio_filter, "-c:a", "aac", "-b:a", "256k",
                "-movflags", "+faststart", str(output)]
     else:
-        output = output_dir / f"{source.stem}_{preset}版.mp3"
+        output = unique_path(output_dir / f"{source.stem}_{preset}版.mp3")
         cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
                "-vn", "-af", audio_filter, "-c:a", "libmp3lame",
                "-b:a", "320k", str(output)]

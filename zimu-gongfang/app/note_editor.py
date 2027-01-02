@@ -8,7 +8,7 @@ from typing import Callable
 
 from .audio_repair import available_filters
 from .autotune import auto_detect_key, detect_notes, snap_midi
-from .media import find_tool, probe
+from .media import find_tool, probe, unique_path
 
 LogFn = Callable[[str], None]
 ProgressFn = Callable[[float], None]
@@ -38,16 +38,38 @@ def detect_note_blocks(source: Path) -> list[Note]:
     return notes
 
 
+def validate_notes(notes: list[Note], duration: float) -> list[Note]:
+    """校验音符：不重叠、不超长、起止合法；非法直接报错不导出。"""
+    ordered = sorted(notes, key=lambda n: n.start)
+    cleaned: list[Note] = []
+    for note in ordered:
+        if note.end <= note.start:
+            raise RuntimeError("有音符结束时间不比开始时间晚，请修正后再导出")
+        if note.start < 0 or note.end > duration + 0.05:
+            raise RuntimeError("有音符超出音频时长，请拖回范围内再导出")
+        if not 24 <= note.target <= 96:
+            raise RuntimeError("有音符音高超出可处理范围（C1–C7）")
+        if cleaned and note.start < cleaned[-1].end - 0.01:
+            raise RuntimeError("音符有重叠，请拖开后再导出")
+        cleaned.append(note)
+    if not cleaned:
+        raise RuntimeError("没有检测到音符")
+    return cleaned
+
+
 def export_notes(source: Path, output_dir: Path, notes: list[Note],
                  vibrato: float, runner, log: LogFn,
                  progress: ProgressFn) -> Path:
-    """按编辑结果逐段变调拼接导出。颤音强度越低修正越平滑。"""
+    """按编辑结果分块（60秒）变调交叉淡化拼接导出。"""
+    import tempfile
+    from .autotune import CHUNK_SECONDS, _render_chunk
     info = probe(source)
     if not info.has_audio:
         raise RuntimeError("这个文件没有声音轨")
+    notes = validate_notes(notes, info.duration)
     segments: list[list[float]] = []
     cursor = 0.0
-    for note in sorted(notes, key=lambda n: n.start):
+    for note in notes:
         if note.start > cursor + 0.01:
             segments.append([cursor, note.start, 0.0])
         shift = (note.target - note.midi) * (1 - vibrato * 0.5)
@@ -56,41 +78,51 @@ def export_notes(source: Path, output_dir: Path, notes: list[Note],
         cursor = max(cursor, note.end)
     if cursor < info.duration - 0.01:
         segments.append([cursor, info.duration, 0.0])
-    if not segments:
-        raise RuntimeError("没有检测到音符")
     use_rubber = "rubberband" in available_filters()
-    filters = [f"[0:a]asplit={len(segments)}"
-               + "".join(f"[a{i}]" for i in range(len(segments)))]
-    for i, (start, end, shift) in enumerate(segments):
-        factor = 2 ** (shift / 12)
-        if abs(shift) < 0.03:
-            pitch = "anull"
-        elif use_rubber:
-            pitch = f"rubberband=pitch={factor:.5f}"
-        else:
-            pitch = (f"asetrate=48000*{factor:.5f},aresample=48000,"
-                     f"atempo={1 / factor:.5f}")
-        filters.append(
-            f"[a{i}]atrim=start={start:.3f}:end={end:.3f},"
-            f"asetpts=PTS-STARTPTS,aresample=48000,{pitch}[s{i}]")
-    if len(segments) == 1:
-        filters.append("[s0]anull[a]")
-    else:
-        joined = "".join(f"[s{i}]" for i in range(len(segments)))
-        filters.append(f"{joined}concat=n={len(segments)}:v=0:a=1[a]")
-    if info.has_video:
-        output = output_dir / f"{source.stem}_音符编辑版.mp4"
-        cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
-               "-filter_complex", ";".join(filters), "-map", "0:v:0",
-               "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k",
-               "-movflags", "+faststart", str(output)]
-    else:
-        output = output_dir / f"{source.stem}_音符编辑版.wav"
-        cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
-               "-filter_complex", ";".join(filters), "-map", "[a]",
-               "-c:a", "pcm_s16le", str(output)]
     log("正在按音符编辑导出…")
-    runner.run_ffmpeg(cmd, info.duration, log, progress)
+    with tempfile.TemporaryDirectory(prefix=".aifei-note-", dir=output_dir) as tmp:
+        tmp_dir = Path(tmp)
+        chunk_files = []
+        starts = list(range(0, int(info.duration) + 1,
+                            int(CHUNK_SECONDS)))
+        for index, chunk_start in enumerate(starts):
+            chunk_end = min(info.duration, chunk_start + CHUNK_SECONDS)
+            if chunk_end - chunk_start < 0.05:
+                continue
+            part = [[max(s, chunk_start), min(e, chunk_end), sh]
+                    for s, e, sh in segments
+                    if min(e, chunk_end) > max(s, chunk_start)]
+            if not part:
+                part = [[chunk_start, chunk_end, 0.0]]
+            if part[0][0] > chunk_start:
+                part.insert(0, [chunk_start, part[0][0], 0.0])
+            if part[-1][1] < chunk_end:
+                part.append([part[-1][1], chunk_end, 0.0])
+            dest = tmp_dir / f"chunk{index:04d}.flac"
+            _render_chunk(source, part, chunk_end - chunk_start, dest,
+                          runner, log, progress, use_rubber)
+            chunk_files.append(dest)
+        listing = tmp_dir / "list.txt"
+        listing.write_text(
+            "".join(f"file '{p.as_posix()}'\n" for p in chunk_files),
+            encoding="utf-8")
+        joined = tmp_dir / "joined.flac"
+        runner.run_ffmpeg(
+            [find_tool("ffmpeg"), "-y", "-v", "error", "-f", "concat",
+             "-safe", "0", "-i", str(listing), "-c", "copy", str(joined)],
+            info.duration, log, progress)
+        if info.has_video:
+            output = unique_path(output_dir / f"{source.stem}_音符编辑版.mp4")
+            cmd = [find_tool("ffmpeg"), "-y", "-v", "error",
+                   "-i", str(source), "-i", str(joined),
+                   "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
+                   "-c:a", "aac", "-b:a", "256k", "-shortest",
+                   "-movflags", "+faststart", str(output)]
+        else:
+            output = unique_path(output_dir / f"{source.stem}_音符编辑版.wav")
+            cmd = [find_tool("ffmpeg"), "-y", "-v", "error",
+                   "-i", str(joined), "-c:a", "pcm_s16le", str(output)]
+        runner.run_ffmpeg(cmd, info.duration, log, progress)
     log(f"音符编辑导出完成：{output.name}")
     return output
 
@@ -178,11 +210,15 @@ class NoteEditorWindow(tk.Toplevel):
         orig_start, orig_target = self._drag_note
         if abs(event.y - start_y) > abs(event.x - start_x):
             delta = (start_y - event.y) / height * (high - low)
-            note.target = round(orig_target + delta)  # 半音吸附
+            note.target = max(24, min(96, round(orig_target + delta)))
         else:
             delta_t = (event.x - start_x) / width * self.duration
             length = note.end - note.start
-            note.start = max(0.0, orig_start + delta_t)
+            low = self.notes[index - 1].end if index else 0.0
+            high = (self.notes[index + 1].start
+                    if index + 1 < len(self.notes) else self.duration)
+            note.start = max(low, min(orig_start + delta_t,
+                                      high - length))
             note.end = note.start + length
         self._draw()
 

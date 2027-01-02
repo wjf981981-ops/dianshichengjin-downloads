@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 from typing import Callable
 
-from .media import find_tool, probe
+from .media import find_tool, probe, unique_path
 
 LogFn = Callable[[str], None]
 ProgressFn = Callable[[float], None]
@@ -24,7 +24,7 @@ def extract_audio(source: Path, output_dir: Path, fmt: str, runner,
     if not info.has_audio:
         raise RuntimeError("这个文件没有声音轨")
     suffix, codec = EXTRACT_FORMATS[fmt]
-    output = output_dir / f"{source.stem}_音频{suffix}"
+    output = unique_path(output_dir / f"{source.stem}_音频{suffix}")
     cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
            "-vn", *codec, str(output)]
     log(f"正在提取音频（{fmt}）…")
@@ -41,7 +41,7 @@ def add_audio(video: Path, audio: Path, output_dir: Path, mode: str,
     audio_info = probe(audio)
     if not audio_info.has_audio:
         raise RuntimeError("选的音频文件里没有声音")
-    output = output_dir / f"{video.stem}_加音频.mp4"
+    output = unique_path(output_dir / f"{video.stem}_加音频.mp4")
     cmd = [find_tool("ffmpeg"), "-y", "-v", "error",
            "-i", str(video), "-i", str(audio)]
     if mode == "mix" and info.has_audio:
@@ -123,7 +123,7 @@ def separate_vocals(source: Path, output_dir: Path, four_stems: bool,
     for key, label in names.items():
         found = stem_dir / f"{key}.wav"
         if found.exists():
-            target = output_dir / f"{source.stem}_{label}.wav"
+            target = unique_path(output_dir / f"{source.stem}_{label}.wav")
             found.replace(target)
             outputs.append(target)
     if not outputs:
@@ -147,9 +147,10 @@ def convert_audio(source: Path, output_dir: Path, fmt: str, runner,
     if not info.has_audio:
         raise RuntimeError("这个文件没有声音")
     suffix, codec = AUDIO_FORMATS[fmt]
-    output = output_dir / f"{source.stem}{suffix}"
+    output = unique_path(output_dir / f"{source.stem}{suffix}")
     if output.resolve() == source.resolve():
         output = output_dir / f"{source.stem}_转换{suffix}"
+    output = unique_path(output)
     cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
            "-vn", *codec, str(output)]
     log(f"正在转换音频为 {fmt}…")
@@ -172,7 +173,7 @@ def trim_speed_audio(source: Path, output_dir: Path, start: float | None,
     if end is not None and end <= start:
         raise RuntimeError("结束时间要比开始时间晚")
     length = (end - start) if end else (info.duration - start)
-    output = output_dir / f"{source.stem}_裁剪调速.mp3"
+    output = unique_path(output_dir / f"{source.stem}_裁剪调速.mp3")
     cmd = [find_tool("ffmpeg"), "-y", "-v", "error",
            "-ss", f"{start:.3f}", "-t", f"{length:.3f}", "-i", str(source),
            "-vn"]
@@ -198,7 +199,7 @@ def concat_audios(sources: list[Path], output_dir: Path, runner,
                for i in range(len(sources))]
     joined = "".join(f"[a{i}]" for i in range(len(sources)))
     filters.append(f"{joined}concat=n={len(sources)}:v=0:a=1[a]")
-    output = output_dir / "拼接音频.mp3"
+    output = unique_path(output_dir / "拼接音频.mp3")
     cmd += ["-filter_complex", ";".join(filters), "-map", "[a]",
             "-c:a", "libmp3lame", "-b:a", "320k", str(output)]
     log(f"正在拼接 {len(sources)} 个音频…")

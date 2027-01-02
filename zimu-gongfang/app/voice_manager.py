@@ -9,7 +9,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from typing import Callable
 
-from .audio_repair import templates_dir
+from .audio_repair import safe_name, templates_dir
 from .media import find_tool, probe
 
 LogFn = Callable[[str], None]
@@ -59,12 +59,12 @@ def _save_registry(models: list[VoiceModel]) -> None:
 def import_model(pth: Path, index: Path | None = None) -> VoiceModel:
     if pth.suffix.lower() != ".pth" or not pth.exists():
         raise RuntimeError("请选择 .pth 音色模型文件")
-    dest = models_dir() / pth.name
+    dest = models_dir() / f"{safe_name(pth.stem)}.pth"
     if dest.resolve() != pth.resolve():
         shutil.copy2(pth, dest)
     index_dest = ""
     if index and index.exists():
-        target = models_dir() / index.name
+        target = models_dir() / f"{safe_name(index.stem)}.index"
         if target.resolve() != index.resolve():
             shutil.copy2(index, target)
         index_dest = str(target)
@@ -180,6 +180,12 @@ class VoiceManagerWindow(tk.Toplevel):
         index = filedialog.askopenfilename(
             parent=self, title="选择检索文件（.index，可取消）",
             filetypes=[("检索文件", "*.index"), ("所有文件", "*.*")])
+        if not messagebox.askyesno(
+                "音色转换",
+                ".pth 模型加载可能执行模型内代码。\n"
+                "只导入你自己训练或已授权、来源可信的模型。继续导入？",
+                parent=self):
+            return
         try:
             import_model(Path(pth), Path(index) if index else None)
         except Exception as exc:

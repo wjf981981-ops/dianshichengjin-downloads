@@ -1,55 +1,191 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import math
+import statistics
 import subprocess
 import tempfile
 from pathlib import Path
 from typing import Callable
 
 from .audio_repair import available_filters
-from .media import find_tool, probe
+from .media import find_tool, probe, unique_path
 
 LogFn = Callable[[str], None]
 ProgressFn = Callable[[float], None]
 KEYS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
 MAJOR = [0, 2, 4, 5, 7, 9, 11]
 MINOR = [0, 2, 3, 5, 7, 8, 10]
+RATE = 22050
+CHUNK_SECONDS = 60.0  # 长音频分段渲染，避免超大滤镜图/整段载入
+CROSSFADE = 0.03
 
 
-def _decode_mono(source: Path, sample_rate: int = 22050):
+def _yin_pitch(frame, sample_rate: int) -> float:
+    """YIN 差分函数测基频：CMNDF + 首个阈值谷 + 抛物线插值。
+
+    比普通自相关抗倍频/半频错误；无声或周期性弱返回 0。
+    """
     import numpy as np
-    cmd = [find_tool("ffmpeg"), "-v", "error", "-i", str(source),
-           "-vn", "-ac", "1", "-ar", str(sample_rate), "-f", "f32le", "-"]
-    raw = subprocess.run(cmd, capture_output=True).stdout
-    return np.frombuffer(raw, dtype=np.float32), sample_rate
-
-
-def _pitch_hz(frame, sample_rate: int) -> float:
-    """自相关测基频（numpy 实现，不依赖 librosa）。"""
-    import numpy as np
+    frame = np.asarray(frame, dtype=np.float64)
     frame = frame - frame.mean()
-    if float(np.sqrt((frame ** 2).mean())) < 0.01:
+    if float(np.sqrt((frame ** 2).mean())) < 0.008:
         return 0.0
-    corr = np.correlate(frame, frame, mode="full")[len(frame) - 1:]
-    min_lag, max_lag = sample_rate // 600, sample_rate // 60
-    if max_lag >= len(corr):
+    min_lag, max_lag = sample_rate // 800, sample_rate // 55
+    if len(frame) <= max_lag + 2:
         return 0.0
-    lag = min_lag + int(np.argmax(corr[min_lag:max_lag]))
-    if corr[lag] < 0.3 * corr[0]:
-        return 0.0
+    size = 1 << int(math.ceil(math.log2(len(frame) * 2)))
+    spectrum = np.fft.rfft(frame, size)
+    corr = np.fft.irfft(spectrum * np.conj(spectrum), size)[:max_lag + 1]
+    energy = np.cumsum(frame ** 2)
+    total = energy[-1]
+    taus = np.arange(max_lag + 1)
+    head = energy[np.maximum(len(frame) - taus - 1, 0)]
+    tail = total - np.concatenate(([0.0], energy[taus[1:] - 1]))
+    diff = np.maximum(head + tail - 2 * corr, 0.0)
+    diff[0] = 0.0
+    cmndf = np.ones(max_lag + 1)
+    running = np.cumsum(diff[1:])
+    cmndf[1:] = diff[1:] * taus[1:] / np.maximum(running, 1e-12)
+    window = cmndf[min_lag:max_lag]
+    below = np.where(window < 0.12)[0]
+    if len(below):  # 首个低于阈值的谷 = 真周期（防倍频）
+        lag = min_lag + int(below[0])
+        while lag + 1 < max_lag and cmndf[lag + 1] < cmndf[lag]:
+            lag += 1
+    else:
+        lag = min_lag + int(np.argmin(window))
+        if cmndf[lag] > 0.35:  # 周期性太弱，不是有声段
+            return 0.0
+    if 0 < lag < max_lag:  # 抛物线插值细化
+        a, b, c = cmndf[lag - 1], cmndf[lag], cmndf[lag + 1]
+        denom = a - 2 * b + c
+        shift = 0.5 * (a - c) / denom if abs(denom) > 1e-12 else 0.0
+        lag = lag + max(-1.0, min(1.0, shift))
     return sample_rate / lag
 
 
-def detect_notes(source: Path, segment: float = 0.12) -> list[tuple[float, float, float]]:
-    """返回 [(开始秒, 结束秒, MIDI音高)]，无声段音高为 0。"""
-    samples, rate = _decode_mono(source)
-    step = int(segment * rate)
-    notes = []
-    for i in range(0, max(1, len(samples) - step), step):
-        hz = _pitch_hz(samples[i:i + step], rate)
-        midi = 69 + 12 * math.log2(hz / 440) if hz > 0 else 0.0
-        notes.append((i / rate, (i + step) / rate, midi))
+def _smooth_track(midis: list[float]) -> list[float]:
+    """连续轨迹平滑：倍半频跳变纠正 + 中值滤波（保留颤音走势）。"""
+    fixed = list(midis)
+    voiced = [m for m in fixed if m]
+    if not voiced:
+        return fixed
+    reference = statistics.median(voiced)
+    for i, midi in enumerate(fixed):
+        if not midi:
+            continue
+        while midi - reference > 9:  # 高八度误检拉回
+            midi -= 12
+        while reference - midi > 9:
+            midi += 12
+        fixed[i] = midi
+    out = list(fixed)
+    for i in range(len(fixed)):
+        if not fixed[i]:
+            continue
+        neighbours = [fixed[j] for j in range(max(0, i - 2),
+                                              min(len(fixed), i + 3))
+                      if fixed[j]]
+        median = statistics.median(neighbours)
+        if abs(fixed[i] - median) > 2.5:  # 孤立跳变点用中值替代
+            out[i] = median
+    return out
+
+
+def _cache_file(source: Path, cache_dir: Path) -> Path:
+    stat = source.stat()
+    key = hashlib.sha1(
+        f"{source.resolve()}|{stat.st_size}|{int(stat.st_mtime)}"
+        .encode()).hexdigest()[:16]
+    return cache_dir / f"音高缓存-{key}.json"
+
+
+def detect_notes(source: Path, segment: float = 0.1,
+                 cache_dir: Path | None = None
+                 ) -> list[tuple[float, float, float]]:
+    """流式解码逐帧测音高（不整段载入内存），结果可缓存续跑。
+
+    返回 [(开始秒, 结束秒, MIDI音高)]，无声段音高为 0。
+    """
+    if cache_dir is not None:
+        cache = _cache_file(source, cache_dir)
+        if cache.exists():
+            try:
+                data = json.loads(cache.read_text(encoding="utf-8"))
+                return [(float(a), float(b), float(c)) for a, b, c in data]
+            except Exception:
+                pass
+    import numpy as np
+    hop = max(1, int(segment * RATE))
+    window = 2048
+    cmd = [find_tool("ffmpeg"), "-v", "error", "-i", str(source),
+           "-vn", "-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"]
+    process = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+    assert process.stdout is not None
+    buffer = np.zeros(0, dtype=np.float32)
+    midis: list[float] = []
+    while True:
+        raw = process.stdout.read(hop * 4 * 16)
+        if raw:
+            buffer = np.concatenate(
+                [buffer, np.frombuffer(raw, dtype=np.float32)])
+        while len(buffer) >= window:
+            hz = _yin_pitch(buffer[:window], RATE)
+            midis.append(69 + 12 * math.log2(hz / 440) if hz > 0 else 0.0)
+            buffer = buffer[hop:]
+        if not raw:
+            break
+    process.wait()
+    if buffer.size > hop:  # 尾帧
+        frame = np.pad(buffer, (0, max(0, window - len(buffer))))
+        hz = _yin_pitch(frame[:window], RATE)
+        midis.append(69 + 12 * math.log2(hz / 440) if hz > 0 else 0.0)
+    midis = _smooth_track(midis)
+    notes = [(i * segment, (i + 1) * segment, midi)
+             for i, midi in enumerate(midis)]
+    if cache_dir is not None:
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        tmp = _cache_file(source, cache_dir).with_suffix(".tmp")
+        tmp.write_text(json.dumps(notes), encoding="utf-8")
+        tmp.replace(_cache_file(source, cache_dir))
     return notes
+
+
+def median_f0_hz(source: Path, cache_dir: Path | None = None) -> float:
+    """实测 F0 中位数（Hz），无有声段返回 0。"""
+    voiced = [m for _s, _e, m in detect_notes(source, cache_dir=cache_dir)
+              if m]
+    if not voiced:
+        return 0.0
+    return 440 * 2 ** ((statistics.median(voiced) - 69) / 12)
+
+
+def classify_material(notes: list[tuple[float, float, float]]) -> str:
+    """保守判断歌声/说话：长持续音多=歌声，否则说话（不修音准）。"""
+    voiced = [m for _s, _e, m in notes if m]
+    if len(voiced) < 10:
+        return "说话"
+    runs, current = [], 0
+    last = 0.0
+    for _s, _e, midi in notes:
+        if midi and last and abs(midi - last) < 0.7:
+            current += 1
+        elif midi:
+            if current:
+                runs.append(current)
+            current = 1
+        else:
+            if current:
+                runs.append(current)
+            current = 0
+        last = midi
+    if current:
+        runs.append(current)
+    long_ratio = (sum(r for r in runs if r >= 5) / max(1, sum(runs))
+                  if runs else 0.0)
+    return "歌声" if long_ratio >= 0.45 else "说话"
 
 
 def snap_midi(midi: float, key: str, minor: bool) -> float:
@@ -61,7 +197,8 @@ def snap_midi(midi: float, key: str, minor: bool) -> float:
     return float(min(candidates, key=lambda m: abs(m - midi)))
 
 
-def auto_detect_key(notes: list[tuple[float, float, float]]) -> tuple[str, bool]:
+def auto_detect_key(notes: list[tuple[float, float, float]]
+                    ) -> tuple[str, bool]:
     histogram = [0.0] * 12
     for _s, _e, midi in notes:
         if midi:
@@ -75,66 +212,160 @@ def auto_detect_key(notes: list[tuple[float, float, float]]) -> tuple[str, bool]
     return best
 
 
+def _segments(notes, key: str, minor: bool,
+              strength: float) -> list[list[float]]:
+    """修正量按平滑轨迹算：颤音的自然起伏保留，只拉中心音高。"""
+    midis = [m for _s, _e, m in notes]
+    smoothed = []
+    for i, midi in enumerate(midis):
+        # 中心音高用宽窗均值（覆盖颤音周期），不用中值免得被颤音峰带偏
+        neighbours = [midis[j] for j in range(max(0, i - 3),
+                                              min(len(midis), i + 4))
+                      if midis[j]]
+        smoothed.append(statistics.fmean(neighbours)
+                        if midi and neighbours else 0.0)
+    segments: list[list[float]] = []
+    for (start, end, midi), centre in zip(notes, smoothed):
+        shift = 0.0
+        if midi and centre:
+            shift = (snap_midi(centre, key, minor) - centre) * strength
+            shift = max(-3.0, min(3.0, shift))
+        if segments and abs(segments[-1][2] - shift) < 0.06:
+            segments[-1][1] = end
+        else:
+            segments.append([start, end, shift])
+    for i in range(1, len(segments) - 1):
+        segments[i][2] = (segments[i - 1][2] + 2 * segments[i][2]
+                          + segments[i + 1][2]) / 4
+    return segments
+
+
+def _pitch_filter(shift: float, use_rubber: bool) -> str:
+    if abs(shift) < 0.03:
+        return "anull"
+    factor = 2 ** (shift / 12)
+    if use_rubber:
+        return f"rubberband=pitch={factor:.5f}:formant=preserved"
+    return (f"asetrate=48000*{factor:.5f},aresample=48000,"
+            f"atempo={1 / factor:.5f}")
+
+
+def _render_chunk(source: Path, segments: list[list[float]],
+                  duration: float, dest: Path, runner, log: LogFn,
+                  progress: ProgressFn, use_rubber: bool) -> None:
+    """一段（≤60秒）渲染：段间 30ms 交叉淡化拼接，不咔哒。"""
+    xf = CROSSFADE
+    # 输入定位：只解码本块附近，长音频不每块从头解码
+    seek = max(0.0, segments[0][0] - 1.0)
+    segments = [[s - seek, e - seek, sh] for s, e, sh in segments]
+    filters = [f"[0:a]asplit={len(segments)}"
+               + "".join(f"[a{i}]" for i in range(len(segments)))]
+    for i, (start, end, shift) in enumerate(segments):
+        ext_start = max(0.0, start - (xf if i else 0.0))
+        ext_end = end + (xf if i < len(segments) - 1 else 0.0)
+        length = ext_end - ext_start
+        fade = ""
+        if i:
+            fade += f",afade=t=in:st=0:d={xf}"
+        if i < len(segments) - 1:
+            fade += f",afade=t=out:st={max(0.0, length - xf):.3f}:d={xf}"
+        filters.append(
+            f"[a{i}]atrim=start={ext_start:.3f}:end={ext_end:.3f},"
+            f"asetpts=PTS-STARTPTS,aresample=48000,"
+            f"{_pitch_filter(shift, use_rubber)}{fade},"
+            f"aformat=channel_layouts=stereo[s{i}]")
+    if len(segments) == 1:
+        filters.append("[s0]anull[a]")
+    else:
+        current = "[s0]"
+        for i in range(1, len(segments)):
+            label = "[a]" if i == len(segments) - 1 else f"[x{i}]"
+            filters.append(
+                f"{current}[s{i}]acrossfade=d={xf}:c1=tri:c2=tri{label}")
+            current = label
+    cmd = [find_tool("ffmpeg"), "-y", "-v", "error",
+           "-ss", f"{seek:.3f}", "-i", str(source),
+           "-filter_complex", ";".join(filters), "-map", "[a]",
+           "-c:a", "flac" if dest.suffix == ".flac" else "pcm_s16le",
+           str(dest)]
+    runner.run_ffmpeg(cmd, duration, log, progress)
+
+
 def autotune(source: Path, output_dir: Path, key: str, minor: bool,
              strength: float, runner, log: LogFn,
              progress: ProgressFn) -> Path:
-    """逐段音准修正：测音高→拉到调内最近音→分段变调拼接。"""
+    """自动修音准：流式测音高→分段变调交叉淡化→分块拼接。
+
+    长音频按 60 秒分块渲染、音高分析带缓存，不整段载入内存。
+    失败直接报错，不假装已修。
+    """
     info = probe(source)
     if not info.has_audio:
         raise RuntimeError("这个文件没有声音轨")
-    notes = detect_notes(source)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    notes = detect_notes(source, cache_dir=output_dir / ".音高缓存")
     voiced = [n for n in notes if n[2]]
-    if not voiced:
+    if len(voiced) < 3:
         raise RuntimeError("没检测到人声/旋律音高，无法自动修音准")
     if key == "自动":
         key, minor = auto_detect_key(notes)
         log(f"自动检测调式：{key}{'小调' if minor else '大调'}")
-    # 合并相邻同修正量段，减少拼接点
-    segments: list[list[float]] = []
-    for start, end, midi in notes:
-        shift = 0.0
-        if midi:
-            shift = (snap_midi(midi, key, minor) - midi) * strength
-            shift = max(-3.0, min(3.0, shift))
-        if segments and abs(segments[-1][2] - shift) < 0.08:
-            segments[-1][1] = end
-        else:
-            segments.append([start, end, shift])
+    segments = _segments(notes, key, minor, strength)
+    if segments and segments[-1][1] < info.duration:
+        segments.append([segments[-1][1], info.duration, 0.0])
     use_rubber = "rubberband" in available_filters()
     if not use_rubber:
         log("当前 ffmpeg 没有 rubberband，音准修正改用备用变调方式")
-    filters = [f"[0:a]asplit={len(segments)}"
-               + "".join(f"[a{i}]" for i in range(len(segments)))]
-    for i, (start, end, shift) in enumerate(segments):
-        factor = 2 ** (shift / 12)
-        if abs(shift) < 0.03:
-            pitch = "anull"
-        elif use_rubber:
-            pitch = f"rubberband=pitch={factor:.5f}"
-        else:
-            pitch = (f"asetrate=48000*{factor:.5f},aresample=48000,"
-                     f"atempo={1 / factor:.5f}")
-        filters.append(
-            f"[a{i}]atrim=start={start:.3f}:end={end:.3f},"
-            f"asetpts=PTS-STARTPTS,aresample=48000,{pitch}[s{i}]")
-    if len(segments) == 1:
-        filters.append("[s0]anull[a]")
-    else:
-        joined = "".join(f"[s{i}]" for i in range(len(segments)))
-        filters.append(f"{joined}concat=n={len(segments)}:v=0:a=1[a]")
-    if info.has_video:
-        output = output_dir / f"{source.stem}_音准修正版.mp4"
-        cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
-               "-filter_complex", ";".join(filters), "-map", "0:v:0",
-               "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k",
-               "-movflags", "+faststart", str(output)]
-    else:
-        output = output_dir / f"{source.stem}_音准修正版.wav"
-        cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
-               "-filter_complex", ";".join(filters), "-map", "[a]",
-               "-c:a", "pcm_s16le", str(output)]
     log(f"正在自动修音准（{key}{'小调' if minor else '大调'}，"
         f"强度 {strength:.0%}）…")
-    runner.run_ffmpeg(cmd, info.duration, log, progress)
+    with tempfile.TemporaryDirectory(prefix=".aifei-tune-", dir=output_dir) as tmp:
+        tmp_dir = Path(tmp)
+        chunk_files: list[Path] = []
+        starts = list(range(0, int(info.duration) + 1, int(CHUNK_SECONDS)))
+        for index, chunk_start in enumerate(starts):
+            chunk_end = min(info.duration, chunk_start + CHUNK_SECONDS)
+            if chunk_end - chunk_start < 0.05:
+                continue
+            part = []
+            for start, end, shift in segments:
+                lo, hi = max(start, chunk_start), min(end, chunk_end)
+                if hi > lo:
+                    part.append([lo, hi, shift])
+            if not part:
+                part = [[chunk_start, chunk_end, 0.0]]
+            if part[0][0] > chunk_start:
+                part.insert(0, [chunk_start, part[0][0], 0.0])
+            if part[-1][1] < chunk_end:
+                part.append([part[-1][1], chunk_end, 0.0])
+            dest = tmp_dir / f"chunk{index:04d}.flac"
+            base = index / max(1, len(starts))
+            _render_chunk(
+                source, part, chunk_end - chunk_start, dest, runner, log,
+                lambda v, b=base: progress(b + v / max(1, len(starts))),
+                use_rubber)
+            chunk_files.append(dest)
+        if not chunk_files:
+            raise RuntimeError("音准修正失败：没有生成音频")
+        listing = tmp_dir / "list.txt"
+        listing.write_text(
+            "".join(f"file '{p.as_posix()}'\n" for p in chunk_files),
+            encoding="utf-8")
+        joined = tmp_dir / "joined.flac"
+        runner.run_ffmpeg(
+            [find_tool("ffmpeg"), "-y", "-v", "error", "-f", "concat",
+             "-safe", "0", "-i", str(listing), "-c", "copy", str(joined)],
+            info.duration, log, progress)
+        if info.has_video:
+            output = unique_path(output_dir / f"{source.stem}_音准修正版.mp4")
+            cmd = [find_tool("ffmpeg"), "-y", "-v", "error",
+                   "-i", str(source), "-i", str(joined),
+                   "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
+                   "-c:a", "aac", "-b:a", "256k", "-shortest",
+                   "-movflags", "+faststart", str(output)]
+        else:
+            output = unique_path(output_dir / f"{source.stem}_音准修正版.wav")
+            cmd = [find_tool("ffmpeg"), "-y", "-v", "error",
+                   "-i", str(joined), "-c:a", "pcm_s16le", str(output)]
+        runner.run_ffmpeg(cmd, info.duration, log, progress)
     log(f"音准修正完成：{output.name}")
     return output

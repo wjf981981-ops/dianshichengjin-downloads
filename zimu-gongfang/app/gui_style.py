@@ -6,7 +6,7 @@ from dataclasses import asdict
 from pathlib import Path
 from tkinter import colorchooser, simpledialog, ttk
 
-from .audio_repair import templates_dir
+from .audio_repair import safe_name, templates_dir
 from .subtitle_style import SubtitleStyle, get_preset, preset_names
 
 
@@ -71,11 +71,11 @@ class StyleMixin:
         if not name:
             return
         style = self.collect_style()
-        path = templates_dir() / f"字幕样式-{name.strip()}.json"
+        path = templates_dir() / f"字幕样式-{safe_name(name)}.json"
         path.write_text(json.dumps(asdict(style), ensure_ascii=False, indent=1),
                         encoding="utf-8")
         self.preset_box.configure(values=preset_names() + list(_user_styles()))
-        self.preset_var.set(name.strip())
+        self.preset_var.set(safe_name(name))
 
     def _apply_preset(self, _event=None) -> None:
         name = self.preset_var.get()

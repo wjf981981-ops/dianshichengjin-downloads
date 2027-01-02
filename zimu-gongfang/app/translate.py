@@ -82,7 +82,11 @@ def translate_segments(segments: list[Segment], source_lang: str,
                 if not unique:
                     log(f"{target} 本地模型翻译完成（离线）")
             except Exception as exc:
-                log(f"本地翻译模型不可用，改用在线翻译：{exc}")
+                # 不静默回退在线：字幕文字不经用户同意不发到网上
+                raise RuntimeError(
+                    f"本地翻译模型不可用：{exc}。已停止，未改用在线翻译"
+                    "（字幕文字没有发到网上）。请检查网络下载模型后重试"
+                ) from exc
         for i, (key, text) in enumerate(unique):
             if stop_event.is_set():
                 _save_cache(cache_file, cache)

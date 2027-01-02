@@ -5,7 +5,7 @@ import tempfile
 from pathlib import Path
 from typing import Callable
 
-from .media import find_tool, probe
+from .media import find_tool, probe, unique_path
 from .models import Segment
 from .subtitles import (guess_language, load_subtitle_file, write_ass,
                         write_lrc, write_srt, write_vtt)
@@ -43,7 +43,7 @@ def export_subtitles(source: Path, external: Path | None, output_dir: Path,
     segments = read_subtitles(source, external)
     language = guess_language(segments)
     fmt = fmt.upper()
-    output = output_dir / f"{source.stem}.字幕.{fmt.lower()}"
+    output = unique_path(output_dir / f"{source.stem}.字幕.{fmt.lower()}")
     if fmt == "SRT":
         write_srt(output, segments, language, language)
     elif fmt == "VTT":

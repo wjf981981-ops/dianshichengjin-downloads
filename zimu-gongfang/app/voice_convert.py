@@ -4,20 +4,35 @@ import importlib.util
 from pathlib import Path
 from typing import Callable
 
+from .media import unique_path
+
 LogFn = Callable[[str], None]
 ProgressFn = Callable[[float], None]
 
 
-def install_dependencies(log: LogFn) -> None:
-    """按需安装 RVC 依赖（torch CPU 版起步，体积数 GB）。"""
+# 版本锁定：与当前推理接口实测兼容的组合，升级须重新验证
+TORCH_SPEC = "torch==2.5.1"
+RVC_SPEC = "rvc-python==0.1.5"
+
+
+def install_dependencies(log: LogFn, stop_event=None) -> None:
+    """按需安装 RVC 依赖（锁定版本，失败明确报错，可停止）。"""
     import subprocess
     import sys
     log("正在安装音色转换组件（PyTorch CPU 版，体积数 GB，请耐心等）…")
-    subprocess.run([sys.executable, "-m", "pip", "install", "torch",
-                    "--index-url",
-                    "https://download.pytorch.org/whl/cpu"], check=False)
-    subprocess.run([sys.executable, "-m", "pip", "install", "rvc-python"],
-                   check=False)
+    commands = [
+        [sys.executable, "-m", "pip", "install", TORCH_SPEC,
+         "--index-url", "https://download.pytorch.org/whl/cpu"],
+        [sys.executable, "-m", "pip", "install", RVC_SPEC],
+    ]
+    for cmd in commands:
+        if stop_event is not None and stop_event.is_set():
+            raise RuntimeError("已停止（音色转换组件未装完）")
+        result = subprocess.run(cmd, check=False)
+        if result.returncode != 0:
+            raise RuntimeError(
+                "音色转换组件安装失败，请检查网络后重试"
+                f"（{' '.join(cmd[4:6])}）")
 
 
 def convert_voice(source: Path, output_dir: Path, model_path: Path | None,
@@ -34,9 +49,11 @@ def convert_voice(source: Path, output_dir: Path, model_path: Path | None,
             "软件不内置任何人的声音模型")
     if Path(model_path).suffix.lower() != ".pth":
         raise RuntimeError("音色模型文件要是 .pth 格式")
+    log("安全提示：.pth 模型加载可能执行模型内代码，"
+        "只加载你自己训练或已授权、来源可信的模型")
     if importlib.util.find_spec("torch") is None:
         log("检测到显卡时可用 DirectML/CUDA 加速；先装 CPU 版也能跑")
-        install_dependencies(log)
+        install_dependencies(log, getattr(runner, "stop_event", None))
     if importlib.util.find_spec("torch") is None:
         raise RuntimeError(
             "音色转换组件安装没成功（PyTorch/RVC，约数 GB），"
@@ -46,7 +63,10 @@ def convert_voice(source: Path, output_dir: Path, model_path: Path | None,
     except ImportError as exc:
         raise RuntimeError(
             "RVC 推理组件还没装好，请检查网络后重试") from exc
-    output = output_dir / f"{source.stem}_音色转换版.wav"
+    output = unique_path(output_dir / f"{source.stem}_音色转换版.wav")
+    if getattr(runner, "stop_event", None) is not None \
+            and runner.stop_event.is_set():
+        raise RuntimeError("已停止")
     log("正在音色转换…")
     inference = RVCInference(device="cpu")
     inference.load_model(str(model_path),

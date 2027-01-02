@@ -27,10 +27,14 @@ class RepairMixin:
             values=list(all_templates()))
         self.repair_box.grid(row=4, column=1)
         self.repair_box.bind("<KeyRelease>", self._search_repair)
+        self.repair_mode = tk.StringVar(value="自动")
+        ttk.Combobox(audio, textvariable=self.repair_mode, width=7,
+                     state="readonly",
+                     values=["自动", "歌声", "说话"]).grid(row=4, column=2)
         ttk.Button(audio, text="一键修音", command=self._repair).grid(
-            row=4, column=2, padx=6)
-        ttk.Button(audio, text="高级修音", command=self._advanced).grid(
             row=4, column=3, padx=6)
+        ttk.Button(audio, text="高级修音", command=self._advanced).grid(
+            row=4, column=4, padx=6)
         ttk.Label(audio, text="变声").grid(row=5, column=0, padx=6, pady=6)
         from .voice_effects import VOICE_PRESETS
         self.voice_preset = tk.StringVar(value="萝莉音")
@@ -65,9 +69,10 @@ class RepairMixin:
             return
         from .audio_repair import one_click_repair
         template = self.repair_preset.get()
+        mode = self.repair_mode.get()
         out = self._out_dir()
         self._run_task(lambda r, log, prog: one_click_repair(
-            source, out, template, r, log, prog))
+            source, out, template, r, log, prog, mode=mode))
 
     def _open_studio(self) -> None:
         source = self._source_path()

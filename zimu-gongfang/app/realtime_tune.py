@@ -28,24 +28,6 @@ class _Biquad:
         self.b, self.a = _biquad_peaking(freq, gain_db, sample_rate)
         self.x1 = self.x2 = self.y1 = self.y2 = 0.0
 
-    def _voice_effect(self, block):
-        import numpy as np
-        voice = self.voice
-        out = block
-        if abs(voice.pitch_semitones) >= 0.05:
-            factor = 2 ** (voice.pitch_semitones / 12)
-            positions = np.arange(len(out)) * factor
-            out = np.interp(positions, np.arange(len(out)), out,
-                            left=out[0], right=out[-1])
-        if voice.ring_mod_hz > 0:
-            self._phase = getattr(self, "_phase", 0.0)
-            t = (np.arange(len(out)) + self._phase) / self.sample_rate
-            self._phase += len(out)
-            out = out * np.sin(2 * np.pi * voice.ring_mod_hz * t)
-        if voice.distortion > 0:
-            drive = 1 + voice.distortion * 8
-            out = np.tanh(out * drive) / np.tanh(drive * 0.5)
-        return out
 
     def process(self, block):
         import numpy as np
@@ -76,24 +58,6 @@ class _SchroederReverb:
         import numpy as np
         return np.zeros(max(1, size), dtype=np.float64)
 
-    def _voice_effect(self, block):
-        import numpy as np
-        voice = self.voice
-        out = block
-        if abs(voice.pitch_semitones) >= 0.05:
-            factor = 2 ** (voice.pitch_semitones / 12)
-            positions = np.arange(len(out)) * factor
-            out = np.interp(positions, np.arange(len(out)), out,
-                            left=out[0], right=out[-1])
-        if voice.ring_mod_hz > 0:
-            self._phase = getattr(self, "_phase", 0.0)
-            t = (np.arange(len(out)) + self._phase) / self.sample_rate
-            self._phase += len(out)
-            out = out * np.sin(2 * np.pi * voice.ring_mod_hz * t)
-        if voice.distortion > 0:
-            drive = 1 + voice.distortion * 8
-            out = np.tanh(out * drive) / np.tanh(drive * 0.5)
-        return out
 
     def process(self, block):
         import numpy as np
@@ -189,6 +153,15 @@ class RealtimeProcessor:
             positions = np.arange(len(out)) * factor
             out = np.interp(positions, np.arange(len(out)), out,
                             left=out[0], right=out[-1])
+        if abs(voice.formant - 1.0) > 0.01:
+            # 实时共振峰近似：频谱倾斜（formant>1 提亮高频模拟
+            # 共振峰上移，<1 压暗模拟下移），非真共振峰搬移
+            spectrum = np.fft.rfft(out)
+            freqs = np.fft.rfftfreq(len(out), 1 / self.sample_rate)
+            tilt = (np.maximum(freqs, 20) / 1000.0) ** (
+                math.log2(voice.formant) * 0.9)
+            out = np.fft.irfft(spectrum * np.clip(tilt, 0.3, 3.0),
+                               len(out))
         if voice.ring_mod_hz > 0:
             self._phase = getattr(self, "_phase", 0.0)
             t = (np.arange(len(out)) + self._phase) / self.sample_rate
