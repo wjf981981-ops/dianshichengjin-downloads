@@ -5,10 +5,13 @@ from pathlib import Path
 from tkinter import simpledialog, ttk
 from .media import extract_frame, probe
 from .timeline_draw import TimelineDrawMixin
+from .clip_model import ClipStore, History
+from .music_activity import activity_blocks
+from .playback import PlaybackEngine, build_isolated_audition
+from .timeline_ops import TimelineOpsMixin
 from .track_lanes import (CONTROL_TRACKS, TRACK_COLORS, TRACK_KIND,
-                          build_audition, default_lane_state, energy_blocks,
-                          lane_audible, lane_height, masked_peaks,
-                          play_audition, toggle_lane)
+                          default_lane_state, lane_audible, lane_height,
+                          masked_peaks, play_audition, toggle_lane)
 from .workbench import (TRACK_DEFS, apply_segment_edit, apply_text_edit,
                         drag_times, format_ms, hit_mode,
                         normalize_segments, segment_text, thumb_times,
@@ -61,7 +64,7 @@ def _merge_unique(*groups) -> list:
             if id(seg) not in seen:
                 seen.add(id(seg)); out.append(seg)
     return out
-class TimelineView(TimelineDrawMixin, ttk.Frame):
+class TimelineView(TimelineOpsMixin, TimelineDrawMixin, ttk.Frame):
     """真分轨：A1原声/A2背景音乐/A3人声辅助/T1对话/T2歌词/R1复核。
     每轨各自波形+块，轨道头显隐/静音/独奏/锁定/导出独立，
     T2 歌词默认不译不导出，试听按状态真实混音。
@@ -85,6 +88,9 @@ class TimelineView(TimelineDrawMixin, ttk.Frame):
         self._stem_peaks: dict = {}
         self._lane_state = default_lane_state()
         self._bg_blocks: list[dict] = []
+        self.clips = ClipStore()  # A2 正式音频片段
+        self.engine = PlaybackEngine(on_tick=self._engine_tick)
+        self._history = History()  # 字幕段撤销/重做
         self._token, self._dragging = 0, False
         self._seg_drag: dict | None = None
         self._seek_after = self._pending_seek = self._draw_after = None; self._last_size=(0,0)
@@ -104,6 +110,12 @@ class TimelineView(TimelineDrawMixin, ttk.Frame):
                    command=self._zoom_full).pack(side="right")
         ttk.Button(bar, text="试听15秒", width=9,
                    command=self._audition).pack(side="right", padx=4)
+        for text, cmd in (("播放/暂停", self.toggle_play),
+                          ("撤销", self.undo), ("重做", self.redo),
+                          ("分A2", self.split_clip_at_playhead),
+                          ("删A2", self.delete_selected_clip)):
+            ttk.Button(bar, text=text, width=7,
+                       command=cmd).pack(side="right", padx=2)
         self.canvas = tk.Canvas(self, height=CANVAS_H, bg=BG, cursor="crosshair",
                                 highlightthickness=1, highlightbackground=GOLD_DIM)
         self.canvas.pack(fill="x", pady=(4, 0))
@@ -162,7 +174,8 @@ class TimelineView(TimelineDrawMixin, ttk.Frame):
                     self._stem_peaks = data
                     if not any(sg.get("kind") == "background"
                                for sg in self._segments):
-                        self._bg_blocks = energy_blocks(data.get("no_vocals"))
+                        self._bg_blocks = activity_blocks(data.get("no_vocals"))
+                        self.clips.from_blocks(self._bg_blocks)
                     self._draw()
                 elif kind == "segments":
                     self.set_segments(data[0], data[1])
@@ -193,8 +206,9 @@ class TimelineView(TimelineDrawMixin, ttk.Frame):
     def _audition(self) -> None:
         """按各轨静音/独奏状态从播放头试听 15 秒（真实混音）。"""
         def work() -> None:
-            out = build_audition(self._lane_state, self._stems,
-                                 self._source, self._playhead)
+            out = build_isolated_audition(self._lane_state, self._stems,
+                                 self._source, self._segments,
+                                 self._playhead)
             if out:
                 play_audition(out)
         threading.Thread(target=work, daemon=True).start()
@@ -246,7 +260,7 @@ class TimelineView(TimelineDrawMixin, ttk.Frame):
         if seg is None or self._lane_state[
                 track_for_kind(seg.get("kind"))]["locked"]:
             return None
-        apply_segment_edit(seg, **fields)
+        self._checkpoint(); apply_segment_edit(seg, **fields)
         self._draw()
         if self.on_change:
             self.on_change(dict(seg), True)
@@ -361,6 +375,11 @@ class TimelineView(TimelineDrawMixin, ttk.Frame):
         if not self._eff_duration():
             return
         hit = self._segment_at(event.x, event.y)
+        if not hit:  # A2 正式片段选中
+            t = self._x_to_time(event.x)
+            clip = next((c for c in self.clips.clips
+                         if c.start <= t <= c.end), None)
+            if clip: self.clips.select(clip.id); self._draw()
         if hit:
             seg, mode = hit
             if self._lane_state[track_for_kind(seg.get("kind"))]["locked"]:
@@ -368,7 +387,7 @@ class TimelineView(TimelineDrawMixin, ttk.Frame):
                 if self.on_select:
                     self.on_select(dict(seg))
                 return
-            self._selected_id = seg["id"]
+            self._selected_id = seg["id"]; self._checkpoint()
             self._seg_drag = {"id": seg["id"], "mode": mode, "press_x": event.x,
                               "start": seg["start"], "end": seg["end"]}
             self._draw()

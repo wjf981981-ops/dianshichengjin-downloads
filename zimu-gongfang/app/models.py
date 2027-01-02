@@ -188,7 +188,7 @@ class JobOptions:
     style: SubtitleStyle | None = None
     translate_online: bool = False  # 默认严格本地，用户勾选才在线
     split_kinds: bool = True  # 唱词/语音分开分类、翻译、轨道与导出
-    # dialogue 只翻译人物对话（默认，唱词不进字幕）| split 分别翻译 | all 一起翻译
+    # 只翻译人物对话（R10 移除 split/all 普通出口，歌词靠 T2 导出开关）
     translate_scope: str = "dialogue"
     export_subtitle_files: bool = False  # 默认只出成品视频，勾选才另出字幕文件
     vocal_separation: bool = True  # 歌曲/背景音乐先分离人声再识别对话与唱词

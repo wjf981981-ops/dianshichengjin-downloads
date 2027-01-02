@@ -332,23 +332,17 @@ def split_dialogue_segments(segments: list[Segment]):
 
 
 def filter_dialogue_only(segments, recheck_texts=None):
-    """旧接口兼容：唱词/背景剔除；待确认段须复核文本一致才保留。
+    """旧接口兼容：唱词/背景剔除；待确认一律不自动升级。
 
-    新管线用 segment_kind.fuse_evidence + split_dialogue_segments；
-    这里保留给旧调用/测试。返回 (保留, 剔除计数dict，旧 kind 键)。
+    R10 人工复核闸门：ASR 复核文本相似度再高也不自动变对话，
+    待确认段进复核轨等人工确认。返回 (保留, 剔除计数dict)。
     """
-    recheck_texts = recheck_texts or {}
     kept, dropped = [], {"lyric": 0, "background": 0, "uncertain": 0}
     for seg in segments:
         if seg.kind == "speech":
             kept.append(seg)
         elif seg.kind == "uncertain":
-            again = recheck_texts.get(id(seg), "")
-            if again and text_similarity(seg.text, again) >= 0.45:
-                seg.kind = "speech"
-                kept.append(seg)
-            else:
-                dropped["uncertain"] += 1
+            dropped["uncertain"] += 1
         elif seg.kind in dropped:
             dropped[seg.kind] += 1
         else:

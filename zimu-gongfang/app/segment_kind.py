@@ -169,9 +169,10 @@ def fuse_evidence(acoustic_kind: str,
         if accomp_hit:  # 没做人声复核、伴奏却有同文
             return "UNCERTAIN", "伴奏轨也有同一文本，背景嫌疑待确认"
         return "DIALOGUE", "声学判人物对话"
-    # 声学待确认：靠人声轨复核一致升级，伴奏同文则降背景
+    # 声学待确认：ASR 相似度不自动升级（R10 人工复核闸门），
+    # 人声轨复核一致也只进复核轨等人工确认，伴奏同文则降背景
     if vocals_hit and not accomp_hit:
-        return "DIALOGUE", "人声轨复核与主识别一致，确认对话"
+        return "UNCERTAIN", "人声轨复核一致，待人工确认（不自动升级）"
     if accomp_hit:
         return "BACKGROUND", "伴奏轨出现同一文本，背景/唱词嫌疑"
     return "UNCERTAIN", "证据不足，待人工确认"

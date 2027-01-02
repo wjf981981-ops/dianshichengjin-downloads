@@ -171,8 +171,8 @@ def test_fuse_evidence_rules():
     # 只在伴奏出现、人声没有 -> 背景嫌疑
     assert fuse_evidence("uncertain", 0.1, 0.9)[0] == "BACKGROUND"
     assert fuse_evidence("speech", 0.1, 0.9)[0] == "BACKGROUND"
-    # 人声复核一致、伴奏没有 -> 确认对话
-    assert fuse_evidence("uncertain", 0.8, 0.1)[0] == "DIALOGUE"
+    # R10：人声复核一致也不自动升级，进复核等人工确认
+    assert fuse_evidence("uncertain", 0.8, 0.1)[0] == "UNCERTAIN"
     # 两轨都有 -> 串音待确认
     assert fuse_evidence("uncertain", 0.8, 0.9)[0] == "UNCERTAIN"
     assert fuse_evidence("speech", None, 0.9)[0] == "UNCERTAIN"
@@ -319,10 +319,11 @@ def test_transcribe_dialogue_pipeline_end_to_end():
 
     assert lang == "ja"
     kept = [s.text for s in segments]
-    # 主对话 + 人声复核升级 + 次场对话 + VAD 补漏；唱词/背景嫌疑剔除
-    assert kept == ["こんにちは元気ですか", "社長、聞こえますか",
+    # 主对话 + 次场对话 + VAD 补漏；R10 人声复核一致不自动升级
+    assert kept == ["こんにちは元気ですか",
                     "次の場面です", "補漏の対話です"], kept
     review = [s.text for s in segments.review_segments]
+    assert "社長、聞こえますか" in review        # 待人工确认
     assert "あいまいな声です" in review          # UNCERTAIN 进复核
     assert "안녕하세요 반갑습니다" in review  # 闸门语言不符拦截进复核
     assert all(s.category == "DIALOGUE" for s in segments)

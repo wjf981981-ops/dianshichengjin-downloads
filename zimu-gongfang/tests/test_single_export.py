@@ -222,15 +222,16 @@ def test_soft_mode_single_mkv_subtitles_in_cache():
             assert list(outputs.cache_dir.glob("*.srt"))  # 软字幕中间文件在缓存
 
 
-def test_split_scope_keeps_lyric_and_uncertain():
+def test_split_scope_no_longer_bypasses_dialogue_gate():
+    # R10 移除普通 split/all 出口：传 split 也只译确认对话
     with tempfile.TemporaryDirectory() as raw:
         tmp = Path(raw)
         with _patched(tmp) as (src, seen):
             outputs = _run(src, tmp, translate_scope="split")
-            assert [text for text, _k in seen["translated"]] == \
-                ["人物对话", "疑似唱词", "歌词一句"]  # 背景不译，其余照常
+            assert [text for text, _k in seen["translated"]] == ["人物对话"]
             assert [s.text for s in outputs.review_segments] == ["疑似唱词"]
-            assert [s.text for s in outputs.excluded_segments] == ["背景噪声"]
+            assert {s.text for s in outputs.excluded_segments} == \
+                {"歌词一句", "背景噪声"}
             assert _names(tmp / "out") == ["片子_字幕版.mp4"]
 
 

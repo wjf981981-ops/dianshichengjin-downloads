@@ -448,16 +448,32 @@ class App(VideoActionsMixin, AudioActionsMixin, BuildMixin, StyleMixin,
             audio_bitrate_kbps=self._bitrates()[1],
             style=self.collect_style(),
             translate_online=self.translate_online_var.get(),
-            split_kinds=self.scope_var.get() != "all",
-            translate_scope=self.scope_var.get(),
+            split_kinds=True,
+            translate_scope="dialogue",
             export_subtitle_files=self.export_sub_files_var.get(),
             vocal_separation=self.vocal_sep_var.get(),
             export_tracks=tuple(
                 {code for code, st in self.timeline.lane_state.items()
-                 if st["export_enabled"]}
-                | ({"T2"} if self.scope_var.get() in ("split", "all")
-                   else set())
-                | ({"R1"} if self.scope_var.get() == "all" else set())))
+                 if st["export_enabled"]}))
         self._run_task(lambda r, log, prog: run_job(options, r, log, prog))
+    def _save_project(self) -> None:
+        path = filedialog.asksaveasfilename(
+            title="保存项目", defaultextension=".json",
+            filetypes=[("爱飞项目", "*.json")])
+        if path:
+            self.timeline.save_project_file(Path(path))
+            self._log(f"项目已保存：{path}")
+    def _load_project(self) -> None:
+        path = filedialog.askopenfilename(
+            title="打开项目", filetypes=[("爱飞项目", "*.json")])
+        if not path:
+            return
+        try:
+            data = self.timeline.load_project_file(Path(path))
+        except Exception as exc:
+            messagebox.showerror("打开项目", str(exc)); return
+        if data.get("source"):
+            self.source_var.set(data["source"])
+        self._log(f"项目已恢复：{path}")
 def main() -> None:
     App().mainloop()

@@ -1,26 +1,20 @@
 from __future__ import annotations
-
-import json, math, subprocess, threading
+import json, math, queue, subprocess, threading
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk
 
 from .media import find_tool, probe
 from .pitch_info import current_pitch_text, summarize_pitch
-
 BG, PANEL = "#232323", "#2b2b2b"  # Audition 式深灰轨道底
 GOLD, GOLD_DIM = "#35d05a", "#2e7d46"  # 绿色细线波形（用户定版）
 RMS_COLOUR, AFTER = "#27a844", "#7ee787"  # RMS 深绿 / 修后浅绿
 PITCH = PLAYHEAD = "#ffffff"  # 白色音高线与播放头
-GRID, GRID_MAJOR = "#333333", "#454545"
-TEXT, MUTED = "#c9c9ce", "#8b8b93"
+GRID, GRID_MAJOR, TEXT, MUTED = "#333333", "#454545", "#c9c9ce", "#8b8b93"
 SELECT = "#b9f6c9"  # 选区半透明高亮（stipple）
-RATE = 22050
-BUCKETS = 120000  # 峰值密度：常见窗口宽下每像素多桶，深度缩放仍≥1桶/像素
-GUTTER = 36          # 左侧 dB 刻度栏宽
-RULER_H = 24         # 顶部时间标尺高
+RATE, BUCKETS = 22050, 120000  # 峰值密度：常见窗口宽下每像素多桶，深度缩放仍≥1桶/像素
+GUTTER, RULER_H = 36, 24  # dB栏宽/标尺高
 DB_MARKS = (0, -6, -12, -24, -48)
-
 def _channels(source: Path) -> int:
     """ffprobe 读声道数，读不到按立体声解码兜底。"""
     try:
@@ -32,7 +26,6 @@ def _channels(source: Path) -> int:
         return max(1, min(2, int(streams[0].get("channels") or 2)))
     except Exception:
         return 2
-
 def compute_waveform(source: Path, buckets: int = BUCKETS) -> dict:
     """流式解码算每声道峰值+RMS 包络，长文件不全载入。
 
@@ -91,7 +84,6 @@ def compute_waveform(source: Path, buckets: int = BUCKETS) -> dict:
             "channels": [(mins[c, :used], maxs[c, :used],
                           rms[c].astype(np.float32))
                          for c in range(channels)]}
-
 def compute_peaks(source: Path, buckets: int = BUCKETS
                   ) -> tuple[list[tuple[float, float]], float]:
     """兼容旧接口：第一声道峰值包络 [(min, max)], 时长。"""
@@ -99,7 +91,6 @@ def compute_peaks(source: Path, buckets: int = BUCKETS
     mins, maxs, _rms = data["channels"][0]
     return ([(float(a), float(b)) for a, b in zip(mins, maxs)],
             data["duration"])
-
 def _fmt_time(seconds: float, fine: bool = False) -> str:
     seconds = max(0.0, seconds)
     if fine and seconds < 60:
@@ -130,8 +121,8 @@ class WaveformView(ttk.Frame):
         self._selection: tuple[float, float] | None = None
         self._drag: dict | None = None
         self._loading = 0; self._draw_after = None; self._last_size = (0,0)
-        self._build()
-        self._draw()
+        self._queue: queue.Queue = queue.Queue()  # 后台只入队
+        self._build(); self._draw(); self.after(80, self._poll_queue)
 
     def _build(self) -> None:
         pitch_bar = ttk.Frame(self)
@@ -197,10 +188,19 @@ class WaveformView(ttk.Frame):
                 data["path"] = str(path)
             except Exception:
                 data = None
-            self.after(0, lambda: self._loaded(token, which, data))
+            self._queue.put((token, which, data))  # 不碰 Tk
 
         threading.Thread(target=work, daemon=True).start()
 
+    def _poll_queue(self) -> None:  # 主线程取结果
+        try:
+            while True:
+                token, which, data = self._queue.get_nowait()
+                if token == self._loading:
+                    self._loaded(token, which, data)
+        except queue.Empty:
+            pass
+        self.after(80, self._poll_queue)
     def _loaded(self, token: int, which: str, data) -> None:
         if data is None:
             return

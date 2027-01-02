@@ -42,10 +42,10 @@ def _partition_segments(segments: list[Segment], scope: str,
                                    list[Segment]]:
     """按范围分轨：(翻译烧录段, 待确认复核段, 唱词/背景排除段)。
 
-    dialogue 只译确认对话：只用 speech，uncertain 进复核轨不自动译，
-    lyric/background 进排除轨不进字幕——transcribe 已过滤也在这里
-    再做一道闸门防漏。split/all 保持原行为：唱词/待确认照常翻译，
-    只有 background 不进字幕（复核/排除轨仍按 kind 分组供界面展示）。
+    R10：默认只导出确认对话，普通 split/all 出口已移除——
+    scope 传什么都按 dialogue 闸门走：只用 speech，uncertain
+    进复核轨不自动译，lyric/background 进排除轨。唯一例外是
+    用户在轨道头手动打开 T2/R1 导出开关（明确人工决定）。
     """
     usable: list[Segment] = []
     review: list[Segment] = []
@@ -57,24 +57,16 @@ def _partition_segments(segments: list[Segment], scope: str,
                 getattr(seg, "track_id", "") not in export_tracks:
             (review if kind == "uncertain" else excluded).append(seg)
             continue
-        if scope == "dialogue":
-            if kind == "speech":
-                usable.append(seg)
-            elif kind == "lyric" and export_tracks and "T2" in export_tracks:
-                usable.append(seg)   # 用户手动打开 T2 导出才译歌词
-            elif kind in ("lyric", "background"):
-                excluded.append(seg)
-            elif export_tracks and "R1" in export_tracks:
-                usable.append(seg)
-            else:  # uncertain 或未知 kind，一律待确认
-                review.append(seg)
-        else:
-            if kind == "background":
-                excluded.append(seg)
-            else:
-                usable.append(seg)
-                if kind == "uncertain":
-                    review.append(seg)
+        if kind == "speech":
+            usable.append(seg)
+        elif kind == "lyric" and export_tracks and "T2" in export_tracks:
+            usable.append(seg)   # 用户手动打开 T2 导出才译歌词
+        elif kind in ("lyric", "background"):
+            excluded.append(seg)
+        elif export_tracks and "R1" in export_tracks:
+            usable.append(seg)
+        else:  # uncertain 或未知 kind，一律待确认
+            review.append(seg)
     return usable, review, excluded
 
 
@@ -383,7 +375,7 @@ def run_job(options: JobOptions, runner: Runner, log: LogFn,
             runner.stop_event, progress,
             vocal_separation=options.vocal_separation,
             classify_kinds=options.split_kinds,
-            dialogue_only=options.translate_scope == "dialogue")
+            dialogue_only=True)
         # transcribe 若已分轨（segments 带属性），原样透传给界面
         carried_review = list(getattr(segments, "review_segments", None)
                               or [])
@@ -392,7 +384,7 @@ def run_job(options: JobOptions, runner: Runner, log: LogFn,
         segments = list(segments)
     if not segments and not carried_review and not carried_excluded:
         raise RuntimeError("没有识别到说话/歌词，请换大一点的模型或确认有声音")
-    dialogue = options.translate_scope == "dialogue"
+    dialogue = True  # R10 只译确认对话
     if (options.split_kinds or dialogue) and info.has_audio and segments \
             and not any(seg.kind_confidence > 0 for seg in segments):
         from .segment_kind import classify_source_segments
@@ -429,7 +421,7 @@ def run_job(options: JobOptions, runner: Runner, log: LogFn,
         raise RuntimeError(
             "没有确认的人物对话段，未自动翻译"
             f"（待确认 {len(review)} 段、唱词/背景 {len(excluded)} 段"
-            "已分轨）；请复核待确认段，或改选「唱词/对话分别翻译」")
+            "已分轨）；请在复核轨人工确认对话段后再导出")
     translate_segments(usable, source_lang, options.targets, work_dir, log,
                        runner.stop_event, progress,
                        online=options.translate_online,

@@ -268,6 +268,8 @@ class WorkbenchMixin:
                  font=("Microsoft YaHei UI", 15, "bold")).pack(side="left")
         for text, cmd in (("教程", self._open_tutorial),
                           ("导出成品", self._start),
+                          ("保存项目", self._save_project),
+                          ("打开项目", self._load_project),
                           ("导入视频", self._pick_source)):
             ttk.Button(top, text=text, command=cmd).pack(side="right", padx=4)
         mid = ttk.Frame(body)
@@ -363,9 +365,10 @@ class WorkbenchMixin:
             ttk.Checkbutton(trans, text=name, variable=var).grid(
                 row=0, column=1 + i, padx=5, pady=6)
         self.scope_var = tk.StringVar(value="dialogue")
+        # R10：移除普通 split/all 出口，只留只翻译对话；
+        # 歌词要译须手动打开 T2 轨道导出开关
         for i, (value, name) in enumerate(
-                (("dialogue", "只翻译对话"),
-                 ("split", "唱词/对话分别翻译"), ("all", "一起翻译"))):
+                (("dialogue", "只翻译对话"),)):
             ttk.Radiobutton(trans, text=name, variable=self.scope_var,
                             value=value).grid(row=1 + i, column=0,
                                               columnspan=5, padx=8,

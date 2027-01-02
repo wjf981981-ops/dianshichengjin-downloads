@@ -21,13 +21,14 @@ def test_filter_drops_lyric_background():
     assert dropped["background"] == 1
 
 
-def test_uncertain_needs_recheck_match():
+def test_uncertain_never_auto_upgraded_by_similarity():
+    # R10 人工复核闸门：复核文本再像也不自动变对话
     a = seg("uncertain", "社長ニトロ切れかよ")
     b = seg("uncertain", "歌詞っぽい何か")
     kept, dropped = filter_dialogue_only(
         [a, b], {id(a): "社長、ニトロ切れかよ", id(b): "全然違う音"})
-    assert kept == [a] and a.kind == "speech"
-    assert dropped["uncertain"] == 1
+    assert kept == [] and a.kind == "uncertain"
+    assert dropped["uncertain"] == 2
 
 
 def test_similarity():
