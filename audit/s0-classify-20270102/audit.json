@@ -1,0 +1,191 @@
+{
+  "package": "s0-classify-20270102",
+  "date": "2027-01-02",
+  "revision": "correction: old labels funds45/main282/other186 void",
+  "scope": "classification correction only; no code change; no closure; no S1 authorization",
+  "ledger_834": "PASS 74 / FAIL 14 / EXPECTED_REJECTION 1 / BLOCKED 745 / NO-GO",
+  "formal_closure_increment": 0,
+  "source_csv": {
+    "path": "../s0-fix-20270102/S0-745-RISK-DOMAIN.csv",
+    "sha256": "408db4da13cae72d9fe8e883879f6c819d60633c7eadfae925752bcf92975133",
+    "counts": {
+      "底座P0": 233,
+      "资金P0": 184,
+      "营业主链P0": 44,
+      "其他": 284
+    }
+  },
+  "changes": [
+    {
+      "id": "T784",
+      "name": "盘点期间并发出入库",
+      "from": "其他",
+      "to": "资金P0"
+    },
+    {
+      "id": "T273",
+      "name": "盘点重复确认不重复调整",
+      "from": "其他",
+      "to": "资金P0"
+    }
+  ],
+  "diff_rows_vs_source": [
+    "T273",
+    "T784"
+  ],
+  "primary_domain_counts": {
+    "底座P0": 233,
+    "资金P0": 186,
+    "营业主链P0": 44,
+    "其他": 282
+  },
+  "gpt_target_counts": {
+    "底座": 232,
+    "资金": 186,
+    "营业主链": 45,
+    "其他": 282
+  },
+  "gpt_target_diff": {
+    "底座": 1,
+    "资金": 0,
+    "营业主链": -1,
+    "其他": 0,
+    "note": "差1项底座->营业未定位;T408属FAIL14不在745不能计数;R015打印Token空仍底座P0无点名依据未改;不凑数,待GPT点名或确认45含745外T408"
+  },
+  "domain_by_s0_level": {
+    "底座P0": {
+      "P0": 25,
+      "P1": 33,
+      "P2": 153,
+      "P3": 22
+    },
+    "资金P0": {
+      "P0": 20,
+      "P1": 30,
+      "P2": 120,
+      "P3": 16
+    },
+    "营业主链P0": {
+      "P0": 2,
+      "P1": 5,
+      "P2": 34,
+      "P3": 3
+    },
+    "其他": {
+      "P0": 3,
+      "P1": 18,
+      "P2": 210,
+      "P3": 51
+    }
+  },
+  "matched_domain_counts_incl_secondary": {
+    "资金P0": 186,
+    "底座P0": 241,
+    "营业主链P0": 72
+  },
+  "boundary_examples_not_in_745": {
+    "T408": "属FAIL14,745 CSV无此ID,不计数"
+  },
+  "checks": [
+    {
+      "item": "总数745",
+      "ok": true,
+      "detail": 745
+    },
+    {
+      "item": "ID唯一745",
+      "ok": true,
+      "detail": 745
+    },
+    {
+      "item": "ID集与s0-fix原CSV一致",
+      "ok": true,
+      "detail": "745/745"
+    },
+    {
+      "item": "ID集与S0 P0-P3清单一致",
+      "ok": true,
+      "detail": "745/745"
+    },
+    {
+      "item": "与s0-fix原CSV逐行diff仅2行",
+      "ok": true,
+      "detail": "T273,T784"
+    },
+    {
+      "item": "主域计数合计745",
+      "ok": true,
+      "detail": {
+        "底座P0": 233,
+        "资金P0": 186,
+        "营业主链P0": 44,
+        "其他": 282
+      }
+    },
+    {
+      "item": "资金186/其他282与GPT目标一致",
+      "ok": true,
+      "detail": "186/282"
+    },
+    {
+      "item": "底座233/营业44与GPT目标232/45差1未凑数",
+      "ok": true,
+      "detail": "底座+1,营业-1,待GPT点名该项"
+    },
+    {
+      "item": "T784/T273其他->资金P0",
+      "ok": true,
+      "detail": "T784,T273=资金P0,S2开工前置+S2出口"
+    },
+    {
+      "item": "T408不在745不计数",
+      "ok": true,
+      "detail": "T408属FAIL14,745 CSV无此ID"
+    },
+    {
+      "item": "R015未改域",
+      "ok": true,
+      "detail": "R015打印Token空仍底座P0(Token判权;打印按s0-fix定义属其他),无点名依据不凑45"
+    },
+    {
+      "item": "S0级别计数一致",
+      "ok": true,
+      "detail": {
+        "P0": 50,
+        "P1": 86,
+        "P2": 517,
+        "P3": 92
+      }
+    },
+    {
+      "item": "类别计数一致",
+      "ok": true,
+      "detail": {
+        "测试缺陷": 662,
+        "环境不可用": 6,
+        "真机待验证": 39,
+        "材料缺失": 1,
+        "代码缺陷": 29,
+        "未分类": 8
+      }
+    },
+    {
+      "item": "初判计数一致",
+      "ok": true,
+      "detail": {
+        "PASS": 564,
+        "OBSERVED": 163,
+        "FAIL": 18
+      }
+    },
+    {
+      "item": "正式状态全BLOCKED关闭+0",
+      "ok": true,
+      "detail": "834 PASS74/FAIL14/EXPECTED_REJECTION1/BLOCKED745 NO-GO"
+    }
+  ],
+  "all_checks_ok": true,
+  "csv": "S0-745-RISK-DOMAIN.csv",
+  "rows": 745,
+  "unique_ids": 745
+}
