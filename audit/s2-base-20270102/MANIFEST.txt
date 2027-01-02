@@ -1,0 +1,51 @@
+# MANIFEST s2-base-20270102
+stage: S2-base
+base: s1-fix11-20270102
+file_count: 43
+sha256sums_entries: 42
+tests: 77 PASS / 0 FAIL
+gate_834: NO-GO 74/14/1/745 +0
+files:
+  CHECKLIST.md
+  MANIFEST.txt
+  README.md
+  REPORT.md
+  SHA256SUMS.txt
+  app/core/approvals.js
+  app/core/audit.js
+  app/core/config.js
+  app/core/errors.js
+  app/core/events.js
+  app/core/identity.js
+  app/core/ports/storage.js
+  app/data/file-store.js
+  app/data/isolation.js
+  app/data/lock.js
+  app/data/memory-store.js
+  app/domain/money.js
+  app/domain/orders.js
+  app/domain/payments.js
+  app/domain/refunds.js
+  app/domain/shared.js
+  app/shell/compose.js
+  app/shell/ft10.js
+  app/shell/tiles.js
+  app/ui/components.js
+  audit.json
+  logs/deps.log
+  logs/lines.log
+  logs/size-gate.log
+  logs/test.log
+  tests/s1-fix10.test.js
+  tests/s1-fix11.test.js
+  tests/s1-fix5.test.js
+  tests/s1-fix6.test.js
+  tests/s1-fix7.test.js
+  tests/s1-fix8.test.js
+  tests/s1-fix9.test.js
+  tests/s1.test.js
+  tests/s2.test.js
+  tools/size-gate.js
+  tools/vendor/acorn/LICENSE
+  tools/vendor/acorn/dist/acorn.js
+  tools/vendor/acorn/package.json

@@ -1,0 +1,18 @@
+# CHECKLIST
+- [x] 计划 v3 S2 范围确认：m01+订单/支付状态机/退款（REPORT 引原文要点）
+- [x] 开台/点单/结账状态机：open->unpaid->paid，作废审批 voided
+- [x] 金额整数分：浮点/负数/超应收/超可退一律拒绝
+- [x] 涉钱审批：折扣/作废/退款未批或驳回拒绝，批准后执行
+- [x] 支付 unknown：禁止重复发起，queryOriginal 查原单只结清一次
+- [x] 外部通道未接通：NOT_CONNECTED 明确失败，不伪造成功，真到账¥0
+- [x] 退款关联原单：无原单/未支付原单/超可退拒绝，幂等去重
+- [x] FT10 对平：receipt-refund 整数分汇总，单量/待结账实时投影
+- [x] 权限：无 business.operate/refund.execute 拒绝
+- [x] 切业态不继承：订单绑定 industry，不符拒绝
+- [x] S1 67 项回归 + S2 新增 10 项，77 PASS（logs/test.log）
+- [x] 每文件≤500、函数≤80（AST 门禁 logs/size-gate.log）
+- [x] 文件数口径一致（audit/MANIFEST/SHA256SUMS，见 MANIFEST.txt）
+- [x] 未上传/未碰正式数据/未合并/未换包/未真机/未部署，834 NO-GO 关闭+0
+- [ ] GPT 代码审本增量与资金域 P0 用例清单（待上传送审，本包未上传）
+- [ ] 九业态 UI 骨架、交班、库存扣减、真支付/真打印（后续增量）
+- [ ] S2 出口 P0 正式关闭登记（未做）
