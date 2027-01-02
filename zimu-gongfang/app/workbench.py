@@ -67,6 +67,20 @@ def hit_mode(x: float, x0: float, x1: float, edge: float = 6.0) -> str | None:
 def review_segments(segments) -> list[dict]:
     """复核列表：只列不确定段。"""
     return [s for s in segments or [] if s.get("kind") == "uncertain"]
+def confirm_all_review(segments) -> int:
+    """复核轨一键全部确认：不确定段全改判对话进 T1，返回确认数。"""
+    count = 0
+    for seg in segments or []:
+        if seg.get("kind") == "uncertain":
+            apply_segment_edit(seg, kind="speech")
+            count += 1
+    return count
+def track_counts(segments) -> dict:
+    """各轨段数（按 kind 派生轨道，与轨道头显示同一口径）。"""
+    counts = {"T1": 0, "T2": 0, "R1": 0, "A2": 0}
+    for seg in segments or []:
+        counts[track_for_kind(seg.get("kind"))] += 1
+    return counts
 def apply_text_edit(segment: dict, text: str) -> dict:
     """双击改文字：改的是当前显示的那一面（译文面或原文面）。"""
     segment["text"] = text
@@ -177,8 +191,9 @@ def normalize_segments(segments, language: str | None = None,
                        else next(iter(translations.values()), ""))
         out.append({"id": 0, "start": max(0.0, start), "end": end,
                     "kind": kind or "uncertain",
-                    "track_id": track_id or track_for_kind(kind),
-                    "classification": classification or {
+                    # 轨道/分类一律按 kind 派生，防旧 track_id 串轨计数不一
+                    "track_id": track_for_kind(kind),
+                    "classification": {
                         "speech": "DIALOGUE", "lyric": "SINGING",
                         "background": "BACKGROUND"}.get(kind or "", "UNCERTAIN"),
                     "activity": activity,
@@ -208,14 +223,11 @@ class WorkbenchMixin:
         style = ttk.Style(self)
         try:
             style.theme_use("clam")
-        except tk.TclError:
-            pass
-        self.configure(bg=BG)
-        style.configure(".", background=PANEL, foreground=TEXT,
+        except tk.TclError: pass
+        self.configure(bg=BG); style.configure(".", background=PANEL, foreground=TEXT,
                         font=("Microsoft YaHei UI", 10),
                         bordercolor=GOLD_DIM, focuscolor=GOLD)
-        style.configure("TFrame", background=PANEL)
-        style.configure("TLabel", background=PANEL, foreground=TEXT)
+        style.configure("TFrame", background=PANEL); style.configure("TLabel", background=PANEL, foreground=TEXT)
         style.configure("TLabelframe", background=PANEL,
                         bordercolor=GOLD_DIM)
         style.configure("TLabelframe.Label", background=PANEL,
@@ -267,50 +279,41 @@ class WorkbenchMixin:
     def _build_workbench(self, body) -> None:
         from .timeline_view import TimelineView
         self._apply_black_gold()
-        self._selected_seg_id = None
-        self._sub_row_ids: list[int] = []
-        self._review_row_ids: list[int] = []
-        self._syncing_lists = False
+        self._selected_seg_id = None; self._sub_row_ids: list[int] = []
+        self._review_row_ids: list[int] = []; self._syncing_lists = False
         top = ttk.Frame(body)
-        top.pack(fill="x", padx=10, pady=(8, 4))
-        tk.Label(top, text="爱飞视频工具", bg=PANEL, fg=GOLD,
+        top.pack(fill="x", padx=10, pady=(8, 4)); tk.Label(top, text="爱飞视频工具", bg=PANEL, fg=GOLD,
                  font=("Microsoft YaHei UI", 15, "bold")).pack(side="left")
         for text, cmd in (("教程", self._open_tutorial),
                           ("导出成品", self._start),
                           ("保存项目", self._save_project),
                           ("打开项目", self._load_project),
                           ("导入视频", self._pick_source)):
-            ttk.Button(top, text=text, command=cmd).pack(side="right", padx=4)
-        mid = ttk.Frame(body)
-        mid.pack(fill="x", padx=10, pady=4)
-        self._build_left(mid)
+            ttk.Button(top, text=text, command=cmd).pack(side="right", padx=4); mid = ttk.Frame(body)
+        mid.pack(fill="x", padx=10, pady=4); self._build_left(mid)
         self._build_center(mid)
         self._build_right(mid)
         self.timeline = TimelineView(
             body, on_seek=self._timeline_seek,
             on_select=self._on_segment_selected,
             on_change=self._on_segment_changed,
-            on_segments=self._refresh_segment_lists)
-        self.timeline.pack(fill="x", padx=10, pady=(2, 6))
-        self.advanced_open = False
+            on_segments=self._refresh_segment_lists, on_separate=getattr(self, '_separate', None))
+        self.timeline.pack(fill="x", padx=10, pady=(2, 6)); self.advanced_open = False
         self.advanced = ttk.Frame(body)
         self._build_advanced(self.advanced, {"padx": 10, "pady": 6})
     def _listbox(self, parent) -> tk.Listbox:
         frame = ttk.Frame(parent)
-        frame.pack(fill="both", expand=True, padx=4, pady=4)
-        box = tk.Listbox(frame, bg=LANE, fg=TEXT, font=("", 10),
+        frame.pack(fill="both", expand=True, padx=4, pady=4); box = tk.Listbox(frame, bg=LANE, fg=TEXT, font=("", 10),
                          selectbackground=GOLD, selectforeground="#111111",
                          activestyle="none", highlightthickness=1,
                          highlightbackground=GOLD_DIM, exportselection=False)
         bar = ttk.Scrollbar(frame, orient="vertical", command=box.yview)
         box.configure(yscrollcommand=bar.set)
-        box.pack(side="left", fill="both", expand=True)
-        bar.pack(side="right", fill="y")
+        box.pack(side="left", fill="both", expand=True); bar.pack(side="right", fill="y")
         return box
     def _build_left(self, mid) -> None:
         notebook = ttk.Notebook(mid, width=320, height=380)
-        notebook.pack(side="left", fill="y")
-        material = ttk.Frame(notebook)
+        notebook.pack(side="left", fill="y"); material = ttk.Frame(notebook)
         notebook.add(material, text="素材")
         self._build_source_rows(
             material, "视频/歌曲", self._pick_source,
@@ -321,38 +324,35 @@ class WorkbenchMixin:
             ttk.Button(material, text=text, command=cmd).pack(
                 fill="x", padx=10, pady=5)
         subs = ttk.Frame(notebook)
-        notebook.add(subs, text="字幕列表")
-        self.sub_list = self._listbox(subs)
+        notebook.add(subs, text="字幕列表"); self.sub_list = self._listbox(subs)
         self.sub_list.bind("<<ListboxSelect>>", self._on_list_select)
         review = ttk.Frame(notebook)
-        notebook.add(review, text="复核列表")
-        self.review_list = self._listbox(review)
+        notebook.add(review, text="复核列表"); self.review_list = self._listbox(review)
         self.review_list.bind("<<ListboxSelect>>", self._on_review_select)
         row = ttk.Frame(review)
-        row.pack(fill="x", padx=4, pady=(0, 6))
-        ttk.Button(row, text="确认对话",
+        row.pack(fill="x", padx=4, pady=(0, 6)); ttk.Button(row, text="确认对话",
                    command=lambda: self._review_decide("speech")).pack(
                        side="left", expand=True, fill="x", padx=2)
         ttk.Button(row, text="排除",
                    command=lambda: self._review_decide("background")).pack(
                        side="left", expand=True, fill="x", padx=2)
+        ttk.Button(review, text="全部确认对话",
+                   command=self._confirm_all_review).pack(
+                       fill="x", padx=4, pady=(0, 6))
         self.left_notebook = notebook
     def _build_center(self, mid) -> None:
         center = ttk.Frame(mid)
-        center.pack(side="left", fill="both", expand=True, padx=8)
-        self.preview_h = 300
+        center.pack(side="left", fill="both", expand=True, padx=8); self.preview_h = 300
         self.canvas = tk.Canvas(center, bg=BG, height=self.preview_h,
                                 highlightthickness=1,
                                 highlightbackground=GOLD)
-        self.canvas.pack(fill="x")
-        self.canvas.bind("<ButtonPress-1>", self._drag_begin)
+        self.canvas.pack(fill="x"); self.canvas.bind("<ButtonPress-1>", self._drag_begin)
         self.canvas.bind("<B1-Motion>", self._drag_move)
         self.canvas.bind("<ButtonRelease-1>", self._drag_end)
         self.preview_sub = tk.Label(
             center, text="", bg=BG, fg=GOLD, height=1,
             font=("Microsoft YaHei UI", 12, "bold"), wraplength=640)
-        self.preview_sub.pack(fill="x", pady=4)
-        row = ttk.Frame(center)
+        self.preview_sub.pack(fill="x", pady=4); row = ttk.Frame(center)
         row.pack(fill="x")
         for text, cmd in (("预览画面", self._preview),
                           ("自动找水印", self._auto_mark),
@@ -360,11 +360,9 @@ class WorkbenchMixin:
             ttk.Button(row, text=text, command=cmd).pack(side="left", padx=4)
     def _build_right(self, mid) -> None:
         right = ttk.Frame(mid, width=304)
-        right.pack(side="right", fill="y")
-        right.pack_propagate(False)
+        right.pack(side="right", fill="y"); right.pack_propagate(False)
         trans = ttk.LabelFrame(right, text="翻译")
-        trans.pack(fill="x", pady=(0, 6))
-        ttk.Label(trans, text="翻译成",
+        trans.pack(fill="x", pady=(0, 6)); ttk.Label(trans, text="翻译成",
                   font=("Microsoft YaHei UI", 11, "bold")).grid(
                       row=0, column=0, padx=8, pady=6, sticky="w")
         self.target_vars = {}
@@ -383,8 +381,7 @@ class WorkbenchMixin:
                                               columnspan=5, padx=8,
                                               pady=3, sticky="w")
         seg = ttk.LabelFrame(right, text="字幕")
-        seg.pack(fill="x", pady=6)
-        self.seg_time_var = tk.StringVar(
+        seg.pack(fill="x", pady=6); self.seg_time_var = tk.StringVar(
             value=f"{format_ms(0)} - {format_ms(0)}")
         ttk.Label(seg, textvariable=self.seg_time_var).grid(
             row=0, column=0, columnspan=2, padx=8, pady=6, sticky="w")
@@ -404,8 +401,7 @@ class WorkbenchMixin:
         kind_box.bind("<<ComboboxSelected>>", self._apply_seg_kind)
         seg.columnconfigure(1, weight=1)
         row = ttk.Frame(right)
-        row.pack(fill="x", pady=4)
-        ttk.Button(row, text="应用", command=self._apply_seg_text).pack(
+        row.pack(fill="x", pady=4); ttk.Button(row, text="应用", command=self._apply_seg_text).pack(
             side="left", expand=True, fill="x", padx=2)
         ttk.Button(row, text="字幕样式", command=self._open_style).pack(
             side="left", expand=True, fill="x", padx=2)
@@ -483,6 +479,10 @@ class WorkbenchMixin:
                   else self._selected_seg_id)
         if seg_id is not None:
             self.timeline.update_segment(seg_id, kind=kind)
+    def _confirm_all_review(self) -> None:
+        count = self.timeline.confirm_all_review()
+        if count and hasattr(self, "_log"):
+            self._log(f"复核轨全部确认对话 {count} 段，已上 T1 对话轨")
     def _apply_seg_text(self) -> None:
         if self._selected_seg_id is not None:
             self.timeline.update_segment(

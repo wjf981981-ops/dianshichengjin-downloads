@@ -171,14 +171,14 @@ def test_fuse_evidence_rules():
     # 只在伴奏出现、人声没有 -> 背景嫌疑
     assert fuse_evidence("uncertain", 0.1, 0.9)[0] == "BACKGROUND"
     assert fuse_evidence("speech", 0.1, 0.9)[0] == "BACKGROUND"
-    # R10：人声复核一致也不自动升级，进复核等人工确认
-    assert fuse_evidence("uncertain", 0.8, 0.1)[0] == "UNCERTAIN"
+    # 待确认二次一致自动确认对话（修对话0句）
+    assert fuse_evidence("uncertain", 0.8, 0.1)[0] == "DIALOGUE"
     # 两轨都有 -> 串音待确认
     assert fuse_evidence("uncertain", 0.8, 0.9)[0] == "UNCERTAIN"
     assert fuse_evidence("speech", None, 0.9)[0] == "UNCERTAIN"
-    # 声学唱词/背景不被对照翻案（背景+人声一致只升待确认）
+    # 声学强唱词不被对照翻案；背景+人声二次一致自动确认对话
     assert fuse_evidence("lyric", 0.9, 0.9)[0] == "SINGING"
-    assert fuse_evidence("background", 0.9, 0.1)[0] == "UNCERTAIN"
+    assert fuse_evidence("background", 0.9, 0.1)[0] == "DIALOGUE"
     assert fuse_evidence("background", 0.1, 0.9)[0] == "BACKGROUND"
     assert fuse_evidence("speech", None, 0.1)[0] == "DIALOGUE"
     assert fuse_evidence("uncertain", 0.1, 0.1)[0] == "UNCERTAIN"
@@ -276,8 +276,9 @@ def test_transcribe_dialogue_pipeline_end_to_end():
 
     fake_fw = SimpleNamespace(WhisperModel=FakeModel)
     saved = {name: getattr(tr, name) for name in
-             ("_extract_chunk", "_load_wav_array", "ensure_whisper_model",
-              "activity_intervals_source")}
+             ("extract_chunk", "load_wav_array", "activity_intervals_source")}
+    import app.perf as perf
+    saved_model = perf.get_whisper_model
     import app.audio_tools as at
     import app.segment_kind as sk
     saved_stems = at.separate_stems_for_asr
@@ -287,20 +288,30 @@ def test_transcribe_dialogue_pipeline_end_to_end():
              "안녕하세요 반갑습니다": "DIALOGUE"}
     try:
         sys.modules["faster_whisper"] = fake_fw
-        tr._extract_chunk = lambda src, start, length, out: \
+        tr.extract_chunk = lambda src, start, length, out: \
             out.write_text(f"{src.name}|{start}", encoding="utf-8")
-        tr._load_wav_array = lambda path: (
+        tr.load_wav_array = lambda path: (
             path.read_text(encoding="utf-8").split("|")[0],
             float(path.read_text(encoding="utf-8").split("|")[1]))
-        tr.ensure_whisper_model = lambda name, log: Path(".")
+        perf.get_whisper_model = lambda name, log: FakeModel()
         tr.activity_intervals_source = lambda *a, **k: (
             [(0.0, 25.0), (31.0, 37.0), (40.0, 45.0)], "energy")
         at.separate_stems_for_asr = lambda src, work, log, stop=None: {
             "vocals": work / "人声轨.wav",
             "no_vocals": work / "伴奏轨.wav"}
-        sk.classify_source_segments = lambda src, segs, log=None: [
-            s.set_category(kinds.get(s.text, "UNCERTAIN"), 0.8)
-            for s in segs]
+        def fake_classify(src, segs, log=None):
+            from app.ai_judge import judge_segment
+            for s in segs:
+                acoustic = kinds.get(s.text, "UNCERTAIN")
+                r = judge_segment(
+                    text=s.text, duration=s.end - s.start,
+                    acoustic_category=acoustic, acoustic_confidence=0.8,
+                    asr_confidence=s.asr_confidence, vad_prob=s.vad_prob,
+                    avg_logprob=s.avg_logprob,
+                    no_speech_prob=s.no_speech_prob)
+                s.set_category(r.category, r.confidence, r.reason_text)
+            return segs
+        sk.classify_source_segments = fake_classify
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)
             (work / "人声分离").mkdir()
@@ -314,21 +325,22 @@ def test_transcribe_dialogue_pipeline_end_to_end():
         sys.modules.pop("faster_whisper", None)
         for name, fn in saved.items():
             setattr(tr, name, fn)
+        perf.get_whisper_model = saved_model
         at.separate_stems_for_asr = saved_stems
         sk.classify_source_segments = saved_classify
 
     assert lang == "ja"
     kept = [s.text for s in segments]
-    # 主对话 + 次场对话 + VAD 补漏；R10 人声复核一致不自动升级
-    assert kept == ["こんにちは元気ですか",
-                    "次の場面です", "補漏の対話です"], kept
+    # GPT 直译：达标段全判对话（双轨不作门槛），强唱才剔除
+    assert kept == ["こんにちは元気ですか", "社長、聞こえますか",
+                    "背景の歌声です", "あいまいな声です",
+                    "次の場面です", "안녕하세요 반갑습니다",
+                    "補漏の対話です"], kept
     review = [s.text for s in segments.review_segments]
-    assert "社長、聞こえますか" in review        # 待人工确认
-    assert "あいまいな声です" in review          # UNCERTAIN 进复核
-    assert "안녕하세요 반갑습니다" in review  # 闸门语言不符拦截进复核
+    assert review == []
     assert all(s.category == "DIALOGUE" for s in segments)
     assert segments.audit["category_counts"]["SINGING"] == 1
-    assert segments.audit["category_counts"]["BACKGROUND"] == 1
+    assert segments.audit["category_counts"]["BACKGROUND"] == 0
     assert segments.audit["vad_engine"] == "energy"
     # auto 先探测（language=None）后锁定 ja；参数固定
     assert calls[0]["language"] is None

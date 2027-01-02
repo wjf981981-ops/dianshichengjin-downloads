@@ -44,7 +44,12 @@ class Segment:
                  kind: str = "uncertain", kind_confidence: float = 0.0,
                  category: str | None = None, source: str = "",
                  review_reason: str = "",
-                 export_enabled: bool | None = None):
+                 export_enabled: bool | None = None,
+                 asr_confidence: float | None = None,
+                 judge_confidence: float | None = None,
+                 avg_logprob: float | None = None,
+                 no_speech_prob: float | None = None,
+                 vad_prob: float | None = None):
         self.start = float(start)
         self.end = float(end)
         self.text = text
@@ -53,6 +58,12 @@ class Segment:
         # source: mix 原声主识别 | vocals 人声辅助 | vad+vocals 补漏等
         self.source = source
         self.review_reason = review_reason
+        # AI 判断层证据：识别置信 / 融合置信（None=未判）
+        self.asr_confidence = asr_confidence
+        self.judge_confidence = judge_confidence
+        self.avg_logprob = avg_logprob
+        self.no_speech_prob = no_speech_prob
+        self.vad_prob = vad_prob
         self._category = normalize_category(
             category if category is not None else kind)
         # T2 歌词/A2 背景/R1 复核默认不导出，T1 对话默认导出
@@ -111,6 +122,11 @@ class Segment:
             "kind_confidence": self.kind_confidence,
             "source": self.source,
             "review_reason": self.review_reason,
+            "asr_confidence": self.asr_confidence,
+            "judge_confidence": self.judge_confidence,
+            "avg_logprob": self.avg_logprob,
+            "no_speech_prob": self.no_speech_prob,
+            "vad_prob": self.vad_prob,
         }
 
     @classmethod
@@ -125,6 +141,11 @@ class Segment:
             category=data.get("category"),
             source=str(data.get("source") or ""),
             review_reason=str(data.get("review_reason") or ""),
+            asr_confidence=data.get("asr_confidence"),
+            judge_confidence=data.get("judge_confidence"),
+            avg_logprob=data.get("avg_logprob"),
+            no_speech_prob=data.get("no_speech_prob"),
+            vad_prob=data.get("vad_prob"),
         )
 
 
@@ -193,3 +214,4 @@ class JobOptions:
     export_subtitle_files: bool = False  # 默认只出成品视频，勾选才另出字幕文件
     vocal_separation: bool = True  # 歌曲/背景音乐先分离人声再识别对话与唱词
     export_tracks: tuple | None = None  # 界面各轨导出开关，None=按范围默认
+    preset_segments: list | None = None  # 轨道上已确认/编辑的字幕段 dict

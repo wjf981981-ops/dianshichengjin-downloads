@@ -14,14 +14,12 @@ import zlib
 
 from .models import CATEGORIES, Segment, normalize_category
 
-
 def recommended_model(model_name: str, music: bool,
                       dialogue_only: bool = False) -> str:
     """歌曲/背景音乐或只译对话默认升 large-v3，普通说话尊重用户选择。"""
     if (music or dialogue_only) and not model_name.startswith("large"):
         return "large-v3"
     return model_name
-
 
 def recognition_params(profile: str) -> dict:
     """dialogue 专补人物对话，song 识别唱词，speech 普通说话。
@@ -67,7 +65,6 @@ def recognition_params(profile: str) -> dict:
         compression_ratio_threshold=2.4, log_prob_threshold=-1.0,
         repetition_penalty=1.1, no_repeat_ngram_size=3)
 
-
 def coverage_gaps(segments: list[Segment], duration: float,
                   min_gap: float = 5.0) -> list[tuple[float, float]]:
     """找字幕空档（VAD 审计不可用时的兜底补漏范围）。"""
@@ -80,7 +77,6 @@ def coverage_gaps(segments: list[Segment], duration: float,
     if duration - cursor >= min_gap:
         gaps.append((cursor, duration))
     return gaps
-
 
 def merge_gap_segments(existing: list[Segment],
                        found: list[Segment]) -> list[Segment]:
@@ -96,13 +92,11 @@ def merge_gap_segments(existing: list[Segment],
             merged.append(seg)
     return sorted(merged, key=lambda s: s.start)
 
-
 def _units(text: str) -> set:
     compact = re.sub(r"[\s，。！？；,.!?;、…·\-—_♪]+", "", text or "")
     if len(compact) <= 2:
         return {compact} if compact else set()
     return {compact[i:i + 2] for i in range(len(compact) - 1)}
-
 
 def text_similarity(a: str, b: str) -> float:
     """两段识别文本的二元组重合率 0~1，复核/对照投票用。"""
@@ -110,7 +104,6 @@ def text_similarity(a: str, b: str) -> float:
     if not ua or not ub:
         return 0.0
     return len(ua & ub) / max(1, min(len(ua), len(ub)))
-
 
 # ---- 幻听套话 / 重复（原 transcribe 逻辑，搬到这里供闸门共用） ----
 
@@ -124,7 +117,6 @@ HALLUCINATION_PHRASES = (
 _CJK = re.compile(r"[一-鿿぀-ヿ가-힯]")
 _PUNCT = r"[\s，。！？；,.!?;、…·\-—_♪]+"
 
-
 def _text_units(text: str) -> list[str]:
     """重复检测最小单位：中日韩按字，其余按词。"""
     compact = re.sub(_PUNCT, "", text or "")
@@ -133,13 +125,11 @@ def _text_units(text: str) -> list[str]:
     return [w.lower() for w in re.findall(r"[^\s，。！？；,.!?;、…]+",
                                           text or "")]
 
-
 def compression_ratio(text: str) -> float:
     data = (text or "").encode("utf-8")
     if len(data) < 24:
         return 1.0
     return len(data) / max(1, len(zlib.compress(data)))
-
 
 def truncate_repetition(text: str) -> str:
     """截断幻听式连续重复：同一短语连重复>=3 次只保留 2 次
@@ -165,11 +155,9 @@ def truncate_repetition(text: str) -> str:
             i += 1
     return text
 
-
 def is_hallucination_phrase(text: str) -> bool:
     lowered = (text or "").lower()
     return any(p in lowered for p in HALLUCINATION_PHRASES)
-
 
 def is_hallucination(text: str, no_speech_prob=None, avg_logprob=None,
                      ratio=None) -> bool:
@@ -186,7 +174,6 @@ def is_hallucination(text: str, no_speech_prob=None, avg_logprob=None,
     repeated = len(units) >= 12 and len(set(units)) <= 2
     return repeated or (effective > 2.6 and len(units) >= 12)
 
-
 def low_confidence_reason(no_speech_prob=None,
                           avg_logprob=None) -> str:
     """低置信原因（保留段进复核，不删对话）。""" 
@@ -196,7 +183,6 @@ def low_confidence_reason(no_speech_prob=None,
     if no_speech_prob is not None and no_speech_prob > 0.6:
         reasons.append(f"无声概率高（{no_speech_prob:.2f}）")
     return "、".join(reasons)
-
 
 # ---- 原文校正闸门：翻译前校验，只译确认对话 ----
 
@@ -211,7 +197,6 @@ GATE_LABELS = {
     "duplicate_of_previous": "与上一句重复",
 }
 
-
 def correct_source_text(text: str) -> str:
     """原文校正（纯函数）：压空白、截连续重复、去首尾标点噪音。
 
@@ -222,7 +207,6 @@ def correct_source_text(text: str) -> str:
     cleaned = truncate_repetition(cleaned)
     return cleaned.strip(" ♪·-—_")
 
-
 def _script_counts(text: str) -> dict[str, int]:
     return {
         "han": len(re.findall(r"[一-鿿]", text)),
@@ -230,7 +214,6 @@ def _script_counts(text: str) -> dict[str, int]:
         "hangul": len(re.findall(r"[가-힯]", text)),
         "latin": len(re.findall(r"[A-Za-z]", text)),
     }
-
 
 def language_mismatch(text: str, language: str | None) -> bool:
     """文字系统与锁定语言明显不符才判（汉字日语短句不误伤）。
@@ -255,7 +238,6 @@ def language_mismatch(text: str, language: str | None) -> bool:
         return (counts["han"] + counts["kana"]
                 + counts["hangul"]) / total > 0.5
     return False
-
 
 def gate_issues(segment: Segment, language: str | None = None,
                 previous_text: str = "",
@@ -292,7 +274,6 @@ def gate_issues(segment: Segment, language: str | None = None,
         issues.append("duplicate_of_previous")
     return issues
 
-
 def apply_source_gate(segments: list[Segment],
                       language: str | None = None
                       ) -> tuple[list[Segment], list[Segment]]:
@@ -305,6 +286,10 @@ def apply_source_gate(segments: list[Segment],
     for seg in sorted(segments, key=lambda s: s.start):
         seg.text = correct_source_text(seg.text)
         issues = gate_issues(seg, language, previous, previous_end)
+        # GPT 裁定直译：只拦空/幻听套话/重复刷屏，语言不符/时长/
+        # 语速/重复句不再把对话卡进复核（防对话 0 句）
+        issues = [i for i in issues if i in
+                  ("empty", "hallucination_phrase", "repetition")]
         if issues:
             seg.set_category(
                 "UNCERTAIN",
@@ -316,13 +301,11 @@ def apply_source_gate(segments: list[Segment],
             previous, previous_end = seg.text, seg.end
     return passed, held
 
-
 def category_counts(segments) -> dict[str, int]:
     counts = {c: 0 for c in CATEGORIES}
     for seg in segments:
         counts[normalize_category(getattr(seg, "category", seg.kind))] += 1
     return counts
-
 
 def split_dialogue_segments(segments: list[Segment]):
     """只译对话拆分：(确认对话, UNCERTAIN复核, 剔除计数)。
@@ -342,41 +325,60 @@ def split_dialogue_segments(segments: list[Segment]):
             dropped[category] += 1
     return kept, review, dropped
 
-
 def filter_dialogue_only(segments, recheck_texts=None):
-    """旧接口兼容：唱词/背景剔除；待确认一律不自动升级。
+    """旧接口兼容：唱词/背景剔除；待确认二次一致或 AI 置信达标
+    自动确认对话（不再全卡复核导致对话 0 句）。
 
-    R10 人工复核闸门：ASR 复核文本相似度再高也不自动变对话，
-    待确认段进复核轨等人工确认。返回 (保留, 剔除计数dict)。
+    recheck_texts: {id(seg): 人声轨复核文本}，相似度达标即二次一致。
+    返回 (保留, 剔除计数dict)。
     """
+    from .ai_judge import judge_segment
     kept, dropped = [], {"lyric": 0, "background": 0, "uncertain": 0}
     for seg in segments:
         if seg.kind == "speech":
             kept.append(seg)
         elif seg.kind == "uncertain":
-            dropped["uncertain"] += 1
+            recheck = (recheck_texts or {}).get(id(seg))
+            similarity = text_similarity(seg.text, recheck) \
+                if recheck else None
+            result = judge_segment(
+                text=seg.text, duration=max(0.0, seg.end - seg.start),
+                acoustic_category="UNCERTAIN",
+                vocals_similarity=similarity,
+                asr_confidence=getattr(seg, "asr_confidence", None),
+                vad_prob=getattr(seg, "vad_prob", None),
+                avg_logprob=getattr(seg, "avg_logprob", None),
+                no_speech_prob=getattr(seg, "no_speech_prob", None))
+            if result.category == "DIALOGUE":
+                seg.judge_confidence = result.confidence
+                seg.set_category("DIALOGUE", result.confidence,
+                                 result.reason_text)
+                kept.append(seg)
+            else:
+                dropped["uncertain"] += 1
         elif seg.kind in dropped:
             dropped[seg.kind] += 1
         else:
             kept.append(seg)
     return kept, dropped
 
-
 # ---- 切句 / 后处理（transcribe 再导出，旧 import 不变） ----
 
 MAX_SEGMENT_SECONDS = 7.0
 _PUNCT_END = "，。！？；,.!?;、…"
 
-
 def _join_words(words) -> str:
     return re.sub(r"\s+", " ", "".join(str(w[2]) for w in words)).strip()
-
 
 def _clone(seg: Segment, start: float, end: float, text: str) -> Segment:
     return Segment(start, end, text, kind=seg.kind,
                    kind_confidence=seg.kind_confidence,
-                   source=seg.source, review_reason=seg.review_reason)
-
+                   source=seg.source, review_reason=seg.review_reason,
+                   asr_confidence=getattr(seg, "asr_confidence", None),
+                   judge_confidence=getattr(seg, "judge_confidence", None),
+                   avg_logprob=getattr(seg, "avg_logprob", None),
+                   no_speech_prob=getattr(seg, "no_speech_prob", None),
+                   vad_prob=getattr(seg, "vad_prob", None))
 
 def split_words(words, offset: float = 0.0,
                 max_seconds: float = MAX_SEGMENT_SECONDS) -> list[Segment]:
@@ -411,7 +413,6 @@ def split_words(words, offset: float = 0.0,
     if current:
         flush(current)
     return segments
-
 
 def split_long_segment(seg: Segment,
                        max_seconds: float = MAX_SEGMENT_SECONDS
@@ -448,7 +449,6 @@ def split_long_segment(seg: Segment,
             cursor += span / pieces
     return out
 
-
 def postprocess(segments: list[Segment]) -> list[Segment]:
     """拆长句 + 丢弃相邻完全重复的幻听段（间隔<2秒同文）。"""
     out: list[Segment] = []
@@ -462,7 +462,6 @@ def postprocess(segments: list[Segment]) -> list[Segment]:
                 continue
             out.append(piece)
     return out
-
 
 def looks_like_music(audio) -> bool:
     """连续高能量、几乎无停顿 -> 疑似歌曲/音乐（伴奏不断）。"""
@@ -480,5 +479,4 @@ def looks_like_music(audio) -> bool:
             and float(np.mean(rms)) > 0.03
     except Exception:
         return False
-
 

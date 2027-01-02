@@ -458,7 +458,13 @@ class App(VideoActionsMixin, AudioActionsMixin, BuildMixin, StyleMixin,
             vocal_separation=self.vocal_sep_var.get(),
             export_tracks=tuple(
                 {code for code, st in self.timeline.lane_state.items()
-                 if st["export_enabled"]}))
+                 if st["export_enabled"]}),
+            # 轨道已有分轨段（含复核全部确认）就带上导出，不重跑识别
+            preset_segments=(self.timeline.segments
+                             if any(x.get("kind") == "speech"
+                                    for x in self.timeline.segments) and
+                             getattr(self.timeline, "_source", None) == source
+                             else None))
         self._run_task(lambda r, log, prog: run_job(options, r, log, prog))
     def _save_project(self) -> None:
         path = filedialog.asksaveasfilename(

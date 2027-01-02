@@ -8,13 +8,16 @@ from .timeline_draw import TimelineDrawMixin
 from .clip_model import ClipStore, History
 from .music_activity import activity_blocks, decode_activity_frames
 from .playback import PlaybackEngine, build_isolated_audition
+from .timeline_menu import TimelineMenuMixin
 from .timeline_ops import TimelineOpsMixin
 from .track_lanes import (CONTROL_TRACKS, TRACK_COLORS, TRACK_KIND,
                           default_lane_state, lane_audible, lane_height,
                           masked_peaks, play_audition, toggle_lane)
 from .workbench import (TRACK_DEFS, apply_segment_edit, apply_text_edit,
                         drag_times, format_ms, hit_mode,
+                        confirm_all_review as _confirm_all,
                         normalize_segments, segment_text, thumb_times,
+                        track_counts as _track_counts,
                         track_for_kind)
 __all__ = ["TimelineView", "compute_audio_peaks", "extract_thumbnails",
            "format_ms", "normalize_segments", "segment_text", "thumb_times"]
@@ -64,7 +67,7 @@ def _merge_unique(*groups) -> list:
             if id(seg) not in seen:
                 seen.add(id(seg)); out.append(seg)
     return out
-class TimelineView(TimelineOpsMixin, TimelineDrawMixin, ttk.Frame):
+class TimelineView(TimelineMenuMixin, TimelineOpsMixin, TimelineDrawMixin, ttk.Frame):
     """真分轨：A1原声/A2背景音乐/A3人声辅助/T1对话/T2歌词/R1复核。
     每轨各自波形+块，轨道头显隐/静音/独奏/锁定/导出独立，
     T2 歌词默认不译不导出，试听按状态真实混音。
@@ -72,10 +75,11 @@ class TimelineView(TimelineOpsMixin, TimelineDrawMixin, ttk.Frame):
     双击改文字、点选 on_select、编辑 on_change(segment, final)、
     字幕集变化 on_segments(segments)。"""
     def __init__(self, parent, on_seek=None, on_select=None,
-                 on_change=None, on_segments=None) -> None:
+                 on_change=None, on_segments=None, on_separate=None) -> None:
         super().__init__(parent)
         self.on_seek, self.on_select = on_seek, on_select
         self.on_change, self.on_segments = on_change, on_segments
+        self.on_separate = on_separate
         self._duration = self._view_start = self._playhead = 0.0
         self._view_span = 0.0          # 0=全长
         self._segments: list[dict] = []
@@ -102,6 +106,12 @@ class TimelineView(TimelineOpsMixin, TimelineDrawMixin, ttk.Frame):
         self._time_label = ttk.Label(bar, font=("", 11, "bold"),
             text=f"{format_ms(0)} / {format_ms(0)}")
         self._time_label.pack(side="left", padx=(2, 8))
+        self.undo_button = ttk.Button(bar, text="↩ 撤销", width=9,
+                                      command=self.undo)
+        self.undo_button.pack(side="left", padx=2)
+        self.redo_button = ttk.Button(bar, text="↪ 重做", width=9,
+                                      command=self.redo)
+        self.redo_button.pack(side="left", padx=2)
         ttk.Button(bar, text="－", width=3,
                    command=lambda: self._zoom(1.6)).pack(side="right")
         ttk.Button(bar, text="＋", width=3,
@@ -110,8 +120,8 @@ class TimelineView(TimelineOpsMixin, TimelineDrawMixin, ttk.Frame):
                    command=self._zoom_full).pack(side="right")
         ttk.Button(bar, text="试听15秒", width=9,
                    command=self._audition).pack(side="right", padx=4)
-        for text, cmd in (("播放/暂停", self.toggle_play),
-                          ("撤销", self.undo), ("重做", self.redo),
+        for text, cmd in (("切割 S", self.split_at_playhead),
+                          ("播放/暂停", self.toggle_play),
                           ("分A2", self.split_clip_at_playhead),
                           ("删A2", self.delete_selected_clip)):
             ttk.Button(bar, text=text, width=7,
@@ -129,10 +139,32 @@ class TimelineView(TimelineOpsMixin, TimelineDrawMixin, ttk.Frame):
                         ("<B1-Motion>", self._on_drag),
                         ("<ButtonRelease-1>", self._on_release),
                         ("<Motion>", self._on_hover),
-                        ("<MouseWheel>", self._on_wheel)):
+                        ("<MouseWheel>", self._on_wheel),
+                        ("<Button-3>", self._on_context),
+                        ("<Button-2>", self._on_context)):
             c.bind(seq, fn)
+        self.bind_all("<KeyPress-s>", self._key_split_guard, add="+")
+        self.bind_all("<KeyPress-S>", self._key_split_guard, add="+")
+        self.bind_all("<Control-z>", self._key_undo_guard, add="+")
+        self.bind_all("<Control-Z>", self._key_undo_guard, add="+")
+        self.bind_all("<Control-y>", self._key_redo_guard, add="+")
+        self.bind_all("<Control-Y>", self._key_redo_guard, add="+")
+        self.bind_all("<Control-Shift-Z>", self._key_redo_guard, add="+")
         c.bind("<Button-4>", lambda e: self._wheel_at(e, 1 / 1.25))
         c.bind("<Button-5>", lambda e: self._wheel_at(e, 1.25))
+    def _key_split_guard(self, event) -> None:
+        # 输入框里打 s 不切割
+        if event.widget.winfo_class() in ("Entry", "TEntry", "Text", "TCombobox", "Spinbox"):
+            return
+        self._on_key_split(event)
+    def _key_undo_guard(self, event) -> None:
+        if event.widget.winfo_class() in ("Entry", "TEntry", "Text", "TCombobox", "Spinbox"):
+            return
+        self.undo()
+    def _key_redo_guard(self, event) -> None:
+        if event.widget.winfo_class() in ("Entry", "TEntry", "Text", "TCombobox", "Spinbox"):
+            return
+        self.redo()
     def load(self, path: Path) -> None:
         """导入视频自动加载轨道：探测/缩略图/波形全后台，不卡界面。"""
         self._token += 1
@@ -254,6 +286,22 @@ class TimelineView(TimelineOpsMixin, TimelineDrawMixin, ttk.Frame):
         self._draw()
         if self.on_segments:
             self.on_segments(self.segments)
+    def track_counts(self) -> dict:
+        """T1/T2/R1/A2 段数，与轨道头计数同一口径。"""
+        return _track_counts(self._segments)
+    def confirm_all_review(self) -> int:
+        """复核轨一键全部确认：R1 段全上 T1，计数/列表同步刷新。"""
+        if self._lane_state["R1"]["locked"]:
+            return 0
+        self._checkpoint()
+        count = _confirm_all(self._segments)
+        if not count:
+            self._history.undo(self._snapshot())
+            return 0
+        self._draw()
+        if self.on_segments:
+            self.on_segments(self.segments)
+        return count
     def clear_segments(self) -> None:
         self._segments, self._selected_id = [], None
         self._reset_history()

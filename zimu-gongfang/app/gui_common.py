@@ -51,6 +51,8 @@ class ShellMixin:
         self.stop_btn.pack(side="left", padx=8)
         self.progress = ttk.Progressbar(bottom, maximum=1.0)
         self.progress.pack(side="left", fill="x", expand=True, padx=8)
+        self.eta_label = ttk.Label(bottom, text="")
+        self.eta_label.pack(side="left", padx=4)
         self.log = tk.Text(self, height=3, state="disabled")
         self.log.pack(side="bottom", fill="x", padx=10, pady=(0, 4))
         scroll = tk.Canvas(self, highlightthickness=0)
@@ -130,6 +132,9 @@ class ShellMixin:
         self.start_btn.configure(state="disabled")
         self.stop_btn.configure(state="normal")
         self.progress.configure(value=0)
+        self._task_started = __import__("time").monotonic()
+        if hasattr(self, "eta_label"):
+            self.eta_label.configure(text="预计剩余 计算中")
 
         def work() -> None:
             try:
@@ -140,7 +145,7 @@ class ShellMixin:
                 outputs = result if isinstance(result, list) else [result]
                 self.messages.put(("done", outputs))
             except Exception as exc:
-                self.messages.put(("error", str(exc)))
+                self.messages.put(("error", exc))
 
         threading.Thread(target=work, daemon=True).start()
 
@@ -174,6 +179,13 @@ class ShellMixin:
                     value = float(payload)
                     if abs(value - float(self.progress.cget("value"))) > 0.002:
                         self.progress.configure(value=value)
+                    if hasattr(self, "eta_label"):
+                        from .perf import EtaTracker, format_eta
+                        tracker = EtaTracker()
+                        tracker.start = getattr(
+                            self, "_task_started", tracker.start)
+                        self.eta_label.configure(
+                            text=format_eta(tracker.remaining(value)))
                 elif kind == "mark":
                     self._on_mark(payload)
                 elif kind == "preview":
@@ -190,12 +202,16 @@ class ShellMixin:
                     show = {"FAIL": messagebox.showerror,
                             "REVIEW": messagebox.showwarning}.get(
                                 level, messagebox.showinfo)
+                    self._on_done(payload)  # 先上轨显示计数，再弹窗
                     show(self.app_name, text)
-                    self._on_done(payload)
                 elif kind == "error":
                     self.start_btn.configure(state="normal")
                     self.stop_btn.configure(state="disabled")
                     self._log(str(payload))
+                    # 带分轨 outputs 的错误（对话0句）照样上轨显示
+                    outputs = getattr(payload, "outputs", None)
+                    if outputs is not None:
+                        self._on_done(outputs)
                     messagebox.showerror(self.app_name, str(payload))
         except queue.Empty:
             pass

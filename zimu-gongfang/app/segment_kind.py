@@ -141,41 +141,28 @@ ACCOMPANIMENT_MATCH = 0.60  # 伴奏轨也识别出同一文本（强嫌疑）
 
 def fuse_evidence(acoustic_kind: str,
                   vocals_similarity: float | None = None,
-                  accompaniment_similarity: float | None = None
+                  accompaniment_similarity: float | None = None,
+                  text: str = "", duration: float = 0.0,
+                  acoustic_confidence: float = 0.0,
+                  asr_confidence: float | None = None,
+                  feat: dict | None = None, vad_prob=None,
+                  avg_logprob=None, no_speech_prob=None
                   ) -> tuple[str, str]:
-    """声学分类 + vocals 复核 + no_vocals 对照 -> (四分类, 原因)。
+    """AI 判断层融合：声学 + 文本语义 + 双轨对照 + ASR 置信。
 
-    核心规则（GPT 方案）：只在伴奏轨出现、人声轨没有的文本
-    判 BACKGROUND（背景/唱词嫌疑）；两轨都出现说明分离串音，
-    证据打架标 UNCERTAIN 进复核，不自动当对话翻译。
+    待确认段人声轨二次一致、或对话融合置信达标，自动确认对话；
+    只在伴奏轨出现判背景；证据不足仍 UNCERTAIN 进复核。
     相似度为 None 表示没做该项对照，不当作不匹配。
     """
-    acoustic = normalize_category(acoustic_kind)
-    vocals = vocals_similarity
-    accomp = accompaniment_similarity
-    vocals_hit = vocals is not None and vocals >= VOCALS_MATCH
-    accomp_hit = accomp is not None and accomp >= ACCOMPANIMENT_MATCH
-    if acoustic == "SINGING":
-        return "SINGING", "声学判唱词（音高持续稳定）"
-    if acoustic == "BACKGROUND":
-        if vocals_hit and not accomp_hit:
-            return "UNCERTAIN", "声学判背景但人声轨复核一致，待人工确认"
-        return "BACKGROUND", "声学判背景（测不到人声音高）"
-    if accomp_hit and vocals is not None and not vocals_hit:
-        return "BACKGROUND", "只在伴奏轨出现、人声轨没有，背景/唱词嫌疑"
-    if accomp_hit and vocals_hit:
-        return "UNCERTAIN", "人声轨与伴奏轨都识别出同一文本，分离串音待确认"
-    if acoustic == "DIALOGUE":
-        if accomp_hit:  # 没做人声复核、伴奏却有同文
-            return "UNCERTAIN", "伴奏轨也有同一文本，背景嫌疑待确认"
-        return "DIALOGUE", "声学判人物对话"
-    # 声学待确认：ASR 相似度不自动升级（R10 人工复核闸门），
-    # 人声轨复核一致也只进复核轨等人工确认，伴奏同文则降背景
-    if vocals_hit and not accomp_hit:
-        return "UNCERTAIN", "人声轨复核一致，待人工确认（不自动升级）"
-    if accomp_hit:
-        return "BACKGROUND", "伴奏轨出现同一文本，背景/唱词嫌疑"
-    return "UNCERTAIN", "证据不足，待人工确认"
+    from .ai_judge import judge_segment
+    result = judge_segment(
+        text=text, duration=duration, acoustic_category=acoustic_kind,
+        acoustic_confidence=acoustic_confidence, feat=feat,
+        vocals_similarity=vocals_similarity,
+        accompaniment_similarity=accompaniment_similarity,
+        asr_confidence=asr_confidence, vad_prob=vad_prob,
+        avg_logprob=avg_logprob, no_speech_prob=no_speech_prob)
+    return result.category, result.reason_text
 
 
 def classify_segments(segments: list[Segment], frames,
@@ -184,11 +171,23 @@ def classify_segments(segments: list[Segment], frames,
     没有音频帧（解码失败/假文件）时不乱判，原分类原样保留。"""
     if not frames:
         return segments
+    from .ai_judge import judge_segment
     for seg in segments:
         feat = segment_features(frames, seg.start, seg.end, hop)
-        category, confidence = classify_features_category(
-            feat, max(0.0, seg.end - seg.start))
-        seg.set_category(category, confidence)
+        duration = max(0.0, seg.end - seg.start)
+        category, confidence = classify_features_category(feat, duration)
+        # AI 判断层：声学特征 + 文本语义 + ASR 置信融合定类，
+        # 对话置信达标自动确认，不全卡待确认
+        result = judge_segment(
+            text=seg.text, duration=duration,
+            acoustic_category=category, acoustic_confidence=confidence,
+            feat=feat, asr_confidence=getattr(seg, "asr_confidence", None),
+            vad_prob=getattr(seg, "vad_prob", None),
+            avg_logprob=getattr(seg, "avg_logprob", None),
+            no_speech_prob=getattr(seg, "no_speech_prob", None))
+        seg.judge_confidence = result.confidence
+        seg.set_category(result.category, result.confidence,
+                         result.reason_text)
     return segments
 
 

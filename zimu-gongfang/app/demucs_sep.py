@@ -53,18 +53,21 @@ def demucs_stems(source_wav: Path, log: LogFn, stop_event=None) -> dict:
         raise RuntimeError("已停止")
     data, rate = _read_wav(source_wav)
     from .backend_log import log_backend
-    log_backend(log, "人声分离", "CPU", "Demucs htdemucs")
+    from .perf import DEMUCS_MODELS, probe_gpu
+    device, fallback = probe_gpu().demucs_device()
+    log_backend(log, "人声分离", device.upper(), "Demucs htdemucs",
+                fallback)
     log("正在分离人声（Demucs，第一次会下载模型）…")
-    model = get_model("htdemucs")
-    model.cpu()
-    model.eval()
+    model = DEMUCS_MODELS.get(
+        f"demucs:htdemucs:{device}",
+        lambda: get_model("htdemucs").to(device).eval(), log)
     if rate != model.samplerate:
         raise RuntimeError(f"采样率 {rate} 与 Demucs 模型 {model.samplerate} 不符")
-    wav = torch.from_numpy(np.ascontiguousarray(data))
+    wav = torch.from_numpy(np.ascontiguousarray(data)).to(device)
     ref = wav.mean(0)
     wav = (wav - ref.mean()) / (ref.std() + 1e-8)
     with torch.no_grad():
-        sources = apply_model(model, wav[None], device="cpu",
+        sources = apply_model(model, wav[None], device=device,
                               shifts=1, split=True, overlap=0.25,
                               progress=False)[0]
     sources = sources * (ref.std() + 1e-8) + ref.mean()

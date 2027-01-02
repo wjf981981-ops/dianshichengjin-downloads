@@ -35,6 +35,30 @@ class MediaInfo:
     subtitle_codecs: list[str] = field(default_factory=list)
     subtitle_streams: list[tuple[int, str]] = field(default_factory=list)
     fps: float = 0.0
+    # 全流清单：[{index, codec_type, codec_name, language, title, detail}]
+    streams: list[dict] = field(default_factory=list)
+
+    def stream_summary(self) -> list[str]:
+        """人话流清单，一行一条流，供日志/界面直接显示。"""
+        names = {"video": "视频", "audio": "音频", "subtitle": "字幕",
+                 "data": "数据", "attachment": "附件"}
+        lines = []
+        for s in self.streams:
+            kind = names.get(s.get("codec_type") or "", s.get("codec_type") or "?")
+            extra = " ".join(x for x in (s.get("language") or "",
+                                         s.get("title") or "",
+                                         s.get("detail") or "") if x)
+            lines.append(f"流{s.get('index')} {kind} {s.get('codec_name') or '?'}"
+                         + (f"（{extra}）" if extra else ""))
+        return lines
+
+    @property
+    def has_text_subtitle(self) -> bool:
+        return any(c in TEXT_SUBTITLE_CODECS for c in self.subtitle_codecs)
+
+
+TEXT_SUBTITLE_CODECS = {"subrip", "srt", "ass", "ssa", "mov_text", "webvtt",
+                        "text", "tx3g"}
 
 
 def probe(path: Path) -> MediaInfo:
@@ -75,7 +99,24 @@ def probe(path: Path) -> MediaInfo:
                           for s in streams
                           if s.get("codec_type") == "subtitle"],
         fps=fps,
+        streams=[_stream_entry(s) for s in streams],
     )
+
+
+def _stream_entry(s: dict) -> dict:
+    tags = s.get("tags") or {}
+    detail = ""
+    if s.get("codec_type") == "video":
+        detail = f"{s.get('width') or 0}x{s.get('height') or 0}"
+    elif s.get("codec_type") == "audio":
+        detail = (f"{s.get('channels') or 0}声道 "
+                  f"{s.get('sample_rate') or 0}Hz").strip()
+    return {"index": int(s.get("index") or 0),
+            "codec_type": str(s.get("codec_type") or ""),
+            "codec_name": str(s.get("codec_name") or ""),
+            "language": str(tags.get("language") or ""),
+            "title": str(tags.get("title") or ""),
+            "detail": detail}
 
 
 RESOLUTIONS = {"720p": (1280, 720), "1080p": (1920, 1080),

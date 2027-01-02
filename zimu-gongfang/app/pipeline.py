@@ -1,11 +1,9 @@
 from __future__ import annotations
-
 import shutil
 import subprocess
 import threading
 from pathlib import Path
 from typing import Callable
-
 from .media import (MediaInfo, build_video_filter, effective_size, find_tool,
                     probe, qsv_available, target_size, video_encoder_args)
 from .models import LANGUAGES, JobOptions, Segment
@@ -16,17 +14,18 @@ from .subtitles import (guess_language, load_subtitle_file, write_ass,
 from .backend_log import encoder_backend, log_backend
 from .transcribe import transcribe
 from .translate import translate_segments
-
 LogFn = Callable[[str], None]
-
-
+class NoDialogueError(RuntimeError):
+    """没有确认对话段：异常携带分轨 outputs，界面照样把
+    T1/T2/R1 段上轨显示计数，用户一键全部确认后可再导出。"""
+    def __init__(self, message: str, outputs) -> None:
+        super().__init__(message)
+        self.outputs = outputs
 class JobOutputs(list):
     """成品路径列表，附带字幕段供界面填字幕轨（不靠字幕文件回读）。
-
     segments 只含真正翻译/烧录的段；review_segments 是待确认复核段、
     excluded_segments 是唱词/背景段，供界面分轨展示，不进字幕。
     """
-
     def __init__(self, iterable=()) -> None:
         super().__init__(iterable)
         self.segments: list[Segment] = []
@@ -35,14 +34,11 @@ class JobOutputs(list):
         self.excluded_segments: list[Segment] = []
         self.cache_dir: Path | None = None
         self.stems: dict = {}   # Demucs 双轨路径，供三轨波形填充
-
-
 def _partition_segments(segments: list[Segment], scope: str,
                         export_tracks=None
                         ) -> tuple[list[Segment], list[Segment],
                                    list[Segment]]:
     """翻译集合闸门：(确认对话, 待确认复核, 歌词/背景排除)。
-
     T2 歌词与 R1 待确认彻底不进翻译集合，只在各自轨道独立显示；
     scope、轨道导出开关都不能把它们放进来。人工在复核轨把段
     改判为对话（kind=speech/T1）后，才作为确认对话进入。
@@ -63,29 +59,23 @@ def _partition_segments(segments: list[Segment], scope: str,
         else:
             review.append(seg)
     return usable, review, excluded
-
 def _merge_track(base: list[Segment],
                  extra: list[Segment]) -> list[Segment]:
     """合并透传轨与闸门分出的轨，按对象去重、保持顺序。"""
     seen = {id(seg) for seg in base}
     return list(base) + [seg for seg in extra if id(seg) not in seen]
-
-
 class Runner:
     """持有当前 ffmpeg 进程，界面「停止」能真正停掉它。"""
-
     def __init__(self) -> None:
         self.process: subprocess.Popen | None = None
         self.decoder: subprocess.Popen | None = None
         self.stop_event = threading.Event()
-
     def stop(self) -> None:
         self.stop_event.set()
         if self.process and self.process.poll() is None:
             self.process.terminate()
         if self.decoder and self.decoder.poll() is None:
             self.decoder.terminate()
-
     def run_ffmpeg(self, cmd: list[str], duration: float, log: LogFn,
                    progress: Callable[[float], None]) -> None:
         cmd = cmd[:1] + ["-progress", "pipe:1", "-nostats"] + cmd[1:]
@@ -107,8 +97,6 @@ class Runner:
             raise RuntimeError("已停止")
         if code != 0:
             raise RuntimeError(f"导出失败：{stderr.strip()[-500:]}")
-
-
 def _check_disk(options: JobOptions, info: MediaInfo, log: LogFn) -> None:
     free = shutil.disk_usage(options.output_dir).free
     source_size = options.source.stat().st_size
@@ -116,8 +104,6 @@ def _check_disk(options: JobOptions, info: MediaInfo, log: LogFn) -> None:
     est = info.duration * (options.video_bitrate_mbps or 12) * 1e6 / 8
     if options.mode != "srt" and free < max(source_size * 0.6, est):
         raise RuntimeError("输出盘空间可能不够，请换一个空间大的盘再导出")
-
-
 def _write_subtitle_files(options: JobOptions, segments: list[Segment],
                           source_lang: str, stem: str,
                           dest_dir: Path | None = None) -> dict[str, Path]:
@@ -145,8 +131,6 @@ def _write_subtitle_files(options: JobOptions, segments: list[Segment],
             write_lrc(dest / f"{stem}.{LANGUAGES.get(lang, lang)}.lrc",
                       segments, lang, source_lang)
     return files
-
-
 def _cache_dir(options: JobOptions, work_dir: Path | None) -> Path:
     """中间产物目录：调用方传的项目缓存，没传就按源文件现算，
     永远不回退到输出目录。"""
@@ -154,8 +138,6 @@ def _cache_dir(options: JobOptions, work_dir: Path | None) -> Path:
         work_dir.mkdir(parents=True, exist_ok=True)
         return work_dir
     return project_cache_dir(options.source)
-
-
 def _final_output(options: JobOptions, stem: str, suffix: str) -> Path:
     """确定性成品路径，并拦住覆盖源文件本身。"""
     final = deterministic_output_path(options.output_dir, stem, suffix)
@@ -167,8 +149,6 @@ def _final_output(options: JobOptions, stem: str, suffix: str) -> Path:
         raise RuntimeError("成品名和源文件重名，请换一个输出目录，"
                            "避免覆盖源文件")
     return final
-
-
 def _run_and_publish(runner: Runner, cmd: list[str], temp: Path,
                      final: Path, duration: float, log: LogFn,
                      progress: Callable[[float], None]) -> Path:
@@ -183,8 +163,6 @@ def _run_and_publish(runner: Runner, cmd: list[str], temp: Path,
     except BaseException:
         discard(temp)
         raise
-
-
 def _render_video(options: JobOptions, info: MediaInfo, segments: list[Segment],
                   source_lang: str, srt_files: dict[str, Path], runner: Runner,
                   log: LogFn, progress: Callable[[float], None],
@@ -236,8 +214,6 @@ def _render_video(options: JobOptions, info: MediaInfo, segments: list[Segment],
     log(f"开始导出 {out_w}x{out_h} …")
     return _run_and_publish(runner, cmd, temp, final, info.duration,
                             log, progress)
-
-
 def _render_song(options: JobOptions, info: MediaInfo, segments: list[Segment],
                  source_lang: str, runner: Runner, log: LogFn,
                  progress: Callable[[float], None],
@@ -269,20 +245,14 @@ def _render_song(options: JobOptions, info: MediaInfo, segments: list[Segment],
     log(f"开始导出歌词视频 {out_w}x{out_h} …")
     return _run_and_publish(runner, cmd, temp, final, info.duration,
                             log, progress)
-
-
 TEXT_SUB_CODECS = {"subrip", "srt", "ass", "ssa", "mov_text", "webvtt",
                    "text", "tx3g"}
-
-
 def subtitle_coverage_mismatch(segments: list[Segment],
                                duration: float) -> bool:
     """已有字幕末句时间不到视频时长 20%，多半是别的视频的字幕串了。"""
     if not segments or duration <= 0:
         return False
     return max(seg.end for seg in segments) < duration * 0.2
-
-
 def _existing_segments(options: JobOptions, info: MediaInfo, work_dir: Path,
                        log: LogFn):
     """读已有字幕：外挂字幕文件优先，其次内嵌文字字幕轨。"""
@@ -311,17 +281,26 @@ def _existing_segments(options: JobOptions, info: MediaInfo, work_dir: Path,
     if info.subtitle_codecs:
         log("内嵌字幕是图片字幕，读不出文字，改用声音识别")
     return None
-
-
 def run_job(options: JobOptions, runner: Runner, log: LogFn,
             progress: Callable[[float], None]) -> JobOutputs:
     """主动导出入口：只有调用这里才在输出目录生成一个确定性成品。
-
     中间产物全进用户缓存区的项目目录；默认输出目录只落一个
     源名_字幕版.mp4（软字幕 .mkv），字幕文件勾选/只出字幕时才另落。
     """
     options.output_dir.mkdir(parents=True, exist_ok=True)
     info = probe(options.source)
+    # 全流清单先报：有没有内嵌字幕轨一眼看清，不靠猜
+    for line in getattr(info, "streams", None) and info.stream_summary() or []:
+        log(line)
+    if info.subtitle_codecs:
+        log(f"内嵌字幕轨：{'、'.join(info.subtitle_codecs)}"
+            + ("（文字轨可秒抽）"
+               if getattr(info, "has_text_subtitle",
+                          any(c in TEXT_SUB_CODECS
+                              for c in info.subtitle_codecs))
+               else "（图片轨读不出文字）"))
+    else:
+        log("没有内嵌字幕轨")
     has_existing = bool(options.external_subtitle) or any(
         c in TEXT_SUB_CODECS for c in info.subtitle_codecs)
     if not info.has_audio and not (has_existing
@@ -342,7 +321,21 @@ def run_job(options: JobOptions, runner: Runner, log: LogFn,
     carried_excluded: list[Segment] = []
     from_existing = False
     source_lang = options.source_language
-    if options.subtitle_source in {"auto", "existing"}:
+    if getattr(options, "preset_segments", None):
+        # 轨道上已确认/编辑的段（含复核一键全部确认）直接用，
+        # 不重跑识别把确认结果冲掉
+        segments = []
+        for row in options.preset_segments:
+            seg = Segment(float(row["start"]), float(row["end"]),
+                          str(row.get("source") or row.get("text") or ""),
+                          translations=dict(row.get("translations") or {}),
+                          kind=str(row.get("kind") or "uncertain"))
+            segments.append(seg)
+        if source_lang == "auto":
+            source_lang = guess_language(segments)
+        log(f"使用轨道已确认字幕 {len(segments)} 段"
+            f"（对话 {sum(1 for x in segments if x.kind == 'speech')} 段）")
+    if segments is None and options.subtitle_source in {"auto", "existing"}:
         segments = _existing_segments(options, info, work_dir, log)
         from_existing = segments is not None
         if (segments and options.subtitle_source == "auto"
@@ -356,12 +349,20 @@ def run_job(options: JobOptions, runner: Runner, log: LogFn,
                                    "没法改走声音识别")
             segments = None
             from_existing = False
+        if segments is None and options.subtitle_source == "auto" \
+                and info.has_video:
+            # 无外挂/内嵌字幕：先查画面硬字幕（OCR），认出成段
+            # 直接翻译，认不出才改走声音识别
+            from .hard_subtitle_ocr import probe_hard_subtitles
+            segments = probe_hard_subtitles(
+                options.source, info, work_dir, log)
+            from_existing = segments is not None
         if segments is None and options.subtitle_source == "existing":
             raise RuntimeError("这个视频没有可读的已有字幕，请选「自动」或「声音识别」")
     if segments:
         if source_lang == "auto":
             source_lang = guess_language(segments)
-        log(f"字幕原语言：{source_lang}，开始翻译")
+        log(f"已有字幕，跳过识别；原语言 {source_lang}，开始翻译")
         progress(0.55)
     else:
         log("根据声音识别字幕…")
@@ -382,6 +383,7 @@ def run_job(options: JobOptions, runner: Runner, log: LogFn,
         raise RuntimeError("没有识别到说话/歌词，请换大一点的模型或确认有声音")
     dialogue = True  # R10 只译确认对话
     if (options.split_kinds or dialogue) and info.has_audio and segments \
+            and not getattr(options, "preset_segments", None) \
             and not any(seg.kind_confidence > 0 for seg in segments):
         from .segment_kind import classify_source_segments
         vocals = work_dir / "人声分离" / "人声轨.wav"
@@ -413,11 +415,27 @@ def run_job(options: JobOptions, runner: Runner, log: LogFn,
         log(f"分轨：确认段 {len(usable)} 段进字幕，"
             f"待确认 {len(review)} 段进复核轨，"
             f"唱词/背景 {len(excluded)} 段不进字幕")
+    log(f"分轨计数：T1对话 {len(usable)} 段、"
+        f"T2歌词 {sum(1 for x in excluded if x.kind == 'lyric')} 段、"
+        f"R1复核 {len(review)} 段、"
+        f"A2背景 {sum(1 for x in excluded if x.kind == 'background')} 段")
     if not usable:
-        raise RuntimeError(
+        outputs = JobOutputs([])
+        outputs.segments = usable
+        outputs.source_lang = source_lang
+        outputs.review_segments = review
+        outputs.excluded_segments = excluded
+        outputs.cache_dir = work_dir
+        stem_dir = work_dir / "人声分离"
+        outputs.stems = {key: stem_dir / name for key, name in
+                         (("vocals", "人声轨.wav"),
+                          ("no_vocals", "伴奏轨.wav"))
+                         if (stem_dir / name).exists()}
+        raise NoDialogueError(
             "没有确认的人物对话段，未自动翻译"
             f"（待确认 {len(review)} 段、唱词/背景 {len(excluded)} 段"
-            "已分轨）；请在复核轨人工确认对话段后再导出")
+            "已分轨上轨）；在复核列表点「全部确认对话」后再导出",
+            outputs)
     translate_segments(usable, source_lang, options.targets, work_dir, log,
                        runner.stop_event, progress,
                        online=options.translate_online,
