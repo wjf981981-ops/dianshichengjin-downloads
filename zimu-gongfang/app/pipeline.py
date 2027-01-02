@@ -70,11 +70,13 @@ def _write_subtitle_files(options: JobOptions, segments: list[Segment],
     languages = list(dict.fromkeys([source_lang] + options.targets))
     for lang in languages:
         name = f"{stem}.{LANGUAGES.get(lang, lang)}.srt"
-        files[lang] = write_srt(options.output_dir / name, segments, lang,
-                                source_lang)
+        files[lang] = write_srt(
+            unique_path(options.output_dir / name), segments, lang,
+            source_lang)
         if not options.source.suffix.lower() in {".mp4", ".mkv", ".mov"}:
-            write_lrc(options.output_dir / f"{stem}.{LANGUAGES.get(lang, lang)}.lrc",
-                      segments, lang, source_lang)
+            write_lrc(unique_path(
+                options.output_dir / f"{stem}.{LANGUAGES.get(lang, lang)}.lrc"),
+                segments, lang, source_lang)
     return files
 
 
@@ -87,7 +89,7 @@ def _render_video(options: JobOptions, info: MediaInfo, segments: list[Segment],
     out_w, out_h = target_size(eff_w, eff_h, options.resolution)
     ass_path = None
     if options.mode == "burn":
-        ass_path = options.output_dir / f"{stem}.烧录字幕.ass"
+        ass_path = unique_path(options.output_dir / f"{stem}.烧录字幕.ass")
         write_ass(ass_path, segments, options.burn_language, source_lang,
                   out_w, out_h, options.font_size, style=options.style)
     suffix = ".mkv" if options.mode == "soft" else ".mp4"
@@ -132,7 +134,7 @@ def _render_song(options: JobOptions, info: MediaInfo, segments: list[Segment],
     stem = options.source.stem
     from .media import RESOLUTIONS
     out_w, out_h = RESOLUTIONS.get(options.resolution, (1920, 1080))
-    ass_path = options.output_dir / f"{stem}.歌词.ass"
+    ass_path = unique_path(options.output_dir / f"{stem}.歌词.ass")
     write_ass(ass_path, segments, options.burn_language, source_lang,
               out_w, out_h, options.font_size + 10, style=options.style)
     output = unique_path(options.output_dir / f"{stem}_歌词视频.mp4")
@@ -146,7 +148,7 @@ def _render_song(options: JobOptions, info: MediaInfo, segments: list[Segment],
            "-map", "0:v:0", "-map", "1:a:0",
            *video_encoder_args(use_qsv, options.video_bitrate_mbps),
            "-c:a", "aac", "-b:a", f"{options.audio_bitrate_kbps}k",
-           "-t", f"{info.duration:.2f}", "-shortest",
+           "-t", f"{info.duration:.2f}",
            "-movflags", "+faststart", str(output)]
     log(f"开始导出歌词视频 {out_w}x{out_h} …")
     runner.run_ffmpeg(cmd, info.duration, log, progress)
@@ -169,7 +171,7 @@ def _existing_segments(options: JobOptions, info: MediaInfo, work_dir: Path,
     text_tracks = [(i, c) for i, c in info.subtitle_streams
                    if c in TEXT_SUB_CODECS]
     if text_tracks:
-        out = work_dir / "内嵌字幕.srt"
+        out = unique_path(work_dir / "内嵌字幕.srt")
         cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i",
                str(options.source), "-map", f"0:{text_tracks[0][0]}",
                "-c:s", "srt", str(out)]
@@ -220,7 +222,8 @@ def run_job(options: JobOptions, runner: Runner, log: LogFn,
     if not segments:
         raise RuntimeError("没有识别到说话/歌词，请换大一点的模型或确认有声音")
     translate_segments(segments, source_lang, options.targets, work_dir, log,
-                       runner.stop_event, progress)
+                       runner.stop_event, progress,
+                       online=options.translate_online)
     srt_files = _write_subtitle_files(options, segments, source_lang,
                                       options.source.stem)
     outputs = list(srt_files.values())
@@ -231,7 +234,7 @@ def run_job(options: JobOptions, runner: Runner, log: LogFn,
     if info.has_video:
         if options.watermark_mode == "ai" and options.watermarks:
             from .ai_watermark import ai_remove_watermark
-            cleaned = work_dir / f"{options.source.stem}.mp4"
+            cleaned = unique_path(work_dir / f"{options.source.stem}_去水印.mp4")
             ai_remove_watermark(options.source, info, options.watermarks,
                                 cleaned, runner, log, progress,
                                 preview_time=options.preview_time)

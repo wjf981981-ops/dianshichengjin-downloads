@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import hashlib
+import os
+import shutil
 import urllib.request
 from pathlib import Path
 from typing import Callable
@@ -31,6 +33,15 @@ MIRRORS = ["https://hf-mirror.com", "https://huggingface.co"]
 
 
 def model_dir() -> Path:
+    # sentencepiece/ctranslate2 在 Windows 中文路径下打不开模型，
+    # 模型统一放英文路径（%LOCALAPPDATA%\AifeiVideo\models）
+    base = os.environ.get("LOCALAPPDATA")
+    if base:
+        return Path(base) / "AifeiVideo" / "models" / "nllb-1.3b-int8"
+    return Path(__file__).resolve().parent.parent / "models" / "nllb-1.3b-int8"
+
+
+def _legacy_model_dir() -> Path:
     return Path(__file__).resolve().parent.parent / "models" / "nllb-1.3b-int8"
 
 
@@ -46,26 +57,39 @@ def _download_resume(url: str, dest: Path, log: LogFn) -> None:
     """断点续传：已有 .part 就带 Range 接着下，不支持则重下。"""
     part = dest.with_suffix(dest.suffix + ".part")
     done = part.stat().st_size if part.exists() else 0
-    request = urllib.request.Request(url)
+    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     if done:
         request.add_header("Range", f"bytes={done}-")
         log(f"续传 {dest.name}（已下 {done // 1048576}MB）…")
-    with urllib.request.urlopen(request, timeout=60) as response:
+    with urllib.request.urlopen(request, timeout=30) as response:
         if done and response.status != 206:  # 服务器不支持续传
             done = 0
         mode = "ab" if done else "wb"
         with part.open(mode) as handle:
+            got = done
+            shown = 0
             while True:
                 block = response.read(1024 * 1024)
                 if not block:
                     break
                 handle.write(block)
+                got += len(block)
+                if got - shown >= 50 * 1048576:
+                    shown = got
+                    log(f"下载 {dest.name}：{got // 1048576}MB…")
     part.replace(dest)
 
 
 def ensure_model(log: LogFn) -> Path:
     folder = model_dir()
     folder.mkdir(parents=True, exist_ok=True)
+    legacy = _legacy_model_dir()
+    if legacy != folder and legacy.exists():
+        for name in MODEL_FILES:  # 旧中文路径已下载的模型搬过来，不重下
+            src, dst = legacy / name, folder / name
+            if src.exists() and not dst.exists():
+                log(f"迁移已下载模型 {name} 到英文路径…")
+                shutil.copy2(src, dst)
     for name, repo in MODEL_FILES.items():
         dest = folder / name
         if dest.exists() and dest.stat().st_size > 1024:

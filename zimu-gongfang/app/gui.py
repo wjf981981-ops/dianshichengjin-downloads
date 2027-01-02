@@ -144,6 +144,10 @@ class App(ActionsMixin, BuildMixin, StyleMixin, RepairMixin, tk.Tk):
             row=3, column=3, padx=6)
         ttk.Button(options, text="批量编辑字幕",
                    command=self._batch_edit).grid(row=3, column=4, padx=6)
+        self.translate_online_var = tk.BooleanVar(value=False)
+        ttk.Checkbutton(options, text="允许在线翻译",
+                        variable=self.translate_online_var).grid(
+            row=3, column=5, padx=12)
         self._build_style_row(options)
 
         mark = ttk.LabelFrame(body, text="水印 / AI擦除不要的东西")
@@ -333,7 +337,8 @@ class App(ActionsMixin, BuildMixin, StyleMixin, RepairMixin, tk.Tk):
             preview_time=getattr(self, "preview_time", 0.0),
             video_bitrate_mbps=self._bitrates()[0],
             audio_bitrate_kbps=self._bitrates()[1],
-            style=self.collect_style())
+            style=self.collect_style(),
+            translate_online=self.translate_online_var.get())
         self.runner = Runner()
         self.stop_btn.configure(command=self.runner.stop)
         self.start_btn.configure(state="disabled")

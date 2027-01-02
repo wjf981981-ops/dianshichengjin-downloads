@@ -147,7 +147,7 @@ def convert_audio(source: Path, output_dir: Path, fmt: str, runner,
     if not info.has_audio:
         raise RuntimeError("这个文件没有声音")
     suffix, codec = AUDIO_FORMATS[fmt]
-    output = unique_path(output_dir / f"{source.stem}{suffix}")
+    output = output_dir / f"{source.stem}{suffix}"
     if output.resolve() == source.resolve():
         output = output_dir / f"{source.stem}_转换{suffix}"
     output = unique_path(output)

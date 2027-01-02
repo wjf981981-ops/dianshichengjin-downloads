@@ -28,7 +28,7 @@ class SubtitleStyle:
 
 PRESETS: dict[str, SubtitleStyle] = {
     "经典白字黑边": SubtitleStyle(),
-    "黄字黑边": SubtitleStyle(text_color="#FFE600", sub_color="#FFF6B0"),
+    "亮黄字黑边": SubtitleStyle(text_color="#FFE600", sub_color="#FFF6B0"),
     "黑字白底": SubtitleStyle(text_color="#111111", sub_color="#333333",
                             outline_color="#FFFFFF", background=True,
                             background_color="#FFFFFF", background_alpha=0x10,

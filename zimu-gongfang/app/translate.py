@@ -38,15 +38,24 @@ def _local_translator(log: LogFn):
 def translate_segments(segments: list[Segment], source_lang: str,
                        targets: list[str], work_dir: Path, log: LogFn,
                        stop_event: threading.Event,
-                       progress: Callable[[float], None]) -> None:
-    """逐句翻译并缓存；同句重复（副歌）只译一次，中断可续。"""
+                       progress: Callable[[float], None],
+                       online: bool = False) -> None:
+    """逐句翻译并缓存；同句重复（副歌）只译一次，中断可续。
+
+    默认严格本地：本地模型没译出的句子直接停止报告，绝不发到网上；
+    只有用户明确勾选在线翻译（online=True）才走在线通道。
+    """
     todo = [t for t in targets if t != source_lang]
     if not todo:
         return
-    try:
-        from deep_translator import GoogleTranslator, MyMemoryTranslator
-    except ImportError as exc:
-        raise RuntimeError("翻译组件未安装，请先双击「安装并启动.bat」") from exc
+    GoogleTranslator = MyMemoryTranslator = None
+    if online:
+        try:
+            from deep_translator import (GoogleTranslator,
+                                         MyMemoryTranslator)
+        except ImportError as exc:
+            raise RuntimeError(
+                "在线翻译组件未安装，请先双击「安装并启动.bat」") from exc
 
     for step, target in enumerate(todo):
         cache_file = _cache_path(work_dir, source_lang, target)
@@ -56,9 +65,9 @@ def translate_segments(segments: list[Segment], source_lang: str,
                 cache = json.loads(cache_file.read_text(encoding="utf-8"))
             except Exception:
                 cache = {}
-        translator = GoogleTranslator(
+        translator = (GoogleTranslator(
             source=GOOGLE_CODES.get(source_lang, "auto"),
-            target=GOOGLE_CODES[target])
+            target=GOOGLE_CODES[target]) if online else None)
         backup = None  # 谷歌限流时自动切备用通道
         unique = []
         seen = set()
@@ -81,6 +90,16 @@ def translate_segments(segments: list[Segment], source_lang: str,
                 unique = [(k, tx) for k, tx in unique if k not in cache]
                 if not unique:
                     log(f"{target} 本地模型翻译完成（离线）")
+                elif not online:
+                    _save_cache(cache_file, cache)
+                    missing = "；".join(
+                        f"第{i + 1}句「{text[:30]}」"
+                        for i, (_k, text) in enumerate(unique[:10]))
+                    raise RuntimeError(
+                        f"本地翻译模型有 {len(unique)} 句没译出来，已停止，"
+                        f"没有改用在线翻译（字幕文字没有发到网上）：{missing}"
+                        + ("…" if len(unique) > 10 else "")
+                        + "。如需在线翻译，请勾选「允许在线翻译」后重试")
             except Exception as exc:
                 # 不静默回退在线：字幕文字不经用户同意不发到网上
                 raise RuntimeError(

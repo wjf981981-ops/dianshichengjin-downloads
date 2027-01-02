@@ -23,18 +23,22 @@ CROSSFADE = 0.03
 
 
 def _yin_pitch(frame, sample_rate: int) -> float:
+    return _yin_pitch_conf(frame, sample_rate)[0]
+
+
+def _yin_pitch_conf(frame, sample_rate: int) -> tuple[float, float]:
     """YIN 差分函数测基频：CMNDF + 首个阈值谷 + 抛物线插值。
 
-    比普通自相关抗倍频/半频错误；无声或周期性弱返回 0。
+    返回 (Hz, 置信度0~1)；无声或周期性弱返回 (0, 0)。
     """
     import numpy as np
     frame = np.asarray(frame, dtype=np.float64)
     frame = frame - frame.mean()
     if float(np.sqrt((frame ** 2).mean())) < 0.008:
-        return 0.0
+        return 0.0, 0.0
     min_lag, max_lag = sample_rate // 800, sample_rate // 55
     if len(frame) <= max_lag + 2:
-        return 0.0
+        return 0.0, 0.0
     size = 1 << int(math.ceil(math.log2(len(frame) * 2)))
     spectrum = np.fft.rfft(frame, size)
     corr = np.fft.irfft(spectrum * np.conj(spectrum), size)[:max_lag + 1]
@@ -57,40 +61,51 @@ def _yin_pitch(frame, sample_rate: int) -> float:
     else:
         lag = min_lag + int(np.argmin(window))
         if cmndf[lag] > 0.35:  # 周期性太弱，不是有声段
-            return 0.0
+            return 0.0, 0.0
     if 0 < lag < max_lag:  # 抛物线插值细化
         a, b, c = cmndf[lag - 1], cmndf[lag], cmndf[lag + 1]
         denom = a - 2 * b + c
         shift = 0.5 * (a - c) / denom if abs(denom) > 1e-12 else 0.0
         lag = lag + max(-1.0, min(1.0, shift))
-    return sample_rate / lag
+    confidence = max(0.0, min(1.0, 1.0 - float(cmndf[int(round(lag))])))
+    return sample_rate / lag, confidence
 
 
-def _smooth_track(midis: list[float]) -> list[float]:
-    """连续轨迹平滑：倍半频跳变纠正 + 中值滤波（保留颤音走势）。"""
+def _smooth_track(midis: list[float],
+                  confidences: list[float] | None = None) -> list[float]:
+    """轨迹平滑：局部连续性纠八度误检，不误伤真实宽音域跳跃。
+
+    规则：只纠「孤立」八度跳变——本帧与前后邻居中位数差约±12半音、
+    且邻居彼此一致（持续的新音高说明是真跳跃，保留）；低置信孤立
+    跳变点用邻居中位数替代；超出人声合理音域（MIDI 36~96）才拉回。
+    不再用全局中位数参照，宽音域旋律的高低音都不会被移八度。
+    """
     fixed = list(midis)
-    voiced = [m for m in fixed if m]
-    if not voiced:
-        return fixed
-    reference = statistics.median(voiced)
+    conf = confidences or [1.0] * len(fixed)
     for i, midi in enumerate(fixed):
         if not midi:
             continue
-        while midi - reference > 9:  # 高八度误检拉回
+        while midi > 96:
             midi -= 12
-        while reference - midi > 9:
+        while midi < 36:
             midi += 12
         fixed[i] = midi
     out = list(fixed)
     for i in range(len(fixed)):
         if not fixed[i]:
             continue
-        neighbours = [fixed[j] for j in range(max(0, i - 2),
-                                              min(len(fixed), i + 3))
-                      if fixed[j]]
+        neighbours = [fixed[j] for j in range(max(0, i - 3),
+                                              min(len(fixed), i + 4))
+                      if j != i and fixed[j]]
+        if len(neighbours) < 2:
+            continue
         median = statistics.median(neighbours)
-        if abs(fixed[i] - median) > 2.5:  # 孤立跳变点用中值替代
-            out[i] = median
+        spread = max(neighbours) - min(neighbours)
+        diff = fixed[i] - median
+        if spread < 3.0 and abs(abs(diff) - 12) < 1.5:
+            out[i] = fixed[i] - 12 if diff > 0 else fixed[i] + 12
+        elif spread < 3.0 and abs(diff) > 2.5 and conf[i] < 0.6:
+            out[i] = median  # 低置信孤立跳变点
     return out
 
 
@@ -126,23 +141,26 @@ def detect_notes(source: Path, segment: float = 0.1,
     assert process.stdout is not None
     buffer = np.zeros(0, dtype=np.float32)
     midis: list[float] = []
+    confidences: list[float] = []
     while True:
         raw = process.stdout.read(hop * 4 * 16)
         if raw:
             buffer = np.concatenate(
                 [buffer, np.frombuffer(raw, dtype=np.float32)])
         while len(buffer) >= window:
-            hz = _yin_pitch(buffer[:window], RATE)
+            hz, conf = _yin_pitch_conf(buffer[:window], RATE)
             midis.append(69 + 12 * math.log2(hz / 440) if hz > 0 else 0.0)
+            confidences.append(conf)
             buffer = buffer[hop:]
         if not raw:
             break
     process.wait()
     if buffer.size > hop:  # 尾帧
         frame = np.pad(buffer, (0, max(0, window - len(buffer))))
-        hz = _yin_pitch(frame[:window], RATE)
+        hz, conf = _yin_pitch_conf(frame[:window], RATE)
         midis.append(69 + 12 * math.log2(hz / 440) if hz > 0 else 0.0)
-    midis = _smooth_track(midis)
+        confidences.append(conf)
+    midis = _smooth_track(midis, confidences)
     notes = [(i * segment, (i + 1) * segment, midi)
              for i, midi in enumerate(midis)]
     if cache_dir is not None:
@@ -163,10 +181,10 @@ def median_f0_hz(source: Path, cache_dir: Path | None = None) -> float:
 
 
 def classify_material(notes: list[tuple[float, float, float]]) -> str:
-    """保守判断歌声/说话：长持续音多=歌声，否则说话（不修音准）。"""
+    """保守判断歌声/说话/不确定：长持续音多=歌声，少=说话，中间=不确定。"""
     voiced = [m for _s, _e, m in notes if m]
     if len(voiced) < 10:
-        return "说话"
+        return "不确定"
     runs, current = [], 0
     last = 0.0
     for _s, _e, midi in notes:
@@ -185,7 +203,11 @@ def classify_material(notes: list[tuple[float, float, float]]) -> str:
         runs.append(current)
     long_ratio = (sum(r for r in runs if r >= 5) / max(1, sum(runs))
                   if runs else 0.0)
-    return "歌声" if long_ratio >= 0.45 else "说话"
+    if long_ratio >= 0.55:
+        return "歌声"
+    if long_ratio <= 0.35:
+        return "说话"
+    return "不确定"  # 介于之间不猜：默认不修音准，用户可手动选歌声
 
 
 def snap_midi(midi: float, key: str, minor: bool) -> float:
@@ -260,19 +282,15 @@ def _render_chunk(source: Path, segments: list[list[float]],
     segments = [[s - seek, e - seek, sh] for s, e, sh in segments]
     filters = [f"[0:a]asplit={len(segments)}"
                + "".join(f"[a{i}]" for i in range(len(segments)))]
+    # 时长守恒：每段只向两侧各扩展 xf/2，相邻段重叠区正好 xf，
+    # acrossfade 吃掉 xf 后总时长 = 各段时长之和，不累计增长。
     for i, (start, end, shift) in enumerate(segments):
-        ext_start = max(0.0, start - (xf if i else 0.0))
-        ext_end = end + (xf if i < len(segments) - 1 else 0.0)
-        length = ext_end - ext_start
-        fade = ""
-        if i:
-            fade += f",afade=t=in:st=0:d={xf}"
-        if i < len(segments) - 1:
-            fade += f",afade=t=out:st={max(0.0, length - xf):.3f}:d={xf}"
+        ext_start = max(0.0, start - (xf / 2 if i else 0.0))
+        ext_end = end + (xf / 2 if i < len(segments) - 1 else 0.0)
         filters.append(
-            f"[a{i}]atrim=start={ext_start:.3f}:end={ext_end:.3f},"
+            f"[a{i}]atrim=start={ext_start:.4f}:end={ext_end:.4f},"
             f"asetpts=PTS-STARTPTS,aresample=48000,"
-            f"{_pitch_filter(shift, use_rubber)}{fade},"
+            f"{_pitch_filter(shift, use_rubber)},"
             f"aformat=channel_layouts=stereo[s{i}]")
     if len(segments) == 1:
         filters.append("[s0]anull[a]")
@@ -346,21 +364,24 @@ def autotune(source: Path, output_dir: Path, key: str, minor: bool,
             chunk_files.append(dest)
         if not chunk_files:
             raise RuntimeError("音准修正失败：没有生成音频")
-        listing = tmp_dir / "list.txt"
-        listing.write_text(
-            "".join(f"file '{p.as_posix()}'\n" for p in chunk_files),
-            encoding="utf-8")
         joined = tmp_dir / "joined.flac"
+        # concat 滤镜拼接（demuxer 流拷贝拼 FLAC 会产生坏文件）
+        inputs: list[str] = []
+        for chunk in chunk_files:
+            inputs += ["-i", str(chunk)]
+        labels = "".join(f"[{i}:a]" for i in range(len(chunk_files)))
         runner.run_ffmpeg(
-            [find_tool("ffmpeg"), "-y", "-v", "error", "-f", "concat",
-             "-safe", "0", "-i", str(listing), "-c", "copy", str(joined)],
+            [find_tool("ffmpeg"), "-y", "-v", "error", *inputs,
+             "-filter_complex",
+             f"{labels}concat=n={len(chunk_files)}:v=0:a=1[a]",
+             "-map", "[a]", "-c:a", "flac", str(joined)],
             info.duration, log, progress)
         if info.has_video:
             output = unique_path(output_dir / f"{source.stem}_音准修正版.mp4")
             cmd = [find_tool("ffmpeg"), "-y", "-v", "error",
                    "-i", str(source), "-i", str(joined),
                    "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
-                   "-c:a", "aac", "-b:a", "256k", "-shortest",
+                   "-c:a", "aac", "-b:a", "256k",
                    "-movflags", "+faststart", str(output)]
         else:
             output = unique_path(output_dir / f"{source.stem}_音准修正版.wav")

@@ -76,3 +76,4 @@ class JobOptions:
     audio_bitrate_kbps: int = 192
     preview_time: float = 0.0  # 圈选水印的预览时间点
     style: SubtitleStyle | None = None
+    translate_online: bool = False  # 默认严格本地，用户勾选才在线

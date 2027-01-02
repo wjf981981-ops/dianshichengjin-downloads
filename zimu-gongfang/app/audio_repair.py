@@ -224,7 +224,8 @@ def build_filter(params: RepairParams, log: LogFn) -> str:
             f"stereotools=mlev=1:slev={max(0.02, params.width):.2f}")
     if params.loudness_lufs < 0:
         add("loudnorm",
-            f"loudnorm=I={params.loudness_lufs:.0f}:TP=-1.5:LRA=11")
+            f"loudnorm=I={params.loudness_lufs:.0f}:TP=-1.5:LRA=11"
+            ":linear=true,aresample=48000")
     if params.limiter_db < 0:
         limit = 10 ** (params.limiter_db / 20)
         add("alimiter", f"alimiter=limit={limit:.4f}:level=false")
@@ -287,7 +288,9 @@ def one_click_repair(source: Path, output_dir: Path, template: str,
         material = classify_material(notes)
         log(f"素材判断：{material}"
             + ("，做音准修正" if material == "歌声"
-               else "，不做音准修正，只做降噪混音"))
+               else "，不做音准修正，只做降噪混音"
+               + ("（判断不确定，如是唱歌请手动选「歌声」）"
+                  if material == "不确定" else "")))
     current = source
     if material == "歌声":
         strength = params.autotune_strength or 0.8

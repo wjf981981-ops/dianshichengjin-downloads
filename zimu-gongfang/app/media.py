@@ -199,11 +199,20 @@ def crop_rotate_filters(info: MediaInfo, ratio: str, rotate: int) -> list[str]:
 
 
 def unique_path(path: Path) -> Path:
-    """同名成品不覆盖：自动加 (2)(3)…"""
-    if not path.exists():
-        return path
-    for i in range(2, 1000):
-        candidate = path.with_name(f"{path.stem} ({i}){path.suffix}")
-        if not candidate.exists():
+    """同名成品不覆盖：自动加 (2)(3)…，原子占位防并发撞名。
+
+    用 O_CREAT|O_EXCL 先建空占位文件，后续写入直接覆盖占位；
+    冲突再多也继续加后缀，永不退回原路径覆盖已有文件。
+    """
+    import os
+    path.parent.mkdir(parents=True, exist_ok=True)
+    candidate, index = path, 2
+    while True:
+        try:
+            fd = os.open(candidate, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.close(fd)
             return candidate
-    return path
+        except FileExistsError:
+            candidate = path.with_name(
+                f"{path.stem} ({index}){path.suffix}")
+            index += 1
