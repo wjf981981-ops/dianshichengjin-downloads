@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import queue
 import tempfile
 import threading
 import tkinter as tk
@@ -9,29 +8,25 @@ from tkinter import filedialog, messagebox, ttk
 
 from .media import AUDIO_EXTS, VIDEO_EXTS, extract_frame, probe
 from .models import LANGUAGES, JobOptions, WatermarkBox
-from .pipeline import Runner, run_job
-from .gui_actions import ActionsMixin
+from .pipeline import run_job
+from .gui_actions import AudioActionsMixin, VideoActionsMixin
 from .gui_build import BuildMixin
+from .gui_common import ShellMixin
 from .gui_style import StyleMixin
-from .audio_studio import RepairMixin
 from .watermark import detect_watermark
 
 
-class App(ActionsMixin, BuildMixin, StyleMixin, RepairMixin, tk.Tk):
+class App(VideoActionsMixin, AudioActionsMixin, BuildMixin, StyleMixin,
+          ShellMixin, tk.Tk):
+    """爱飞视频工具：字幕/翻译/去水印/剪辑/编码/抽音频换音轨/朗读。
+    修音功能在独立的「爱飞修音」（tune_main.py），共用 app 底层。"""
+
+    app_name = "爱飞视频工具"
+    icon_file = "icon.ico"
+
     def __init__(self) -> None:
         super().__init__()
-        self.title("爱飞视频工具")
-        try:
-            from pathlib import Path as _P
-            _icon = _P(__file__).resolve().parent.parent / "assets" / "icon.ico"
-            if _icon.exists():
-                self.iconbitmap(default=str(_icon))
-        except Exception:
-            pass
-        self.geometry("1060x860")
-        self.minsize(880, 600)
-        self.runner = Runner()
-        self.messages: queue.Queue = queue.Queue()
+        self._init_shell("爱飞视频工具", "1060x860", (880, 600))
         self.watermarks: list[WatermarkBox] = []
         self.preview_image = None
         self.preview_scale = 1.0
@@ -42,46 +37,10 @@ class App(ActionsMixin, BuildMixin, StyleMixin, RepairMixin, tk.Tk):
 
     def _build(self) -> None:
         pad = {"padx": 10, "pady": 6}
-        # 底部开始/停止/进度/日志固定，中间内容可滚动（小屏幕不挤出）
-        bottom = ttk.Frame(self)
-        bottom.pack(side="bottom", fill="x", **pad)
-        self.start_btn = ttk.Button(bottom, text="开始", command=self._start)
-        self.start_btn.pack(side="left")
-        self.stop_btn = ttk.Button(bottom, text="停止", command=self.runner.stop,
-                                   state="disabled")
-        self.stop_btn.pack(side="left", padx=8)
-        self.progress = ttk.Progressbar(bottom, maximum=1.0)
-        self.progress.pack(side="left", fill="x", expand=True, padx=8)
-        self.log = tk.Text(self, height=5, state="disabled")
-        self.log.pack(side="bottom", fill="x", padx=10, pady=(0, 4))
-        scroll = tk.Canvas(self, highlightthickness=0)
-        scrollbar = ttk.Scrollbar(self, orient="vertical",
-                                  command=scroll.yview)
-        scroll.configure(yscrollcommand=scrollbar.set)
-        scrollbar.pack(side="right", fill="y")
-        scroll.pack(side="left", fill="both", expand=True)
-        body = ttk.Frame(scroll)
-        window_id = scroll.create_window((0, 0), window=body, anchor="nw")
-        body.bind("<Configure>", lambda _e: scroll.configure(
-            scrollregion=scroll.bbox("all")))
-        scroll.bind("<Configure>", lambda e: scroll.itemconfigure(
-            window_id, width=e.width))
-        scroll.bind_all("<MouseWheel>", lambda e: scroll.yview_scroll(
-            -1 if e.delta > 0 else 1, "units"))
-        self.body = body
-        top = ttk.Frame(body)
-        top.pack(fill="x", **pad)
-        ttk.Label(top, text="视频/歌曲").grid(row=0, column=0, sticky="w")
-        self.source_var = tk.StringVar()
-        ttk.Entry(top, textvariable=self.source_var).grid(
-            row=0, column=1, sticky="ew", padx=8)
-        ttk.Button(top, text="选择文件", command=self._pick_source).grid(row=0, column=2)
-        ttk.Label(top, text="输出文件夹").grid(row=1, column=0, sticky="w", pady=6)
-        self.output_var = tk.StringVar(value=str(Path.home() / "Videos" / "爱飞视频工具输出"))
-        ttk.Entry(top, textvariable=self.output_var).grid(
-            row=1, column=1, sticky="ew", padx=8)
-        ttk.Button(top, text="选择文件夹", command=self._pick_output).grid(row=1, column=2)
-        top.columnconfigure(1, weight=1)
+        body = self._build_shell()
+        self._build_source_rows(
+            body, "视频/歌曲", self._pick_source,
+            str(Path.home() / "Videos" / "爱飞视频工具输出"))
 
         options = ttk.LabelFrame(body, text="字幕")
         options.pack(fill="x", **pad)
@@ -172,8 +131,13 @@ class App(ActionsMixin, BuildMixin, StyleMixin, RepairMixin, tk.Tk):
         self.canvas.bind("<B1-Motion>", self._drag_move)
         self.canvas.bind("<ButtonRelease-1>", self._drag_end)
 
-        audio = self._build_video_audio(body, pad)
-        self._build_repair_row(audio)
+        self._build_video_audio(body, pad)
+        tts = ttk.LabelFrame(body, text="文本朗读")
+        tts.pack(fill="x", **pad)
+        ttk.Button(tts, text="文本朗读（后续）",
+                   command=self._tts_later).grid(row=0, column=0, padx=6, pady=6)
+        ttk.Label(tts, text="字幕配音朗读还没接通，做好了在这里用").grid(
+            row=0, column=1, padx=6)
 
     def _pick_source(self) -> None:
         exts = " ".join(f"*{e}" for e in sorted(VIDEO_EXTS | AUDIO_EXTS))
@@ -183,18 +147,6 @@ class App(ActionsMixin, BuildMixin, StyleMixin, RepairMixin, tk.Tk):
         if path:
             self.source_var.set(path)
             self.song_var.set(Path(path).suffix.lower() in AUDIO_EXTS)
-
-    def _pick_output(self) -> None:
-        path = filedialog.askdirectory(title="选择输出文件夹")
-        if path:
-            self.output_var.set(path)
-
-    def _source_path(self) -> Path | None:
-        path = Path(self.source_var.get().strip())
-        if not path.exists():
-            messagebox.showwarning("爱飞视频工具", "先选择视频或歌曲文件")
-            return None
-        return path
 
     def _preview(self) -> None:
         source = self._source_path()
@@ -289,24 +241,17 @@ class App(ActionsMixin, BuildMixin, StyleMixin, RepairMixin, tk.Tk):
             self.mark_label.configure(text=f"已选 {len(self.watermarks)} 个水印框")
             self._draw_marks()
 
-    def _run_task(self, fn) -> None:
-        self.runner = Runner()
-        self.stop_btn.configure(command=self.runner.stop)
-        self.start_btn.configure(state="disabled")
-        self.stop_btn.configure(state="normal")
-        self.progress.configure(value=0)
+    def _tts_later(self) -> None:
+        messagebox.showinfo("爱飞视频工具",
+                            "文本朗读还没接通，做好了会放在这里")
 
-        def work() -> None:
-            try:
-                result = fn(self.runner,
-                            lambda text: self.messages.put(("log", text)),
-                            lambda value: self.messages.put(("progress", value)))
-                outputs = result if isinstance(result, list) else [result]
-                self.messages.put(("done", outputs))
-            except Exception as exc:
-                self.messages.put(("error", str(exc)))
-
-        threading.Thread(target=work, daemon=True).start()
+    def _on_mark(self, payload) -> None:
+        if payload is None:
+            self._log("没自动找到水印，请预览画面手动拖框")
+        else:
+            self.watermarks = [payload]
+            self.mark_label.configure(text="已选 1 个水印框（可预览确认）")
+            self._preview()
 
     def _start(self) -> None:
         source = self._source_path()
@@ -339,59 +284,7 @@ class App(ActionsMixin, BuildMixin, StyleMixin, RepairMixin, tk.Tk):
             audio_bitrate_kbps=self._bitrates()[1],
             style=self.collect_style(),
             translate_online=self.translate_online_var.get())
-        self.runner = Runner()
-        self.stop_btn.configure(command=self.runner.stop)
-        self.start_btn.configure(state="disabled")
-        self.stop_btn.configure(state="normal")
-        self.progress.configure(value=0)
-
-        def work() -> None:
-            try:
-                outputs = run_job(
-                    options, self.runner,
-                    lambda text: self.messages.put(("log", text)),
-                    lambda value: self.messages.put(("progress", value)))
-                self.messages.put(("done", outputs))
-            except Exception as exc:
-                self.messages.put(("error", str(exc)))
-
-        threading.Thread(target=work, daemon=True).start()
-
-    def _log(self, text: str) -> None:
-        self.log.configure(state="normal")
-        self.log.insert("end", text + "\n")
-        self.log.see("end")
-        self.log.configure(state="disabled")
-
-    def _poll(self) -> None:
-        try:
-            while True:
-                kind, payload = self.messages.get_nowait()
-                if kind == "log":
-                    self._log(str(payload))
-                elif kind == "progress":
-                    self.progress.configure(value=float(payload))
-                elif kind == "mark":
-                    if payload is None:
-                        self._log("没自动找到水印，请预览画面手动拖框")
-                    else:
-                        self.watermarks = [payload]
-                        self.mark_label.configure(text="已选 1 个水印框（可预览确认）")
-                        self._preview()
-                elif kind == "done":
-                    self.start_btn.configure(state="normal")
-                    self.stop_btn.configure(state="disabled")
-                    self._log("完成：" + "；".join(str(p) for p in payload))
-                    messagebox.showinfo("爱飞视频工具", "完成了，文件在输出文件夹里")
-                elif kind == "error":
-                    self.start_btn.configure(state="normal")
-                    self.stop_btn.configure(state="disabled")
-                    self._log(str(payload))
-                    messagebox.showerror("爱飞视频工具", str(payload))
-        except queue.Empty:
-            pass
-        self.after(120, self._poll)
-
+        self._run_task(lambda r, log, prog: run_job(options, r, log, prog))
 
 def main() -> None:
     App().mainloop()

@@ -113,6 +113,38 @@ def test_autotune_pitch(tmp_path, midi, vibrato):
     assert after < before and after < 0.15
 
 
+def test_one_click_melody_each_note_corrected(tmp_path):
+    """多音旋律每音偏高40音分：一键修音后每音残差≤0.1半音。
+
+    回归真机问题：旧版段中心宽窗均值跨音符边界，中间音几乎没修；
+    单音测试测不出，必须用多音旋律逐音验。
+    """
+    import statistics
+
+    import numpy as np
+    rate, notes_midi = 44100, [60.4, 64.4, 67.4, 72.4, 67.4, 64.4]
+    chunks = []
+    for midi in notes_midi:
+        t = np.arange(int(rate * 0.8)) / rate
+        freq = 440 * 2 ** ((midi - 69) / 12)
+        env = np.minimum(1, np.minimum(t * 20, (0.8 - t) * 20))
+        chunks.append((np.sin(2 * np.pi * freq * t)
+                       + 0.4 * np.sin(4 * np.pi * freq * t)) * 0.5 * env)
+    pcm = (np.concatenate(chunks) * 30000).astype("<i2")
+    source = tmp_path / "melody.wav"
+    subprocess.run(
+        ["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(rate),
+         "-ac", "1", "-i", "-", "-c:a", "pcm_s16le", str(source)],
+        input=pcm.tobytes(), check=True)
+    out = one_click_repair(source, tmp_path, "抒情男声混音", Runner(),
+                           LOG, PROG, mode="歌声")
+    detected = detect_notes(out)
+    for i, midi in enumerate(notes_midi):
+        seg = [m for s, _e, m in detected
+               if i * 0.8 + 0.2 <= s < (i + 1) * 0.8 - 0.2 and m > 50]
+        assert seg and abs(statistics.median(seg) - round(midi)) <= 0.1
+
+
 def test_one_click_speech_and_singing(tmp_path):
     speech = make_tone(tmp_path / "s.wav", 60.4, seconds=1.0)
     out = one_click_repair(speech, tmp_path, "人声清晰", Runner(),

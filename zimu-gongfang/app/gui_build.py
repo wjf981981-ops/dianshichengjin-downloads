@@ -5,7 +5,8 @@ from tkinter import ttk
 
 
 class BuildMixin:
-    """主窗口视频区+音频区控件构建（与 gui.py 分文件）。"""
+    """爱飞视频工具界面构建：视频区+音频区（抽音频/分离快捷/换音轨）。
+    修音与音频转换/拼接/裁剪在爱飞修音（tune_gui.py）。"""
 
     def _build_video_audio(self, parent, pad):
         video = ttk.LabelFrame(parent, text="视频")
@@ -109,26 +110,4 @@ class BuildMixin:
         ttk.Button(audio, text="添加到视频", command=self._add_audio).grid(
             row=1, column=6, padx=6)
         audio.columnconfigure(1, weight=1)
-        ttk.Label(audio, text="转换格式").grid(row=2, column=0, padx=6, pady=6)
-        self.audio_fmt = tk.StringVar(value="MP3")
-        ttk.Combobox(audio, textvariable=self.audio_fmt, width=7, state="readonly",
-                     values=["MP3", "WAV", "FLAC", "AAC", "OGG"]).grid(row=2, column=1)
-        ttk.Button(audio, text="转换音频", command=self._convert_audio).grid(
-            row=2, column=2, padx=6)
-        ttk.Button(audio, text="拼接音频（多选）", command=self._concat_audios).grid(
-            row=2, column=3, padx=6)
-        ttk.Label(audio, text="裁剪开始").grid(row=3, column=0, padx=6, pady=6)
-        self.audio_start = tk.StringVar()
-        ttk.Entry(audio, textvariable=self.audio_start, width=14).grid(row=3, column=1)
-        ttk.Label(audio, text="结束").grid(row=3, column=2, padx=(8, 4))
-        self.audio_end = tk.StringVar()
-        ttk.Entry(audio, textvariable=self.audio_end, width=14).grid(row=3, column=3)
-        ttk.Label(audio, text="速度").grid(row=3, column=4, padx=(12, 4))
-        self.audio_speed = tk.StringVar(value="1.0")
-        ttk.Combobox(audio, textvariable=self.audio_speed, width=6,
-                     values=["0.25", "0.5", "0.75", "1.0", "1.25", "1.5",
-                             "2.0", "3.0", "4.0"]).grid(row=3, column=5)
-        ttk.Button(audio, text="裁剪调速音频", command=self._trim_speed_audio).grid(
-            row=3, column=6, padx=6)
-
         return audio

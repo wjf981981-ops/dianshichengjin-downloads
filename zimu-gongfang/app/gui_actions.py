@@ -1,62 +1,18 @@
 from __future__ import annotations
 
-import threading
 from pathlib import Path
 from tkinter import filedialog, messagebox
 
 from .audio_tools import (add_audio, concat_audios, convert_audio,
                           extract_audio, separate_vocals, trim_speed_audio)
 from .media import AUDIO_EXTS, VIDEO_EXTS
-from .pipeline import Runner
 from .subtitle_io import export_subtitles, read_subtitles
 from .video_tools import (compress_video, concat_videos, convert_format,
                           parse_time, resize_speed_video, trim_crop_rotate)
 
 
-class ActionsMixin:
-    """音频/视频工具按钮动作（与主界面分文件）。"""
-
-    def _extract_audio(self) -> None:
-        source = self._source_path()
-        if source is None:
-            return
-        out = Path(self.output_var.get().strip())
-        out.mkdir(parents=True, exist_ok=True)
-        fmt = self.extract_fmt.get()
-        self._run_task(lambda r, log, prog: extract_audio(
-            source, out, fmt, r, log, prog))
-
-    def _pick_audio(self) -> None:
-        exts = " ".join(f"*{e}" for e in sorted(AUDIO_EXTS))
-        path = filedialog.askopenfilename(
-            title="选择要添加的音频",
-            filetypes=[("音频", exts), ("所有文件", "*.*")])
-        if path:
-            self.add_audio_var.set(path)
-
-    def _add_audio(self) -> None:
-        source = self._source_path()
-        if source is None:
-            return
-        audio = Path(self.add_audio_var.get().strip())
-        if not audio.exists():
-            messagebox.showwarning("爱飞视频工具", "先选择要添加的音频文件")
-            return
-        out = Path(self.output_var.get().strip())
-        out.mkdir(parents=True, exist_ok=True)
-        mode = self.add_mode.get()
-        self._run_task(lambda r, log, prog: add_audio(
-            source, audio, out, mode, r, log, prog))
-
-    def _separate(self) -> None:
-        source = self._source_path()
-        if source is None:
-            return
-        out = Path(self.output_var.get().strip())
-        out.mkdir(parents=True, exist_ok=True)
-        four = self.four_stems.get()
-        self._run_task(lambda r, log, prog: separate_vocals(
-            source, out, four, r, log, prog))
+class VideoActionsMixin:
+    """爱飞视频工具按钮动作：视频处理与字幕导入导出/批量编辑。"""
 
     def _pick_subtitle(self) -> None:
         path = filedialog.askopenfilename(
@@ -81,7 +37,7 @@ class ActionsMixin:
             start = parse_time(self.trim_start.get())
             end = parse_time(self.trim_end.get())
         except RuntimeError as exc:
-            messagebox.showwarning("爱飞视频工具", str(exc))
+            messagebox.showwarning(self.app_name, str(exc))
             return
         out = Path(self.output_var.get().strip())
         out.mkdir(parents=True, exist_ok=True)
@@ -109,7 +65,7 @@ class ActionsMixin:
         try:
             target = float(text) if text else None
         except ValueError:
-            messagebox.showwarning("爱飞视频工具", "目标大小填数字，单位 MB")
+            messagebox.showwarning(self.app_name, "目标大小填数字，单位 MB")
             return
         out = Path(self.output_var.get().strip())
         out.mkdir(parents=True, exist_ok=True)
@@ -117,12 +73,6 @@ class ActionsMixin:
         resolution = self.resolution_var.get()
         self._run_task(lambda r, log, prog: compress_video(
             source, out, target, level, codec, resolution, r, log, prog))
-
-
-    def _out_dir(self) -> Path:
-        out = Path(self.output_var.get().strip())
-        out.mkdir(parents=True, exist_ok=True)
-        return out
 
     def _concat_videos(self) -> None:
         exts = " ".join(f"*{e}" for e in sorted(VIDEO_EXTS))
@@ -145,12 +95,99 @@ class ActionsMixin:
             height = int(self.custom_h.get()) if self.custom_h.get().strip() else None
             speed = float(self.video_speed.get())
         except ValueError:
-            messagebox.showwarning("爱飞视频工具", "宽高填整数，速度填数字")
+            messagebox.showwarning(self.app_name, "宽高填整数，速度填数字")
             return
         out = self._out_dir()
         curve = self.curve_var.get()
         self._run_task(lambda r, log, prog: resize_speed_video(
             source, out, width, height, speed, r, log, prog, curve=curve))
+
+    def _import_subtitle(self) -> None:
+        self._pick_subtitle()
+        path = Path(self.ext_sub_var.get().strip())
+        if not path.exists():
+            return
+        try:
+            segments = read_subtitles(path, path)
+        except Exception as exc:
+            messagebox.showerror(self.app_name, str(exc))
+            return
+        self.sub_source_var.set("已有字幕")
+        self._log(f"已导入字幕 {len(segments)} 句，点开始翻译添加")
+
+    def _export_subtitle(self) -> None:
+        source = self._source_path()
+        if source is None:
+            return
+        external = (Path(self.ext_sub_var.get().strip())
+                    if self.ext_sub_var.get().strip() else None)
+        fmt, out = self.export_fmt.get(), self._out_dir()
+
+        def job(runner, log, prog):
+            result = export_subtitles(source, external, out, fmt, log)
+            prog(1.0)
+            return result
+
+        self._run_task(job)
+
+    def _batch_edit(self) -> None:
+        path = filedialog.askopenfilename(
+            title="选择要批量编辑的字幕",
+            filetypes=[("字幕", "*.srt *.ass *.ssa *.vtt"), ("所有文件", "*.*")])
+        if not path:
+            return
+        from .subtitle_editor import SubtitleEditor
+        try:
+            SubtitleEditor(self, Path(path))
+        except Exception as exc:
+            messagebox.showerror(self.app_name, str(exc))
+
+
+class AudioActionsMixin:
+    """共享音频动作：抽音频/换音轨/人声分离（视频工具快捷调用，
+    主界面在爱飞修音）与音频转换/拼接/裁剪调速（爱飞修音）。"""
+
+    def _extract_audio(self) -> None:
+        source = self._source_path()
+        if source is None:
+            return
+        out = Path(self.output_var.get().strip())
+        out.mkdir(parents=True, exist_ok=True)
+        fmt = self.extract_fmt.get()
+        self._run_task(lambda r, log, prog: extract_audio(
+            source, out, fmt, r, log, prog))
+
+    def _pick_audio(self) -> None:
+        exts = " ".join(f"*{e}" for e in sorted(AUDIO_EXTS))
+        path = filedialog.askopenfilename(
+            title="选择要添加的音频",
+            filetypes=[("音频", exts), ("所有文件", "*.*")])
+        if path:
+            self.add_audio_var.set(path)
+
+    def _add_audio(self) -> None:
+        source = self._source_path()
+        if source is None:
+            return
+        audio = Path(self.add_audio_var.get().strip())
+        if not audio.exists():
+            messagebox.showwarning(self.app_name, "先选择要添加的音频文件")
+            return
+        out = Path(self.output_var.get().strip())
+        out.mkdir(parents=True, exist_ok=True)
+        mode = self.add_mode.get()
+        self._run_task(lambda r, log, prog: add_audio(
+            source, audio, out, mode, r, log, prog))
+
+    def _separate(self) -> None:
+        source = self._source_path()
+        if source is None:
+            return
+        out = Path(self.output_var.get().strip())
+        out.mkdir(parents=True, exist_ok=True)
+        four = self.four_stems.get()
+        self._run_task(lambda r, log, prog: separate_vocals(
+            source, out, four, r, log, prog))
 
     def _convert_audio(self) -> None:
         source = self._source_path()
@@ -181,49 +218,8 @@ class ActionsMixin:
             end = parse_time(self.audio_end.get())
             speed = float(self.audio_speed.get())
         except (RuntimeError, ValueError) as exc:
-            messagebox.showwarning("爱飞视频工具", str(exc))
+            messagebox.showwarning(self.app_name, str(exc))
             return
         out = self._out_dir()
         self._run_task(lambda r, log, prog: trim_speed_audio(
             source, out, start, end, speed, r, log, prog))
-
-    def _import_subtitle(self) -> None:
-        self._pick_subtitle()
-        path = Path(self.ext_sub_var.get().strip())
-        if not path.exists():
-            return
-        try:
-            segments = read_subtitles(path, path)
-        except Exception as exc:
-            messagebox.showerror("爱飞视频工具", str(exc))
-            return
-        self.sub_source_var.set("已有字幕")
-        self._log(f"已导入字幕 {len(segments)} 句，点开始翻译添加")
-
-    def _export_subtitle(self) -> None:
-        source = self._source_path()
-        if source is None:
-            return
-        external = (Path(self.ext_sub_var.get().strip())
-                    if self.ext_sub_var.get().strip() else None)
-        fmt, out = self.export_fmt.get(), self._out_dir()
-
-        def job(runner, log, prog):
-            result = export_subtitles(source, external, out, fmt, log)
-            prog(1.0)
-            return result
-
-        self._run_task(job)
-
-
-    def _batch_edit(self) -> None:
-        path = filedialog.askopenfilename(
-            title="选择要批量编辑的字幕",
-            filetypes=[("字幕", "*.srt *.ass *.ssa *.vtt"), ("所有文件", "*.*")])
-        if not path:
-            return
-        from .subtitle_editor import SubtitleEditor
-        try:
-            SubtitleEditor(self, Path(path))
-        except Exception as exc:
-            messagebox.showerror("爱飞视频工具", str(exc))

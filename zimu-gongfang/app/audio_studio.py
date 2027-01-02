@@ -17,32 +17,33 @@ from .voice_convert import convert_voice
 
 
 class RepairMixin:
-    """音频区修音一行：预设下拉 + 修音/专业修音/音色转换按钮。"""
+    """爱飞修音主界面修音区：模板下拉 + 素材模式 + 一键/高级修音，
+    下一行变声。row 为起始行。"""
 
-    def _build_repair_row(self, audio) -> None:
-        ttk.Label(audio, text="修音模板").grid(row=4, column=0, padx=6, pady=6)
+    def _build_repair_row(self, audio, row: int = 0) -> None:
+        ttk.Label(audio, text="修音模板").grid(row=row, column=0, padx=6, pady=6)
         self.repair_preset = tk.StringVar(value="抒情男声混音")
         self.repair_box = ttk.Combobox(
             audio, textvariable=self.repair_preset, width=18,
             values=list(all_templates()))
-        self.repair_box.grid(row=4, column=1)
+        self.repair_box.grid(row=row, column=1)
         self.repair_box.bind("<KeyRelease>", self._search_repair)
         self.repair_mode = tk.StringVar(value="自动")
         ttk.Combobox(audio, textvariable=self.repair_mode, width=7,
                      state="readonly",
-                     values=["自动", "歌声", "说话"]).grid(row=4, column=2)
+                     values=["自动", "歌声", "说话"]).grid(row=row, column=2)
         ttk.Button(audio, text="一键修音", command=self._repair).grid(
-            row=4, column=3, padx=6)
+            row=row, column=3, padx=6)
         ttk.Button(audio, text="高级修音", command=self._advanced).grid(
-            row=4, column=4, padx=6)
-        ttk.Label(audio, text="变声").grid(row=5, column=0, padx=6, pady=6)
+            row=row, column=4, padx=6)
+        ttk.Label(audio, text="变声").grid(row=row + 1, column=0, padx=6, pady=6)
         from .voice_effects import VOICE_PRESETS
         self.voice_preset = tk.StringVar(value="萝莉音")
         ttk.Combobox(audio, textvariable=self.voice_preset, width=12,
                      state="readonly",
-                     values=list(VOICE_PRESETS)).grid(row=5, column=1)
+                     values=list(VOICE_PRESETS)).grid(row=row + 1, column=1)
         ttk.Button(audio, text="变声导出", command=self._voice_change).grid(
-            row=5, column=2, padx=6)
+            row=row + 1, column=2, padx=6)
 
     def _search_repair(self, _event=None) -> None:
         keyword = self.repair_preset.get().strip()

@@ -37,6 +37,9 @@ class RepairParams:
     spectral_denoise: int = 0  # 频谱降噪档位 0关 1轻 2中 3强
     autotune_strength: float = 0.0  # 模板携带的音准修正强度 0~1
     autotune_speed_ms: float = 50.0  # 修正速度（越小越电音）
+    true_peak_db: float = -1.0  # 母带真峰值上限 dBTP
+    ai_denoise: bool = False  # RNNoise 神经网络降噪（arnndn）
+    multiband: bool = False  # 五段多段压缩（母带粘合）
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -57,9 +60,10 @@ TEMPLATES: dict[str, RepairParams] = {
     "人声清晰": _p(highpass=80, eq=[0, 0, -2, -1, 0, 1, 3, 3, 2, 0],
                 comp_threshold=-18, comp_ratio=3, limiter_db=-1,
                 loudness_lufs=-16),
-    "去除噪音": _p(denoise=18, highpass=60, gate_threshold=-45),
+    "去除噪音": _p(denoise=18, highpass=60, gate_threshold=-45,
+                ai_denoise=True),
     "去除回声": _p(denoise=14, gate_threshold=-38, highpass=80,
-                eq=[0, 0, -2, -2, -1, 0, 1, 1, 0, 0]),
+                eq=[0, 0, -2, -2, -1, 0, 1, 1, 0, 0], ai_denoise=True),
     "音量均衡": _p(comp_threshold=-20, comp_ratio=2.5, limiter_db=-1,
                 loudness_lufs=-14),
     "老录音修复": _p(declip=True, declick=True, denoise=16, highpass=70,
@@ -72,7 +76,7 @@ TEMPLATES: dict[str, RepairParams] = {
                 comp_threshold=-14, comp_ratio=4, gate_threshold=-45,
                 denoise=12, limiter_db=-1, loudness_lufs=-14),
     "唱歌修音": _p(highpass=70, eq=[1, 1, 0, 0, 1, 1, 2, 2, 2, 1],
-                comp_threshold=-16, comp_ratio=3, reverb=0.35,
+                comp_threshold=-16, comp_ratio=3, reverb=0.35, deess=True,
                 limiter_db=-1, loudness_lufs=-14),
     "会议录音": _p(highpass=100, eq=[0, 0, -3, -1, 1, 2, 3, 2, 1, 0],
                 denoise=20, gate_threshold=-42, comp_threshold=-20,
@@ -88,7 +92,8 @@ TEMPLATES: dict[str, RepairParams] = {
         highpass=65, eq=[2, 3, 2, 1, 0, 0, 1, 1, 0, -2],
         comp_threshold=-16, comp_ratio=3.5, comp_attack=15,
         comp_release=220, gate_threshold=-50, denoise=8, reverb=0.45,
-        slap_delay=True, width=1.15, limiter_db=-1, loudness_lufs=-14),
+        slap_delay=True, width=1.15, deess=True, multiband=True,
+        limiter_db=-1, loudness_lufs=-14),
 }
 
 PRESET_NAMES = ["人声清晰", "去除噪音", "去除回声", "音量均衡", "老录音修复"]
@@ -160,8 +165,15 @@ def available_filters() -> set[str]:
     return _filter_cache
 
 
-def build_filter(params: RepairParams, log: LogFn) -> str:
-    """按参数拼 ffmpeg 音频滤镜链；缺失滤镜跳过并说明。"""
+def rnnoise_model() -> Path | None:
+    path = Path(__file__).resolve().parent.parent / "models" / "rnnoise-cb.rnnn"
+    return path if path.exists() else None
+
+
+def build_filter(params: RepairParams, log: LogFn,
+                 mastering_stage: bool = False) -> str:
+    """按参数拼 ffmpeg 音频滤镜链；缺失滤镜跳过并说明。
+    mastering_stage=True 时响度/限制交给 mastering 两遍母带，不进链。"""
     have = available_filters()
     chain: list[str] = []
 
@@ -171,6 +183,13 @@ def build_filter(params: RepairParams, log: LogFn) -> str:
             return
         chain.append(expr)
 
+    if params.ai_denoise:
+        model = rnnoise_model()
+        if model is None:
+            log("AI 降噪模型文件不在，已跳过（models/rnnoise-cb.rnnn）")
+        else:
+            escaped = str(model).replace("\\", "/").replace(":", "\\:")
+            add("arnndn", f"arnndn=m='{escaped}':mix=0.9")
     if params.declick:
         add("adeclick", "adeclick")
     if params.declip:
@@ -186,8 +205,13 @@ def build_filter(params: RepairParams, log: LogFn) -> str:
             add("equalizer",
                 f"equalizer=f={freq}:width_type=h:width=8:g=-18")
     if params.deess:
-        add("equalizer", "equalizer=f=6500:width_type=o:width=1:g=-5")
-        add("equalizer", "equalizer=f=9000:width_type=o:width=1:g=-4")
+        # 动态去齿：只在齿音出现时压，不像静态 EQ 全程削高频
+        if not have or "deesser" in have:
+            chain.append("deesser=i=0.6:m=0.6:f=0.5")
+        else:
+            log("当前 ffmpeg 没有 deesser，改用静态 EQ 近似去齿")
+            add("equalizer", "equalizer=f=6500:width_type=o:width=1:g=-5")
+            add("equalizer", "equalizer=f=9000:width_type=o:width=1:g=-4")
     if params.highpass > 0:
         add("highpass", f"highpass=f={params.highpass}")
     for freq, gain in zip(EQ_FREQS, params.eq):
@@ -222,11 +246,13 @@ def build_filter(params: RepairParams, log: LogFn) -> str:
     if abs(params.width - 1.0) > 0.01:
         add("stereotools",
             f"stereotools=mlev=1:slev={max(0.02, params.width):.2f}")
-    if params.loudness_lufs < 0:
+    if params.multiband:
+        add("mcompand", "mcompand")  # 五段多段压缩默认曲线，母带粘合
+    if params.loudness_lufs < 0 and not mastering_stage:
         add("loudnorm",
             f"loudnorm=I={params.loudness_lufs:.0f}:TP=-1.5:LRA=11"
             ":linear=true,aresample=48000")
-    if params.limiter_db < 0:
+    if params.limiter_db < 0 and not mastering_stage:
         limit = 10 ** (params.limiter_db / 20)
         add("alimiter", f"alimiter=limit={limit:.4f}:level=false")
     return ",".join(chain) if chain else "anull"
@@ -248,6 +274,45 @@ def repair_audio(source: Path, output_dir: Path, params: RepairParams,
         log("正在生成试听…")
         runner.run_ffmpeg(cmd, preview_seconds, log, progress)
         return output
+    suffix, codec = {"MP3": (".mp3", ["-c:a", "libmp3lame", "-b:a", "320k"]),
+                     "WAV": (".wav", ["-c:a", "pcm_s16le"]),
+                     "FLAC": (".flac", ["-c:a", "flac"])}.get(
+                         audio_fmt.upper(),
+                         (".mp3", ["-c:a", "libmp3lame", "-b:a", "320k"]))
+    if params.loudness_lufs < 0:
+        # 母带阶段：先渲染混音链到临时 WAV，再两遍 loudnorm+真峰值限制
+        from .mastering import master_audio
+        mix_filter = build_filter(params, log, mastering_stage=True)
+        temp = unique_path(output_dir / f".{source.stem}_母带前.wav")
+        log("正在修音…")
+        runner.run_ffmpeg(
+            [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
+             "-vn", "-af", mix_filter, "-ac", "2", "-ar", "48000",
+             "-c:a", "pcm_f32le", str(temp)], info.duration, log, progress)
+        try:
+            if info.has_video:
+                mastered = unique_path(output_dir / f".{source.stem}_母带.wav")
+                master_audio(temp, mastered, params.loudness_lufs,
+                             params.true_peak_db, ["-c:a", "pcm_f32le"],
+                             runner, log, progress, info.duration)
+                output = unique_path(output_dir / f"{source.stem}_修音版.mp4")
+                runner.run_ffmpeg(
+                    [find_tool("ffmpeg"), "-y", "-v", "error",
+                     "-i", str(source), "-i", str(mastered),
+                     "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
+                     "-c:a", "aac", "-b:a", "256k",
+                     "-movflags", "+faststart", str(output)],
+                    info.duration, log, progress)
+                mastered.unlink(missing_ok=True)
+            else:
+                output = unique_path(output_dir / f"{source.stem}_修音版{suffix}")
+                master_audio(temp, output, params.loudness_lufs,
+                             params.true_peak_db, codec,
+                             runner, log, progress, info.duration)
+        finally:
+            temp.unlink(missing_ok=True)
+        log(f"修音完成：{output.name}")
+        return output
     if info.has_video:
         output = unique_path(output_dir / f"{source.stem}_修音版.mp4")
         cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
@@ -255,11 +320,6 @@ def repair_audio(source: Path, output_dir: Path, params: RepairParams,
                "-af", audio_filter, "-c:a", "aac", "-b:a", "256k",
                "-movflags", "+faststart", str(output)]
     else:
-        suffix, codec = {"MP3": (".mp3", ["-c:a", "libmp3lame", "-b:a", "320k"]),
-                         "WAV": (".wav", ["-c:a", "pcm_s16le"]),
-                         "FLAC": (".flac", ["-c:a", "flac"])}.get(
-                             audio_fmt.upper(),
-                             (".mp3", ["-c:a", "libmp3lame", "-b:a", "320k"]))
         output = unique_path(output_dir / f"{source.stem}_修音版{suffix}")
         cmd = [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
                "-vn", "-af", audio_filter, *codec, str(output)]
@@ -293,7 +353,9 @@ def one_click_repair(source: Path, output_dir: Path, template: str,
                   if material == "不确定" else "")))
     current = source
     if material == "歌声":
-        strength = params.autotune_strength or 0.8
+        # 模板没带强度时默认 0.9：偏高 40 音分修后残差约 4 音分，
+        # 保留一成自然感；模板带强度（如电音 1.0）按模板走。
+        strength = params.autotune_strength or 0.9
         current = autotune(source, output_dir, "自动", False, strength,
                            runner, log, progress)  # 失败直接报错
     return repair_audio(current, output_dir, params, runner, log, progress)

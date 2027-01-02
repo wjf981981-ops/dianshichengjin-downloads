@@ -236,29 +236,36 @@ def auto_detect_key(notes: list[tuple[float, float, float]]
 
 def _segments(notes, key: str, minor: bool,
               strength: float) -> list[list[float]]:
-    """修正量按平滑轨迹算：颤音的自然起伏保留，只拉中心音高。"""
-    midis = [m for _s, _e, m in notes]
-    smoothed = []
-    for i, midi in enumerate(midis):
-        # 中心音高用宽窗均值（覆盖颤音周期），不用中值免得被颤音峰带偏
-        neighbours = [midis[j] for j in range(max(0, i - 3),
-                                              min(len(midis), i + 4))
-                      if midis[j]]
-        smoothed.append(statistics.fmean(neighbours)
-                        if midi and neighbours else 0.0)
+    """修正量按音符算：同一音符内修正量恒定，颤音起伏原样保留。
+
+    先按音高跳变把帧切成音符（相邻帧差 >0.7 半音或无声断开），
+    中心音高只用本音符内的帧取中位数——旧版用 ±3 帧宽窗均值，
+    跨音符边界会把相邻音混进来，snap 到错误音级、修正量甚至反向，
+    这是真机「部分音几乎没修」的根因。长音每 2 秒切一截重算中心，
+    跟得上慢漂移。段间不再平滑修正量（会稀释），靠渲染交叉淡化过渡。
+    """
+    runs: list[list[tuple[float, float, float]]] = []
+    for note in notes:
+        start, end, midi = note
+        if (runs and midi and runs[-1][-1][2]
+                and abs(midi - runs[-1][-1][2]) <= 0.7
+                and end - runs[-1][0][0] <= 2.0):
+            runs[-1].append(note)
+        else:
+            runs.append([note])
     segments: list[list[float]] = []
-    for (start, end, midi), centre in zip(notes, smoothed):
+    for run in runs:
+        voiced = [m for _s, _e, m in run if m]
         shift = 0.0
-        if midi and centre:
+        if voiced:
+            centre = statistics.median(voiced)
             shift = (snap_midi(centre, key, minor) - centre) * strength
             shift = max(-3.0, min(3.0, shift))
+        start, end = run[0][0], run[-1][1]
         if segments and abs(segments[-1][2] - shift) < 0.06:
             segments[-1][1] = end
         else:
             segments.append([start, end, shift])
-    for i in range(1, len(segments) - 1):
-        segments[i][2] = (segments[i - 1][2] + 2 * segments[i][2]
-                          + segments[i + 1][2]) / 4
     return segments
 
 
