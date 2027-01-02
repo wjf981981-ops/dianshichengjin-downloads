@@ -2,43 +2,45 @@
 
 > 只设计补证：未改正式/隔离代码、未真机、未换包。页面编号依 `ui-business-catalog-20270101/CATALOG-UI-BUSINESS-V1.md` M03 页面树（M03-ALL-01等位列表、M03-ALL-02取号、M03-ALL-03叫号大屏、M03-ALL-04过号处理）。**编号已逐张亲眼核对图内文字**：规则图 rule-take 图内 M03-ALL-02、rule-call 图内 M03-ALL-03、rule-missed-recover 图内 M03-ALL-04，与目录一致；其余5张规则图送审前补缺已印图内编号：rule-cancel=M03-ALL-04、rule-estimate=M03-ALL-01、rule-duplicate=M03-ALL-02、rule-call-fail=M03-ALL-03、rule-release-match=M03-ALL-03；九业态27图图内标题均为「等位」、无编号文字，按目录 M03-ALL-01 及业态子编号登记。无头设计稿，非真机通过。真短信/叫号器/小程序取号未接通如实标注；等位不收费、取消无退款；价格默认0商家填，演示数据非默认价。
 
+> **2027-01-02 终审修订（两阻断）**：全部35图顶栏移除「交班」（办会员保留），底部加 FT10 实收底栏（深灰条高92、今日实收金额44大字+单量/台次/杯数/人数+待处理项+交班按钮右端，九业态按规格、规则8图用中餐口径 ¥12,846/128单/待结账3桌）；rule-cancel 与 rule-missed-recover 补店长审批闭环面板（申请人收银员小李、审批人王店长、授权码、批准/驳回、驳回原因必填、审批时间、审计记录不可删）+无权限拦截条（员工不能直接取消/作废、未审批状态不变），旧待冻结字样已去掉，员工申请店长审批为定版口径。金额/编号不变。
+
 |#|图文件|页面编号|业态|页面名|视口/缩放|像素|版本|源页面|SHA256前12|
 |---|---|---|---|---|---|---|---|---|---|
-|1|`shots/zhongcan-1024-native.png`|M03-ZC-01 / M03-ALL-01（图内标题「等位」，无编号文字）|中餐|中餐等位·A12叫号中已等18分顺延3桌（1024原生重排）|1024×768逻辑·2倍像素|2048×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/zhongcan-waiting.html`|`549951f2f929`|
-|2|`shots/zhongcan-150.png`|M03-ZC-01 / M03-ALL-01（图内标题「等位」，无编号文字）|中餐|中餐等位·A12叫号中已等18分顺延3桌（150%首屏）|1366×768@150%逻辑911×512·2倍像素|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/zhongcan-waiting.html`|`3b903fdea920`|
-|3|`shots/zhongcan-150-bottom.png`|M03-ZC-01 / M03-ALL-01（图内标题「等位」，无编号文字）|中餐|中餐等位·A12叫号中已等18分顺延3桌（150%底部详情主按钮）|同上·滚到底证明|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/zhongcan-waiting.html`|`dbfc2767c81b`|
-|4|`shots/qipai-1024-native.png`|M03-QP-01 / M03-ALL-01（图内标题「等位」，无编号文字）|棋牌|棋牌等位·Q03等台空闲台可开台（1024原生重排）|1024×768逻辑·2倍像素|2048×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/qipai-waiting.html`|`6cc8260f16c3`|
-|5|`shots/qipai-150.png`|M03-QP-01 / M03-ALL-01（图内标题「等位」，无编号文字）|棋牌|棋牌等位·Q03等台空闲台可开台（150%首屏）|1366×768@150%逻辑911×512·2倍像素|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/qipai-waiting.html`|`16955ba5d4fa`|
-|6|`shots/qipai-150-bottom.png`|M03-QP-01 / M03-ALL-01（图内标题「等位」，无编号文字）|棋牌|棋牌等位·Q03等台空闲台可开台（150%底部详情主按钮）|同上·滚到底证明|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/qipai-waiting.html`|`3613d00e2781`|
-|7|`shots/fast-1024-native.png`|M03-KC-01 / M03-ALL-01（图内标题「等位」，无编号文字）|快餐|快餐等位·取餐号07制作中/待取餐（1024原生重排）|1024×768逻辑·2倍像素|2048×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/fast-waiting.html`|`2fbdb0077ef8`|
-|8|`shots/fast-150.png`|M03-KC-01 / M03-ALL-01（图内标题「等位」，无编号文字）|快餐|快餐等位·取餐号07制作中/待取餐（150%首屏）|1366×768@150%逻辑911×512·2倍像素|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/fast-waiting.html`|`57be2e7ed4b5`|
-|9|`shots/fast-150-bottom.png`|M03-KC-01 / M03-ALL-01（图内标题「等位」，无编号文字）|快餐|快餐等位·取餐号07制作中/待取餐（150%底部详情主按钮）|同上·滚到底证明|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/fast-waiting.html`|`958e8473d6c9`|
-|10|`shots/tea-1024-native.png`|M03-NC-01 / M03-ALL-01（图内标题「等位」，无编号文字）|奶茶|奶茶等位·取茶号12应收¥19（1024原生重排）|1024×768逻辑·2倍像素|2048×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/tea-waiting.html`|`ba84264e5b4f`|
-|11|`shots/tea-150.png`|M03-NC-01 / M03-ALL-01（图内标题「等位」，无编号文字）|奶茶|奶茶等位·取茶号12应收¥19（150%首屏）|1366×768@150%逻辑911×512·2倍像素|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/tea-waiting.html`|`224b0a22a1a7`|
-|12|`shots/tea-150-bottom.png`|M03-NC-01 / M03-ALL-01（图内标题「等位」，无编号文字）|奶茶|奶茶等位·取茶号12应收¥19（150%底部详情主按钮）|同上·滚到底证明|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/tea-waiting.html`|`046d4e5333bd`|
-|13|`shots/coffee-1024-native.png`|M03-KF-01 / M03-ALL-01（图内标题「等位」，无编号文字）|咖啡|咖啡等位·取餐码A07会员¥17.40等座（1024原生重排）|1024×768逻辑·2倍像素|2048×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/coffee-waiting.html`|`8e59a2589cbc`|
-|14|`shots/coffee-150.png`|M03-KF-01 / M03-ALL-01（图内标题「等位」，无编号文字）|咖啡|咖啡等位·取餐码A07会员¥17.40等座（150%首屏）|1366×768@150%逻辑911×512·2倍像素|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/coffee-waiting.html`|`d49620d7703a`|
-|15|`shots/coffee-150-bottom.png`|M03-KF-01 / M03-ALL-01（图内标题「等位」，无编号文字）|咖啡|咖啡等位·取餐码A07会员¥17.40等座（150%底部详情主按钮）|同上·滚到底证明|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/coffee-waiting.html`|`cc5a18cf2312`|
-|16|`shots/bakery-1024-native.png`|M03-HB-01 / M03-ALL-01（图内标题「等位」，无编号文字）|烘焙|烘焙等位·取货码386还需¥88（1024原生重排）|1024×768逻辑·2倍像素|2048×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/bakery-waiting.html`|`ab8b621b49b6`|
-|17|`shots/bakery-150.png`|M03-HB-01 / M03-ALL-01（图内标题「等位」，无编号文字）|烘焙|烘焙等位·取货码386还需¥88（150%首屏）|1366×768@150%逻辑911×512·2倍像素|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/bakery-waiting.html`|`b4a7b9bd6341`|
-|18|`shots/bakery-150-bottom.png`|M03-HB-01 / M03-ALL-01（图内标题「等位」，无编号文字）|烘焙|烘焙等位·取货码386还需¥88（150%底部详情主按钮）|同上·滚到底证明|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/bakery-waiting.html`|`d71e3575c4dc`|
-|19|`shots/retail-1024-native.png`|M03-LS-01 / M03-ALL-01（图内标题「等位」，无编号文字）|零售|零售等位·自提码R102备货/待自提（1024原生重排）|1024×768逻辑·2倍像素|2048×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/retail-waiting.html`|`8d3535a1fd28`|
-|20|`shots/retail-150.png`|M03-LS-01 / M03-ALL-01（图内标题「等位」，无编号文字）|零售|零售等位·自提码R102备货/待自提（150%首屏）|1366×768@150%逻辑911×512·2倍像素|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/retail-waiting.html`|`7818650323cc`|
-|21|`shots/retail-150-bottom.png`|M03-LS-01 / M03-ALL-01（图内标题「等位」，无编号文字）|零售|零售等位·自提码R102备货/待自提（150%底部详情主按钮）|同上·滚到底证明|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/retail-waiting.html`|`943948d1cb37`|
-|22|`shots/hotpot-1024-native.png`|M03-HG-01 / M03-ALL-01（图内标题「等位」，无编号文字）|火锅|火锅等位·H08鸳鸯微辣已等32分（1024原生重排）|1024×768逻辑·2倍像素|2048×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/hotpot-waiting.html`|`19f74412db8f`|
-|23|`shots/hotpot-150.png`|M03-HG-01 / M03-ALL-01（图内标题「等位」，无编号文字）|火锅|火锅等位·H08鸳鸯微辣已等32分（150%首屏）|1366×768@150%逻辑911×512·2倍像素|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/hotpot-waiting.html`|`c4a12d039e1e`|
-|24|`shots/hotpot-150-bottom.png`|M03-HG-01 / M03-ALL-01（图内标题「等位」，无编号文字）|火锅|火锅等位·H08鸳鸯微辣已等32分（150%底部详情主按钮）|同上·滚到底证明|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/hotpot-waiting.html`|`9dec21e4fd8e`|
-|25|`shots/buffet-1024-native.png`|M03-ZZ-01 / M03-ALL-01（图内标题「等位」，无编号文字）|自助|自助等位·B06晚餐押金到店收取（1024原生重排）|1024×768逻辑·2倍像素|2048×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/buffet-waiting.html`|`ccfcdabeda8c`|
-|26|`shots/buffet-150.png`|M03-ZZ-01 / M03-ALL-01（图内标题「等位」，无编号文字）|自助|自助等位·B06晚餐押金到店收取（150%首屏）|1366×768@150%逻辑911×512·2倍像素|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/buffet-waiting.html`|`ac88fab4e728`|
-|27|`shots/buffet-150-bottom.png`|M03-ZZ-01 / M03-ALL-01（图内标题「等位」，无编号文字）|自助|自助等位·B06晚餐押金到店收取（150%底部详情主按钮）|同上·滚到底证明|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/buffet-waiting.html`|`a286551c8f71`|
-|28|`shots/rule-take.png`|M03-ALL-02（图内编号）|全业态|取号|1366×768逻辑·2倍像素|2732×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/rule-take.html`|`45b95b0f4f27`|
-|29|`shots/rule-call.png`|M03-ALL-03（图内编号）|全业态|叫号|1366×768逻辑·2倍像素|2732×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/rule-call.html`|`68a219f66f05`|
-|30|`shots/rule-missed-recover.png`|M03-ALL-04（图内编号）|全业态|过号顺延恢复|1366×768逻辑·2倍像素|2732×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/rule-missed-recover.html`|`406de76c4498`|
-|31|`shots/rule-cancel.png`|M03-ALL-04（图内编号）|全业态|取消等位|1366×768逻辑·2倍像素|2732×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/rule-cancel.html`|`b0e6000233a9`|
-|32|`shots/rule-estimate.png`|M03-ALL-01（图内编号）|全业态|预计等待|1366×768逻辑·2倍像素|2732×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/rule-estimate.html`|`83e1346ca9f8`|
-|33|`shots/rule-duplicate.png`|M03-ALL-02（图内编号）|全业态|重复取号阻断|1366×768逻辑·2倍像素|2732×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/rule-duplicate.html`|`031bf71300d4`|
-|34|`shots/rule-call-fail.png`|M03-ALL-03（图内编号）|全业态|叫号失败|1366×768逻辑·2倍像素|2732×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/rule-call-fail.html`|`83b9ec3ae571`|
-|35|`shots/rule-release-match.png`|M03-ALL-03（图内编号）|全业态|桌台释放自动匹配|1366×768逻辑·2倍像素|2732×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/rule-release-match.html`|`5f16d2f3f0e4`|
+|1|`shots/zhongcan-1024-native.png`|M03-ZC-01 / M03-ALL-01（图内标题「等位」，无编号文字）|中餐|中餐等位·A12叫号中已等18分顺延3桌（1024原生重排）|1024×768逻辑·2倍像素|2048×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/zhongcan-waiting.html`|`2108a0307191`|
+|2|`shots/zhongcan-150.png`|M03-ZC-01 / M03-ALL-01（图内标题「等位」，无编号文字）|中餐|中餐等位·A12叫号中已等18分顺延3桌（150%首屏）|1366×768@150%逻辑911×512·2倍像素|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/zhongcan-waiting.html`|`824d206d0cbb`|
+|3|`shots/zhongcan-150-bottom.png`|M03-ZC-01 / M03-ALL-01（图内标题「等位」，无编号文字）|中餐|中餐等位·A12叫号中已等18分顺延3桌（150%底部详情主按钮）|同上·滚到底证明|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/zhongcan-waiting.html`|`a5cfc50a738f`|
+|4|`shots/qipai-1024-native.png`|M03-QP-01 / M03-ALL-01（图内标题「等位」，无编号文字）|棋牌|棋牌等位·Q03等台空闲台可开台（1024原生重排）|1024×768逻辑·2倍像素|2048×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/qipai-waiting.html`|`d8180ab4b012`|
+|5|`shots/qipai-150.png`|M03-QP-01 / M03-ALL-01（图内标题「等位」，无编号文字）|棋牌|棋牌等位·Q03等台空闲台可开台（150%首屏）|1366×768@150%逻辑911×512·2倍像素|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/qipai-waiting.html`|`dd3554c30a80`|
+|6|`shots/qipai-150-bottom.png`|M03-QP-01 / M03-ALL-01（图内标题「等位」，无编号文字）|棋牌|棋牌等位·Q03等台空闲台可开台（150%底部详情主按钮）|同上·滚到底证明|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/qipai-waiting.html`|`33ee0f18892c`|
+|7|`shots/fast-1024-native.png`|M03-KC-01 / M03-ALL-01（图内标题「等位」，无编号文字）|快餐|快餐等位·取餐号07制作中/待取餐（1024原生重排）|1024×768逻辑·2倍像素|2048×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/fast-waiting.html`|`1ad4d65eb5fe`|
+|8|`shots/fast-150.png`|M03-KC-01 / M03-ALL-01（图内标题「等位」，无编号文字）|快餐|快餐等位·取餐号07制作中/待取餐（150%首屏）|1366×768@150%逻辑911×512·2倍像素|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/fast-waiting.html`|`f056f7f13a65`|
+|9|`shots/fast-150-bottom.png`|M03-KC-01 / M03-ALL-01（图内标题「等位」，无编号文字）|快餐|快餐等位·取餐号07制作中/待取餐（150%底部详情主按钮）|同上·滚到底证明|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/fast-waiting.html`|`12fdf426fd91`|
+|10|`shots/tea-1024-native.png`|M03-NC-01 / M03-ALL-01（图内标题「等位」，无编号文字）|奶茶|奶茶等位·取茶号12应收¥19（1024原生重排）|1024×768逻辑·2倍像素|2048×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/tea-waiting.html`|`2aa9730997c0`|
+|11|`shots/tea-150.png`|M03-NC-01 / M03-ALL-01（图内标题「等位」，无编号文字）|奶茶|奶茶等位·取茶号12应收¥19（150%首屏）|1366×768@150%逻辑911×512·2倍像素|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/tea-waiting.html`|`4e5aeb107190`|
+|12|`shots/tea-150-bottom.png`|M03-NC-01 / M03-ALL-01（图内标题「等位」，无编号文字）|奶茶|奶茶等位·取茶号12应收¥19（150%底部详情主按钮）|同上·滚到底证明|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/tea-waiting.html`|`67bcc3b030f7`|
+|13|`shots/coffee-1024-native.png`|M03-KF-01 / M03-ALL-01（图内标题「等位」，无编号文字）|咖啡|咖啡等位·取餐码A07会员¥17.40等座（1024原生重排）|1024×768逻辑·2倍像素|2048×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/coffee-waiting.html`|`938337ce1c76`|
+|14|`shots/coffee-150.png`|M03-KF-01 / M03-ALL-01（图内标题「等位」，无编号文字）|咖啡|咖啡等位·取餐码A07会员¥17.40等座（150%首屏）|1366×768@150%逻辑911×512·2倍像素|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/coffee-waiting.html`|`e4b311f7e267`|
+|15|`shots/coffee-150-bottom.png`|M03-KF-01 / M03-ALL-01（图内标题「等位」，无编号文字）|咖啡|咖啡等位·取餐码A07会员¥17.40等座（150%底部详情主按钮）|同上·滚到底证明|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/coffee-waiting.html`|`a8992f2e521a`|
+|16|`shots/bakery-1024-native.png`|M03-HB-01 / M03-ALL-01（图内标题「等位」，无编号文字）|烘焙|烘焙等位·取货码386还需¥88（1024原生重排）|1024×768逻辑·2倍像素|2048×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/bakery-waiting.html`|`e581f105d276`|
+|17|`shots/bakery-150.png`|M03-HB-01 / M03-ALL-01（图内标题「等位」，无编号文字）|烘焙|烘焙等位·取货码386还需¥88（150%首屏）|1366×768@150%逻辑911×512·2倍像素|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/bakery-waiting.html`|`1a12a4d26eaf`|
+|18|`shots/bakery-150-bottom.png`|M03-HB-01 / M03-ALL-01（图内标题「等位」，无编号文字）|烘焙|烘焙等位·取货码386还需¥88（150%底部详情主按钮）|同上·滚到底证明|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/bakery-waiting.html`|`d95a627fa383`|
+|19|`shots/retail-1024-native.png`|M03-LS-01 / M03-ALL-01（图内标题「等位」，无编号文字）|零售|零售等位·自提码R102备货/待自提（1024原生重排）|1024×768逻辑·2倍像素|2048×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/retail-waiting.html`|`07ac669f4f66`|
+|20|`shots/retail-150.png`|M03-LS-01 / M03-ALL-01（图内标题「等位」，无编号文字）|零售|零售等位·自提码R102备货/待自提（150%首屏）|1366×768@150%逻辑911×512·2倍像素|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/retail-waiting.html`|`29552e2b5510`|
+|21|`shots/retail-150-bottom.png`|M03-LS-01 / M03-ALL-01（图内标题「等位」，无编号文字）|零售|零售等位·自提码R102备货/待自提（150%底部详情主按钮）|同上·滚到底证明|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/retail-waiting.html`|`e16a13618c89`|
+|22|`shots/hotpot-1024-native.png`|M03-HG-01 / M03-ALL-01（图内标题「等位」，无编号文字）|火锅|火锅等位·H08鸳鸯微辣已等32分（1024原生重排）|1024×768逻辑·2倍像素|2048×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/hotpot-waiting.html`|`ad681d0fd46f`|
+|23|`shots/hotpot-150.png`|M03-HG-01 / M03-ALL-01（图内标题「等位」，无编号文字）|火锅|火锅等位·H08鸳鸯微辣已等32分（150%首屏）|1366×768@150%逻辑911×512·2倍像素|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/hotpot-waiting.html`|`8b2fbb859f65`|
+|24|`shots/hotpot-150-bottom.png`|M03-HG-01 / M03-ALL-01（图内标题「等位」，无编号文字）|火锅|火锅等位·H08鸳鸯微辣已等32分（150%底部详情主按钮）|同上·滚到底证明|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/hotpot-waiting.html`|`5ee3121e4126`|
+|25|`shots/buffet-1024-native.png`|M03-ZZ-01 / M03-ALL-01（图内标题「等位」，无编号文字）|自助|自助等位·B06晚餐押金到店收取（1024原生重排）|1024×768逻辑·2倍像素|2048×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/buffet-waiting.html`|`08ac951a4f6e`|
+|26|`shots/buffet-150.png`|M03-ZZ-01 / M03-ALL-01（图内标题「等位」，无编号文字）|自助|自助等位·B06晚餐押金到店收取（150%首屏）|1366×768@150%逻辑911×512·2倍像素|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/buffet-waiting.html`|`632d16386f19`|
+|27|`shots/buffet-150-bottom.png`|M03-ZZ-01 / M03-ALL-01（图内标题「等位」，无编号文字）|自助|自助等位·B06晚餐押金到店收取（150%底部详情主按钮）|同上·滚到底证明|1822×1024|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/buffet-waiting.html`|`2769dfbe01c9`|
+|28|`shots/rule-take.png`|M03-ALL-02（图内编号）|全业态|取号|1366×768逻辑·2倍像素|2732×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/rule-take.html`|`a2d6f6792bc4`|
+|29|`shots/rule-call.png`|M03-ALL-03（图内编号）|全业态|叫号|1366×768逻辑·2倍像素|2732×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/rule-call.html`|`13327008ffc6`|
+|30|`shots/rule-missed-recover.png`|M03-ALL-04（图内编号）|全业态|过号顺延恢复|1366×768逻辑·2倍像素|2732×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/rule-missed-recover.html`|`0df1977a8902`|
+|31|`shots/rule-cancel.png`|M03-ALL-04（图内编号）|全业态|取消等位|1366×768逻辑·2倍像素|2732×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/rule-cancel.html`|`d18b23fa95c4`|
+|32|`shots/rule-estimate.png`|M03-ALL-01（图内编号）|全业态|预计等待|1366×768逻辑·2倍像素|2732×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/rule-estimate.html`|`ca98ea367e2c`|
+|33|`shots/rule-duplicate.png`|M03-ALL-02（图内编号）|全业态|重复取号阻断|1366×768逻辑·2倍像素|2732×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/rule-duplicate.html`|`8a008b382225`|
+|34|`shots/rule-call-fail.png`|M03-ALL-03（图内编号）|全业态|叫号失败|1366×768逻辑·2倍像素|2732×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/rule-call-fail.html`|`8dea6a55d540`|
+|35|`shots/rule-release-match.png`|M03-ALL-03（图内编号）|全业态|桌台释放自动匹配|1366×768逻辑·2倍像素|2732×1536|模块03终审缺口补齐版·2027-01-02（module03-final-gaps-20270102）|`pages/rule-release-match.html`|`c3db330115bf`|
 
 ## 计数核对
 - 九业态 ×（1024原生 + 150%首屏 + 150%底部）= 27 张；规则页 8 张；合计 **35 张**，与 REPORT/CHECKLIST 一致。
