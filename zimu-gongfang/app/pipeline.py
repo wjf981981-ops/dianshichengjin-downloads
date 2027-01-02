@@ -33,9 +33,11 @@ class JobOutputs(list):
         self.review_segments: list[Segment] = []
         self.excluded_segments: list[Segment] = []
         self.cache_dir: Path | None = None
+        self.stems: dict = {}   # Demucs 双轨路径，供三轨波形填充
 
 
-def _partition_segments(segments: list[Segment], scope: str
+def _partition_segments(segments: list[Segment], scope: str,
+                        export_tracks=None
                         ) -> tuple[list[Segment], list[Segment],
                                    list[Segment]]:
     """按范围分轨：(翻译烧录段, 待确认复核段, 唱词/背景排除段)。
@@ -50,11 +52,20 @@ def _partition_segments(segments: list[Segment], scope: str
     excluded: list[Segment] = []
     for seg in segments:
         kind = getattr(seg, "kind", "") or "uncertain"
+        # 界面导出开关独立：关掉的轨不译不导出（T2 默认关）
+        if export_tracks is not None and \
+                getattr(seg, "track_id", "") not in export_tracks:
+            (review if kind == "uncertain" else excluded).append(seg)
+            continue
         if scope == "dialogue":
             if kind == "speech":
                 usable.append(seg)
+            elif kind == "lyric" and export_tracks and "T2" in export_tracks:
+                usable.append(seg)   # 用户手动打开 T2 导出才译歌词
             elif kind in ("lyric", "background"):
                 excluded.append(seg)
+            elif export_tracks and "R1" in export_tracks:
+                usable.append(seg)
             else:  # uncertain 或未知 kind，一律待确认
                 review.append(seg)
         else:
@@ -388,18 +399,26 @@ def run_job(options: JobOptions, runner: Runner, log: LogFn,
         vocals = work_dir / "人声分离" / "人声轨.wav"
         if vocals.exists():
             classify_source_segments(vocals, segments, log)
-        elif from_existing:
+        elif from_existing and dialogue:
             # 已有字幕轨本身就是确认过的字幕，未分类段按人物对话处理；
             # 有人声轨时上面已真分类，唱词仍会被闸门分出去
             for seg in segments:
                 if seg.kind == "uncertain" and seg.kind_confidence == 0:
                     seg.kind = "speech"
             log("已有字幕未分类：按人物对话翻译")
+        elif dialogue:
+            # 无人声轨用原声声学分类：无 BGM 对话不全进待确认，
+            # 证据不足的仍进复核轨不自动翻译
+            from .segment_kind import classify_source_segments
+            classify_source_segments(
+                options.source,
+                [seg for seg in segments if seg.kind == "uncertain"],
+                log)
         else:
-            log("没有人声轨：唱词/对话无法确认，待确认段不自动翻译")
+            log("没有人声轨：不按背景删对话，全部保留翻译")
     # 闸门：翻译与烧录只用 usable，复核/排除段只分轨展示
     usable, review, excluded = _partition_segments(
-        segments, options.translate_scope)
+        segments, options.translate_scope, options.export_tracks)
     review = _merge_track(carried_review, review)
     excluded = _merge_track(carried_excluded, excluded)
     if review or excluded:
@@ -427,6 +446,10 @@ def run_job(options: JobOptions, runner: Runner, log: LogFn,
     outputs.review_segments = review
     outputs.excluded_segments = excluded
     outputs.cache_dir = work_dir
+    stem_dir = work_dir / "人声分离"
+    outputs.stems = {key: stem_dir / name for key, name in
+                     (("vocals", "人声轨.wav"), ("no_vocals", "伴奏轨.wav"))
+                     if (stem_dir / name).exists()}
     progress(0.75)
     if options.mode == "srt":
         progress(1.0)
@@ -448,13 +471,16 @@ def run_job(options: JobOptions, runner: Runner, log: LogFn,
             render_options = JobOptions(
                 **{**options.__dict__, "source": cleaned, "watermarks": []})
             info = probe(cleaned)
+        # 去水印中间文件改了源名时才传原名，成品名始终按原源文件
+        stem_kw = ({"output_stem": options.source.stem}
+                   if render_options.source.stem != options.source.stem
+                   else {})
         outputs.append(_render_video(
             render_options, info, usable, source_lang, srt_files, runner,
-            log, progress, work_dir=work_dir,
-            output_stem=options.source.stem))
+            log, progress, work_dir=work_dir, **stem_kw))
     else:
         outputs.append(_render_song(
             options, info, usable, source_lang, runner, log, progress,
-            work_dir=work_dir, output_stem=options.source.stem))
+            work_dir=work_dir))
     progress(1.0)
     return outputs

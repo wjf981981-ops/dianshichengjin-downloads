@@ -90,7 +90,7 @@ def delete_model(name: str) -> bool:
 
 def prepare_training_data(source: Path, output_dir: Path, runner,
                           log: LogFn, progress) -> Path:
-    """训练数据准备：干声切成 10 秒片段（完整训练管线后续）。"""
+    """训练数据准备：干声切成 10 秒片段，供外部 RVC 训练用。"""
     info = probe(source)
     if not info.has_audio:
         raise RuntimeError("先选一段干声录音")
@@ -152,7 +152,8 @@ class VoiceManagerWindow(tk.Toplevel):
         train = ttk.LabelFrame(self, text="训练自己的音色")
         train.pack(fill="x", padx=10, pady=6)
         ttk.Label(train, text="准备 10 分钟以上干净干声（无伴奏、无混响），"
-                              "先切分片段；完整训练后续开放").pack(
+                              "切分好的片段导入 RVC 训练，训好的 .pth "
+                              "模型在上方导入使用").pack(
             anchor="w", padx=8, pady=4)
         ttk.Button(train, text="切分干声做训练数据",
                    command=self._prepare).pack(anchor="w", padx=8, pady=6)

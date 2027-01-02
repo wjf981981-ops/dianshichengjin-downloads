@@ -128,8 +128,10 @@ class StyleMixin:
         return ox + width / 2, oy + y * height
 
     def _draw_subtitle_sample(self) -> None:
-        self.canvas.delete("subtitle")
+        old = self.canvas.find_withtag("subtitle")  # 先画新再删旧，不闪
         if not self.move_subtitle.get():
+            for item in old:
+                self.canvas.delete(item)
             return
         x, y = self._subtitle_xy()
         style = self.subtitle_style
@@ -139,6 +141,8 @@ class StyleMixin:
         self.canvas.create_text(
             x, y, text="字幕示例 Subtitle", fill=style.text_color,
             font=("Microsoft YaHei UI", 16, "bold"), tags="subtitle")
+        for item in old:
+            self.canvas.delete(item)
 
     def _move_subtitle_to(self, event) -> None:
         width, height = self._canvas_size()

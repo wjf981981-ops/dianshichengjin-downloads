@@ -1,9 +1,6 @@
 from __future__ import annotations
 
-import json
-import math
-import subprocess
-import threading
+import json, math, subprocess, threading
 import tkinter as tk
 from pathlib import Path
 from tkinter import ttk
@@ -11,25 +8,18 @@ from tkinter import ttk
 from .media import find_tool, probe
 from .pitch_info import current_pitch_text, summarize_pitch
 
-BG = "#232323"  # Audition 式深灰轨道底
-PANEL = "#2b2b2b"
-GOLD = "#35d05a"  # 绿色细线波形（用户定版）
-GOLD_DIM = "#2e7d46"
-RMS_COLOUR = "#27a844"  # RMS 深绿细线，峰值亮绿细线
-AFTER = "#7ee787"  # 修后浅绿，与修前区分
-PITCH = "#ffffff"
-PLAYHEAD = "#ffffff"  # 白色播放头
-GRID = "#333333"
-GRID_MAJOR = "#454545"
-TEXT = "#c9c9ce"
-MUTED = "#8b8b93"
+BG, PANEL = "#232323", "#2b2b2b"  # Audition 式深灰轨道底
+GOLD, GOLD_DIM = "#35d05a", "#2e7d46"  # 绿色细线波形（用户定版）
+RMS_COLOUR, AFTER = "#27a844", "#7ee787"  # RMS 深绿 / 修后浅绿
+PITCH = PLAYHEAD = "#ffffff"  # 白色音高线与播放头
+GRID, GRID_MAJOR = "#333333", "#454545"
+TEXT, MUTED = "#c9c9ce", "#8b8b93"
 SELECT = "#b9f6c9"  # 选区半透明高亮（stipple）
 RATE = 22050
 BUCKETS = 120000  # 峰值密度：常见窗口宽下每像素多桶，深度缩放仍≥1桶/像素
 GUTTER = 36          # 左侧 dB 刻度栏宽
 RULER_H = 24         # 顶部时间标尺高
 DB_MARKS = (0, -6, -12, -24, -48)
-
 
 def _channels(source: Path) -> int:
     """ffprobe 读声道数，读不到按立体声解码兜底。"""
@@ -42,7 +32,6 @@ def _channels(source: Path) -> int:
         return max(1, min(2, int(streams[0].get("channels") or 2)))
     except Exception:
         return 2
-
 
 def compute_waveform(source: Path, buckets: int = BUCKETS) -> dict:
     """流式解码算每声道峰值+RMS 包络，长文件不全载入。
@@ -103,7 +92,6 @@ def compute_waveform(source: Path, buckets: int = BUCKETS) -> dict:
                           rms[c].astype(np.float32))
                          for c in range(channels)]}
 
-
 def compute_peaks(source: Path, buckets: int = BUCKETS
                   ) -> tuple[list[tuple[float, float]], float]:
     """兼容旧接口：第一声道峰值包络 [(min, max)], 时长。"""
@@ -111,7 +99,6 @@ def compute_peaks(source: Path, buckets: int = BUCKETS
     mins, maxs, _rms = data["channels"][0]
     return ([(float(a), float(b)) for a, b in zip(mins, maxs)],
             data["duration"])
-
 
 def _fmt_time(seconds: float, fine: bool = False) -> str:
     seconds = max(0.0, seconds)
@@ -122,16 +109,12 @@ def _fmt_time(seconds: float, fine: bool = False) -> str:
         return f"{minutes}:{sec:02d}"
     hours, minutes = divmod(minutes, 60)
     return f"{hours}:{minutes:02d}:{sec:02d}"
-
 def _db_to_amp(db: float) -> float:
     """dB 刻度显示位置（sqrt 幅度缩放，-48dB 仍可辨）。"""
     return math.sqrt(10 ** (db / 20.0))
-
-
 def _disp(value: float) -> float:
     """波形显示缩放：sqrt 幅度，弱信号不贴中线（专业 dB 视图同理）。"""
     return math.copysign(math.sqrt(abs(value)), value)
-
 
 class WaveformView(ttk.Frame):
     """专业波形轨道：立体声双声道、峰值+RMS、时间标尺+网格、dB 刻度、
@@ -313,7 +296,7 @@ class WaveformView(ttk.Frame):
                       "start_t": self._x_to_time(event.x)}
         if near_head:
             self._playhead = self._x_to_time(event.x)
-            self._draw()
+            self._draw_overlay_only()
 
     def _on_drag(self, event) -> None:
         if not self._drag:
@@ -324,7 +307,7 @@ class WaveformView(ttk.Frame):
             a, b = self._drag["start_t"], self._x_to_time(event.x)
             self._selection = (min(a, b), max(a, b))
             self._playhead = self._selection[0]
-        self._draw()
+        self._draw_overlay_only()
 
     def _on_release(self, event) -> None:
         if self._drag and self._drag["kind"] == "select" \
@@ -332,7 +315,7 @@ class WaveformView(ttk.Frame):
             self._playhead = self._x_to_time(event.x)   # 单击定位
             self._selection = None
         self._drag = None
-        self._draw()
+        self._draw_overlay_only()
 
     def _update_pitch_info(self) -> None:
         original = self._tracks.get("before") or self._tracks.get("after")
@@ -363,8 +346,44 @@ class WaveformView(ttk.Frame):
         if self._draw_after is None: self._draw_after = self.after_idle(self._draw_idle)
     def _draw_idle(self) -> None: self._draw_after = None; self._draw()
     def _draw(self) -> None:
+        """双缓冲式全量重绘：新帧画完再删旧帧 item，缩放/resize 不闪。"""
+        old = self.canvas.find_all()
+        try: self._draw_frame()
+        finally:
+            for item in old: self.canvas.delete(item)
+    def _draw_overlay_only(self) -> None:
+        """增量绘制：拖播放头/选区只重画 overlay 层，波形静态层保留。"""
+        if not self._duration: return self._draw()
         c = self.canvas
-        c.delete("all")
+        width, height = max(1, c.winfo_width()), max(1, c.winfo_height())
+        old = c.find_withtag("overlay")
+        self._draw_overlay(width, height, self._view_start, self._span())
+        for item in old: c.delete(item)
+        self._update_pitch_info()
+    def _draw_overlay(self, width, height, start, span) -> None:
+        c = self.canvas
+        if self._selection:  # 半透明高亮盖在波形上，Audition 式
+            x0 = max(GUTTER, self._time_to_x(self._selection[0]))
+            x1 = min(width, self._time_to_x(self._selection[1]))
+            if x1 > x0:
+                c.create_rectangle(x0, RULER_H, x1, height, fill=SELECT,
+                                   stipple="gray50", outline="#ffffff",
+                                   tags="overlay")
+        if start <= self._playhead <= start + span:
+            x = self._time_to_x(self._playhead)
+            c.create_polygon(x - 5, 0, x + 5, 0, x, 8, fill=PLAYHEAD,
+                             outline="", tags="overlay")
+            c.create_line(x, RULER_H, x, height, fill=PLAYHEAD, width=2,
+                          tags="overlay")
+        info = f"{_fmt_time(self._playhead, span < 10)} / " \
+               f"{_fmt_time(self._duration)}"
+        if self._selection:
+            a, b = self._selection
+            info += (f"　选区 {_fmt_time(a, True)}–{_fmt_time(b, True)}"
+                     f"（{b - a:.3f}s）")
+        self._info_label.configure(text=info)
+    def _draw_frame(self) -> None:
+        c = self.canvas
         width, height = max(1, c.winfo_width()), max(1, c.winfo_height())
         duration = self._duration
         c.create_rectangle(0, 0, GUTTER, height, fill=PANEL, outline="")
@@ -383,24 +402,7 @@ class WaveformView(ttk.Frame):
             if data:
                 self._draw_track(data, which, top, bottom, start, span)
             c.create_line(GUTTER, bottom, width, bottom, fill=GRID_MAJOR)
-        if self._selection:  # 半透明高亮盖在波形上，Audition 式
-            x0 = max(GUTTER, self._time_to_x(self._selection[0]))
-            x1 = min(width, self._time_to_x(self._selection[1]))
-            if x1 > x0:
-                c.create_rectangle(x0, RULER_H, x1, height, fill=SELECT,
-                                   stipple="gray50", outline="#ffffff")
-        if start <= self._playhead <= start + span:
-            x = self._time_to_x(self._playhead)
-            c.create_polygon(x - 5, 0, x + 5, 0, x, 8, fill=PLAYHEAD,
-                             outline="")
-            c.create_line(x, RULER_H, x, height, fill=PLAYHEAD, width=2)
-        info = f"{_fmt_time(self._playhead, span < 10)} / " \
-               f"{_fmt_time(duration)}"
-        if self._selection:
-            a, b = self._selection
-            info += (f"　选区 {_fmt_time(a, True)}–{_fmt_time(b, True)}"
-                     f"（{b - a:.3f}s）")
-        self._info_label.configure(text=info)
+        self._draw_overlay(width, height, start, span)
         self._update_pitch_info()
 
     def _draw_ruler(self, width, height, start, span) -> None:

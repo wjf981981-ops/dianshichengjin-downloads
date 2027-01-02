@@ -1,72 +1,30 @@
 from __future__ import annotations
-import math
-import queue
-import tempfile
-import threading
+import math, queue, tempfile, threading
 import tkinter as tk
 from pathlib import Path
-from tkinter import ttk
+from tkinter import simpledialog, ttk
 from .media import extract_frame, probe
+from .timeline_draw import TimelineDrawMixin
+from .track_lanes import (CONTROL_TRACKS, TRACK_COLORS, TRACK_KIND,
+                          build_audition, default_lane_state, energy_blocks,
+                          lane_audible, lane_height, masked_peaks,
+                          play_audition, toggle_lane)
+from .workbench import (TRACK_DEFS, apply_segment_edit, apply_text_edit,
+                        drag_times, format_ms, hit_mode,
+                        normalize_segments, segment_text, thumb_times,
+                        track_for_kind)
+__all__ = ["TimelineView", "compute_audio_peaks", "extract_thumbnails",
+           "format_ms", "normalize_segments", "segment_text", "thumb_times"]
 BG, PANEL, LANE = "#0d0d0f", "#141417", "#191920"
 GOLD, GOLD_DIM, GOLD_LIGHT = "#d4af37", "#6e5a1e", "#f5d67b"
-WAVE_GREEN, WAVE_RMS = "#35d05a", "#1c7a38"  # 音频轨与修音一致绿色细线
+WAVE_GREEN, WAVE_RMS = "#35d05a", "#1c7a38"  # 原声轨绿色细线
 TEXT, MUTED = "#ececf1", "#9a9aa3"
 GRID, GRID_MAJOR, PLAYHEAD = "#2a2a31", "#45454f", "#e5484d"
-SUB_BG, SUB_ACTIVE = "#3d3413", "#d4af37"
-# 唱词金 / 语音青蓝 / 待确认灰，颜色与标签明确区分不混淆
-KIND_COLORS = {"lyric": ("#4a3a08", "#d4af37", "唱词"),
-               "speech": ("#0e3442", "#2ea6c8", "语音"),
-               "uncertain": ("#333338", "#9a9aa3", "待确认")}
-GUTTER, RULER_H, VIDEO_H, SUB_H, AUDIO_H = 48, 26, 58, 40, 62
-CANVAS_H = RULER_H + VIDEO_H + SUB_H + AUDIO_H
-def format_ms(seconds: float) -> str:
-    """时:分:秒.毫秒（三位），负数钳到 0。"""
-    total_ms = max(0, int(round(float(seconds) * 1000)))
-    hours, rem = divmod(total_ms, 3_600_000)
-    minutes, rem = divmod(rem, 60_000)
-    secs, ms = divmod(rem, 1000)
-    return f"{hours:02d}:{minutes:02d}:{secs:02d}.{ms:03d}"
-def thumb_times(duration: float, limit: int = 48) -> list[float]:
-    """等距缩略图时间点：短片密、长片封顶，避免后台抽帧拖垮大文件。"""
-    if duration <= 0:
-        return []
-    count = max(2, min(limit, int(duration / 0.5) + 1))
-    step = duration / count
-    return [min(duration - 0.001, step * (i + 0.5)) for i in range(count)]
-def segment_text(segment, language: str | None = None) -> str:
-    """字幕段显示文字：优先指定语言译文，其次原文。"""
-    if isinstance(segment, dict):
-        translations = segment.get("translations") or {}
-        if language and translations.get(language):
-            return str(translations[language])
-        return str(segment.get("text") or "")
-    translations = getattr(segment, "translations", {}) or {}
-    if language and translations.get(language):
-        return str(translations[language])
-    return str(getattr(segment, "text", "") or "")
-def normalize_segments(segments, language: str | None = None) -> list[dict]:
-    """统一 Segment/dict 为 {start,end,text}，丢弃无效段并按时间排序。"""
-    out: list[dict] = []
-    for seg in segments or []:
-        if isinstance(seg, dict):
-            start, end = seg.get("start", 0), seg.get("end", 0)
-        else:
-            start = getattr(seg, "start", 0)
-            end = getattr(seg, "end", 0)
-        try:
-            start, end = float(start), float(end)
-        except (TypeError, ValueError):
-            continue
-        if end <= start or end <= 0:
-            continue
-        kind = seg.get("kind") if isinstance(seg, dict) else getattr(
-            seg, "kind", "uncertain")
-        if kind == "background":
-            continue  # 背景音不进字幕轨
-        out.append({"start": max(0.0, start), "end": end,
-                    "kind": kind or "uncertain",
-                    "text": segment_text(seg, language).replace("\n", " ")})
-    return sorted(out, key=lambda s: (s["start"], s["end"]))
+# 对话青蓝 / 唱词金 / 背景暗灰 / 不确定灰，选中描金边
+KIND_COLORS = {"speech": ("#0e3442", "#2ea6c8"), "lyric": ("#4a3a08", "#d4af37"),
+               "background": ("#26262b", "#5a5a63"), "uncertain": ("#333338", "#9a9aa3")}
+GUTTER, RULER_H = 228, 26
+CANVAS_H = RULER_H + sum(h for _c, _n, h in TRACK_DEFS)
 def extract_thumbnails(source: Path, duration: float,
                        width: int = 320) -> list[tuple[float, object]]:
     """后台等距抽帧缩略图，返回 [(时间, PIL图)]；失败的帧跳过。"""
@@ -94,61 +52,75 @@ def compute_audio_peaks(source: Path, buckets: int = 60000) -> dict:
                            for c in channels], axis=0)).astype(np.float32)
     return {"duration": data["duration"], "mins": mins,
             "maxs": maxs, "rms": rms}
-class TimelineView(ttk.Frame):
-    """剪映式时间轴：标尺/视频缩略图轨/字幕轨/音频波形轨。
-    播放头可拖：拖动中 on_seek(t, False) 节流实时抽帧，
-    松手 on_seek(t, True) 精确定帧；当前字幕句高亮。"""
-    def __init__(self, parent, on_seek=None) -> None:
+def _merge_unique(*groups) -> list:
+    """合并确认/复核/排除三组段，按对象 id 去重（split 时不确定段
+    同时在确认集与复核集里，不能在轨上画两遍）。"""
+    seen, out = set(), []
+    for group in groups:
+        for seg in group or []:
+            if id(seg) not in seen:
+                seen.add(id(seg)); out.append(seg)
+    return out
+class TimelineView(TimelineDrawMixin, ttk.Frame):
+    """真分轨：A1原声/A2背景音乐/A3人声辅助/T1对话/T2歌词/R1复核。
+    每轨各自波形+块，轨道头显隐/静音/独奏/锁定/导出独立，
+    T2 歌词默认不译不导出，试听按状态真实混音。
+    播放头可拖（拖中节流抽帧、松手毫秒定帧）；字幕块可拖移/拖边缘改时长、
+    双击改文字、点选 on_select、编辑 on_change(segment, final)、
+    字幕集变化 on_segments(segments)。"""
+    def __init__(self, parent, on_seek=None, on_select=None,
+                 on_change=None, on_segments=None) -> None:
         super().__init__(parent)
-        self.on_seek = on_seek
-        self._duration = 0.0
-        self._view_start = 0.0
+        self.on_seek, self.on_select = on_seek, on_select
+        self.on_change, self.on_segments = on_change, on_segments
+        self._duration = self._view_start = self._playhead = 0.0
         self._view_span = 0.0          # 0=全长
-        self._playhead = 0.0
         self._segments: list[dict] = []
+        self._selected_id: int | None = None
         self._thumbs: list[tuple[float, object]] = []
         self._thumb_photos: dict[tuple[int, int, int], object] = {}
         self._peaks: dict | None = None
-        self._token = 0
-        self._dragging = False
-        self._seek_after = self._draw_after = None; self._last_size = (0,0)
-        self._pending_seek: float | None = None
+        self._source: Path | None = None
+        self._stems: dict = {}
+        self._stem_peaks: dict = {}
+        self._lane_state = default_lane_state()
+        self._bg_blocks: list[dict] = []
+        self._token, self._dragging = 0, False
+        self._seg_drag: dict | None = None
+        self._seek_after = self._pending_seek = self._draw_after = None; self._last_size=(0,0)
         self._queue: queue.Queue = queue.Queue()
-        self._build()
-        self._draw()
-        self.after(80, self._poll_queue)
-    # ---------- 界面 ----------
+        self._build(); self._draw(); self.after(80, self._poll_queue)
     def _build(self) -> None:
         bar = ttk.Frame(self)
         bar.pack(fill="x")
-        self._time_label = ttk.Label(bar, text=f"{format_ms(0)} / "
-                                              f"{format_ms(0)}",
-                                     font=("", 11, "bold"))
+        self._time_label = ttk.Label(bar, font=("", 11, "bold"),
+            text=f"{format_ms(0)} / {format_ms(0)}")
         self._time_label.pack(side="left", padx=(2, 8))
         ttk.Button(bar, text="－", width=3,
                    command=lambda: self._zoom(1.6)).pack(side="right")
         ttk.Button(bar, text="＋", width=3,
-                   command=lambda: self._zoom(1 / 1.6)).pack(
-                       side="right", padx=4)
+                   command=lambda: self._zoom(1 / 1.6)).pack(side="right", padx=4)
         ttk.Button(bar, text="全长", width=5,
                    command=self._zoom_full).pack(side="right")
-        self.canvas = tk.Canvas(self, height=CANVAS_H, bg=BG,
-                                highlightthickness=1,
-                                highlightbackground=GOLD_DIM,
-                                cursor="crosshair")
+        ttk.Button(bar, text="试听15秒", width=9,
+                   command=self._audition).pack(side="right", padx=4)
+        self.canvas = tk.Canvas(self, height=CANVAS_H, bg=BG, cursor="crosshair",
+                                highlightthickness=1, highlightbackground=GOLD_DIM)
         self.canvas.pack(fill="x", pady=(4, 0))
         self._scroll = ttk.Scrollbar(self, orient="horizontal",
                                      command=self._on_scroll)
         self._scroll.pack(fill="x")
         c = self.canvas
-        c.bind("<Configure>", self._on_configure)
-        c.bind("<Button-1>", self._on_press)
-        c.bind("<B1-Motion>", self._on_drag)
-        c.bind("<ButtonRelease-1>", self._on_release)
-        c.bind("<MouseWheel>", self._on_wheel)
+        for seq, fn in (("<Configure>", self._on_configure),
+                        ("<Button-1>", self._on_press),
+                        ("<Double-Button-1>", self._on_double),
+                        ("<B1-Motion>", self._on_drag),
+                        ("<ButtonRelease-1>", self._on_release),
+                        ("<Motion>", self._on_hover),
+                        ("<MouseWheel>", self._on_wheel)):
+            c.bind(seq, fn)
         c.bind("<Button-4>", lambda e: self._wheel_at(e, 1 / 1.25))
         c.bind("<Button-5>", lambda e: self._wheel_at(e, 1.25))
-    # ---------- 数据 ----------
     def load(self, path: Path) -> None:
         """导入视频自动加载轨道：探测/缩略图/波形全后台，不卡界面。"""
         self._token += 1
@@ -156,6 +128,8 @@ class TimelineView(ttk.Frame):
         self._duration = 0.0
         self._view_start = self._view_span = self._playhead = 0.0
         self._thumbs, self._peaks = [], None
+        self._source, self._stems, self._stem_peaks = path, {}, {}
+        self._bg_blocks = []
         self._thumb_photos.clear()
         self._draw()
         def work() -> None:
@@ -165,8 +139,8 @@ class TimelineView(ttk.Frame):
                 return
             self._queue.put(("info", token, info.duration))
             if info.has_video:
-                thumbs = extract_thumbnails(path, info.duration)
-                self._queue.put(("thumbs", token, thumbs))
+                self._queue.put(("thumbs", token,
+                                 extract_thumbnails(path, info.duration)))
             if info.has_audio:
                 try:
                     peaks = compute_audio_peaks(path)
@@ -178,100 +152,195 @@ class TimelineView(ttk.Frame):
         try:
             while True:
                 kind, token, data = self._queue.get_nowait()
-                if kind == "info":
-                    self._loaded_info(token, data)
-                elif kind == "thumbs":
-                    self._loaded_thumbs(token, data)
-                elif kind == "peaks":
-                    self._loaded_peaks(token, data)
+                if kind == "info" and token == self._token:
+                    self._duration = data; self._draw()
+                elif kind == "thumbs" and token == self._token:
+                    self._thumbs = data; self._thumb_photos.clear(); self._draw()
+                elif kind == "peaks" and token == self._token:
+                    self._peaks = data; self._draw()
+                elif kind == "stems" and token == self._token:
+                    self._stem_peaks = data
+                    if not any(sg.get("kind") == "background"
+                               for sg in self._segments):
+                        self._bg_blocks = energy_blocks(data.get("no_vocals"))
+                    self._draw()
                 elif kind == "segments":
                     self.set_segments(data[0], data[1])
         except queue.Empty:
             pass
         self.after(80, self._poll_queue)
-    def post_segments(self, segments, language: str | None = None) -> None:
-        """任意线程安全地填充字幕轨。"""
-        self._queue.put(("segments", 0, (segments, language)))
-    def _loaded_info(self, token: int, duration: float) -> None:
-        if token == self._token:
-            self._duration = duration
-            self._draw()
-    def _loaded_thumbs(self, token: int, thumbs) -> None:
-        if token == self._token:
-            self._thumbs = thumbs
-            self._thumb_photos.clear()
-            self._draw()
-    def _loaded_peaks(self, token: int, peaks) -> None:
-        if token == self._token:
-            self._peaks = peaks
-            self._draw()
-    def set_segments(self, segments, language: str | None = None) -> None:
-        """字幕识别/翻译/导入完成后填充字幕轨。"""
-        self._segments = normalize_segments(segments, language)
-        self._draw()
+    def post_segments(self, segments, language: str | None = None,
+                      review_segments=None,
+                      excluded_segments=None) -> None:
+        """任意线程安全地填充字幕轨：确认段+复核段+排除段一次全填，
+        按 kind 分轨（T1/T2/A2/R1），重复段（同一对象）只填一次。"""
+        merged = _merge_unique(segments, review_segments,
+                               excluded_segments)
+        self._queue.put(("segments", 0, (merged, language)))
+    def post_stems(self, stems: dict) -> None:
+        """Demucs 分离结果填充三轨波形（任意线程安全）。"""
+        token = self._token
+        self._stems = {k: Path(v) for k, v in (stems or {}).items() if v}
+        def work() -> None:
+            peaks = {}
+            for key, path in self._stems.items():
+                try:
+                    peaks[key] = compute_audio_peaks(path, buckets=20000)
+                except Exception:
+                    pass
+            self._queue.put(("stems", token, peaks))
+        threading.Thread(target=work, daemon=True).start()
+    def _audition(self) -> None:
+        """按各轨静音/独奏状态从播放头试听 15 秒（真实混音）。"""
+        def work() -> None:
+            out = build_audition(self._lane_state, self._stems,
+                                 self._source, self._playhead)
+            if out:
+                play_audition(out)
+        threading.Thread(target=work, daemon=True).start()
+    def export_segments(self) -> list[dict]:
+        """只返回导出开关打开的轨上的段（显示/静音不影响导出）。"""
+        return [dict(sg) for sg in self._segments
+                if self._lane_state[track_for_kind(
+                    sg.get("kind"))]["export_enabled"]
+                and sg.get("export_enabled", True)]
+    @property
+    def lane_state(self) -> dict:
+        return {k: dict(v) for k, v in self._lane_state.items()}
+    def set_segments(self, segments, language: str | None = None,
+                     review_segments=None,
+                     excluded_segments=None) -> None:
+        """填充各轨段落块：背景进 A2、歌词进 T2、对话进 T1、
+        不确定进 R1 复核轨；review/excluded 与 segments 同一接口。"""
+        merged = _merge_unique(segments, review_segments,
+                               excluded_segments)
+        self._segments = normalize_segments(merged, language,
+                                            include_background=True)
+        self._selected_id = None; self._draw()
+        if self.on_segments:
+            self.on_segments(self.segments)
     def clear_segments(self) -> None:
-        self._segments = []
-        self._draw()
+        self._segments, self._selected_id = [], None; self._draw()
+        if self.on_segments:
+            self.on_segments([])
+    @property
+    def segments(self) -> list[dict]:
+        return [dict(s, translations=dict(s["translations"])) for s in self._segments]
     @property
     def playhead(self) -> float:
         return self._playhead
     def set_playhead(self, seconds: float, seek: bool = False) -> None:
-        self._playhead = max(0.0, min(self._duration, seconds))
-        self._draw()
+        self._playhead = max(0.0, min(self._eff_duration(), seconds))
+        self._draw_playhead_only()
         if seek:
             self._emit_seek(precise=True)
+    def select_segment(self, seg_id: int | None) -> dict | None:
+        seg = self._find(seg_id)
+        self._selected_id = seg["id"] if seg else None
+        self._draw()
+        if self.on_select:
+            self.on_select(dict(seg) if seg else None)
+        return dict(seg) if seg else None
+    def update_segment(self, seg_id: int, **fields) -> dict | None:
+        seg = self._find(seg_id)
+        if seg is None or self._lane_state[
+                track_for_kind(seg.get("kind"))]["locked"]:
+            return None
+        apply_segment_edit(seg, **fields)
+        self._draw()
+        if self.on_change:
+            self.on_change(dict(seg), True)
+        if seg["id"] == self._selected_id and self.on_select:
+            self.on_select(dict(seg))
+        return dict(seg)
+    def _find(self, seg_id) -> dict | None:
+        return next((s for s in self._segments if s["id"] == seg_id), None)
     # ---------- 坐标 ----------
+    def _eff_duration(self) -> float:
+        """无视频时长时用字幕末尾，纯字幕也能看轨编辑。"""
+        if self._duration > 0:
+            return self._duration
+        return max((s["end"] for s in self._segments), default=0.0)
     def _span(self) -> float:
-        return self._view_span or self._duration
+        return self._view_span or self._eff_duration()
     def _plot_w(self) -> int:
         return max(1, self.canvas.winfo_width() - GUTTER)
     def _x_to_time(self, x: float) -> float:
         frac = (x - GUTTER) / self._plot_w()
-        return max(0.0, min(self._duration,
+        return max(0.0, min(self._eff_duration(),
                             self._view_start + self._span() * frac))
     def _time_to_x(self, t: float) -> float:
         return GUTTER + (t - self._view_start) / self._span() * self._plot_w()
     def _clamp_view(self) -> None:
-        if not self._duration:
+        duration = self._eff_duration()
+        if not duration:
             return
-        span = min(self._span(), self._duration)
-        self._view_span = span if span < self._duration else 0.0
-        self._view_start = max(0.0, min(self._view_start,
-                                        self._duration - span))
+        span = min(self._span(), duration)
+        self._view_span = span if span < duration else 0.0
+        self._view_start = max(0.0, min(self._view_start, duration - span))
+    def _lane_tops(self) -> dict[str, tuple[int, int]]:
+        tops, y = {}, RULER_H
+        for code, _name, height in TRACK_DEFS:
+            height = lane_height(self._lane_state, code, height)
+            tops[code] = (y, height)
+            y += height
+        return tops
+    def _canvas_h(self) -> int:
+        return RULER_H + sum(h for _t, h in self._lane_tops().values())
+    def _segment_at(self, x: float, y: float):
+        """命中字幕块 -> (段, move/resize_start/resize_end)，否则 None。"""
+        if not self._eff_duration() or x < GUTTER:
+            return None
+        lane = next((code for code, (top, h) in self._lane_tops().items()
+                     if top <= y < top + h), None)
+        if lane not in CONTROL_TRACKS:
+            return None
+        hits = []
+        for seg in self._segments:
+            if track_for_kind(seg.get("kind")) != lane:
+                continue
+            x0 = max(GUTTER, self._time_to_x(seg["start"]))
+            x1 = self._time_to_x(seg["end"])
+            mode = hit_mode(x, x0, x1)
+            if mode:
+                hits.append((x1 - x0, seg, mode))
+        if not hits:
+            return None
+        # 重叠时边缘优先于块身、已选优先，其次最窄
+        hits.sort(key=lambda it: (it[2] == "move",
+                                  it[1]["id"] != self._selected_id, it[0]))
+        return hits[0][1], hits[0][2]
     # ---------- 交互 ----------
     def _zoom(self, factor: float) -> None:
-        if not self._duration:
+        if not self._eff_duration():
             return
         centre = self._playhead or self._view_start + self._span() / 2
         frac = (centre - self._view_start) / self._span()
         self._view_span = max(0.05, self._span() * factor)
         self._view_start = centre - self._view_span * frac
-        self._clamp_view()
-        self._draw()
+        self._clamp_view(); self._draw()
     def _zoom_full(self) -> None:
-        self._view_start, self._view_span = 0.0, 0.0
-        self._draw()
+        self._view_start, self._view_span = 0.0, 0.0; self._draw()
     def _on_wheel(self, event) -> str:
         self._wheel_at(event, 1 / 1.25 if event.delta > 0 else 1.25)
         return "break"
     def _wheel_at(self, event, factor: float) -> None:
-        if not self._duration or event.x < GUTTER:
+        if not self._eff_duration() or event.x < GUTTER:
             return
         anchor = self._x_to_time(event.x)
         frac = (event.x - GUTTER) / self._plot_w()
         self._view_span = max(0.05, self._span() * factor)
         self._view_start = anchor - self._view_span * frac
-        self._clamp_view()
-        self._draw()
+        self._clamp_view(); self._draw()
     def _on_scroll(self, *args) -> None:
-        if not self._duration:
+        duration = self._eff_duration()
+        if not duration:
             return
         if args[0] == "moveto":
-            self._view_start = float(args[1]) * self._duration
+            self._view_start = float(args[1]) * duration
         elif args[0] == "scroll":
             self._view_start += int(args[1]) * self._span() * 0.1
-        self._clamp_view()
-        self._draw()
+        self._clamp_view(); self._draw()
     def _emit_seek(self, precise: bool) -> None:
         if self.on_seek:
             self.on_seek(self._playhead, precise)
@@ -286,19 +355,69 @@ class TimelineView(ttk.Frame):
             self._pending_seek = None
             self._emit_seek(precise=False)
     def _on_press(self, event) -> None:
-        if not self._duration or event.x < GUTTER:
+        if event.x < GUTTER:
+            self._gutter_click(event.x, event.y)
+            return
+        if not self._eff_duration():
+            return
+        hit = self._segment_at(event.x, event.y)
+        if hit:
+            seg, mode = hit
+            if self._lane_state[track_for_kind(seg.get("kind"))]["locked"]:
+                self._selected_id = seg["id"]; self._draw()
+                if self.on_select:
+                    self.on_select(dict(seg))
+                return
+            self._selected_id = seg["id"]
+            self._seg_drag = {"id": seg["id"], "mode": mode, "press_x": event.x,
+                              "start": seg["start"], "end": seg["end"]}
+            self._draw()
+            if self.on_select:
+                self.on_select(dict(seg))
             return
         self._dragging = True
         self._playhead = self._x_to_time(event.x)
-        self._draw()
+        self._draw_playhead_only()
         self._queue_seek()
+    def _gutter_click(self, x: float, y: float) -> None:
+        """轨道头五键：显隐/静音/独奏/锁定/导出（独立状态）。"""
+        for code, (top, height) in self._lane_tops().items():
+            if code not in CONTROL_TRACKS or not top <= y < top + height:
+                continue
+            for i, field in enumerate(("visible", "muted", "solo",
+                                       "locked", "export_enabled")):
+                if 108 + i * 23 <= x < 129 + i * 23:
+                    toggle_lane(self._lane_state, code, field)
+                    self.canvas.configure(height=self._canvas_h())
+                    self._draw()
+                    return
     def _on_drag(self, event) -> None:
+        if self._seg_drag:
+            seg = self._find(self._seg_drag["id"])
+            if seg is None:
+                self._seg_drag = None
+                return
+            delta = (event.x - self._seg_drag["press_x"]) * self._span() / self._plot_w()
+            seg["start"], seg["end"] = drag_times(
+                self._seg_drag["start"], self._seg_drag["end"],
+                self._seg_drag["mode"], delta, duration=self._eff_duration())
+            self._draw()
+            if self.on_change:
+                self.on_change(dict(seg), False)
+            return
         if not self._dragging:
             return
         self._playhead = self._x_to_time(event.x)
-        self._draw()
+        self._draw_playhead_only()
         self._queue_seek()
     def _on_release(self, event) -> None:
+        if self._seg_drag:
+            seg = self._find(self._seg_drag["id"])
+            self._seg_drag = None
+            self._draw()
+            if seg is not None and self.on_change:
+                self.on_change(dict(seg), True)
+            return
         if not self._dragging:
             return
         self._dragging = False
@@ -307,169 +426,31 @@ class TimelineView(ttk.Frame):
             self.after_cancel(self._seek_after)
             self._seek_after = None
         self._pending_seek = None
-        self._draw()
+        self._draw_playhead_only()
         self._emit_seek(precise=True)      # 松手精确定帧到毫秒
-    # ---------- 绘制 ----------
-    def _on_configure(self, e) -> None:  # 尺寸没变不重绘，防Configure循环闪烁
-        if (e.width, e.height) == self._last_size: return
-        self._last_size = (e.width, e.height)
-        if self._draw_after is None:
-            self._draw_after = self.after_idle(self._draw_idle)
-    def _draw_idle(self) -> None:
-        self._draw_after = None; self._draw()
-    def _draw(self) -> None:
-        c = self.canvas
-        c.delete("all")
-        width = max(1, c.winfo_width())
-        self._time_label.configure(
-            text=f"{format_ms(self._playhead)} / {format_ms(self._duration)}")
-        kinds = [k for k in ("lyric", "speech", "uncertain")
-                 if any(seg.get("kind") == k for seg in self._segments)]
-        self._sub_kinds = kinds
-        sub_total = SUB_H * max(1, len(kinds))
-        self._canvas_h = RULER_H + VIDEO_H + sub_total + AUDIO_H
-        if int(c.cget("height")) != self._canvas_h:
-            c.configure(height=self._canvas_h)
-        lanes = [(RULER_H, VIDEO_H, "视频")]
-        if kinds:
-            for i, kind in enumerate(kinds):
-                lanes.append((RULER_H + VIDEO_H + i * SUB_H, SUB_H,
-                              KIND_COLORS[kind][2]))
-        else:
-            lanes.append((RULER_H + VIDEO_H, SUB_H, "字幕"))
-        lanes.append((RULER_H + VIDEO_H + sub_total, AUDIO_H, "音频"))
-        c.create_rectangle(0, 0, GUTTER, self._canvas_h, fill=PANEL, outline="")
-        c.create_rectangle(GUTTER, 0, width, RULER_H, fill=PANEL, outline="")
-        for top, height, label in lanes:
-            c.create_rectangle(GUTTER, top, width, top + height,
-                               fill=LANE, outline="")
-            c.create_line(0, top + height, width, top + height, fill=GRID)
-            c.create_text(GUTTER / 2, top + height / 2, text=label,
-                          fill=GOLD, font=("", 10, "bold"))
-        if not self._duration:
-            self._scroll.set(0, 1)
+    def _on_double(self, event) -> None:
+        hit = self._segment_at(event.x, event.y)
+        if not hit:
             return
-        start, span = self._view_start, self._span()
-        self._scroll.set(start / self._duration,
-                         (start + span) / self._duration)
-        self._draw_ruler(width, start, span)
-        self._draw_video_lane(width, start, span)
-        self._draw_subtitle_lane(width, start, span)
-        self._draw_audio_lane(width, start, span, sub_total)
-        if start <= self._playhead <= start + span:
-            x = self._time_to_x(self._playhead)
-            c.create_polygon(x - 6, 0, x + 6, 0, x, 10,
-                             fill=PLAYHEAD, outline="")
-            c.create_line(x, 0, x, self._canvas_h, fill=PLAYHEAD, width=2)
-    def _draw_ruler(self, width, start, span) -> None:
-        steps = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30,
-                 60, 120, 300, 600, 900, 1800, 3600]
-        step = next((s for s in steps if span / s <= 12), 3600)
-        minor = step / 5
-        t = math.floor(start / minor) * minor
-        while t <= start + span + minor:
-            x = self._time_to_x(t)
-            if GUTTER <= x <= width:
-                major = abs(t / step - round(t / step)) < 1e-6
-                self.canvas.create_line(
-                    x, RULER_H - (10 if major else 5), x, RULER_H,
-                    fill=GOLD_DIM if major else GRID_MAJOR)
-                if major:
-                    self.canvas.create_line(x, RULER_H, x, CANVAS_H,
-                                            fill=GRID)
-                    self.canvas.create_text(
-                        x + 3, RULER_H / 2, anchor="w",
-                        text=format_ms(t) if step < 1 else format_ms(t)[:8],
-                        fill=TEXT, font=("", 8))
-            t += minor
-    def _thumb_photo(self, index: int, w: int, h: int):
-        key = (index, w, h)
-        if key not in self._thumb_photos:
-            if len(self._thumb_photos) > 240:
-                self._thumb_photos.clear()
-            from PIL import Image, ImageTk
-            img = self._thumbs[index][1]
-            scale = max(w / img.width, h / img.height)
-            resized = img.resize((max(w, round(img.width * scale)),
-                                  max(h, round(img.height * scale))),
-                                 Image.LANCZOS)
-            left = (resized.width - w) // 2
-            top = (resized.height - h) // 2
-            cropped = resized.crop((left, top, left + w, top + h))
-            self._thumb_photos[key] = ImageTk.PhotoImage(cropped)
-        return self._thumb_photos[key]
-    def _draw_video_lane(self, width, start, span) -> None:
-        top, height = RULER_H + 2, VIDEO_H - 4
-        if not self._thumbs:
-            self.canvas.create_rectangle(GUTTER + 2, top, width - 2,
-                                         top + height, outline=GOLD_DIM)
+        seg, _mode = hit
+        self._seg_drag = None
+        self._selected_id = seg["id"]
+        text = simpledialog.askstring("字幕", "文字", parent=self,
+                                      initialvalue=seg["text"])
+        if text is None:
             return
-        # 每张缩略图覆盖其等距时间段，按实际像素宽高清重采样不拉伸小图
-        edges = [0.0] + [(self._thumbs[i][0] + self._thumbs[i + 1][0]) / 2
-                         for i in range(len(self._thumbs) - 1)] \
-            + [self._duration]
-        for i, (_at, _img) in enumerate(self._thumbs):
-            x0 = max(GUTTER, self._time_to_x(edges[i]))
-            x1 = min(width, self._time_to_x(edges[i + 1]))
-            if x1 - x0 < 8:
-                continue
-            photo = self._thumb_photo(i, int(x1 - x0), height)
-            self.canvas.create_image(x0, top, anchor="nw", image=photo)
-            self.canvas.create_rectangle(x0, top, x1, top + height,
-                                         outline=BG)
-    def _draw_subtitle_lane(self, width, start, span) -> None:
-        kinds = getattr(self, "_sub_kinds", [])
-        for seg in self._segments:
-            kind = seg.get("kind", "uncertain")
-            row = kinds.index(kind) if kind in kinds else 0
-            top = RULER_H + VIDEO_H + row * SUB_H + 4
-            height = SUB_H - 8
-            if seg["end"] < start or seg["start"] > start + span:
-                continue
-            x0 = max(GUTTER, self._time_to_x(seg["start"]))
-            x1 = min(width, self._time_to_x(seg["end"]))
-            if x1 - x0 < 3:
-                continue
-            active = seg["start"] <= self._playhead < seg["end"]
-            bg, edge, _label = KIND_COLORS.get(
-                kind, (SUB_BG, GOLD_DIM, "字幕"))
-            self.canvas.create_rectangle(
-                x0 + 1, top, x1 - 1, top + height,
-                fill=edge if active else bg,
-                outline=edge,
-                width=2 if active else 1)
-            if x1 - x0 > 36 and seg["text"]:
-                max_chars = max(1, int((x1 - x0 - 8) / 11))
-                text = seg["text"][:max_chars]
-                self.canvas.create_text(
-                    x0 + 5, top + height / 2, anchor="w", text=text,
-                    fill="#111111" if active else TEXT, font=("", 9))
-    def _draw_audio_lane(self, width, start, span, sub_total=SUB_H) -> None:
-        top = RULER_H + VIDEO_H + sub_total
-        mid, amp = top + AUDIO_H / 2, AUDIO_H / 2 - 4
-        self.canvas.create_line(GUTTER, mid, width, mid, fill=GRID_MAJOR)
-        if not self._peaks:
+        apply_text_edit(seg, text)
+        self._draw()
+        if self.on_change:
+            self.on_change(dict(seg), True)
+        if self.on_select:
+            self.on_select(dict(seg))
+    def _on_hover(self, event) -> None:
+        if self._seg_drag or self._dragging:
             return
-        mins, maxs, rms = (self._peaks["mins"], self._peaks["maxs"],
-                           self._peaks["rms"])
-        per = self._peaks["duration"] / len(mins)
-        top_pts, bot_pts, rms_top, rms_bot = [], [], [], []
-        for px in range(self._plot_w()):       # 绿色轮廓细线，不填充
-            t0 = start + span * px / self._plot_w()
-            t1 = start + span * (px + 1) / self._plot_w()
-            i0 = max(0, int(t0 / per))
-            i1 = min(len(mins), max(i0 + 1, int(t1 / per) + 1))
-            if i0 >= len(mins):
-                break
-            x = GUTTER + px
-            low, high = float(mins[i0:i1].min()), float(maxs[i0:i1].max())
-            level = float((rms[i0:i1] ** 2).mean() ** 0.5)
-            top_pts += [x, mid - high * amp]
-            bot_pts += [x, mid - low * amp]
-            rms_top += [x, mid - level * amp]
-            rms_bot += [x, mid + level * amp]
-        if len(top_pts) >= 4:
-            self.canvas.create_line(*top_pts, fill=WAVE_GREEN, width=1)
-            self.canvas.create_line(*bot_pts, fill=WAVE_GREEN, width=1)
-            self.canvas.create_line(*rms_top, fill=WAVE_RMS, width=1)
-            self.canvas.create_line(*rms_bot, fill=WAVE_RMS, width=1)
+        hit = self._segment_at(event.x, event.y)
+        cursor = "crosshair"
+        if hit:
+            cursor = "fleur" if hit[1] == "move" else "sb_h_double_arrow"
+        if str(self.canvas.cget("cursor")) != cursor:
+            self.canvas.configure(cursor=cursor)

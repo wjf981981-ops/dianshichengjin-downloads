@@ -229,7 +229,18 @@ class NoteEditorWindow(tk.Toplevel):
     def _draw_idle(self) -> None:
         self._draw_after = None; self._draw()
     def _draw(self) -> None:
-        self.canvas.delete("all")
+        """双缓冲全量重绘：新帧画完再删旧帧，resize 不闪。"""
+        old = self.canvas.find_all()
+        try:
+            self._draw_grid(); self._draw_notes()
+        finally:
+            for item in old: self.canvas.delete(item)
+    def _draw_notes_only(self) -> None:
+        """增量：拖音符只重画音符层，键盘/网格静态层保留。"""
+        old = self.canvas.find_withtag("notes")
+        self._draw_notes()
+        for item in old: self.canvas.delete(item)
+    def _draw_grid(self) -> None:
         width, height, low, high = self._geometry()
         row_h = height / max(1, high - low)
         black = {1, 3, 6, 8, 10}
@@ -258,6 +269,7 @@ class NoteEditorWindow(tk.Toplevel):
                 4, y, text=note_name(midi), anchor="w",
                 fill="#ffffff" if is_black else "#111111",
                 font=("Microsoft YaHei UI", 8, "bold"))
+    def _draw_notes(self) -> None:
         for i, note in enumerate(self.notes):
             x0, x1, y = self._xy(note)
             x1 = max(x1, x0 + 8)
@@ -266,7 +278,7 @@ class NoteEditorWindow(tk.Toplevel):
                 x0, y - 10, x1, y + 10,
                 fill="#35d05a" if selected else "#f5c542",
                 outline="#ffffff" if selected else "#8a6d1f",
-                width=2 if selected else 1)
+                width=2 if selected else 1, tags="notes")
             # 未拖动时显示原音偏离正音的音分；拖动后显示距目标的音分
             cents = (cents_deviation(note.midi)
                      if abs(note.target - note.midi) < 0.01
@@ -274,7 +286,8 @@ class NoteEditorWindow(tk.Toplevel):
             self.canvas.create_text(
                 (x0 + x1) / 2, y,
                 text=f"{note_name(note.target)} {cents:+d}¢",
-                fill="#111111", font=("Microsoft YaHei UI", 8, "bold"))
+                fill="#111111", font=("Microsoft YaHei UI", 8, "bold"),
+                tags="notes")
 
     def _hit(self, event) -> int | None:
         for i, note in enumerate(self.notes):
@@ -300,7 +313,7 @@ class NoteEditorWindow(tk.Toplevel):
             self.drag = (index, event.x, event.y)
             self._drag_note = (note.start, note.target)
             self._show_note_status(note)
-            self._draw()
+            self._draw_notes_only()
 
     def _move(self, event) -> None:
         if not self.drag:
@@ -323,7 +336,7 @@ class NoteEditorWindow(tk.Toplevel):
                                       high - length))
             note.end = note.start + length
         self._show_note_status(note)
-        self._draw()
+        self._draw_notes_only()
 
     def _double(self, event) -> None:
         index = self._hit(event)
@@ -334,7 +347,7 @@ class NoteEditorWindow(tk.Toplevel):
         note.target = snap_midi(note.midi, self.summary.key,
                                 self.summary.minor)
         self._show_note_status(note)
-        self._draw()
+        self._draw_notes_only()
 
     def _key_changed(self, _event=None) -> None:
         from dataclasses import replace
@@ -357,7 +370,7 @@ class NoteEditorWindow(tk.Toplevel):
         self.status.configure(
             text=f"已按{self.summary.key_text.removeprefix('原调：')}"
                  f"全部修正　{self.summary.range_text}")
-        self._draw()
+        self._draw_notes_only()
 
     def _export(self) -> None:
         source, out = self.source, self.output_dir

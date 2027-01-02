@@ -66,7 +66,7 @@ class TutorialWindow(tk.Toplevel):
             state="normal" if self.index > 0 else "disabled")
         self.next_btn.configure(
             text="完成" if self.index == len(self.steps) - 1 else "下一步")
-        self.canvas.delete("all")
+        old = self.canvas.find_all()  # 先画新进度点再删旧，不闪
         self.update_idletasks()
         width = max(320, self.canvas.winfo_width())
         # 步骤进度点：已走金色实心，当前大圈，未走灰色
@@ -84,6 +84,8 @@ class TutorialWindow(tk.Toplevel):
                 prev_x = width * i / (len(self.steps) + 1)
                 self.canvas.create_line(prev_x + 14, 55, x - 14, 55,
                                         fill="#d4af37", width=2)
+        for item in old:
+            self.canvas.delete(item)
 
     def _prev(self) -> None:
         if self.index > 0:

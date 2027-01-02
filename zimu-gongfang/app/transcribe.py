@@ -1,204 +1,48 @@
 from __future__ import annotations
 
+"""识别管线（GPT 方案）：原声主识别 + 人声辅助 + 伴奏对照 + VAD 补漏。
+
+1. 原声（混音）主识别：large-v3（歌曲/只译对话时）、beam_size=5、
+   condition_on_previous_text=False、word_timestamps=True；
+   指定语言直接传，auto 先探测、锁定后全片用锁定语言。
+2. Demucs 双轨：vocals 辅助补漏/复核，no_vocals 对照——只在伴奏轨
+   出现、人声轨没有的文本判 BACKGROUND（背景/唱词嫌疑）。
+3. Silero VAD 全片覆盖审计（vad_audit）：活动区间没字幕覆盖的
+   逐段补识别，不靠字幕空档猜。
+4. 四分类 DIALOGUE/SINGING/BACKGROUND/UNCERTAIN；UNCERTAIN 进
+   复核列表不自动翻译（SegmentList.review_segments）。
+5. 原文校正闸门（recognition.apply_source_gate）翻译前拦截，
+   只译确认对话。
+"""
+
 import hashlib
 import json
-import os
-import re
 import subprocess
 import threading
-import zlib
 from pathlib import Path
 from typing import Callable
 
 from .media import find_tool
-from .models import Segment
-from .recognition import (coverage_gaps, filter_dialogue_only,
-                          merge_gap_segments, recognition_params,
-                          recommended_model)
+from .models import Segment, SegmentList
+from .recognition import (apply_source_gate, category_counts,
+                          compression_ratio, coverage_gaps,
+                          filter_dialogue_only, is_hallucination,
+                          looks_like_music, merge_gap_segments,
+                          postprocess, recognition_params,
+                          recommended_model, split_dialogue_segments,
+                          split_long_segment, split_words,
+                          text_similarity, truncate_repetition)
 from .subtitles import clean_text
+from .vad_audit import (DEFAULT_PARAMS as VAD_PARAMS, activity_intervals_source,
+                        audit_coverage, merge_intervals)
 from .whisper_model import ensure_whisper_model
 
+__all__ = ["transcribe", "work_dir_for", "split_words",
+           "split_long_segment", "postprocess", "looks_like_music",
+           "compression_ratio", "is_hallucination", "truncate_repetition",
+           "filter_dialogue_only"]
 LogFn = Callable[[str], None]
 CHUNK_SECONDS = 600
-MAX_SEGMENT_SECONDS = 7.0
-_PUNCT_END = "，。！？；,.!?;、…"
-_CJK = re.compile(r"[一-鿿぀-ヿ가-힯]")
-
-
-def _units(text: str) -> list[str]:
-    """重复检测的最小单位：中日韩按字，其余按词。"""
-    compact = re.sub(r"[\s，。！？；,.!?;、…·\-—_]+", "", text or "")
-    if compact and len(_CJK.findall(compact)) >= len(compact) * 0.4:
-        return list(compact.lower())
-    return [w.lower() for w in re.findall(r"[^\s，。！？；,.!?;、…]+", text or "")]
-
-
-def compression_ratio(text: str) -> float:
-    data = (text or "").encode("utf-8")
-    if len(data) < 24:
-        return 1.0
-    return len(data) / max(1, len(zlib.compress(data)))
-
-
-def truncate_repetition(text: str) -> str:
-    """截断幻听式连续重复：同一短语连重复>=3 次只保留 2 次
-    （副歌真重复两遍不误删，whisper 幻听通常连刷很多遍）。"""
-    text = clean_text(text)
-    units = _units(text)
-    if len(units) < 6:
-        return text
-    is_cjk = bool(_CJK.search(text))
-    for size in range(1, 13):
-        if len(units) < size * 3:
-            continue
-        i = 0
-        while i + size * 3 <= len(units):
-            phrase = units[i:i + size]
-            repeats = 1
-            j = i + size
-            while units[j:j + size] == phrase:
-                repeats += 1
-                j += size
-            if repeats >= 3 and size * repeats >= 6:
-                keep = units[:i + size * 2]
-                rest = units[j:]
-                merged = keep + rest
-                return "".join(merged) if is_cjk else " ".join(merged)
-            i += 1
-    return text
-
-
-def is_hallucination(text: str, no_speech_prob=None, avg_logprob=None,
-                     ratio=None) -> bool:
-    """置信度过滤：无声概率高且 logprob 低、或压缩比异常高，
-    判为幻听丢弃；单项略差不丢，避免误删真唱词。"""
-    if avg_logprob is not None and avg_logprob < -1.6:
-        return True
-    if (no_speech_prob is not None and avg_logprob is not None
-            and no_speech_prob > 0.7 and avg_logprob < -1.0):
-        return True
-    # whisper 在音乐/静音段的经典幻听套话
-    lowered = (text or "").lower()
-    if any(p in lowered for p in (
-            "ご視聴ありがとう", "視聴してくださってありがとう",
-            "最後まで視聴", "thank you for watching",
-            "thanks for watching", "谢谢观看", "感谢观看",
-            "请订阅", "チャンネル登録")):
-        return True
-    effective = ratio if ratio is not None else compression_ratio(text)
-    if effective > 2.6 and len(_units(text)) >= 12:
-        return True
-    return False
-
-
-def _join_words(words) -> str:
-    return clean_text("".join(str(w[2]) for w in words))
-
-
-def split_words(words, offset: float = 0.0,
-                max_seconds: float = MAX_SEGMENT_SECONDS) -> list[Segment]:
-    """逐词切句：每句<=max_seconds，优先在停顿/标点处断。"""
-    words = [(float(w[0]), float(w[1]), str(w[2])) for w in words
-             if str(w[2]).strip()]
-    segments: list[Segment] = []
-    current: list = []
-    for idx, word in enumerate(words):
-        if current:
-            start = current[0][0]
-            dur_if_add = word[1] - start
-            pause = word[0] - current[-1][1]
-            prev_text = current[-1][2].rstrip()
-            punct = bool(prev_text) and prev_text[-1] in _PUNCT_END
-            cur_dur = current[-1][1] - start
-            should_break = (
-                dur_if_add > max_seconds
-                or (pause >= 0.8 and cur_dur >= 1.2)
-                or (pause >= 0.35 and cur_dur >= 2.5)
-                or (punct and cur_dur >= 3.0))
-            if should_break:
-                text = truncate_repetition(_join_words(current))
-                if text:
-                    segments.append(Segment(
-                        start=offset + current[0][0],
-                        end=offset + max(current[-1][1],
-                                         current[0][0] + 0.4), text=text))
-                current = []
-        current.append(word)
-    if current:
-        text = truncate_repetition(_join_words(current))
-        if text:
-            segments.append(Segment(
-                start=offset + current[0][0],
-                end=offset + max(current[-1][1], current[0][0] + 0.4),
-                text=text))
-    return segments
-
-
-def split_long_segment(seg: Segment,
-                       max_seconds: float = MAX_SEGMENT_SECONDS
-                       ) -> list[Segment]:
-    """无逐词时间戳时的兜底：按标点分句、时长比例分配。"""
-    if seg.end - seg.start <= max_seconds:
-        text = truncate_repetition(seg.text)
-        return [Segment(seg.start, seg.end, text)] if text else []
-    parts = [p.strip() for p in
-             re.split(r"(?<=[，。！？；,.!?;])\s*", seg.text) if p.strip()]
-    if len(parts) <= 1:
-        units = _units(seg.text)
-        step = max(4, int(len(units) * max_seconds
-                          / (seg.end - seg.start)))
-        parts = ["".join(units[i:i + step])
-                 for i in range(0, len(units), step)] or [seg.text]
-    total = sum(max(1, len(_units(p))) for p in parts)
-    out, cursor = [], seg.start
-    for part in parts:
-        span = (seg.end - seg.start) * max(1, len(_units(part))) / total
-        # 单份仍超长则再等分
-        pieces = max(1, int(span // max_seconds) + (1 if span % max_seconds else 0))
-        p_units = _units(part)
-        for k in range(pieces):
-            chunk = p_units[k * len(p_units) // pieces:
-                            (k + 1) * len(p_units) // pieces]
-            text = truncate_repetition(
-                "".join(chunk) if _CJK.search(part) else " ".join(chunk))
-            if text:
-                out.append(Segment(cursor, cursor + span / pieces, text))
-            cursor += span / pieces
-    return out
-
-
-def postprocess(segments: list[Segment]) -> list[Segment]:
-    """拆长句 + 丢弃相邻完全重复的幻听段（间隔<2秒同文）。"""
-    out: list[Segment] = []
-    for seg in segments:
-        for piece in split_long_segment(seg):
-            if not piece.text or is_hallucination(piece.text):
-                continue
-            if out and _units(piece.text) == _units(out[-1].text) \
-                    and piece.start - out[-1].end < 2.0:
-                continue
-            out.append(piece)
-    return out
-
-
-def looks_like_music(audio) -> bool:
-    """连续高能量、几乎无停顿 -> 疑似歌曲/音乐（伴奏不断）。
-    普通说话停顿多，静音帧占比明显更高。"""
-    try:
-        import numpy as np
-        data = np.asarray(audio, dtype=np.float32)
-        frame = 800  # 16kHz * 0.05s
-        usable = len(data) // frame * frame
-        if usable < frame * 100:
-            return False
-        rms = np.sqrt(np.mean(
-            data[:usable].reshape(-1, frame) ** 2, axis=1))
-        silence_ratio = float(np.mean(rms < 0.01))
-        active_ratio = float(np.mean(rms > 0.03))
-        return silence_ratio < 0.08 and active_ratio > 0.75 \
-            and float(np.mean(rms)) > 0.03
-    except Exception:
-        return False
 
 
 def work_dir_for(source: Path, base: Path, params: str = "") -> Path:
@@ -211,19 +55,20 @@ def work_dir_for(source: Path, base: Path, params: str = "") -> Path:
     return folder
 
 
-def _extract_chunk(source: Path, start: float, length: float, out: Path) -> None:
+def _extract_chunk(source: Path, start: float, length: float,
+                   out: Path) -> None:
     cmd = [find_tool("ffmpeg"), "-y", "-v", "error",
            "-ss", f"{start:.2f}", "-t", f"{length:.2f}", "-i", str(source),
            "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(out)]
-    result = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
-                            errors="replace")
+    result = subprocess.run(cmd, capture_output=True, text=True,
+                            encoding="utf-8", errors="replace")
     if result.returncode != 0 or not out.exists():
         raise RuntimeError(f"抽取音频失败：{result.stderr.strip()[:300]}")
 
 
 def _load_wav_array(path: Path):
-    """自己读 wav 成 float32 数组喂识别，绕开 PyAV 19 与
-    faster-whisper 1.2.1 的 metadata_errors 不兼容。"""
+    """自己读 wav 成 float32 数组喂识别，绕开 PyAV 与
+    faster-whisper 的 metadata_errors 不兼容。"""
     import wave
 
     import numpy as np
@@ -233,7 +78,10 @@ def _load_wav_array(path: Path):
 
 
 def _run_recognition(model, audio, start: float, language: str | None,
-                     profile: str, stop_event) -> tuple[list[Segment], str, int]:
+                     profile: str, stop_event,
+                     source_tag: str = "mix"
+                     ) -> tuple[list[Segment], str, int]:
+    """一次识别：beam_size=5（参数档内）、不带上文、逐词时间戳。"""
     raw, info = model.transcribe(
         audio, language=language, condition_on_previous_text=False,
         word_timestamps=True, **recognition_params(profile))
@@ -256,44 +104,190 @@ def _run_recognition(model, audio, start: float, language: str | None,
         if word_rows:
             pieces = split_words(word_rows, offset=start)
         else:
-            seg = Segment(start=start + float(item.start),
-                          end=start + float(item.end), text=text)
-            pieces = split_long_segment(seg)
+            pieces = split_long_segment(Segment(
+                start=start + float(item.start),
+                end=start + float(item.end), text=text))
         for piece in pieces:
             if piece.end <= piece.start:
                 piece.end = piece.start + 0.8
+            piece.source = source_tag
             segments.append(piece)
     return segments, (getattr(info, "language", "") or ""), dropped
 
 
-def transcribe(source: Path, duration: float, work_dir: Path, model_name: str,
-               source_language: str, song_mode: bool, log: LogFn,
-               stop_event: threading.Event,
+def _read_cache(cache: Path) -> list[Segment] | None:
+    if not cache.exists():
+        return None
+    try:
+        rows = json.loads(cache.read_text(encoding="utf-8"))
+        if not isinstance(rows, list):
+            raise ValueError("缓存结构不对")
+        return [Segment.from_dict(r) for r in rows]
+    except Exception:
+        cache.unlink(missing_ok=True)
+        return None
+
+
+def _write_cache(cache: Path, segments: list[Segment]) -> None:
+    tmp = cache.with_suffix(".tmp")
+    tmp.write_text(json.dumps([s.to_dict() for s in segments],
+                              ensure_ascii=False), encoding="utf-8")
+    tmp.replace(cache)
+
+
+def _recognize_window(model, source_path: Path, start: float,
+                      length: float, work_dir: Path,
+                      language: str | None, profile: str, stop_event,
+                      source_tag: str) -> tuple[list[Segment], str, int]:
+    wav = work_dir / f"识别窗-{source_tag.replace('+', '-')}.wav"
+    _extract_chunk(source_path, start, length, wav)
+    try:
+        return _run_recognition(model, _load_wav_array(wav), start,
+                                language, profile, stop_event, source_tag)
+    finally:
+        wav.unlink(missing_ok=True)
+
+
+def _vad_activity(work_dir: Path, audit_source: Path, tag: str,
+                  duration: float, log: LogFn, stop_event):
+    """全片 VAD 活动区间（缓存）；失败抛错由调用方兜底空档补漏。"""
+    cache = work_dir / f"vad活动区间-{tag}.json"
+    if cache.exists():
+        try:
+            data = json.loads(cache.read_text(encoding="utf-8"))
+            return ([(float(a), float(b)) for a, b in data["intervals"]],
+                    str(data.get("engine") or "缓存"))
+        except Exception:
+            cache.unlink(missing_ok=True)
+    intervals, engine = activity_intervals_source(
+        audit_source, duration, log, VAD_PARAMS, stop_event=stop_event)
+    tmp = cache.with_suffix(".tmp")
+    tmp.write_text(json.dumps(
+        {"engine": engine, "intervals": intervals}, ensure_ascii=False),
+        encoding="utf-8")
+    tmp.replace(cache)
+    return intervals, engine
+
+
+def _evidence_pass(model, segments, stems, duration, work_dir, language,
+                   log, stop_event, cache_tag) -> dict:
+    """vocals 复核 + no_vocals 对照，融合改四分类。返回统计。
+
+    按 30 秒分块批量识别对照轨（不是逐段调用，整片也跑得动）：
+    每段与对照轨同时间窗文本算相似度，证据缓存可中断续跑。
+    """
+    from .segment_kind import fuse_evidence
+
+    tracks = (("vocals", stems.get("vocals"), ("UNCERTAIN", "BACKGROUND")),
+              ("accompaniment", stems.get("no_vocals"),
+               ("DIALOGUE", "UNCERTAIN")))
+    stats = {"vocals_checked": 0, "accompaniment_checked": 0,
+             "promoted_dialogue": 0, "background_suspect": 0}
+    cache_path = work_dir / f"对照证据-{cache_tag}.json"
+    cache: dict = {}
+    if cache_path.exists():
+        try:
+            cache = json.loads(cache_path.read_text(encoding="utf-8"))
+        except Exception:
+            cache = {}
+
+    def key_of(seg: Segment) -> str:
+        return hashlib.sha1(
+            f"{seg.start:.2f}|{seg.end:.2f}|{seg.text}".encode()
+        ).hexdigest()[:16]
+
+    try:
+        for field, path, categories in tracks:
+            if not path:
+                continue
+            pending = [seg for seg in segments
+                       if seg.category in categories
+                       and cache.setdefault(key_of(seg), {}).get(field)
+                       is None]
+            blocks: dict[int, list[Segment]] = {}
+            for seg in pending:
+                blocks.setdefault(int(seg.start // 30), []).append(seg)
+            tag = "vocals" if field == "vocals" else "no_vocals"
+            for block, rows in sorted(blocks.items()):
+                if stop_event.is_set():
+                    raise RuntimeError("已停止（进度已保存，下次继续）")
+                lo = block * 30.0
+                pieces, _lang, _drop = _recognize_window(
+                    model, path, lo, min(30.0, duration - lo), work_dir,
+                    language, "dialogue_loose", stop_event, tag)
+                for seg in rows:
+                    window_text = "".join(
+                        piece.text for piece in pieces
+                        if piece.end > seg.start - 0.3
+                        and piece.start < seg.end + 0.3)
+                    cache[key_of(seg)][field] = text_similarity(
+                        seg.text, window_text)
+                    stats[f"{field}_checked"] += 1
+        for seg in segments:
+            if seg.category == "SINGING":
+                continue
+            row = cache.get(key_of(seg), {})
+            before = seg.category
+            category, reason = fuse_evidence(
+                before, row.get("vocals"), row.get("accompaniment"))
+            if category != before:
+                seg.set_category(category,
+                                 max(seg.kind_confidence, 0.7), reason)
+                if category == "DIALOGUE":
+                    stats["promoted_dialogue"] += 1
+                elif category == "BACKGROUND":
+                    stats["background_suspect"] += 1
+            elif reason and not seg.review_reason:
+                seg.review_reason = reason
+    finally:
+        tmp = cache_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(cache, ensure_ascii=False),
+                       encoding="utf-8")
+        tmp.replace(cache_path)
+    if stats["vocals_checked"] or stats["accompaniment_checked"]:
+        log(f"对照复核：人声轨复核 {stats['vocals_checked']} 段、"
+            f"伴奏轨对照 {stats['accompaniment_checked']} 段，"
+            f"确认对话 +{stats['promoted_dialogue']} 段，"
+            f"背景/唱词嫌疑 {stats['background_suspect']} 段")
+    return stats
+
+
+def transcribe(source: Path, duration: float, work_dir: Path,
+               model_name: str, source_language: str, song_mode: bool,
+               log: LogFn, stop_event: threading.Event,
                progress: Callable[[float], None],
                vocal_separation: bool = True,
                classify_kinds: bool = False,
-               dialogue_only: bool = False) -> tuple[list[Segment], str]:
-    """分段识别：20G 文件也不整段载入内存；每段落盘，中断可续。"""
+               dialogue_only: bool = False) -> tuple[SegmentList, str]:
+    """原声主识别 + 双轨辅助/对照 + VAD 补漏 + 四分类 + 原文闸门。
+
+    返回 (SegmentList, 语言)：旧调用方解包不变；dialogue_only 时
+    主列表只含确认对话，UNCERTAIN 复核段在 .review_segments，
+    全部分类段在 .all_segments，审计数据在 .audit。
+    """
     try:
         from faster_whisper import WhisperModel
     except ImportError as exc:
         raise RuntimeError("识别组件未安装，请先双击「安装并启动.bat」") from exc
 
     meta_path = work_dir / "识别信息.json"
-    detected = source_language
-    if detected == "auto" and meta_path.exists():
+    locked: str | None = None
+    if source_language != "auto":
+        locked = source_language
+    elif meta_path.exists():
         try:
-            detected = json.loads(meta_path.read_text(encoding="utf-8")).get(
-                "language", detected)
+            cached = json.loads(
+                meta_path.read_text(encoding="utf-8")).get("language")
+            if cached and cached != "auto":
+                locked = cached
+                log(f"原语言沿用上次探测锁定：{locked}")
         except Exception:
             pass
 
-    # 多点探测背景音乐：只探片头会漏掉中后段 BGM 下的人物对话
     effective_song = song_mode
-    if not effective_song:
-        starts = sorted({0.0, max(0.0, duration / 2 - 15),
-                         max(0.0, duration - 30)})
-        for probe_start in starts:
+    if not effective_song:  # 多点探测背景音乐，片头会漏中后段 BGM
+        for probe_start in sorted({0.0, max(0.0, duration / 2 - 15),
+                                   max(0.0, duration - 30)}):
             probe_wav = work_dir / "探测.wav"
             try:
                 _extract_chunk(source, probe_start,
@@ -305,176 +299,175 @@ def transcribe(source: Path, duration: float, work_dir: Path, model_name: str,
                 pass
             finally:
                 probe_wav.unlink(missing_ok=True)
-    chosen_model = recommended_model(model_name, effective_song)
+    chosen_model = recommended_model(model_name, effective_song,
+                                     dialogue_only)
     if chosen_model != model_name:
-        log(f"歌曲/背景音乐素材默认推荐 large 模型："
-            f"{model_name} → {chosen_model}（本地直下，只下一次）")
-    recognition_source = source
-    separated = False
-    if vocal_separation and effective_song:
+        log(f"主识别模型升级：{model_name} → {chosen_model}"
+            "（本地直下，只下一次）")
+
+    stems: dict[str, Path] = {}
+    if vocal_separation and (effective_song or dialogue_only
+                             or classify_kinds):
         try:
-            from .audio_tools import separate_vocals_for_asr
-            recognition_source = separate_vocals_for_asr(
+            from .audio_tools import separate_stems_for_asr
+            stems = separate_stems_for_asr(
                 source, work_dir / "人声分离", log, stop_event)
-            separated = True
         except Exception as exc:
             if stop_event.is_set():
                 raise
-            log(f"人声分离没成功（{exc}），回退原音识别，"
-                "对话覆盖可能下降")
+            vocals_cache = work_dir / "人声分离" / "人声轨.wav"
+            if vocals_cache.exists() and vocals_cache.stat().st_size > 1024:
+                stems = {"vocals": vocals_cache}
+                log(f"双轨分离没成功（{exc}），只有人声轨可用，"
+                    "伴奏对照缺失")
+            else:
+                log(f"人声分离没成功（{exc}），只用原声识别，"
+                    "唱词/对话无法可靠区分")
     if effective_song and not song_mode:
-        log("检测到歌曲/背景音乐：30秒小段逐段识别，"
-            "空档再用对话参数补识别人物对话")
+        log("检测到歌曲/背景音乐：原声主识别 + 人声辅助 + 伴奏对照，"
+            "只留人物对话" if dialogue_only else
+            "检测到歌曲/背景音乐：原声主识别 + 人声辅助 + 伴奏对照")
     log(f"加载识别模型 {chosen_model}（第一次会自动下载）…")
     model = WhisperModel(str(ensure_whisper_model(chosen_model, log)),
                          device="cpu", compute_type="int8",
                          cpu_threads=0, num_workers=1)
-    segments: list[Segment] = []
-    votes: dict[str, int] = {}
-    chunk_seconds = 30 if effective_song else CHUNK_SECONDS
-    # 只翻译对话：全片用对话参数识别，不用唱词参数，唱词段后面剔除
     profile = ("dialogue" if dialogue_only
                else "song" if effective_song else "speech")
-    cache_tag = (f"v6-{chosen_model}-{profile}-"
-                 f"{'vocals' if separated else 'mix'}"
-                 f"{'-dlg' if dialogue_only else ''}")
+    cache_tag = f"v7-{chosen_model}-{profile}-mix"
+    chunk_seconds = 30 if effective_song else CHUNK_SECONDS
     total_chunks = max(1, int((duration + chunk_seconds - 1)
                               // chunk_seconds))
-
+    segments: list[Segment] = []
     for index in range(total_chunks):
         if stop_event.is_set():
             raise RuntimeError("已停止（进度已保存，下次继续）")
         start = index * chunk_seconds
         length = min(chunk_seconds, max(1.0, duration - start))
-        # v4：模型/人声轨/参数都进缓存名，旧粗识别不复用
         cache = work_dir / f"段{index:04d}-{cache_tag}-{chunk_seconds}.json"
-        if cache.exists():
-            try:
-                rows = json.loads(cache.read_text(encoding="utf-8"))
-                if not isinstance(rows, list):
-                    raise ValueError("缓存结构不对")
-                [Segment.from_dict(r) for r in rows]
-            except Exception:
-                rows = None
-            if rows is None:
-                cache.unlink(missing_ok=True)
-            else:
-                segments += [Segment.from_dict(r) for r in rows]
-                log(f"第 {index + 1}/{total_chunks} 段已识别，跳过")
-                progress((index + 1) / total_chunks * 0.55)
-                continue
-        wav = work_dir / f"段{index:04d}.wav"
-        _extract_chunk(recognition_source, start, length, wav)
-        language = None if source_language == "auto" else detected
-        try:
-            pieces, found_language, dropped = _run_recognition(
-                model, _load_wav_array(wav), start, language,
-                profile, stop_event)
-        finally:
-            wav.unlink(missing_ok=True)
-        if source_language == "auto" and found_language:
-            votes[found_language] = votes.get(found_language, 0) + max(1, len(pieces))
-            detected = max(votes, key=votes.get)
-            meta_path.write_text(json.dumps({"language": detected},
-                                            ensure_ascii=False), encoding="utf-8")
-            log(f"本段原语言：{found_language}（累计判定 {detected}）")
-        rows = [piece.to_dict() for piece in pieces]
+        cached_rows = _read_cache(cache)
+        if cached_rows is not None:
+            segments += cached_rows
+            log(f"第 {index + 1}/{total_chunks} 段已识别，跳过")
+            progress((index + 1) / total_chunks * 0.5)
+            continue
+        pieces, found_language, dropped = _recognize_window(
+            model, source, start, length, work_dir, locked, profile,
+            stop_event, "mix")
+        if locked is None and found_language and pieces:
+            locked = found_language  # auto 探测后锁定，全片不再漂移
+            meta_path.write_text(json.dumps({"language": locked},
+                                            ensure_ascii=False),
+                                 encoding="utf-8")
+            log(f"原语言探测锁定：{locked}（后续全片用此语言识别）")
+        _write_cache(cache, pieces)
         segments += pieces
         if dropped:
             log(f"已过滤 {dropped} 段疑似幻听（无声/低置信/重复）")
-        tmp_cache = cache.with_suffix(".tmp")
-        tmp_cache.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
-        tmp_cache.replace(cache)
-        wav.unlink(missing_ok=True)
-        log(f"识别完成第 {index + 1}/{total_chunks} 段，累计 {len(segments)} 句")
-        progress((index + 1) / total_chunks * 0.55)
-
+        log(f"原声主识别第 {index + 1}/{total_chunks} 段，"
+            f"累计 {len(segments)} 句")
+        progress((index + 1) / total_chunks * 0.5)
     segments = postprocess(sorted(segments, key=lambda s: s.start))
-    if effective_song:
-        gaps = coverage_gaps(segments, duration)
-        if gaps:
-            log(f"字幕空档 {len(gaps)} 处，用对话参数补识别人物对话："
-                + "、".join(f"{a:.0f}–{b:.0f}秒" for a, b in gaps[:8]))
-        found_all: list[Segment] = []
-        for gap_index, (gap_start, gap_end) in enumerate(gaps):
-            cursor = gap_start
-            part = 0
-            while cursor < gap_end:
-                if stop_event.is_set():
-                    raise RuntimeError("已停止（进度已保存，下次继续）")
-                length = min(30.0, gap_end - cursor)
-                cache = work_dir / (
-                    f"空档{gap_index:03d}-{part:02d}-{cache_tag}.json")
-                if cache.exists():
-                    try:
-                        rows = json.loads(cache.read_text(encoding="utf-8"))
-                        found_all += [Segment.from_dict(r) for r in rows]
-                        cursor += length
-                        part += 1
-                        continue
-                    except Exception:
-                        cache.unlink(missing_ok=True)
-                wav = work_dir / "空档补识别.wav"
-                _extract_chunk(recognition_source, cursor, length, wav)
-                try:
-                    pieces, _lang, _drop = _run_recognition(
-                        model, _load_wav_array(wav), cursor,
-                        None if source_language == "auto" else detected,
-                        "dialogue_loose" if dialogue_only else "dialogue",
-                        stop_event)
-                finally:
-                    wav.unlink(missing_ok=True)
-                # 只收空档内新段，避免与唱词段重复
-                pieces = [p for p in pieces
-                          if p.end > gap_start and p.start < gap_end]
-                tmp_cache = cache.with_suffix(".tmp")
-                tmp_cache.write_text(json.dumps(
-                    [p.to_dict() for p in pieces], ensure_ascii=False),
-                    encoding="utf-8")
-                tmp_cache.replace(cache)
-                found_all += pieces
-                cursor += length
-                part += 1
-        if found_all:
-            before = len(segments)
-            segments = postprocess(merge_gap_segments(segments, found_all))
-            log(f"空档补识别找回 {len(segments) - before} 句人物对话/唱词")
-    if (classify_kinds or dialogue_only) and segments and separated:
-        # 只在人声轨上分类；原混音分类会把 BGM 下对话误判背景删掉
-        from .segment_kind import classify_source_segments
-        classify_source_segments(recognition_source, segments, log)
-    elif (classify_kinds or dialogue_only) and segments:
-        log("人声分离未成功：唱词/对话暂标待确认，全部保留翻译，不按背景删")
-    if dialogue_only and segments and separated:
-        # 待确认段逐段松参数复核：两次识别一致才算对话，唱词/幻听剔除
-        recheck: dict[int, str] = {}
-        uncertain = [s for s in segments if s.kind == "uncertain"]
-        if uncertain:
-            log(f"待确认 {len(uncertain)} 段逐段复核，只留两次一致的对话…")
-        for seg in uncertain:
+
+    # VAD 全片覆盖审计补漏（审计人声轨优先，伴奏不算活动）
+    audit: dict = {"model": chosen_model, "profile": profile,
+                   "language_locked": locked or ""}
+    audit_source = stems.get("vocals") or source
+    audit_tag = "vocals" if "vocals" in stems else "mix"
+    try:
+        activity, engine = _vad_activity(
+            work_dir, audit_source, audit_tag, duration, log, stop_event)
+        report = audit_coverage(activity, segments)
+        uncovered = merge_intervals(report["uncovered"], max_gap=1.0)
+        audit.update({"vad_engine": engine,
+                      "vad_activity": len(activity),
+                      "vad_uncovered": len(uncovered),
+                      "vad_coverage_ratio": report["coverage_ratio"]})
+        log(f"VAD 覆盖审计（{engine}，threshold={VAD_PARAMS.threshold}）："
+            f"语音活动 {len(activity)} 处，字幕覆盖 "
+            f"{report['coverage_ratio']:.0%}，未覆盖 {len(uncovered)} 处"
+            f"共 {report['uncovered_seconds']:.0f} 秒，逐段补识别")
+    except Exception as exc:
+        if stop_event.is_set():
+            raise
+        uncovered = coverage_gaps(segments, duration)
+        audit.update({"vad_engine": "failed", "vad_error": str(exc)})
+        log(f"VAD 审计没成功（{exc}），改用字幕空档补识别 "
+            f"{len(uncovered)} 处")
+    fill_source = stems.get("vocals") or source
+    fill_tag = "vad+vocals" if "vocals" in stems else "vad+mix"
+    found_all: list[Segment] = []
+    for gap_index, (gap_start, gap_end) in enumerate(uncovered):
+        cursor = gap_start
+        while cursor < gap_end:
             if stop_event.is_set():
                 raise RuntimeError("已停止（进度已保存，下次继续）")
-            lo = max(0.0, seg.start - 0.3)
-            length = min(duration - lo, seg.end - seg.start + 0.6)
-            wav = work_dir / "待确认复核.wav"
-            try:
-                _extract_chunk(recognition_source, lo, length, wav)
-                pieces, _l, _d = _run_recognition(
-                    model, _load_wav_array(wav), lo,
-                    None if source_language == "auto" else detected,
-                    "dialogue_loose", stop_event)
-                recheck[id(seg)] = "".join(p.text for p in pieces)
-            except Exception:
-                recheck[id(seg)] = ""
-            finally:
-                wav.unlink(missing_ok=True)
-        segments, dropped = filter_dialogue_only(segments, recheck)
-        log(f"只翻译对话：剔除唱词 {dropped['lyric']} 段、"
-            f"背景 {dropped['background']} 段、"
-            f"待确认未通过复核 {dropped['uncertain']} 段，"
-            f"保留人物对话 {len(segments)} 句")
+            length = min(30.0, gap_end - cursor)
+            cache = work_dir / (
+                f"补漏{int(cursor * 10):08d}-{cache_tag}.json")
+            pieces = _read_cache(cache)
+            if pieces is None:
+                pieces, _lang, _drop = _recognize_window(
+                    model, fill_source, cursor, length, work_dir, locked,
+                    "dialogue_loose", stop_event, fill_tag)
+                pieces = [p for p in pieces if p.end > gap_start - 0.5
+                          and p.start < gap_end + 0.5]
+                _write_cache(cache, pieces)
+            found_all += pieces
+            cursor += length
+    if found_all:
+        before = len(segments)
+        segments = postprocess(merge_gap_segments(segments, found_all))
+        log(f"补漏找回 {len(segments) - before} 句")
+
+    classified = False
+    if (classify_kinds or dialogue_only) and segments:
+        if "vocals" in stems:
+            from .segment_kind import classify_source_segments
+            classify_source_segments(stems["vocals"], segments, log)
+            classified = True
+            audit["evidence"] = _evidence_pass(
+                model, segments, stems, duration, work_dir, locked,
+                log, stop_event, cache_tag)
+        else:
+            # 无人声轨（分离失败/关分离）也不能把对话全打成待确认：
+            # 用原声做声学分类，无 BGM 的对话按音高跳变判对话，
+            # 证据不足的仍是 UNCERTAIN 进复核，不自动放行
+            from .segment_kind import classify_source_segments
+            classify_source_segments(source, segments, log)
+            classified = True
+            log("无人声轨：已用原声声学分类，待确认段进复核不自动翻译")
+
+    # 原文校正闸门：只拦确认对话（或未分类的 presumed 对话）
+    gate_targets = [s for s in segments if s.category == "DIALOGUE"] \
+        if classified else list(segments)
+    _passed, held = apply_source_gate(gate_targets, locked)
+    audit["gate_held"] = len(held)
+    if held:
+        log(f"原文闸门拦截 {len(held)} 段进复核（不自动翻译）："
+            + "；".join(f"{s.start:.0f}秒 {s.review_reason}"
+                        for s in held[:5]))
+    counts = category_counts(segments)
+    audit["category_counts"] = counts
+    language = locked or "zh"
+    if dialogue_only and classified:
+        kept, review, dropped = split_dialogue_segments(segments)
+        log("四分类结果："
+            + "，".join(f"{c} {counts[c]} 段" for c in counts)
+            + f"；只译人物对话 {len(kept)} 句，唱词剔除 "
+              f"{dropped['SINGING']} 段、背景剔除 {dropped['BACKGROUND']} "
+              f"段，UNCERTAIN {len(review)} 段进复核不自动翻译")
+        excluded = [seg for seg in segments
+                    if seg.category in ("SINGING", "BACKGROUND")]
+        return SegmentList(kept, review, segments, audit,
+                           excluded_segments=excluded), language
+    review = [s for s in segments if s.category == "UNCERTAIN"] \
+        if classified else held
+    if classified:
+        log("四分类结果："
+            + "，".join(f"{c} {counts[c]} 段" for c in counts)
+            + f"；UNCERTAIN {len(review)} 段已标复核")
     if segments:
         longest = max(s.end - s.start for s in segments)
         log(f"识别共 {len(segments)} 句，最长一句 {longest:.1f} 秒，"
             f"覆盖 {segments[0].start:.1f}–{segments[-1].end:.1f} 秒")
-    return segments, (detected if detected != "auto" else "zh")
+    return SegmentList(segments, review, segments, audit), language

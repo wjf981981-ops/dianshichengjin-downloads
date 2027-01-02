@@ -98,7 +98,8 @@ def test_subtitle_files_no_overwrite(tmp_path):
     segs = [Segment(0, 1, "你好", {"ko": "안녕"})]
     first = _write_subtitle_files(options, segs, "zh", "片")
     second = _write_subtitle_files(options, segs, "zh", "片")
-    assert first["ko"] != second["ko"]
+    # 单成品确定性文件名：重复导出覆盖同一文件，不增殖 (2)(3)
+    assert first["ko"] == second["ko"]
     assert first["ko"].exists() and second["ko"].exists()
     assert "안녕" in first["ko"].read_text(encoding="utf-8-sig")
 

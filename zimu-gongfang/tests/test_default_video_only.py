@@ -15,7 +15,7 @@ def _run(monkeypatch, tmp_path, export):
     monkeypatch.setattr(pipeline, "probe", lambda p: info)
     monkeypatch.setattr(pipeline, "_check_disk", lambda *a: None)
     monkeypatch.setattr(pipeline, "transcribe",
-                        lambda *a, **k: ([Segment(0, 9, "你好")], "zh"))
+                        lambda *a, **k: ([Segment(0, 9, "你好", kind="speech")], "zh"))
     monkeypatch.setattr(pipeline, "translate_segments", lambda *a, **k: None)
 
     def fake_render(options, info, segments, lang, srt, runner, log, prog,

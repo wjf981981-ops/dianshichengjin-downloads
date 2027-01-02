@@ -246,7 +246,8 @@ def language_mismatch(text: str, language: str | None) -> bool:
 
 
 def gate_issues(segment: Segment, language: str | None = None,
-                previous_text: str = "") -> list[str]:
+                previous_text: str = "",
+                previous_end: float | None = None) -> list[str]:
     """一段原文的闸门问题清单（空=通过）。纯函数。"""
     issues: list[str] = []
     text = correct_source_text(segment.text)
@@ -257,7 +258,10 @@ def gate_issues(segment: Segment, language: str | None = None,
     if is_hallucination_phrase(text):
         issues.append("hallucination_phrase")
     units = _text_units(text)
-    if len(units) >= 12 and compression_ratio(text) > 2.6:
+    raw_units = _text_units(segment.text)  # 校正截断前查重复刷屏
+    if len(raw_units) >= 12 and (
+            compression_ratio(segment.text) > 2.6
+            or len(units) < len(raw_units) * 0.6):
         issues.append("repetition")
     if language_mismatch(text, language):
         issues.append("language_mismatch")
@@ -268,8 +272,11 @@ def gate_issues(segment: Segment, language: str | None = None,
     # 语速上限：CJK 约 12 字/秒、英文约 4 词/秒，远超多半时间戳错位
     if duration > 0 and len(units) / duration > 14:
         issues.append("text_too_dense")
+    # 与上一句同文且紧挨着才算幻听重复；隔很久再说一遍是真对话
     if previous_text and _text_units(text) \
-            and _text_units(text) == _text_units(previous_text):
+            and _text_units(text) == _text_units(previous_text) \
+            and (previous_end is None
+                 or segment.start - previous_end < 2.0):
         issues.append("duplicate_of_previous")
     return issues
 
@@ -282,10 +289,10 @@ def apply_source_gate(segments: list[Segment],
     返回 (通过, 拦截)。拦截不删段，review_reason 写明原因，
     调用方把拦截段并入复核列表，不自动翻译。
     """
-    passed, held, previous = [], [], ""
+    passed, held, previous, previous_end = [], [], "", None
     for seg in sorted(segments, key=lambda s: s.start):
         seg.text = correct_source_text(seg.text)
-        issues = gate_issues(seg, language, previous)
+        issues = gate_issues(seg, language, previous, previous_end)
         if issues:
             seg.set_category(
                 "UNCERTAIN",
@@ -294,7 +301,7 @@ def apply_source_gate(segments: list[Segment],
             held.append(seg)
         else:
             passed.append(seg)
-            previous = seg.text
+            previous, previous_end = seg.text, seg.end
     return passed, held
 
 
@@ -347,3 +354,125 @@ def filter_dialogue_only(segments, recheck_texts=None):
         else:
             kept.append(seg)
     return kept, dropped
+
+
+# ---- 切句 / 后处理（transcribe 再导出，旧 import 不变） ----
+
+MAX_SEGMENT_SECONDS = 7.0
+_PUNCT_END = "，。！？；,.!?;、…"
+
+
+def _join_words(words) -> str:
+    return re.sub(r"\s+", " ", "".join(str(w[2]) for w in words)).strip()
+
+
+def _clone(seg: Segment, start: float, end: float, text: str) -> Segment:
+    return Segment(start, end, text, kind=seg.kind,
+                   kind_confidence=seg.kind_confidence,
+                   source=seg.source, review_reason=seg.review_reason)
+
+
+def split_words(words, offset: float = 0.0,
+                max_seconds: float = MAX_SEGMENT_SECONDS) -> list[Segment]:
+    """逐词切句：每句<=max_seconds，优先在停顿/标点处断。"""
+    words = [(float(w[0]), float(w[1]), str(w[2])) for w in words
+             if str(w[2]).strip()]
+    segments: list[Segment] = []
+    current: list = []
+
+    def flush(rows):
+        text = truncate_repetition(_join_words(rows))
+        if text:
+            segments.append(Segment(
+                start=offset + rows[0][0],
+                end=offset + max(rows[-1][1], rows[0][0] + 0.4),
+                text=text))
+
+    for word in words:
+        if current:
+            start = current[0][0]
+            pause = word[0] - current[-1][1]
+            prev_text = current[-1][2].rstrip()
+            punct = bool(prev_text) and prev_text[-1] in _PUNCT_END
+            cur_dur = current[-1][1] - start
+            if (word[1] - start > max_seconds
+                    or (pause >= 0.8 and cur_dur >= 1.2)
+                    or (pause >= 0.35 and cur_dur >= 2.5)
+                    or (punct and cur_dur >= 3.0)):
+                flush(current)
+                current = []
+        current.append(word)
+    if current:
+        flush(current)
+    return segments
+
+
+def split_long_segment(seg: Segment,
+                       max_seconds: float = MAX_SEGMENT_SECONDS
+                       ) -> list[Segment]:
+    """无逐词时间戳时的兜底：按标点分句、时长比例分配。"""
+    if seg.end - seg.start <= max_seconds:
+        text = truncate_repetition(seg.text)
+        return [_clone(seg, seg.start, seg.end, text)] if text else []
+    parts = [p.strip() for p in
+             re.split(r"(?<=[，。！？；,.!?;])\s*", seg.text) if p.strip()]
+    if len(parts) <= 1:
+        units = _text_units(seg.text)
+        step = max(4, int(len(units) * max_seconds
+                          / (seg.end - seg.start)))
+        joiner = "" if _CJK.search(seg.text) else " "
+        parts = [joiner.join(units[i:i + step])
+                 for i in range(0, len(units), step)] or [seg.text]
+    total = sum(max(1, len(_text_units(p))) for p in parts)
+    out, cursor = [], seg.start
+    for part in parts:
+        span = (seg.end - seg.start) * max(
+            1, len(_text_units(part))) / total
+        pieces = max(1, int(span // max_seconds)
+                     + (1 if span % max_seconds else 0))
+        units = _text_units(part)
+        for k in range(pieces):
+            chunk = units[k * len(units) // pieces:
+                          (k + 1) * len(units) // pieces]
+            text = truncate_repetition(
+                "".join(chunk) if _CJK.search(part) else " ".join(chunk))
+            if text:
+                out.append(_clone(seg, cursor, cursor + span / pieces,
+                                  text))
+            cursor += span / pieces
+    return out
+
+
+def postprocess(segments: list[Segment]) -> list[Segment]:
+    """拆长句 + 丢弃相邻完全重复的幻听段（间隔<2秒同文）。"""
+    out: list[Segment] = []
+    for seg in segments:
+        for piece in split_long_segment(seg):
+            if not piece.text or is_hallucination(piece.text):
+                continue
+            if out and _text_units(piece.text) \
+                    and _text_units(piece.text) == _text_units(out[-1].text) \
+                    and piece.start - out[-1].end < 2.0:
+                continue
+            out.append(piece)
+    return out
+
+
+def looks_like_music(audio) -> bool:
+    """连续高能量、几乎无停顿 -> 疑似歌曲/音乐（伴奏不断）。"""
+    try:
+        import numpy as np
+        data = np.asarray(audio, dtype=np.float32)
+        frame = 800  # 16kHz * 0.05s
+        usable = len(data) // frame * frame
+        if usable < frame * 100:
+            return False
+        rms = np.sqrt(np.mean(
+            data[:usable].reshape(-1, frame) ** 2, axis=1))
+        return float(np.mean(rms < 0.01)) < 0.08 \
+            and float(np.mean(rms > 0.03)) > 0.75 \
+            and float(np.mean(rms)) > 0.03
+    except Exception:
+        return False
+
+

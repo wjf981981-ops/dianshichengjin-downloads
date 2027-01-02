@@ -127,13 +127,67 @@ def classify_features(feat: dict, duration: float) -> tuple[str, float]:
     return ("lyric" if margin > 0 else "speech"), confidence
 
 
+def classify_features_category(feat: dict,
+                               duration: float) -> tuple[str, float]:
+    """特征 -> (四分类 DIALOGUE/SINGING/BACKGROUND/UNCERTAIN, 置信度)。"""
+    kind, confidence = classify_features(feat, duration)
+    return KIND_TO_CATEGORY[kind], confidence
+
+
+# 对照证据阈值：文本二元组重合率（recognition.text_similarity）
+VOCALS_MATCH = 0.45        # 人声轨复核与主识别一致
+ACCOMPANIMENT_MATCH = 0.60  # 伴奏轨也识别出同一文本（强嫌疑）
+
+
+def fuse_evidence(acoustic_kind: str,
+                  vocals_similarity: float | None = None,
+                  accompaniment_similarity: float | None = None
+                  ) -> tuple[str, str]:
+    """声学分类 + vocals 复核 + no_vocals 对照 -> (四分类, 原因)。
+
+    核心规则（GPT 方案）：只在伴奏轨出现、人声轨没有的文本
+    判 BACKGROUND（背景/唱词嫌疑）；两轨都出现说明分离串音，
+    证据打架标 UNCERTAIN 进复核，不自动当对话翻译。
+    相似度为 None 表示没做该项对照，不当作不匹配。
+    """
+    acoustic = normalize_category(acoustic_kind)
+    vocals = vocals_similarity
+    accomp = accompaniment_similarity
+    vocals_hit = vocals is not None and vocals >= VOCALS_MATCH
+    accomp_hit = accomp is not None and accomp >= ACCOMPANIMENT_MATCH
+    if acoustic == "SINGING":
+        return "SINGING", "声学判唱词（音高持续稳定）"
+    if acoustic == "BACKGROUND":
+        if vocals_hit and not accomp_hit:
+            return "UNCERTAIN", "声学判背景但人声轨复核一致，待人工确认"
+        return "BACKGROUND", "声学判背景（测不到人声音高）"
+    if accomp_hit and vocals is not None and not vocals_hit:
+        return "BACKGROUND", "只在伴奏轨出现、人声轨没有，背景/唱词嫌疑"
+    if accomp_hit and vocals_hit:
+        return "UNCERTAIN", "人声轨与伴奏轨都识别出同一文本，分离串音待确认"
+    if acoustic == "DIALOGUE":
+        if accomp_hit:  # 没做人声复核、伴奏却有同文
+            return "UNCERTAIN", "伴奏轨也有同一文本，背景嫌疑待确认"
+        return "DIALOGUE", "声学判人物对话"
+    # 声学待确认：靠人声轨复核一致升级，伴奏同文则降背景
+    if vocals_hit and not accomp_hit:
+        return "DIALOGUE", "人声轨复核与主识别一致，确认对话"
+    if accomp_hit:
+        return "BACKGROUND", "伴奏轨出现同一文本，背景/唱词嫌疑"
+    return "UNCERTAIN", "证据不足，待人工确认"
+
+
 def classify_segments(segments: list[Segment], frames,
                       hop: float = HOP) -> list[Segment]:
-    """给每段打 kind + kind_confidence 标记（原地修改并返回）。"""
+    """给每段打四分类 + 置信度标记（原地修改并返回，kind 同步）。
+    没有音频帧（解码失败/假文件）时不乱判，原分类原样保留。"""
+    if not frames:
+        return segments
     for seg in segments:
         feat = segment_features(frames, seg.start, seg.end, hop)
-        seg.kind, seg.kind_confidence = classify_features(
+        category, confidence = classify_features_category(
             feat, max(0.0, seg.end - seg.start))
+        seg.set_category(category, confidence)
     return segments
 
 
@@ -174,11 +228,10 @@ def classify_source_segments(source: Path, segments: list[Segment],
     process.wait()
     classify_segments(segments, frames)
     if log:
-        counts = {k: sum(1 for s in segments if s.kind == k)
-                  for k in KIND_LABELS}
-        log("唱词/语音分开："
-            + "，".join(f"{KIND_LABELS[k]} {counts[k]} 段"
-                        for k in ("lyric", "speech", "uncertain",
-                                  "background"))
-            + "（背景段不进字幕，待确认段单独标注）")
+        counts = {c: sum(1 for s in segments if s.category == c)
+                  for c in CATEGORIES}
+        log("四分类（声学初判）："
+            + "，".join(f"{c} {CATEGORY_LABELS[c]} {counts[c]} 段"
+                        for c in CATEGORIES)
+            + "（背景段不进字幕，待确认段进复核）")
     return segments

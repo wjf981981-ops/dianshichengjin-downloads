@@ -35,7 +35,7 @@ def _run(monkeypatch, tmp_path, subtitle_source, ext_end):
 
     def fake_transcribe(*a, **k):
         called["voice"] = True
-        return [Segment(0, 95, "识别句")], "zh"
+        return [Segment(0, 95, "识别句", kind="speech")], "zh"
 
     monkeypatch.setattr(pipeline, "transcribe", fake_transcribe)
     monkeypatch.setattr(pipeline, "translate_segments",

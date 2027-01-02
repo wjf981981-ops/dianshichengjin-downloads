@@ -10,24 +10,25 @@ from .gui_build import BuildMixin
 from .gui_common import ShellMixin
 from .gui_style import StyleMixin
 from .subtitle_io import read_subtitles
-from .timeline_view import TimelineView
+from .tts import TtsMixin
+from .workbench import WorkbenchMixin
 from .tutorial import VIDEO_STEPS  # noqa
 from .watermark import detect_watermark
 class App(VideoActionsMixin, AudioActionsMixin, BuildMixin, StyleMixin,
-          ShellMixin, tk.Tk):
+          WorkbenchMixin, TtsMixin, ShellMixin, tk.Tk):
     """爱飞视频工具：字幕/翻译/去水印/剪辑/编码/抽音频换音轨/朗读。
     修音功能在独立的「爱飞修音」（tune_main.py），共用 app 底层。"""
     app_name, icon_file = "爱飞视频工具", "icon.ico"
     start_text, tutorial_steps = "一键翻译加字幕", VIDEO_STEPS
     def __init__(self) -> None:
         super().__init__()
-        self._init_shell("爱飞视频工具", "1180x840", (980, 640))
+        self._init_shell("爱飞视频工具", "1400x880", (1100, 700))
         self.watermarks: list[WatermarkBox] = []
         self.preview_image, self.preview_scale = None, 1.0
         self.preview_size = self.preview_offset = (0, 0)
         self._preview_token = 0
         self._preview_busy, self._pending_seek = False, None
-        self.drag_start: tuple[int, int] | None = None
+        self.drag_start: tuple[int, int] | None = None; self.preview_h = 300
         self._build()
         self._last_source = self.source_var.get()
         self.source_var.trace_add("write", self._on_source_changed)
@@ -76,12 +77,27 @@ class App(VideoActionsMixin, AudioActionsMixin, BuildMixin, StyleMixin,
         threading.Thread(target=work, daemon=True).start()
     def _timeline_seek(self, seconds: float, precise: bool) -> None:
         """拖播放头实时抽帧（节流合并），松手精确定帧到毫秒。"""
+        self._sync_playhead_ui(seconds)
         self._preview(auto=True, at_seconds=seconds, precise=precise)
     def _on_done(self, outputs) -> None:
         """完成后填充字幕轨：分开导出时按唱词/语音/待确认文件回填 kind。"""
-        if getattr(outputs, "segments", None):
-            self.timeline.post_segments(list(outputs.segments)); return
+        if getattr(outputs, "stems", None):
+            self.timeline.post_stems(outputs.stems)
+        if getattr(outputs, "segments", None) or \
+                getattr(outputs, "review_segments", None) or \
+                getattr(outputs, "excluded_segments", None):
+            # 三轨全填：对话/歌词/背景/不确定各进各的轨（统一接口去重）
+            self.timeline.post_segments(
+                list(outputs.segments),
+                review_segments=list(getattr(outputs, "review_segments", [])),
+                excluded_segments=list(getattr(outputs, "excluded_segments", [])))
+            return
         paths = [Path(p) for p in outputs or []]
+        stem_files = {key: p for p in paths for key, tag in
+                      (("vocals", "_人声"), ("no_vocals", "_伴奏"))
+                      if p.suffix.lower() == ".wav" and tag in p.stem}
+        if len(stem_files) == 2:
+            self.timeline.post_stems(stem_files)
         burn_name = self.burn_var.get()
         kind_files = [(p, kind) for p in paths
                       for label, kind in (("唱词", "lyric"),
@@ -115,54 +131,22 @@ class App(VideoActionsMixin, AudioActionsMixin, BuildMixin, StyleMixin,
             self.timeline.post_segments(segments)
         threading.Thread(target=work, daemon=True).start()
     def _build(self) -> None:
-        pad = {"padx": 10, "pady": 6}
         body = self._build_shell()
-        # 大按钮黑金：底部开始键放大加粗
+        # 工作台顶部栏已有教程钮，收起外壳的重复教程栏
+        for child in self.winfo_children():
+            if isinstance(child, ttk.Frame) and any(
+                    isinstance(w, ttk.Button)
+                    and str(w.cget("text")) == "教程"
+                    for w in child.winfo_children()):
+                child.pack_forget()
+                break
+        # 大按钮黑金：底部一键翻译键放大加粗（配色在工作台主题）
         style = ttk.Style(self)
-        style.configure("Big.TButton", font=("Microsoft YaHei UI", 14, "bold"),
-                        padding=(28, 10))
+        style.configure("Big.TButton", padding=(28, 10),
+                        font=("Microsoft YaHei UI", 14, "bold"))
         self.start_btn.configure(style="Big.TButton")
-        self._build_source_rows(
-            body, "视频/歌曲", self._pick_source,
-            str(Path.home() / "Videos" / "爱飞视频工具输出"))
-        # —— 核心区：只留语言勾选 ——
-        core = ttk.Frame(body)
-        core.pack(fill="x", **pad)
-        ttk.Label(core, text="翻译成",
-                  font=("Microsoft YaHei UI", 12, "bold")).pack(side="left", padx=6)
-        self.target_vars = {}
-        for code, name in LANGUAGES.items():
-            var = tk.BooleanVar(value=code in {"ko", "ja", "en"})
-            self.target_vars[code] = var
-            ttk.Checkbutton(core, text=name, variable=var).pack(
-                side="left", padx=14)
-        self.scope_var = tk.StringVar(value="dialogue")
-        ttk.Radiobutton(core, text="只翻译对话",
-                        variable=self.scope_var,
-                        value="dialogue").pack(side="left", padx=(28, 4))
-        ttk.Radiobutton(core, text="唱词/对话分别翻译",
-                        variable=self.scope_var,
-                        value="split").pack(side="left", padx=4)
-        ttk.Radiobutton(core, text="一起翻译",
-                        variable=self.scope_var,
-                        value="all").pack(side="left", padx=4)
-        # —— 预览 + 时间轴轨道 ——
-        self.canvas = tk.Canvas(body, bg="#0d0d0f", height=230,
-                                highlightthickness=1,
-                                highlightbackground="#d4af37")
-        self.canvas.pack(fill="x", padx=10, pady=6)
-        self.canvas.bind("<ButtonPress-1>", self._drag_begin)
-        self.canvas.bind("<B1-Motion>", self._drag_move)
-        self.canvas.bind("<ButtonRelease-1>", self._drag_end)
-        self.timeline = TimelineView(body, on_seek=self._timeline_seek)
-        self.timeline.pack(fill="x", padx=10, pady=(0, 6))
-        # —— 高级折叠（默认收起）：字幕/水印/视频/音频/朗读全收进来 ——
-        self.advanced_open = False
-        self.advanced_btn = ttk.Button(body, text="高级 ▸",
-                                       command=self._toggle_advanced)
-        self.advanced_btn.pack(anchor="w", padx=10, pady=6)
-        self.advanced = ttk.Frame(body)
-        self._build_advanced(self.advanced, pad)
+        self.log.configure(height=2)
+        self._build_workbench(body)
     def _toggle_advanced(self) -> None:
         self.advanced_open = not self.advanced_open
         if self.advanced_open:
@@ -254,10 +238,7 @@ class App(VideoActionsMixin, AudioActionsMixin, BuildMixin, StyleMixin,
                      state="readonly",
                      values=["AI修复（移动水印/擦除物体）", "快速修复（固定水印）"]).pack(side="left")
         self._build_video_audio(body, pad)
-        tts = ttk.LabelFrame(body, text="文本朗读")
-        tts.pack(fill="x", **pad)
-        ttk.Button(tts, text="文本朗读（后续）",
-                   command=self._tts_later).grid(row=0, column=0, padx=6, pady=6)
+        self._build_tts(body, pad)
     def _pick_source(self) -> None:
         exts = " ".join(f"*{e}" for e in sorted(VIDEO_EXTS | AUDIO_EXTS))
         path = filedialog.askopenfilename(
@@ -297,7 +278,7 @@ class App(VideoActionsMixin, AudioActionsMixin, BuildMixin, StyleMixin,
                 from PIL import Image
                 pil = Image.open(frame).convert("RGB")
                 # 原始宽高比完整显示：等比缩放进预览区，不拉伸不裁切
-                scale = min(canvas_w / info.width, 230 / info.height)
+                scale = min(canvas_w / info.width, self.preview_h / info.height)
                 disp = (max(1, round(info.width * scale)),
                         max(1, round(info.height * scale)))
                 pil = pil.resize(disp)
@@ -331,12 +312,20 @@ class App(VideoActionsMixin, AudioActionsMixin, BuildMixin, StyleMixin,
         self.preview_scale = info.width / disp[0]
         canvas_w = max(disp[0], self.canvas.winfo_width())
         self.preview_offset = ((canvas_w - disp[0]) // 2,
-                               (230 - disp[1]) // 2)
-        self.canvas.delete("all")
-        self.canvas.create_image(*self.preview_offset, anchor="nw",
-                                 image=image)
+                               (self.preview_h - disp[1]) // 2)
+        # 增量绘制：预览图 item 常驻只换图与位置，不删画布，
+        # 拖播放头连抽帧时画面不闪、水印框/字幕层保留在上层
+        item = getattr(self, "_preview_item", None)
+        if item is not None and self.canvas.find_withtag("preview"):
+            self.canvas.itemconfigure(item, image=image)
+            self.canvas.coords(item, *self.preview_offset)
+            self.canvas.tag_lower(item)
+        else:
+            self._preview_item = self.canvas.create_image(
+                *self.preview_offset, anchor="nw", image=image,
+                tags="preview")
         self.canvas.configure(
-            scrollregion=(0, 0, canvas_w, 230))
+            scrollregion=(0, 0, canvas_w, self.preview_h))
         self._draw_marks()
         self._draw_subtitle_sample()
         if not auto:
@@ -369,7 +358,7 @@ class App(VideoActionsMixin, AudioActionsMixin, BuildMixin, StyleMixin,
         self.mark_label.configure(text="未选框")
         self._draw_marks()
     def _draw_marks(self) -> None:
-        self.canvas.delete("mark")
+        old = self.canvas.find_withtag("mark")  # 先画新框再删旧框，不闪
         for box in self.watermarks:
             s = self.preview_scale or 1
             ox, oy = self.preview_offset
@@ -377,6 +366,8 @@ class App(VideoActionsMixin, AudioActionsMixin, BuildMixin, StyleMixin,
                 ox + box.x / s, oy + box.y / s,
                 ox + (box.x + box.w) / s, oy + (box.y + box.h) / s,
                 outline="#ff3355", width=2, tags="mark")
+        for item in old:
+            self.canvas.delete(item)
     def _drag_begin(self, event) -> None:
         if self.move_subtitle.get():
             self._move_subtitle_to(event)
@@ -389,11 +380,14 @@ class App(VideoActionsMixin, AudioActionsMixin, BuildMixin, StyleMixin,
             return
         if not self.drag_start:
             return
-        self.canvas.delete("drag")
-        self.canvas.create_rectangle(*self.drag_start,
-                                     self.canvas.canvasx(event.x),
-                                     self.canvas.canvasy(event.y),
-                                     outline="#ff3355", width=2, tags="drag")
+        x1, y1 = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
+        item = getattr(self, "_drag_item", None)
+        if item is not None and self.canvas.find_withtag("drag"):
+            self.canvas.coords(item, *self.drag_start, x1, y1)
+        else:
+            self._drag_item = self.canvas.create_rectangle(
+                *self.drag_start, x1, y1, outline="#ff3355", width=2,
+                tags="drag")
     def _drag_end(self, event) -> None:
         if self.move_subtitle.get():
             self._move_subtitle_to(event)
@@ -403,6 +397,7 @@ class App(VideoActionsMixin, AudioActionsMixin, BuildMixin, StyleMixin,
         x0, y0 = self.drag_start
         self.drag_start = None
         self.canvas.delete("drag")
+        self._drag_item = None
         s = self.preview_scale
         ex, ey = self.canvas.canvasx(event.x), self.canvas.canvasy(event.y)
         ox, oy = self.preview_offset
@@ -413,9 +408,6 @@ class App(VideoActionsMixin, AudioActionsMixin, BuildMixin, StyleMixin,
             self.watermarks.append(box.clamped(*self.preview_size))
             self.mark_label.configure(text=f"已选 {len(self.watermarks)} 个水印框")
             self._draw_marks()
-    def _tts_later(self) -> None:
-        messagebox.showinfo("爱飞视频工具",
-                            "文本朗读还没接通，做好了会放在这里")
     def _on_mark(self, payload) -> None:
         if payload is None:
             self._log("没自动找到水印，请预览画面手动拖框")
@@ -424,6 +416,8 @@ class App(VideoActionsMixin, AudioActionsMixin, BuildMixin, StyleMixin,
             self.mark_label.configure(text="已选 1 个水印框（可预览确认）")
             self._preview()
     def _start(self) -> None:
+        if str(self.start_btn.cget("state")) == "disabled":
+            return  # 任务进行中，顶部导出/大按钮不重复启动
         source = self._source_path()
         if source is None:
             return
@@ -457,7 +451,13 @@ class App(VideoActionsMixin, AudioActionsMixin, BuildMixin, StyleMixin,
             split_kinds=self.scope_var.get() != "all",
             translate_scope=self.scope_var.get(),
             export_subtitle_files=self.export_sub_files_var.get(),
-            vocal_separation=self.vocal_sep_var.get())
+            vocal_separation=self.vocal_sep_var.get(),
+            export_tracks=tuple(
+                {code for code, st in self.timeline.lane_state.items()
+                 if st["export_enabled"]}
+                | ({"T2"} if self.scope_var.get() in ("split", "all")
+                   else set())
+                | ({"R1"} if self.scope_var.get() == "all" else set())))
         self._run_task(lambda r, log, prog: run_job(options, r, log, prog))
 def main() -> None:
     App().mainloop()

@@ -116,13 +116,19 @@ def _silero_package_intervals(audio, params: VadParams):
     if _SILERO_MODEL is None:
         _SILERO_MODEL = load_silero_vad()
     model = _SILERO_MODEL
-    stamps = get_speech_timestamps(
-        torch.from_numpy(audio), model, sampling_rate=SAMPLE_RATE,
-        threshold=params.threshold,
-        min_speech_duration_ms=params.min_speech_ms,
-        min_silence_duration_ms=params.min_silence_ms,
-        speech_pad_ms=params.speech_pad_ms, return_seconds=True)
-    return [(float(s["start"]), float(s["end"])) for s in stamps]
+    kwargs = dict(sampling_rate=SAMPLE_RATE, threshold=params.threshold,
+                  min_speech_duration_ms=params.min_speech_ms,
+                  min_silence_duration_ms=params.min_silence_ms,
+                  speech_pad_ms=params.speech_pad_ms)
+    try:
+        stamps = get_speech_timestamps(
+            torch.from_numpy(audio), model, return_seconds=True, **kwargs)
+        return [(float(s["start"]), float(s["end"])) for s in stamps]
+    except TypeError:  # 旧版 silero-vad 无 return_seconds，返回采样点
+        stamps = get_speech_timestamps(
+            torch.from_numpy(audio), model, **kwargs)
+        return [(s["start"] / SAMPLE_RATE, s["end"] / SAMPLE_RATE)
+                for s in stamps]
 
 
 def _faster_whisper_intervals(audio, params: VadParams):
@@ -183,8 +189,8 @@ def uncovered_intervals(activity: Sequence[Interval], segments,
     露出的那截>=min_uncovered 秒就进清单，不整段误报。
     """
     cover = merge_intervals(
-        (float(getattr(s, "start", s[0])), float(getattr(s, "end", s[1])))
-        for s in segments)
+        (float(s[0]), float(s[1])) if isinstance(s, (tuple, list))
+        else (float(s.start), float(s.end)) for s in segments)
     gaps: list[Interval] = []
     for start, end in merge_intervals(activity):
         cursor = start

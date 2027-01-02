@@ -36,7 +36,9 @@ def cache_root(env: dict | None = None,
         if not local:
             home = (env.get("USERPROFILE") or "").strip() or str(Path.home())
             local = str(PureWindowsPath(home) / "AppData" / "Local")
-        return Path(PureWindowsPath(local) / "AifeiVideo" / "projects")
+        win_path = PureWindowsPath(local) / "AifeiVideo" / "projects"
+        # 真 Windows 上转成可落盘的 Path；其他平台保留 Windows 形式便于核对
+        return Path(win_path) if os.name == "nt" else win_path  # type: ignore[return-value]
     home = (env.get("HOME") or "").strip()
     base = Path(home).expanduser() if home else Path.home()
     return base / ".cache" / "aifei-video" / "projects"

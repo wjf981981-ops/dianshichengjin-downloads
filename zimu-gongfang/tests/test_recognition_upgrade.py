@@ -78,8 +78,12 @@ def test_pipeline_passes_vocal_separation_and_classify(monkeypatch, tmp_path):
                          targets=["zh"], mode="burn", split_kinds=True)
     outputs = pipeline.run_job(options, pipeline.Runner(),
                                lambda *_: None, lambda *_: None)
-    assert seen == {"vocal_separation": True, "classify_kinds": True}
+    assert seen == {"vocal_separation": True, "classify_kinds": True,
+                    "dialogue_only": True}
     assert [p.name for p in outputs] == ["v_2K字幕版.mp4"]
     assert sorted(p.name for p in (tmp_path / "out").iterdir()
                   if p.is_file()) == ["v_2K字幕版.mp4"]
-    assert [s.kind for s in outputs.segments] == ["speech", "lyric"]
+    # 只译对话：歌词进 T2 排除轨，不进字幕段
+    assert [s.kind for s in outputs.segments] == ["speech"]
+    assert [(s.kind, s.track_id) for s in outputs.excluded_segments] == \
+        [("lyric", "T2")]

@@ -127,20 +127,28 @@ def separate_vocals(source: Path, output_dir: Path, four_stems: bool,
     return outputs
 
 
-def separate_vocals_for_asr(source: Path, work_dir: Path, log: LogFn,
-                            stop_event=None) -> Path:
-    """识别前分离人声：结果缓存到任务目录，伴奏不进识别。
+def _cached_stem(path: Path) -> bool:
+    return path.exists() and path.stat().st_size > 1024
 
-    Demucs 未装时按需安装；分离失败由调用方决定是否回退原音。
+
+def separate_stems_for_asr(source: Path, work_dir: Path, log: LogFn,
+                           stop_event=None) -> dict[str, Path]:
+    """识别辅助分离：同时产出 vocals 与 no_vocals 两轨并缓存。
+
+    GPT 方案里原声做主识别，人声轨辅助补漏/复核，伴奏轨做对照
+    （只在伴奏出现、人声没有的文本判背景/唱词嫌疑），所以两轨
+    都要留。返回 {"vocals": 人声轨, "no_vocals": 伴奏轨}。
+    Demucs 未装时按需安装；失败由调用方决定是否回退原音。
     """
     work_dir.mkdir(parents=True, exist_ok=True)
     vocals = work_dir / "人声轨.wav"
-    if vocals.exists() and vocals.stat().st_size > 1024:
-        log("已有人声分离缓存，直接用人声轨识别")
-        return vocals
+    accompaniment = work_dir / "伴奏轨.wav"
+    if _cached_stem(vocals) and _cached_stem(accompaniment):
+        log("已有人声/伴奏双轨分离缓存，直接复用")
+        return {"vocals": vocals, "no_vocals": accompaniment}
     ensure_demucs_runtime(log)
     extracted = work_dir / "待分离原音.wav"
-    if not extracted.exists() or extracted.stat().st_size <= 1024:
+    if not _cached_stem(extracted):
         result = subprocess.run(
             [find_tool("ffmpeg"), "-y", "-v", "error", "-i", str(source),
              "-vn", "-ac", "2", "-ar", "44100", "-c:a", "pcm_s16le",
@@ -153,9 +161,29 @@ def separate_vocals_for_asr(source: Path, work_dir: Path, log: LogFn,
     stems = demucs_stems(extracted, log, stop_event)
     if "vocals" not in stems:
         raise RuntimeError("人声分离完成但没找到人声轨")
+    if "no_vocals" not in stems:
+        raise RuntimeError("人声分离完成但没找到伴奏轨")
     save_stem(vocals, stems["vocals"])
-    log("人声分离完成，只用人声轨识别对话和唱词，背景音乐不进字幕")
-    return vocals
+    save_stem(accompaniment, stems["no_vocals"])
+    log("人声/伴奏双轨分离完成：原声主识别，人声轨辅助补漏复核，"
+        "伴奏轨对照判背景/唱词")
+    return {"vocals": vocals, "no_vocals": accompaniment}
+
+
+def separate_vocals_for_asr(source: Path, work_dir: Path, log: LogFn,
+                            stop_event=None) -> Path:
+    """旧调用兼容：返回人声轨路径；新分离同时产出伴奏轨缓存。
+
+    旧任务只有人声轨缓存时直接复用不重跑分离（伴奏对照缺失，
+    需要双轨的调用方走 separate_stems_for_asr）。
+    """
+    vocals = work_dir / "人声轨.wav"
+    accompaniment = work_dir / "伴奏轨.wav"
+    if _cached_stem(vocals) and not _cached_stem(accompaniment):
+        log("已有人声轨缓存（旧任务无伴奏轨），直接复用人声轨")
+        return vocals
+    return separate_stems_for_asr(source, work_dir, log,
+                                  stop_event)["vocals"]
 
 
 AUDIO_FORMATS = {

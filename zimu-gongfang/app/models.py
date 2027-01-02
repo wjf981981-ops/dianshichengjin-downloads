@@ -23,6 +23,9 @@ CATEGORY_TO_KIND = {"DIALOGUE": "speech", "SINGING": "lyric",
 KIND_TO_CATEGORY = {v: k for k, v in CATEGORY_TO_KIND.items()}
 CATEGORY_LABELS = {"DIALOGUE": "人物对话", "SINGING": "唱词",
                    "BACKGROUND": "背景", "UNCERTAIN": "待确认"}
+# 分类 -> 轨道：T1 对话 / T2 歌词 / A2 背景音乐 / R1 复核
+CATEGORY_TRACK = {"DIALOGUE": "T1", "SINGING": "T2",
+                  "BACKGROUND": "A2", "UNCERTAIN": "R1"}
 
 
 def normalize_category(value: str | None) -> str:
@@ -40,7 +43,8 @@ class Segment:
                  translations: dict[str, str] | None = None,
                  kind: str = "uncertain", kind_confidence: float = 0.0,
                  category: str | None = None, source: str = "",
-                 review_reason: str = ""):
+                 review_reason: str = "",
+                 export_enabled: bool | None = None):
         self.start = float(start)
         self.end = float(end)
         self.text = text
@@ -51,6 +55,18 @@ class Segment:
         self.review_reason = review_reason
         self._category = normalize_category(
             category if category is not None else kind)
+        # T2 歌词/A2 背景/R1 复核默认不导出，T1 对话默认导出
+        self.export_enabled = (self._category == "DIALOGUE"
+                               if export_enabled is None
+                               else bool(export_enabled))
+
+    @property
+    def track_id(self) -> str:
+        return CATEGORY_TRACK[self._category]
+
+    @property
+    def classification(self) -> str:
+        return self._category
 
     @property
     def category(self) -> str:
@@ -59,6 +75,8 @@ class Segment:
     @category.setter
     def category(self, value: str) -> None:
         self._category = normalize_category(value)
+        # 分类变了导出开关跟随：确认对话默认导出，唱词/背景/复核默认不导
+        self.export_enabled = self._category == "DIALOGUE"
 
     @property
     def kind(self) -> str:
@@ -66,7 +84,7 @@ class Segment:
 
     @kind.setter
     def kind(self, value: str) -> None:
-        self._category = normalize_category(value)
+        self.category = value  # 走 category setter 同步导出开关
 
     def set_category(self, category: str,
                      confidence: float | None = None,
@@ -121,9 +139,11 @@ class SegmentList(list):
     """
 
     def __init__(self, items=(), review_segments=None, all_segments=None,
-                 audit: dict | None = None):
+                 audit: dict | None = None, excluded_segments=None):
         super().__init__(items)
         self.review_segments: list[Segment] = list(review_segments or [])
+        self.excluded_segments: list[Segment] = list(
+            excluded_segments or [])
         self.all_segments: list[Segment] = list(
             all_segments if all_segments is not None else self)
         self.audit: dict = dict(audit or {})
@@ -172,3 +192,4 @@ class JobOptions:
     translate_scope: str = "dialogue"
     export_subtitle_files: bool = False  # 默认只出成品视频，勾选才另出字幕文件
     vocal_separation: bool = True  # 歌曲/背景音乐先分离人声再识别对话与唱词
+    export_tracks: tuple | None = None  # 界面各轨导出开关，None=按范围默认
