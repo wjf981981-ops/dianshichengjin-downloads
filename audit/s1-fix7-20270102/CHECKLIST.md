@@ -1,0 +1,15 @@
+# CHECKLIST
+- [x] 锁删除原子化：removeLockFileAtomically rename 夺取后核对 inode/token 才删
+- [x] 核对不符恢复：linkSync 原子恢复原路径不覆盖新文件，返回未移除
+- [x] 四处调用：cleanupOwnLockFile/releaseReclaim/releaseLock/reclaimStaleLock
+- [x] cleanup 竞态故障注入：删除瞬间换他人锁，恢复完好无 .rm- 残留
+- [x] release 竞态故障注入：close 释放瞬间换锁，他人锁完好、数据重开一致
+- [x] reclaim 竞态故障注入：陈旧锁回收瞬间换活锁，打开拒绝不误删
+- [x] 损坏陈旧锁竞态故障注入：回收瞬间换活锁，不误删打开拒绝
+- [x] 文件数口径：全包 31 文件，audit 列 31，SHA256SUMS 列其余 30
+- [x] 原 48 项回归 + 新增 4 项，52 PASS（logs/test.log）
+- [x] 每文件≤500、函数≤80（AST 门禁 logs/size-gate.log）
+- [x] 未碰正式数据/未合并/未换包/未真机/未部署，834 NO-GO
+- [ ] GPT 代码审（待送）
+- [ ] 独立 Actions 复跑（未做，待固定 SHA）
+- [ ] 底座 P0 正式关闭登记（未做）
