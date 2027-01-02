@@ -1,0 +1,15 @@
+# CHECKLIST
+- [x] trash unlink 失败不吞：非 ENOENT 抛 residualError 含残留路径+人工步骤
+- [x] link 恢复失败不吞：抛 residualError，残留保留、勿覆盖活锁
+- [x] acquireReclaim 互斥 trash unlink/link 恢复同走不吞路径
+- [x] release/cleanup 对 residualTrash 错误上抛，writeLockFile 附 cleanupError
+- [x] unlink 故障注入：close 拒绝、残留保留、人工删残留后重开一致
+- [x] link 故障注入：close 拒绝、人工 rename 回锁路径后活锁拒绝打开
+- [x] 初始化清理残留故障注入：cleanupError 明示、人工删残留后重试成功
+- [x] 文件数口径：全包 32 文件，audit 列 32，SHA256SUMS 列其余 31
+- [x] 原 52 项回归 + 新增 3 项，55 PASS（logs/test.log）
+- [x] 每文件≤500、函数≤80（AST 门禁 logs/size-gate.log）
+- [x] 未碰正式数据/未合并/未换包/未真机/未部署，834 NO-GO
+- [ ] GPT 代码审（待送）
+- [ ] 独立 Actions 复跑（未做，待固定 SHA）
+- [ ] 底座 P0 正式关闭登记（未做）
