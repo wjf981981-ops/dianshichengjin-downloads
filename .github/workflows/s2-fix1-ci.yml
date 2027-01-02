@@ -1,0 +1,27 @@
+name: s2-fix1-ci
+on:
+  workflow_dispatch:
+  push:
+    branches: [audit/module01-design-20270102]
+    paths: [.github/workflows/s2-fix1-ci.yml]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 4dbb6ea96d68f18ad54b695b6398f91f5430f1a6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: env
+        run: |
+          git rev-parse HEAD
+          node --version
+          uname -a
+      - name: verify
+        working-directory: audit/s2-fix1-20270103
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          node tools/size-gate.js app tests tools
+          for f in tests/*.test.js; do echo "== $f"; node "$f"; done
