@@ -1,0 +1,34 @@
+PASS login default tiles route
+PASS tiles 11+11 no overlap
+PASS ft10 nine industries config
+PASS ft10 from orders+ledger
+PASS ft10 staff amount hidden
+PASS permission hide modules
+PASS approval idempotent request
+PASS pending final button disabled
+PASS execute before approval blocked
+PASS concurrent decide one wins
+PASS transaction rollback
+PASS audit put/delete rejected
+PASS audit hash chain verify
+PASS isolation fail-closed basic
+PASS symlink to formal blocked
+PASS isolated dir ok
+PASS backup manifest no members
+PASS file store reopen persists incl members
+PASS tampered backup restore rejected
+PASS good backup restore
+PASS ast gate selftest
+PASS config defaults staff hidden
+PASS inject tx persist fail rolls back
+PASS inject put persist fail rolls back
+PASS backup path traversal blocked
+PASS inject restore persist fail rolls back
+PASS isolation whitelist real path
+PASS member write-close-reopen-read
+PASS concurrent puts+tx+audit all persist
+PASS concurrent fail rollback keeps neighbours
+PASS outer write queued during transaction
+PASS legacy store.json migrates to internal
+PASS memory store serial queue
+TOTAL PASS 33 FAIL 0
