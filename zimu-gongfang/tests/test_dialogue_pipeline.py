@@ -233,7 +233,8 @@ def test_correct_and_apply_gate():
                   category="DIALOGUE")
     passed, held = apply_source_gate([good, bad], "ja")
     assert passed == [good] and held == [bad]
-    assert bad.category == "UNCERTAIN" and "幻听套话" in bad.review_reason
+    # 感谢观看属片尾声明/感谢类：改 BACKGROUND 直接剔除，不进复核
+    assert bad.category == "BACKGROUND" and "片尾声明" in bad.review_reason
 
 
 # ---- 全管线（假模型） ----

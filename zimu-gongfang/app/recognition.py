@@ -12,6 +12,7 @@ no_vocals 对照判背景/唱词嫌疑 + VAD 全片覆盖审计补漏。
 import re
 import zlib
 
+from .credits_filter import find_credits_segments, is_credits_phrase
 from .models import CATEGORIES, Segment, normalize_category
 
 def recommended_model(model_name: str, music: bool,
@@ -275,16 +276,25 @@ def gate_issues(segment: Segment, language: str | None = None,
     return issues
 
 def apply_source_gate(segments: list[Segment],
-                      language: str | None = None
+                      language: str | None = None,
+                      context_segments=None
                       ) -> tuple[list[Segment], list[Segment]]:
     """翻译前闸门：通过的校正文本后放行；不过的标 UNCERTAIN 进复核。
 
     返回 (通过, 拦截)。拦截不删段，review_reason 写明原因，
-    调用方把拦截段并入复核列表，不自动翻译。
+    调用方把拦截段并入复核列表，不自动翻译。片尾声明/感谢类
+    例外：改 BACKGROUND 直接剔除（不进复核不翻译），碎片靠
+    context_segments 全段连读判定（如 족 前三段是 SINGING）。
     """
+    credits = find_credits_segments(context_segments or segments)
     passed, held, previous, previous_end = [], [], "", None
     for seg in sorted(segments, key=lambda s: s.start):
         seg.text = correct_source_text(seg.text)
+        if id(seg) in credits or is_credits_phrase(seg.text):
+            seg.set_category("BACKGROUND", reason=credits.get(
+                id(seg), "片尾声明/感谢类（单段命中）"))
+            held.append(seg)
+            continue
         issues = gate_issues(seg, language, previous, previous_end)
         # GPT 裁定直译：只拦空/幻听套话/重复刷屏，语言不符/时长/
         # 语速/重复句不再把对话卡进复核（防对话 0 句）

@@ -458,7 +458,7 @@ def transcribe(source: Path, duration: float, work_dir: Path,
     # 原文校正闸门：只拦确认对话（或未分类的 presumed 对话）
     gate_targets = [s for s in segments if s.category == "DIALOGUE"] \
         if classified else list(segments)
-    _passed, held = apply_source_gate(gate_targets, locked)
+    _passed, held = apply_source_gate(gate_targets, locked, segments)
     audit["gate_held"] = len(held)
     if held:
         log(f"原文闸门拦截 {len(held)} 段进复核（不自动翻译）："

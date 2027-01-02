@@ -8,3 +8,6 @@
 - `十四轮P0回归报告.md`：上一轮修复与重跑报告
 
 未宣称：分类准确率（无人工真值）、正式发布GO。
+- `41段逐段复核清单.md`：41段逐段复核，片尾声明/感谢类剔除8句，清单对应时间戳与SRT句号
+- `修正后中文.srt` / `修正后韩语.srt`：修正字幕各10句（只留真对话）
+- 代码：`app/credits_filter.py`（新）+ recognition/ai_judge/transcribe 接入，`tests/test_credits_filter.py`；全量 207 passed, 6 skipped
